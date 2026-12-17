@@ -1,0 +1,335 @@
+/**
+ * HR World Prime AI Hub — FREE backend (Google Apps Script + Google Sheets)
+ * No paid service. Data lives in YOUR private Google Sheet.
+ *
+ * SECURITY DESIGN
+ * - The Sheet must stay PRIVATE. Never share/publish it.
+ * - Every request is role-checked SERVER-SIDE here. An HR session token
+ *   can never fetch clients, even by calling this API directly.
+ * - OTP: 6 digits, emailed via MailApp, expires in 10 minutes,
+ *   single-use, max 5 attempts, max 3 requests / email / 15 minutes.
+ * - Sessions: random tokens, stored server-side, expire in 12 hours.
+ * - The ONLY public write is the candidate form. Everything else
+ *   needs a valid session token.
+ * - No secrets in GitHub: this file contains no passwords/keys.
+ *   Owner emails below are identifiers, not credentials — login still
+ *   requires the OTP sent to that inbox.
+ */
+
+var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com'];
+var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
+var OTP_EXPIRY_MS = 10 * 60 * 1000;
+var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
+var MAX_OTP_ATTEMPTS = 5;
+var MAX_OTP_REQUESTS = 3;          // per email per 15 minutes
+var OTP_WINDOW_MS = 15 * 60 * 1000;
+
+var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
+  'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt'];
+var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
+  'requirement','status','notes','updatedAt'];
+var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
+var CLIENT_STATUSES = ['Lead','Discussion','Active','Closed'];
+
+/* ---------------- setup (run once from the Apps Script editor) ---------------- */
+function setup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureSheet_(ss, 'Candidates', CANDIDATE_FIELDS);
+  ensureSheet_(ss, 'Clients', CLIENT_FIELDS);
+  ensureSheet_(ss, 'Users', ['email','role','name','addedAt']);       // HR users: owner adds rows here
+  ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
+  ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Otps, Sessions.';
+}
+function ensureSheet_(ss, name, headers) {
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function sheet_(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
+    Users: ['email','role','name','addedAt'],
+    Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
+    Sessions: ['token','email','role','expiresAt','createdAt'] };
+  return ensureSheet_(ss, name, map[name]);
+}
+
+/* ---------------- HTTP entry points ---------------- */
+function doGet() {
+  return json_({ ok: true, service: 'HR World Prime AI Hub backend', status: 'running' });
+}
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var action = String(req.action || '');
+    switch (action) {
+      case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
+      case 'requestOtp':      return json_(requestOtp_(req.email));
+      case 'verifyOtp':       return json_(verifyOtp_(req.email, req.otp));
+      case 'logout':          return json_(logout_(req.token));
+      case 'me':              return json_(withAuth_(req, ['owner','hr'], function (s) {
+                                return { email: s.email, role: s.role }; }));
+      case 'dashboard':       return json_(withAuth_(req, ['owner','hr'], dashboard_));
+      case 'listCandidates':  return json_(withAuth_(req, ['owner','hr'], function () {
+                                return { candidates: readAll_('Candidates', CANDIDATE_FIELDS) }; }));
+      case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr'], function () {
+                                return { candidate: saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES) }; }));
+      case 'deleteCandidate': return json_(withAuth_(req, ['owner','hr'], function () {
+                                deleteRow_('Candidates', req.id); return { deleted: true }; }));
+      // Clients: OWNER ONLY — enforced here, not just hidden in the UI.
+      case 'listClients':     return json_(withAuth_(req, ['owner'], function () {
+                                return { clients: readAll_('Clients', CLIENT_FIELDS) }; }));
+      case 'saveClient':      return json_(withAuth_(req, ['owner'], function () {
+                                return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES) }; }));
+      case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
+                                deleteRow_('Clients', req.id); return { deleted: true }; }));
+      case 'listUsers':       return json_(withAuth_(req, ['owner'], function () {
+                                return { users: readAll_('Users', ['email','role','name','addedAt']) }; }));
+      case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
+      case 'removeUser':      return json_(withAuth_(req, ['owner'], function () {
+                                deleteUser_(req.email); return { removed: true }; }));
+      default: return json_({ ok: false, error: 'Unknown action' });
+    }
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+function json_(obj) {
+  if (obj && obj.ok === undefined) obj.ok = true;
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- auth: OTP + sessions ---------------- */
+function roleForEmail_(email) {
+  email = normEmail_(email);
+  if (OWNER_EMAILS.indexOf(email) >= 0) return 'owner';
+  var users = readAll_('Users', ['email','role','name','addedAt']);
+  for (var i = 0; i < users.length; i++) {
+    if (normEmail_(users[i].email) === email) return 'hr';
+  }
+  return null; // not registered — no OTP is sent
+}
+function requestOtp_(email) {
+  email = normEmail_(email);
+  if (!isEmail_(email)) throw new Error('Enter a valid email');
+  var role = roleForEmail_(email);
+  // Same response either way, so outsiders cannot probe who is registered.
+  if (!role) return { sent: true };
+  var sh = sheet_('Otps');
+  var now = Date.now();
+  var rows = sh.getDataRange().getValues();
+  var recent = 0;
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][0]) === email && now - Number(rows[i][4]) < OTP_WINDOW_MS) recent++;
+  }
+  if (recent >= MAX_OTP_REQUESTS) throw new Error('Too many OTP requests. Try again after 15 minutes.');
+  var otp = String(Math.floor(100000 + Math.random() * 900000));
+  sh.appendRow([email, hash_(email + ':' + otp), now + OTP_EXPIRY_MS, 0, now]);
+  MailApp.sendEmail(email, 'HR World Prime AI Hub — your login OTP',
+    'Your one-time login code is: ' + otp + '\n\nIt expires in 10 minutes and can be used once.\n' +
+    'If you did not request this, ignore this email.\n\nHR World Prime\nWhatsApp: 8700722831');
+  return { sent: true };
+}
+function verifyOtp_(email, otp) {
+  email = normEmail_(email);
+  otp = String(otp || '').trim();
+  var role = roleForEmail_(email);
+  if (!role) throw new Error('This email is not registered. Ask the owner to add you.');
+  var sh = sheet_('Otps');
+  var rows = sh.getDataRange().getValues();
+  var now = Date.now();
+  for (var i = rows.length - 1; i >= 1; i--) {           // newest first
+    if (normEmail_(rows[i][0]) !== email) continue;
+    if (now > Number(rows[i][2])) { sh.deleteRow(i + 1); throw new Error('OTP expired. Request a new one.'); }
+    if (Number(rows[i][3]) >= MAX_OTP_ATTEMPTS) { sh.deleteRow(i + 1); throw new Error('Too many wrong attempts. Request a new OTP.'); }
+    if (rows[i][1] === hash_(email + ':' + otp)) {
+      sh.deleteRow(i + 1);                                 // single-use
+      var token = Utilities.getUuid() + Utilities.getUuid();
+      sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
+      cleanupSessions_();
+      return { token: token, email: email, role: role };
+    }
+    sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
+    throw new Error('Wrong OTP. Please check and try again.');
+  }
+  throw new Error('No OTP found. Request a new one.');
+}
+function sessionFor_(token) {
+  if (!token) return null;
+  var rows = sheet_('Sessions').getDataRange().getValues();
+  var now = Date.now();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === token) {
+      if (now > Number(rows[i][3])) return null;           // expired
+      return { email: rows[i][1], role: rows[i][2] };
+    }
+  }
+  return null;
+}
+function withAuth_(req, allowedRoles, fn) {
+  var s = sessionFor_(req.token);
+  if (!s) throw new Error('Session expired. Please login again.');
+  if (allowedRoles.indexOf(s.role) < 0) throw new Error('Not allowed for your role.');
+  return fn(s);
+}
+function logout_(token) {
+  var sh = sheet_('Sessions');
+  var rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === token) sh.deleteRow(i + 1);
+  return { loggedOut: true };
+}
+function cleanupSessions_() {
+  var sh = sheet_('Sessions');
+  var rows = sh.getDataRange().getValues();
+  var now = Date.now();
+  for (var i = rows.length - 1; i >= 1; i--) if (now > Number(rows[i][3])) sh.deleteRow(i + 1);
+}
+function hash_(text) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+/* ---------------- public candidate form (only public write) ---------------- */
+function submitCandidate_(d) {
+  var c = cleanCandidate_(d);
+  if (!c.name || !c.phone || !c.profile) throw new Error('Name, phone and profile are required.');
+  c.id = Utilities.getUuid();
+  c.createdAt = new Date().toISOString();
+  c.updatedAt = c.createdAt;
+  c.status = 'New';
+  appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'New candidate: ' + c.name + ' (' + c.profile + ')',
+      'A new candidate registered on HR World Prime AI Hub.\n\nName: ' + c.name +
+      '\nPhone: ' + c.phone + '\nEmail: ' + c.email + '\nLocation: ' + c.location +
+      '\nProfile: ' + c.profile + '\nExperience: ' + c.experience +
+      '\n\nLogin to the AI Hub to view full details.');
+  } catch (e) { /* notification is best-effort; data is already saved */ }
+  return { submitted: true };
+}
+
+/* ---------------- CRUD helpers ---------------- */
+function readAll_(sheetName, fields) {
+  var rows = sheet_(sheetName).getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][0]) continue;
+    var obj = {};
+    fields.forEach(function (f, j) { obj[f] = rows[i][j]; });
+    out.push(obj);
+  }
+  return out.reverse(); // newest first
+}
+function appendRow_(sheetName, fields, obj) {
+  sheet_(sheetName).appendRow(fields.map(function (f) { return safeCell_(obj[f]); }));
+}
+function saveRow_(sheetName, fields, data, statuses) {
+  var isCandidate = sheetName === 'Candidates';
+  var obj = isCandidate ? cleanCandidate_(data) : cleanClient_(data);
+  if (statuses.indexOf(obj.status) < 0) obj.status = statuses[0];
+  var sh = sheet_(sheetName);
+  var now = new Date().toISOString();
+  if (data.id) {
+    var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (rows[i][0] === data.id) {
+        obj.id = data.id;
+        obj.createdAt = rows[i][1];
+        obj.updatedAt = now;
+        sh.getRange(i + 1, 1, 1, fields.length)
+          .setValues([fields.map(function (f) { return safeCell_(obj[f]); })]);
+        return obj;
+      }
+    }
+  }
+  obj.id = Utilities.getUuid();
+  obj.createdAt = now;
+  obj.updatedAt = now;
+  appendRow_(sheetName, fields, obj);
+  return obj;
+}
+function deleteRow_(sheetName, id) {
+  var sh = sheet_(sheetName);
+  var rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === id) sh.deleteRow(i + 1);
+}
+function addUser_(d) {
+  var email = normEmail_(d.email);
+  if (!isEmail_(email)) throw new Error('Enter a valid HR email');
+  if (OWNER_EMAILS.indexOf(email) >= 0) throw new Error('That is already an owner email.');
+  if (roleForEmail_(email)) throw new Error('This email is already added.');
+  sheet_('Users').appendRow([email, 'hr', clean_(d.name, 80), new Date().toISOString()]);
+  return { added: true, email: email };
+}
+function deleteUser_(email) {
+  email = normEmail_(email);
+  var sh = sheet_('Users');
+  var rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (normEmail_(rows[i][0]) === email) sh.deleteRow(i + 1);
+  // Also kill that user's live sessions immediately.
+  var ss = sheet_('Sessions');
+  var srows = ss.getDataRange().getValues();
+  for (var j = srows.length - 1; j >= 1; j--) if (normEmail_(srows[j][1]) === email) ss.deleteRow(j + 1);
+}
+function dashboard_(session) {
+  var candidates = readAll_('Candidates', CANDIDATE_FIELDS);
+  var today = new Date().toISOString().slice(0, 10);
+  var byStatus = {};
+  CANDIDATE_STATUSES.forEach(function (s) { byStatus[s] = 0; });
+  var newToday = 0;
+  candidates.forEach(function (c) {
+    if (byStatus[c.status] !== undefined) byStatus[c.status]++;
+    if (String(c.createdAt).slice(0, 10) === today) newToday++;
+  });
+  var out = { totalCandidates: candidates.length, newToday: newToday, byStatus: byStatus };
+  if (session.role === 'owner') {           // client numbers: owner only
+    var clients = readAll_('Clients', CLIENT_FIELDS);
+    out.totalClients = clients.length;
+    out.activeClients = clients.filter(function (c) { return c.status === 'Active'; }).length;
+  }
+  return out;
+}
+
+/* ---------------- validation / sanitisation ---------------- */
+function clean_(v, max) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max || 200);
+}
+function safeCell_(v) {
+  var s = String(v == null ? '' : v);
+  // Stop spreadsheet formula injection from public form input.
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+function normEmail_(v) { return clean_(v, 120).toLowerCase(); }
+function isEmail_(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function cleanCandidate_(d) {
+  var email = normEmail_(d.email);
+  if (email && !isEmail_(email)) throw new Error('Enter a valid candidate email');
+  return {
+    name: clean_(d.name, 100), phone: clean_(d.phone, 20), email: email,
+    location: clean_(d.location, 80), profile: clean_(d.profile, 100),
+    experience: clean_(d.experience, 60), currentSalary: clean_(d.currentSalary, 40),
+    expectedSalary: clean_(d.expectedSalary, 40), resumeLink: clean_(d.resumeLink, 300),
+    notes: clean_(d.notes, 1000), status: clean_(d.status, 30) || 'New'
+  };
+}
+function cleanClient_(d) {
+  var email = normEmail_(d.email);
+  if (email && !isEmail_(email)) throw new Error('Enter a valid client email');
+  if (!clean_(d.company, 120)) throw new Error('Company name is required.');
+  return {
+    company: clean_(d.company, 120), contactPerson: clean_(d.contactPerson, 100),
+    phone: clean_(d.phone, 20), email: email, location: clean_(d.location, 80),
+    requirement: clean_(d.requirement, 200), status: clean_(d.status, 30) || 'Lead',
+    notes: clean_(d.notes, 1000)
+  };
+}

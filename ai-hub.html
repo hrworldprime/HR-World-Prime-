@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HWP AI Hub | Careers, Talent &amp; Hiring</title>
+<meta name="description" content="HR World Prime AI Hub — candidate registration, recruitment & hiring, career consulting and HR solutions across India.">
+<style>
+  :root{--ink:#14213d;--gold:#c9a227;--bg:#f7f5ef;--card:#fff;--muted:#5b6472;--line:#e5e0d2;--ok:#177245;--bad:#b3261e}
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg)}
+  header{position:sticky;top:0;background:rgba(247,245,239,.95);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:5}
+  .brand{font-weight:bold;letter-spacing:.12em} .brand span{color:var(--gold)}
+  .contact{font-size:14px} .contact a{color:var(--ink);text-decoration:none;font-weight:bold}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:15px}
+  button.ghost{background:transparent;color:var(--ink)} button.small{padding:5px 11px;font-size:13px}
+  button:disabled{opacity:.55;cursor:wait}
+  main{max-width:1060px;margin:0 auto;padding:0 18px 60px}
+  .hero{padding:56px 0 30px;text-align:center}
+  .kicker{letter-spacing:.35em;font-size:12px;color:var(--gold);text-transform:uppercase}
+  h1{font-size:clamp(34px,7vw,58px);margin:14px 0 10px;line-height:1.08} h1 em{color:var(--gold)}
+  .hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:18px;line-height:1.55}
+  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
+  h2{font-size:30px;margin:44px 0 6px} .sub{color:var(--muted);margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h3{margin:4px 0 8px;font-size:20px} .card p{color:var(--muted);line-height:1.5;margin:0}
+  .num{color:var(--gold);letter-spacing:.2em;font-size:13px}
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){form .row{grid-template-columns:1fr}}
+  label{display:block;font-size:14px;margin:12px 0 5px;font-weight:bold}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none;line-height:1.45}
+  .msg.ok{display:block;background:#e7f4ec;color:var(--ok)} .msg.bad{display:block;background:#fbeae9;color:var(--bad)}
+  .setup{display:none;background:#fff7dd;border:1px solid var(--gold);border-radius:14px;padding:16px 18px;margin-top:22px;line-height:1.55}
+  footer{border-top:1px solid var(--line);padding:26px 18px;text-align:center;color:var(--muted);line-height:1.7}
+  footer a{color:var(--ink);font-weight:bold}
+  /* CRM */
+  #crm{display:none} .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+  .tabs button{background:transparent;color:var(--ink)} .tabs button.active{background:var(--ink);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat b{font-size:30px;display:block} .stat span{color:var(--muted);font-size:14px}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:14px 0}
+  @media(max-width:640px){.filters{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+  th{background:#efe9d8} .tablewrap{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#efe9d8;font-size:13px}
+  dialog{border:1px solid var(--line);border-radius:18px;padding:24px;max-width:440px;width:calc(100% - 32px);color:var(--ink)}
+  dialog::backdrop{background:rgba(20,33,61,.45)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">HR WORLD <span>PRIME</span> · AI HUB</div>
+  <div class="contact">
+    WhatsApp <a href="https://wa.me/918700722831">8700722831</a> ·
+    <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
+    &nbsp;<button class="small" id="loginBtn">Team Login</button>
+    <button class="small ghost hidden" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<main>
+  <div class="setup" id="setupBanner">
+    <b>Backend setup pending.</b> This page is live, but candidate data saving and team login
+    start after the free Google Sheet backend is connected (see <b>README-AI-HUB.md</b> in this
+    repository). Until then, please send your resume on WhatsApp
+    <a href="https://wa.me/918700722831"><b>8700722831</b></a> or email
+    <a href="mailto:careers.hrworldprime@outlook.in"><b>careers.hrworldprime@outlook.in</b></a>.
+  </div>
+
+  <!-- ===== Public site ===== -->
+  <section id="publicSite">
+    <div class="hero">
+      <div class="kicker">People · Opportunity · Progress</div>
+      <h1>Your next chapter <em>starts here.</em></h1>
+      <p>One profile. More possibilities. Share your experience and career goals with
+         HR World Prime so our team can review your profile for relevant opportunities.</p>
+      <div class="badges">
+        <span class="badge">Open registration — all industries &amp; experience levels</span>
+        <span class="badge">Human-led review by HWP team</span>
+        <span class="badge">Pan-India reach</span>
+      </div>
+    </div>
+
+    <h2>More than recruitment. <em>More than a service.</em></h2>
+    <p class="sub">HR World Prime brings people, hiring teams and business needs together through
+       practical, people-first solutions across India.</p>
+    <div class="grid">
+      <div class="card"><div class="num">01 / TALENT</div><h3>Recruitment &amp; Hiring</h3>
+        <p>Candidate sourcing, screening, hiring coordination and recruitment partnership for growing teams.</p></div>
+      <div class="card"><div class="num">02 / CAREER</div><h3>Career Consulting</h3>
+        <p>Practical career direction, resume guidance, interview preparation and professional development support.</p></div>
+      <div class="card"><div class="num">03 / PEOPLE</div><h3>HR Solutions</h3>
+        <p>Hiring support and people-process assistance for businesses with or without an in-house HR team.</p></div>
+      <div class="card"><div class="num">04 / RESOURCES</div><h3>IT &amp; Non-IT Resources</h3>
+        <p>Full-time, part-time and project-based resource support aligned to your business requirements.</p></div>
+      <div class="card"><div class="num">05 / BUSINESS</div><h3>Business &amp; Technology</h3>
+        <p>Connected professional solutions designed around operational needs, talent and business growth.</p></div>
+    </div>
+
+    <h2>Let us get to know <em>you.</em></h2>
+    <p class="sub">Candidate intake — tell us where you are today and where you want to go.
+       Your details are stored privately and seen only by authorised HWP team members.</p>
+    <div class="card">
+      <form id="candidateForm">
+        <div class="row">
+          <div><label>Full name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
+          <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+        </div>
+        <div class="row">
+          <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
+          <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
+        </div>
+        <div class="row">
+          <div><label>Profile / role applying for *</label><input name="profile" required maxlength="100" placeholder="e.g. Sales Executive"></div>
+          <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div>
+        </div>
+        <div class="row">
+          <div><label>Current salary</label><input name="currentSalary" maxlength="40" placeholder="e.g. ₹25,000/month"></div>
+          <div><label>Expected salary</label><input name="expectedSalary" maxlength="40" placeholder="e.g. ₹35,000/month"></div>
+        </div>
+        <label>Resume link (Google Drive / LinkedIn, optional)</label>
+        <input name="resumeLink" maxlength="300" placeholder="https://…">
+        <label>Anything else we should know?</label>
+        <textarea name="notes" rows="3" maxlength="1000"></textarea>
+        <p style="margin-top:18px"><button type="submit" id="submitBtn">Submit my profile</button></p>
+        <div class="msg" id="formMsg"></div>
+      </form>
+    </div>
+
+    <h2>Ready to apply?</h2>
+    <p class="sub">Send your resume directly to HWP — mention the location and role you are applying for.
+       WhatsApp <a href="https://wa.me/918700722831"><b>8700722831</b></a> ·
+       <a href="mailto:careers.hrworldprime@outlook.in"><b>careers.hrworldprime@outlook.in</b></a></p>
+  </section>
+
+  <!-- ===== CRM (after OTP login) ===== -->
+  <section id="crm">
+    <h2 id="crmTitle">AI Hub CRM</h2>
+    <p class="sub" id="crmWho"></p>
+    <div class="tabs">
+      <button data-tab="dashboard" class="active">Dashboard</button>
+      <button data-tab="candidates">Candidates</button>
+      <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
+      <button data-tab="team" id="teamTab" class="hidden">Team (HR logins)</button>
+    </div>
+    <div class="msg" id="crmMsg"></div>
+
+    <div id="tab-dashboard"><div class="stats" id="stats"></div></div>
+
+    <div id="tab-candidates" class="hidden">
+      <div class="filters">
+        <input id="candSearch" placeholder="Search name, phone, profile…">
+        <input id="candLocation" placeholder="Filter by location">
+        <select id="candStatus"><option value="">All statuses</option></select>
+      </div>
+      <p><button class="small" id="addCandidateBtn">+ Add candidate</button></p>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Candidate</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th></th>
+      </tr></thead><tbody id="candRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-clients" class="hidden">
+      <div class="filters">
+        <input id="clientSearch" placeholder="Search company, contact, requirement…">
+        <input id="clientLocation" placeholder="Filter by location">
+        <select id="clientStatus"><option value="">All statuses</option></select>
+      </div>
+      <p><button class="small" id="addClientBtn">+ Add client</button></p>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Company</th><th>Contact</th><th>Requirement</th><th>Location</th><th>Status</th><th></th>
+      </tr></thead><tbody id="clientRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-team" class="hidden">
+      <p class="sub">HR team members login with OTP on their email and see <b>only candidates</b>.
+         Client data is never sent to HR logins — the backend blocks it server-side.</p>
+      <form id="addUserForm">
+        <div class="row">
+          <div><label>HR name</label><input name="name" maxlength="80"></div>
+          <div><label>HR email *</label><input name="email" type="email" required maxlength="120"></div>
+        </div>
+        <p style="margin-top:14px"><button type="submit" class="small">Add HR login</button></p>
+      </form>
+      <div class="tablewrap" style="margin-top:16px"><table><thead><tr>
+        <th>Name</th><th>Email</th><th>Role</th><th></th>
+      </tr></thead><tbody id="userRows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>HR World Prime</b> — Good people. Better possibilities.<br>
+  WhatsApp <a href="https://wa.me/918700722831">8700722831</a> ·
+  <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
+</footer>
+
+<!-- Login dialog -->
+<dialog id="loginDialog">
+  <h3 style="margin-top:0">Team Login (OTP)</h3>
+  <p style="color:var(--muted)">Enter your registered email. A one-time code will be emailed to you.
+     Owner sees clients + candidates; HR team sees only candidates.</p>
+  <form id="otpRequestForm">
+    <label>Email</label><input name="email" type="email" required maxlength="120" autocomplete="email">
+    <p style="margin-top:14px"><button type="submit">Send OTP</button>
+    <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
+  </form>
+  <form id="otpVerifyForm" class="hidden">
+    <label>Enter the 6-digit OTP from your email</label>
+    <input name="otp" required maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+    <p style="margin-top:14px"><button type="submit">Login</button>
+    <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
+  </form>
+  <div class="msg" id="loginMsg"></div>
+</dialog>
+
+<!-- Edit dialog (candidate / client) -->
+<dialog id="editDialog">
+  <h3 style="margin-top:0" id="editTitle">Edit</h3>
+  <form id="editForm"><div id="editFields"></div>
+    <p style="margin-top:16px"><button type="submit">Save</button>
+    <button type="button" class="ghost" onclick="editDialog.close()">Cancel</button></p>
+  </form>
+  <div class="msg" id="editMsg"></div>
+</dialog>
+
+<script>
+/* ================= CONFIG =================
+   Paste your Google Apps Script Web App URL here after deploying
+   backend/Code.gs (free). See README-AI-HUB.md for exact steps.
+   Example: "https://script.google.com/macros/s/AKfyc.../exec"   */
+const BACKEND_URL = "";
+
+const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed","Rejected"];
+const CLIENT_STATUSES = ["Lead","Discussion","Active","Closed"];
+let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
+let candidates = [], clients = [], users = [];
+let loginEmail = "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+if (!BACKEND_URL) $("setupBanner").style.display = "block";
+
+async function api(action, payload = {}) {
+  if (!BACKEND_URL) throw new Error("Backend not connected yet. See README-AI-HUB.md setup steps.");
+  const res = await fetch(BACKEND_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight with Apps Script
+    body: JSON.stringify({ action, token: session?.token, ...payload })
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+function showMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
+
+/* ---------- public candidate form ---------- */
+$("candidateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("submitBtn"); btn.disabled = true;
+  try {
+    await api("submitCandidate", { data: Object.fromEntries(new FormData(e.target)) });
+    showMsg($("formMsg"), "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you for relevant openings.", true);
+    e.target.reset();
+  } catch (err) {
+    showMsg($("formMsg"), err.message + " You can also WhatsApp your resume to 8700722831.", false);
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- OTP login ---------- */
+$("loginBtn").onclick = () => { $("loginDialog").showModal(); };
+$("otpRequestForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  loginEmail = new FormData(e.target).get("email").trim().toLowerCase();
+  try {
+    await api("requestOtp", { email: loginEmail });
+    $("otpRequestForm").classList.add("hidden");
+    $("otpVerifyForm").classList.remove("hidden");
+    showMsg($("loginMsg"), "If this email is registered, an OTP has been sent to it. It expires in 10 minutes.", true);
+  } catch (err) { showMsg($("loginMsg"), err.message, false); }
+});
+$("otpVerifyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    const data = await api("verifyOtp", { email: loginEmail, otp: new FormData(e.target).get("otp").trim() });
+    session = { token: data.token, email: data.email, role: data.role };
+    sessionStorage.setItem("hwpSession", JSON.stringify(session));
+    $("loginDialog").close();
+    enterCrm();
+  } catch (err) { showMsg($("loginMsg"), err.message, false); }
+});
+$("logoutBtn").onclick = async () => {
+  try { await api("logout"); } catch (e) {}
+  session = null; sessionStorage.removeItem("hwpSession");
+  location.reload();
+};
+
+/* ---------- CRM ---------- */
+async function enterCrm() {
+  $("publicSite").classList.add("hidden");
+  $("crm").style.display = "block";
+  $("loginBtn").classList.add("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  const isOwner = session.role === "owner";
+  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates · " : "HR view — candidates only · ") + session.email;
+  $("clientsTab").classList.toggle("hidden", !isOwner);
+  $("teamTab").classList.toggle("hidden", !isOwner);
+  fillStatusOptions();
+  await refreshAll();
+}
+function fillStatusOptions() {
+  $("candStatus").innerHTML = '<option value="">All statuses</option>' +
+    CANDIDATE_STATUSES.map(s => `<option>${s}</option>`).join("");
+  $("clientStatus").innerHTML = '<option value="">All statuses</option>' +
+    CLIENT_STATUSES.map(s => `<option>${s}</option>`).join("");
+}
+async function refreshAll() {
+  try {
+    const dash = await api("dashboard");
+    renderStats(dash);
+    candidates = (await api("listCandidates")).candidates;
+    renderCandidates();
+    if (session.role === "owner") {
+      clients = (await api("listClients")).clients;
+      renderClients();
+      users = (await api("listUsers")).users;
+      renderUsers();
+    }
+  } catch (err) { showMsg($("crmMsg"), err.message, false); }
+}
+function renderStats(d) {
+  let html = `<div class="stat"><b>${d.totalCandidates}</b><span>Total candidates</span></div>
+    <div class="stat"><b>${d.newToday}</b><span>New today</span></div>
+    <div class="stat"><b>${d.byStatus.Interview || 0}</b><span>In interview</span></div>
+    <div class="stat"><b>${d.byStatus.Placed || 0}</b><span>Placed</span></div>`;
+  if (session.role === "owner") html +=
+    `<div class="stat"><b>${d.totalClients ?? 0}</b><span>Total clients</span></div>
+     <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>`;
+  $("stats").innerHTML = html;
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  ["dashboard","candidates","clients","team"].forEach(t =>
+    $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
+});
+
+/* candidates */
+function renderCandidates() {
+  const q = $("candSearch").value.toLowerCase(), loc = $("candLocation").value.toLowerCase(),
+        st = $("candStatus").value;
+  const rows = candidates.filter(c =>
+    (!q || [c.name,c.phone,c.email,c.profile].join(" ").toLowerCase().includes(q)) &&
+    (!loc || String(c.location).toLowerCase().includes(loc)) &&
+    (!st || c.status === st));
+  $("candRows").innerHTML = rows.length ? rows.map(c => `<tr>
+    <td><b>${esc(c.name)}</b><br>${esc(c.phone)}<br>${esc(c.email)}</td>
+    <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
+    <td><span class="pill">${esc(c.status)}</span></td>
+    <td><button class="small ghost" onclick="editCandidate('${c.id}')">Open</button></td></tr>`).join("")
+    : '<tr><td colspan="6">No candidates yet.</td></tr>';
+}
+["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
+
+/* clients (owner only; backend also enforces this) */
+function renderClients() {
+  const q = $("clientSearch").value.toLowerCase(), loc = $("clientLocation").value.toLowerCase(),
+        st = $("clientStatus").value;
+  const rows = clients.filter(c =>
+    (!q || [c.company,c.contactPerson,c.requirement,c.phone].join(" ").toLowerCase().includes(q)) &&
+    (!loc || String(c.location).toLowerCase().includes(loc)) &&
+    (!st || c.status === st));
+  $("clientRows").innerHTML = rows.length ? rows.map(c => `<tr>
+    <td><b>${esc(c.company)}</b></td>
+    <td>${esc(c.contactPerson)}<br>${esc(c.phone)}<br>${esc(c.email)}</td>
+    <td>${esc(c.requirement)}</td><td>${esc(c.location)}</td>
+    <td><span class="pill">${esc(c.status)}</span></td>
+    <td><button class="small ghost" onclick="editClient('${c.id}')">Open</button></td></tr>`).join("")
+    : '<tr><td colspan="6">No clients yet.</td></tr>';
+}
+["clientSearch","clientLocation","clientStatus"].forEach(id => $(id).addEventListener("input", renderClients));
+
+/* team */
+function renderUsers() {
+  $("userRows").innerHTML = users.length ? users.map(u => `<tr>
+    <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>HR (candidates only)</td>
+    <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`).join("")
+    : '<tr><td colspan="4">No HR logins yet. Add your team above.</td></tr>';
+}
+$("addUserForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api("addUser", { data: Object.fromEntries(new FormData(e.target)) });
+    e.target.reset(); await refreshAll();
+    showMsg($("crmMsg"), "HR login added. They can now login with OTP on their email.", true);
+  } catch (err) { showMsg($("crmMsg"), err.message, false); }
+});
+async function removeUser(email) {
+  if (!confirm("Remove HR login for " + email + "? Their live sessions end immediately.")) return;
+  try { await api("removeUser", { email }); await refreshAll(); }
+  catch (err) { showMsg($("crmMsg"), err.message, false); }
+}
+
+/* add / edit dialogs */
+let editKind = "", editId = "";
+const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email","Email"],["location","Location"],
+  ["profile","Profile"],["experience","Experience"],["currentSalary","Current salary"],
+  ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Notes"]];
+const CLIENT_FIELDS = [["company","Company"],["contactPerson","Contact person"],["phone","Phone"],["email","Email"],
+  ["location","Location"],["requirement","Requirement"],["notes","Notes"]];
+function openEdit(kind, record) {
+  editKind = kind; editId = record?.id || "";
+  const fields = kind === "candidate" ? CAND_FIELDS : CLIENT_FIELDS;
+  const statuses = kind === "candidate" ? CANDIDATE_STATUSES : CLIENT_STATUSES;
+  $("editTitle").textContent = (editId ? "Edit " : "Add ") + kind;
+  $("editFields").innerHTML = fields.map(([k,label]) =>
+    `<label>${label}</label>` + (k === "notes"
+      ? `<textarea name="${k}" rows="3" maxlength="1000">${esc(record?.[k] || "")}</textarea>`
+      : `<input name="${k}" value="${esc(record?.[k] || "")}" maxlength="300">`)).join("") +
+    `<label>Status</label><select name="status">${statuses.map(s =>
+      `<option ${record?.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>` +
+    (editId ? `<p style="margin-top:14px"><button type="button" class="ghost" onclick="deleteRecord()">Delete this ${kind}</button></p>` : "");
+  $("editDialog").showModal();
+}
+function editCandidate(id) { openEdit("candidate", candidates.find(c => c.id === id)); }
+function editClient(id) { openEdit("client", clients.find(c => c.id === id)); }
+$("addCandidateBtn").onclick = () => openEdit("candidate", null);
+$("addClientBtn").onclick = () => openEdit("client", null);
+$("editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = { ...Object.fromEntries(new FormData(e.target)), id: editId || undefined };
+  try {
+    await api(editKind === "candidate" ? "saveCandidate" : "saveClient", { data });
+    $("editDialog").close(); await refreshAll();
+    showMsg($("crmMsg"), "Saved.", true);
+  } catch (err) { showMsg($("editMsg"), err.message, false); }
+});
+async function deleteRecord() {
+  if (!confirm("Delete this " + editKind + " permanently?")) return;
+  try {
+    await api(editKind === "candidate" ? "deleteCandidate" : "deleteClient", { id: editId });
+    $("editDialog").close(); await refreshAll();
+  } catch (err) { showMsg($("editMsg"), err.message, false); }
+}
+
+/* restore session */
+if (session && BACKEND_URL) {
+  api("me").then(me => { session.role = me.role; enterCrm(); })
+    .catch(() => { session = null; sessionStorage.removeItem("hwpSession"); });
+}
+</script>
+</body>
+</html>
