@@ -428,7 +428,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
   </section>
 
   <!-- ===== CRM (after OTP login) ===== -->
-  <section id="crm">
+  <section id="crm" class="hidden" aria-hidden="true">
     <div class="crm-head">
       <div>
         <div class="kicker">Internal workspace</div>
@@ -437,7 +437,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       </div>
     </div>
     <div class="tabs">
-      <button data-tab="dashboard" class="active">Dashboard</button>
+      <button data-tab="dashboard" id="dashboardTab" class="active">Dashboard</button>
       <button data-tab="candidates">Candidates</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
@@ -856,15 +856,20 @@ $("logoutBtn").onclick = async () => {
 /* ---------- CRM ---------- */
 async function enterCrm() {
   $("publicSite").classList.add("hidden");
+  $("crm").classList.remove("hidden");
+  $("crm").removeAttribute("aria-hidden");
   $("crm").style.display = "block";
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
   $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · " : "HR view — candidates only · ") + session.email;
+  if (!isOwner) { clients = []; institutes = []; users = []; accounts = []; accountsSummary = null; }
+  $("dashboardTab").classList.toggle("hidden", !isOwner);
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
+  showTab(isOwner ? "dashboard" : "candidates");
   fillStatusOptions();
   await refreshAll();
 }
@@ -912,12 +917,18 @@ function renderStats(d) {
      <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
   $("stats").innerHTML = html;
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
-  b.classList.add("active");
-  ["dashboard","candidates","clients","institutes","accounts","team"].forEach(t =>
-    $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
-});
+const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team"];
+function allowedTabs() {
+  if (!session) return [];
+  return session.role === "owner" ? OWNER_TABS : ["candidates"];
+}
+function showTab(tab) {
+  if (!allowedTabs().includes(tab)) tab = "candidates";
+  document.querySelectorAll(".tabs button").forEach(x =>
+    x.classList.toggle("active", x.dataset.tab === tab));
+  OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 /* click-to-reachout helpers */
 function waNumber(phone) {
@@ -1817,6 +1828,7 @@ $("waInvoiceBtn").onclick=()=>{
 
 /* ---------- LOI / offer letter generation (owner only) ---------- */
 document.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{
+  if(!session||session.role!=="owner") return;
   document.querySelectorAll("[data-team]").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
   ["logins","loi"].forEach(t=>$("team-"+t).classList.toggle("hidden",t!==b.dataset.team));
@@ -1909,11 +1921,13 @@ $("mailLoiBtn").onclick=()=>{
   showMsg($("loiMsg"),"Mail khul gaya hai — Print / Save PDF karke LOI PDF attach kar dena (browser direct attach nahi kar sakta).",true);
 };
 $("copyLoiBtn").onclick=async()=>{
+  if(!session||session.role!=="owner") return;
   try{ await navigator.clipboard.writeText(loiBodyText(loiData()));
     showMsg($("loiMsg"),"Mail body copy ho gaya.",true);
   }catch(e){ showMsg($("loiMsg"),"Copy nahi hua — browser permission check karo.",false); }
 };
 $("shareLoiBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
   const v=loiData();
   shareReport(`Letter of Intent – ${v.position} - HR World Prime`,loiBodyText(v),
     `loi-${(v.name||"candidate").replace(/[^a-z0-9]+/gi,"-")}.csv`,
@@ -1921,6 +1935,7 @@ $("shareLoiBtn").onclick=()=>{
     [[v.name,v.position,v.joining,v.mode,v.location,v.email]]);
 };
 $("waLoiBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
   const v=loiData(); const wa=waNumber(v.phone);
   const text=`Hi ${(v.name||"").split(/\s+/)[0]}, greetings from HR World Prime!\n\nYou have been shortlisted for the position of ${v.position} at HR World Prime. Date of Joining: ${fmtDateLong(v.joining)} (${v.mode}, ${v.location}).\n\nYour Letter of Intent is being shared on email. Please confirm your acceptance by replying to the email.\n\nThank you,\nNidhi\nDirector & Founder\nHR World Prime\nWhatsApp: 8700722831`;
   window.open(wa?`https://wa.me/${wa}?text=${encodeURIComponent(text)}`
@@ -1948,12 +1963,14 @@ function renderUsers() {
 }
 $("addUserForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (!session || session.role !== "owner") return;
   try { await api("addUser", { data: Object.fromEntries(new FormData(e.target)) });
     e.target.reset(); await refreshAll();
     showMsg($("crmMsg"), "HR login added. They can now login with their WhatsApp number; OTP will be emailed to them.", true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
 async function removeUser(email) {
+  if (!session || session.role !== "owner") return;
   if (!confirm("Remove HR login for " + email + "? Their live sessions end immediately.")) return;
   try { await api("removeUser", { email }); await refreshAll(); }
   catch (err) { showMsg($("crmMsg"), err.message, false); }
@@ -1996,6 +2013,8 @@ function autoServiceTill() {
   t.value = d.toISOString().slice(0,10);
 }
 function openEdit(kind, record) {
+  if (!session) return;
+  if (kind !== "candidate" && session.role !== "owner") return;
   editKind = kind; editId = record?.id || "";
   const fields = kind === "candidate" ? CAND_FIELDS : kind === "institute" ? INSTITUTE_FIELDS : CLIENT_FIELDS;
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : kind === "institute" ? INSTITUTE_STATUSES : CLIENT_STATUSES;

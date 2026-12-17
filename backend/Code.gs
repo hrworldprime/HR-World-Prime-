@@ -310,7 +310,9 @@ function sessionFor_(token) {
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][0] === token) {
       if (now > Number(rows[i][3])) return null;           // expired
-      return { email: rows[i][1], role: rows[i][2] };
+      var identity = identityForEmail_(rows[i][1]);
+      if (!identity) return null;                          // user removed since login
+      return { email: identity.email, role: identity.role }; // role from CURRENT record, never trusted from session row
     }
   }
   return null;
@@ -346,6 +348,8 @@ function submitCandidate_(d) {
   c.createdAt = new Date().toISOString();
   c.updatedAt = c.createdAt;
   c.status = 'New';
+  c.source = 'AI Hub';
+  c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
   try {
     MailApp.sendEmail(NOTIFY_EMAIL, 'New candidate: ' + c.name + ' (' + c.profile + ')',
