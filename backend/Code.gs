@@ -30,7 +30,7 @@ var MAX_OTP_REQUESTS = 3;          // per email per 15 minutes
 var OTP_WINDOW_MS = 15 * 60 * 1000;
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
-  'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt'];
+  'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
@@ -44,7 +44,69 @@ function setup() {
   ensureSheet_(ss, 'Users', USER_FIELDS);       // HR users: owner adds rows here
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
+  try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
   return 'Setup complete. Sheets created: Candidates, Clients, Users, Otps, Sessions.';
+}
+
+/* ---------------- Google Form -> CRM sync ----------------
+ * Candidate Registration Form responses land in tab "Form responses 1"
+ * of this same spreadsheet. This installable trigger copies each new
+ * response into the Candidates sheet (status New, source "Google Form")
+ * and emails a notification, exactly like the AI Hub form. */
+function installFormTrigger() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var exists = ScriptApp.getProjectTriggers().some(function (t) {
+    return t.getHandlerFunction() === 'onFormSubmit' &&
+      t.getEventType() === ScriptApp.EventType.ON_FORM_SUBMIT;
+  });
+  if (!exists) {
+    ScriptApp.newTrigger('onFormSubmit').forSpreadsheet(ss).onFormSubmit().create();
+  }
+  return exists ? 'Form trigger already installed.' : 'Form trigger installed.';
+}
+function onFormSubmit(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var nv = (e && e.namedValues) || {};
+    function val(header) {
+      var v = nv[header];
+      return Array.isArray(v) ? String(v[0] || '') : String(v || '');
+    }
+    var notice = clean_(val('Notice Period / Joining Availability'), 120);
+    var extra = clean_(val('Anything else we should know'), 800);
+    var notes = [notice ? 'Notice/Joining: ' + notice : '', extra]
+      .filter(function (s) { return s; }).join('\n');
+    var c = cleanCandidate_({
+      name: val('Full Name'),
+      phone: val('WhatsApp Number'),
+      email: val('Email'),
+      location: val('Current Location'),
+      profile: val('Profile / Role you are looking for'),
+      experience: val('Total Experience'),
+      currentSalary: val('Current Salary (monthly)'),
+      expectedSalary: val('Expected Salary (monthly)'),
+      resumeLink: val('Resume Link (Google Drive link)'),
+      notes: notes,
+      status: 'New',
+      source: 'Google Form'
+    });
+    if (!c.name || !c.phone || !c.profile) return; // incomplete row; raw response stays in form tab
+    c.id = Utilities.getUuid();
+    c.createdAt = new Date().toISOString();
+    c.updatedAt = c.createdAt;
+    c.status = 'New';
+    appendRow_('Candidates', CANDIDATE_FIELDS, c);
+    try {
+      MailApp.sendEmail(NOTIFY_EMAIL, 'New candidate: ' + c.name + ' (' + c.profile + ')',
+        'A new candidate registered via the Google Form.\n\nName: ' + c.name +
+        '\nPhone: ' + c.phone + '\nEmail: ' + c.email + '\nLocation: ' + c.location +
+        '\nProfile: ' + c.profile + '\nExperience: ' + c.experience +
+        '\n\nLogin to the AI Hub to view full details.');
+    } catch (err) { /* notification is best-effort; data is already saved */ }
+  } finally {
+    lock.releaseLock();
+  }
 }
 function ensureSheet_(ss, name, headers) {
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
@@ -372,7 +434,8 @@ function cleanCandidate_(d) {
     location: clean_(d.location, 80), profile: clean_(d.profile, 100),
     experience: clean_(d.experience, 60), currentSalary: clean_(d.currentSalary, 40),
     expectedSalary: clean_(d.expectedSalary, 40), resumeLink: clean_(d.resumeLink, 300),
-    notes: clean_(d.notes, 1000), status: clean_(d.status, 30) || 'New'
+    notes: clean_(d.notes, 1000), status: clean_(d.status, 30) || 'New',
+    source: clean_(d.source, 40) || 'AI Hub'
   };
 }
 function cleanClient_(d) {
