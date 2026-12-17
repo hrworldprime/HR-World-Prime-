@@ -372,6 +372,40 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
   #choiceScreen .ref-actions{gap:12px;margin-top:34px}
   #choiceScreen .ref-btn{flex:1 1 160px;padding:18px 16px;font-size:15.5px;white-space:nowrap}
 }
+
+/* ===== Old AI Hub landing (scoped #choiceScreen) ===== */
+#choiceScreen .old-hero-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:54px;animation:rise .8s .32s ease both}
+#choiceScreen .old-card{border:1px solid rgba(198,161,91,.28);border-radius:14px;padding:26px;background:linear-gradient(160deg,rgba(23,77,58,.45),rgba(10,31,24,.72))}
+#choiceScreen .old-card .old-ico{color:var(--ds-light-gold);font-size:24px;line-height:1}
+#choiceScreen .old-card b{display:block;font-size:20px;margin:14px 0 6px;color:#F7F3E8}
+#choiceScreen .old-card span{color:#B9C9BF;line-height:1.6}
+#choiceScreen .old-card.hwp{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(150deg,#174D3A,#0B241B)}
+#choiceScreen .old-card.hwp .hwp-big{font-family:'Fraunces',Georgia,serif;font-size:44px;color:var(--ds-light-gold);letter-spacing:.08em}
+#choiceScreen .old-card.hwp .hwp-line{letter-spacing:.34em;font-size:12px;font-weight:700;color:#F7F3E8;margin-top:10px}
+#choiceScreen .old-sec{padding:84px 0 8px;max-width:1060px}
+#choiceScreen .old-kicker{color:var(--ds-light-gold);font-size:12.5px;font-weight:700;letter-spacing:.32em;text-transform:uppercase}
+#choiceScreen .old-sec h2{font-size:clamp(34px,5.4vw,58px);line-height:1.08;font-weight:600;letter-spacing:-.025em;color:#F7F3E8;margin:20px 0 16px}
+#choiceScreen .old-sec h2 em{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:500;color:var(--ds-light-gold)}
+#choiceScreen .old-sub{color:#B9C9BF;font-size:18px;line-height:1.7;max-width:720px}
+#choiceScreen .old-journey{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+#choiceScreen .old-journey .old-card b{font-size:19px}
+#choiceScreen .old-num{color:var(--ds-gold);font-weight:700;letter-spacing:.2em;font-size:13px}
+#choiceScreen .old-people{display:flex;align-items:center;gap:22px;margin-top:38px;letter-spacing:.34em;font-weight:700;color:#F7F3E8;font-size:14px}
+#choiceScreen .old-people i{color:var(--ds-gold);font-style:normal;font-size:22px}
+#choiceScreen .old-svc{border-top:1px solid rgba(198,161,91,.22);padding:30px 4px;display:grid;grid-template-columns:170px 1fr auto;gap:26px;align-items:start}
+#choiceScreen .old-svc:last-child{border-bottom:1px solid rgba(198,161,91,.22)}
+#choiceScreen .old-svc h3{margin:0 0 8px;font-size:25px;color:#F7F3E8}
+#choiceScreen .old-svc p{margin:0;color:#B9C9BF;line-height:1.65;max-width:560px}
+#choiceScreen .old-svc a{color:var(--ds-light-gold);font-weight:600;white-space:nowrap;text-decoration:none}
+#choiceScreen .old-svc a:hover{text-decoration:underline}
+#choiceScreen .old-conf{margin-top:26px;border:1px solid rgba(198,161,91,.35);border-radius:14px;padding:26px;background:rgba(16,55,41,.4)}
+#choiceScreen .old-conf p{color:#B9C9BF;line-height:1.7;margin:10px 0 0}
+#choiceScreen .old-ready{margin:84px 0 30px;border-radius:18px;padding:52px 40px;background:linear-gradient(150deg,#174D3A,#0B241B);border:1px solid rgba(198,161,91,.4)}
+#choiceScreen .old-ready h3{font-size:clamp(28px,4.4vw,44px);color:#F7F3E8;margin:16px 0 12px}
+#choiceScreen .old-ready p{color:#B9C9BF;line-height:1.7;max-width:640px}
+@media(max-width:760px){#choiceScreen .old-hero-cards,#choiceScreen .old-journey{grid-template-columns:1fr}#choiceScreen .old-svc{grid-template-columns:1fr;gap:10px}#choiceScreen .old-sec{padding-top:60px}#choiceScreen .old-ready{padding:36px 24px}}
+@media(prefers-reduced-motion:reduce){#choiceScreen .old-hero-cards{animation:none}}
+
 @media(prefers-reduced-motion:reduce){#choiceScreen .ref-hero h1,#choiceScreen .ref-lead,#choiceScreen .ref-actions,#choiceScreen .ref-eyebrow,#choiceScreen .ref-choice-head{animation:none}}
 </style>
 </head>
@@ -384,8 +418,8 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <a href="#company" data-public-screen="company" data-anchor="company">For Companies</a>
       <a href="#services" data-public-screen="candidate" data-anchor="services">Services</a>
       <a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact</a>
-      <a class="ref-only ref-nav ref-nav-gold" href="#apply" data-public-screen="candidate" data-anchor="apply">Candidate Registration</a>
-      <a class="ref-only ref-nav" href="#services" data-public-screen="candidate" data-anchor="services">Explore Jobs<sup>7</sup></a>
+      <a class="ref-only ref-nav ref-nav-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Candidate Registration</a>
+      <a class="ref-only ref-nav" href="#landingServices" data-public-screen="choice" data-anchor="landingServices">Explore Jobs<sup>7</sup></a>
       <a class="ref-only ref-nav ref-nav-box" href="#company" data-public-screen="company" data-anchor="companyScreen">For Employers ↗</a>
     </nav>
     <div class="header-cta">
@@ -415,8 +449,17 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <p class="ref-lead">One profile. More possibilities. Share your experience and career goals with
            HR World Prime so our team can review your profile for relevant opportunities.</p>
         <div class="ref-actions">
-          <a class="btn ref-btn ref-btn-gold" href="#apply" data-public-screen="candidate" data-anchor="apply">Register your profile ↗</a>
-          <a class="btn ref-btn ref-btn-outline" href="#services" data-public-screen="candidate" data-anchor="services">Explore open roles →</a>
+          <a class="btn ref-btn ref-btn-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Register your profile ↗</a>
+          <a class="btn ref-btn ref-btn-outline" href="#landingServices" data-public-screen="choice" data-anchor="landingServices">Explore open roles →</a>
+        </div>
+
+        <div class="old-hero-cards">
+          <div class="old-card"><div class="old-ico">✳</div><b>Open registration</b><span>All industries &amp; experience levels</span></div>
+          <div class="old-card"><div class="old-ico">⌁</div><b>Human-led review</b><span>Profiles reviewed by HWP team</span></div>
+          <div class="old-card hwp"><div class="hwp-big">HWP</div><div class="hwp-line">PEOPLE FIRST</div><div class="hwp-line">OPPORTUNITY ALWAYS</div></div>
+          <div class="old-card"><div class="old-ico">↗</div><b>Career ready</b><span>Make your next move</span></div>
+          <div class="old-card"><div class="old-ico">✦</div><b>Talent meets opportunity</b><span>Across India · Across industries</span></div>
+          <div class="old-card"><b style="margin-top:0">A smarter way to connect talent and opportunity.</b><span>One Professional Partner. All Solutions.</span></div>
         </div>
         <div class="ref-choice-head">
           <h2>Are you looking for a <em>job</em>, or looking for <em>staff?</em></h2>
@@ -447,6 +490,101 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <div class="hero-note" style="justify-content:center">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           Your details stay private — seen only by authorised HWP team members.
+        </div>
+      </div>
+
+      <section class="old-sec ds-reveal" id="landingJourney">
+        <div class="old-kicker">01 / Your Career Journey</div>
+        <h2>Built for people, <em>powered by purpose.</em></h2>
+        <div class="old-journey">
+          <div class="old-card"><div class="old-num">01</div><b>Every career stage</b><span>Freshers to experienced professionals</span></div>
+          <div class="old-card"><div class="old-num">02</div><b>Every industry</b><span>IT, Non-IT and specialist roles</span></div>
+          <div class="old-card"><div class="old-num">03</div><b>Pan-India reach</b><span>Opportunities across locations</span></div>
+        </div>
+      </section>
+
+      <section class="old-sec ds-reveal" id="landingAbout">
+        <div class="old-kicker">Who we are / HWP</div>
+        <h2>More than recruitment. <em>More than a service.</em></h2>
+        <p class="old-sub">HR World Prime brings people, hiring teams and business needs together through
+           practical, people-first solutions. From finding your next opportunity to building
+           a stronger team, HWP is your professional partner across India.</p>
+        <div class="old-people"><span>PEOPLE</span><i>↔</i><span>HWP</span><i>↔</i><span>BUSINESS</span></div>
+      </section>
+
+      <section class="old-sec ds-reveal" id="landingServices">
+        <div class="old-svc"><div class="old-num">01 / TALENT</div><div><h3>Recruitment &amp; Hiring</h3>
+          <p>Candidate sourcing, screening, hiring coordination and recruitment partnership for growing teams.</p></div>
+          <a href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Explore opportunities ↗</a></div>
+        <div class="old-svc"><div class="old-num">02 / CAREER</div><div><h3>Career Consulting</h3>
+          <p>Practical career direction, resume guidance, interview preparation and professional development support.</p></div>
+          <a href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Share your profile ↗</a></div>
+        <div class="old-svc"><div class="old-num">03 / PEOPLE</div><div><h3>HR Solutions</h3>
+          <p>Hiring support and people-process assistance for businesses with or without an in-house HR team.</p></div>
+          <a href="#company" data-public-screen="company" data-anchor="companyScreen">Discuss your needs ↗</a></div>
+        <div class="old-svc"><div class="old-num">04 / RESOURCES</div><div><h3>IT &amp; Non-IT Resources</h3>
+          <p>Full-time, part-time and project-based resource support aligned to your business requirements.</p></div>
+          <a href="#company" data-public-screen="company" data-anchor="companyScreen">Hire with HWP ↗</a></div>
+        <div class="old-svc"><div class="old-num">05 / BUSINESS</div><div><h3>Business &amp; Technology</h3>
+          <p>Connected professional solutions designed around operational needs, talent and business growth.</p></div>
+          <a href="https://wa.me/918700722831">Talk to HWP ↗</a></div>
+      </section>
+
+      <section class="old-sec ds-reveal" id="landingApply">
+        <div class="old-kicker">Candidate Intake / 001</div>
+        <h2>Let us get to know <em>you.</em></h2>
+        <p class="old-sub">Tell us where you are today and where you want to go. Fields marked * are required.</p>
+        <div class="form-card" style="margin-top:34px">
+          <h3>Candidate registration</h3>
+          <p class="form-sub">Mention the location and role you are applying for.</p>
+          <form id="landingCandidateForm">
+            <div class="row">
+              <div><label>Full name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
+              <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+            </div>
+            <div class="row">
+              <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
+              <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
+            </div>
+            <div class="row">
+              <div><label>Profile / role applying for *</label><input name="profile" required maxlength="100" placeholder="e.g. Sales Executive"></div>
+              <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div>
+            </div>
+            <div class="row">
+              <div><label>Current salary</label><input name="currentSalary" maxlength="40" placeholder="e.g. ₹25,000/month"></div>
+              <div><label>Expected salary</label><input name="expectedSalary" maxlength="40" placeholder="e.g. ₹35,000/month"></div>
+            </div>
+            <label>Resume link (Google Drive / LinkedIn, optional)</label>
+            <input name="resumeLink" maxlength="300" placeholder="https://…">
+            <label>Anything else we should know?</label>
+            <textarea name="notes" rows="3" maxlength="1000"></textarea>
+            <div class="form-foot">
+              <button type="submit" id="landingSubmitBtn">Submit my profile</button>
+              <span class="privacy">By submitting, you agree to be contacted by HR World Prime about relevant opportunities.</span>
+            </div>
+            <div class="msg" id="landingFormMsg"></div>
+          </form>
+        </div>
+        <div class="old-conf">
+          <div class="old-kicker">Confidential by design</div>
+          <p>Your resume is stored privately and is accessible only to authorised HWP team members.</p>
+        </div>
+      </section>
+
+      <section class="old-sec ds-reveal" id="landingGood">
+        <div class="old-kicker">Your potential deserves a partner</div>
+        <h2>Good people. Better <em>possibilities.</em></h2>
+        <p class="old-sub">HWP connects professionals and organisations through thoughtful, people-first recruitment.</p>
+        <div class="ref-actions"><a class="btn ref-btn ref-btn-outline" href="https://wa.me/918700722831">Talk to our team ↗</a></div>
+      </section>
+
+      <div class="old-ready ds-reveal" id="landingReady">
+        <div class="old-kicker">Ready to apply?</div>
+        <h3>Send your resume directly to HWP.</h3>
+        <p>Mention the location and role you are applying for. Immediate joiners only for current on-site openings.</p>
+        <div class="ref-actions">
+          <a class="btn ref-btn ref-btn-gold" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
+          <a class="btn ref-btn ref-btn-outline" href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
         </div>
       </div>
     </div>
@@ -1203,18 +1341,23 @@ $("companyForm").addEventListener("submit", async e => {
   } finally { btn.disabled = false; }
 });
 
-/* ---------- public candidate form ---------- */
-$("candidateForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const btn = $("submitBtn"); btn.disabled = true;
-  try {
-    await api("submitCandidate", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("formMsg"), "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you for relevant openings.", true);
-    e.target.reset();
-  } catch (err) {
-    showMsg($("formMsg"), err.message + " You can also WhatsApp your resume to 8700722831.", false);
-  } finally { btn.disabled = false; }
-});
+/* ---------- public candidate forms (landing + candidate screen) ---------- */
+function bindCandidateForm(formId, btnId, msgId) {
+  const form = $(formId); if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = $(btnId); btn.disabled = true;
+    try {
+      await api("submitCandidate", { data: Object.fromEntries(new FormData(e.target)) });
+      showMsg($(msgId), "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you for relevant openings.", true);
+      e.target.reset();
+    } catch (err) {
+      showMsg($(msgId), err.message + " You can also WhatsApp your resume to 8700722831.", false);
+    } finally { btn.disabled = false; }
+  });
+}
+bindCandidateForm("candidateForm", "submitBtn", "formMsg");
+bindCandidateForm("landingCandidateForm", "landingSubmitBtn", "landingFormMsg");
 
 /* ---------- OTP login: WhatsApp number only, OTP on registered email ---------- */
 function normPhone(v) {
