@@ -92,6 +92,31 @@ h1{font-size:clamp(40px,5.6vw,64px);line-height:1.1;font-weight:700;margin:20px 
 .trust-panel .panel-cta a{color:#E9D9AE;font-weight:600;text-decoration:none}
 .trust-panel .panel-cta a:hover{text-decoration:underline}
 
+/* ---------- first-screen choice ---------- */
+.choice-hero{padding:72px 0 28px;text-align:center;animation:rise .8s ease both}
+.choice-hero .kicker{justify-content:center}
+.choice-hero .kicker::after{content:"";width:34px;height:2px;background:var(--accent);flex:none}
+.choice-hero h1{max-width:820px;margin-left:auto;margin-right:auto}
+.choice-hero .lead{color:var(--muted);font-size:18px;line-height:1.75;max-width:680px;margin:0 auto}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:42px 0 18px;text-align:left}
+.choice-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:38px 34px;border-radius:var(--r-lg);background:linear-gradient(145deg,var(--surface),var(--secondary));border:1px solid var(--border);color:var(--text);box-shadow:var(--shadow-md);text-align:left;position:relative;overflow:hidden}
+.choice-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--accent)}
+.choice-card:hover:not(:disabled){background:linear-gradient(145deg,var(--primary-tint),var(--secondary));border-color:var(--accent);color:var(--text);transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.choice-icon{width:58px;height:58px;border-radius:16px;background:var(--primary-tint);border:1px solid rgba(197,162,83,.45);display:flex;align-items:center;justify-content:center;color:var(--accent);margin-bottom:24px}
+.choice-card .choice-label{letter-spacing:.26em;font-size:11px;font-weight:600;color:var(--accent-ink);text-transform:uppercase;margin-bottom:12px}
+.choice-card h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 14px;line-height:1.18}
+.choice-card p{color:var(--muted);font-size:16px;line-height:1.75;margin:0 0 26px;font-weight:400}
+.choice-cta{margin-top:auto;display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:var(--on-primary);border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700}
+.choice-card.ghost-choice .choice-cta{background:transparent;color:var(--accent-ink);border:1px solid rgba(197,162,83,.55)}
+.screen-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:34px}
+.screen-switch .switch-note{color:var(--muted);font-size:14px}
+.company-hero{padding:34px 0 8px;display:grid;grid-template-columns:1.12fr .88fr;gap:52px;align-items:center}
+.company-hero>*{animation:rise .8s ease both}
+.profile-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.profile-tags span{border:1px solid rgba(197,162,83,.45);background:var(--primary-tint);color:var(--accent-ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.honeypot{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+@media(max-width:860px){.choice-grid,.company-hero{grid-template-columns:1fr}.choice-hero{padding-top:52px}.choice-card{padding:30px 26px}}
+
 /* ---------- services ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:30px 28px;box-shadow:var(--shadow-sm);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
@@ -253,10 +278,10 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   <div class="header-in">
     <div class="brand">HR WORLD <span>PRIME</span><small>AI Hub</small></div>
     <nav class="main-nav" aria-label="Main">
-      <a href="#services">Services</a>
-      <a href="#how">How it works</a>
-      <a href="#apply">Apply</a>
-      <a href="#contact">Contact</a>
+      <a href="#apply" data-public-screen="candidate" data-anchor="apply">For Candidates</a>
+      <a href="#company" data-public-screen="company" data-anchor="company">For Companies</a>
+      <a href="#services" data-public-screen="candidate" data-anchor="services">Services</a>
+      <a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact</a>
     </nav>
     <div class="header-cta">
       <a class="header-phone" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
@@ -277,6 +302,47 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 
   <!-- ===== Public site ===== -->
   <section id="publicSite">
+    <!-- ===== First screen: job or staff? ===== -->
+    <div id="choiceScreen">
+      <div class="choice-hero">
+        <div class="kicker">People · Opportunity · Progress</div>
+        <h1>Are you looking for a <em>job</em>, or looking for <em>staff?</em></h1>
+        <p class="lead">Choose your path. Candidates can register their profile for relevant openings,
+           and companies can tell us the staff they need — HR World Prime will take it from there.</p>
+        <div class="choice-grid">
+          <button type="button" class="choice-card" data-public-screen="candidate" data-anchor="candidateScreen">
+            <span class="choice-icon"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>
+            <span class="choice-label">For Candidates</span>
+            <h2>Are you looking for a job?</h2>
+            <p>Register once for fresher to experienced roles across sales, HR, operations, backend,
+               MIS, AI-related and IT / non-IT profiles. Registration is free.</p>
+            <span class="choice-cta">Register my profile
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </button>
+          <button type="button" class="choice-card ghost-choice" data-public-screen="company" data-anchor="companyScreen">
+            <span class="choice-icon"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span class="choice-label">For Companies</span>
+            <h2>Are you looking for staff?</h2>
+            <p>Tell us the profiles you need. We support hiring for all profiles with budget-friendly
+               charges, including campus and fresher hiring.</p>
+            <span class="choice-cta">Request staff
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </button>
+        </div>
+        <div class="hero-note" style="justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5A253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          Your details stay private — seen only by authorised HWP team members.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Candidate screen: existing registration landing ===== -->
+    <div id="candidateScreen" class="hidden">
+      <div class="screen-switch">
+        <button type="button" class="small ghost" data-public-screen="choice" data-anchor="choiceScreen">← Back</button>
+        <span class="switch-note">Hiring for your company?
+          <a href="#company" data-public-screen="company" data-anchor="companyScreen">Request staff instead</a></span>
+      </div>
     <div class="hero">
       <div class="hero-copy">
         <div class="kicker">People · Opportunity · Progress</div>
@@ -425,6 +491,173 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       <div class="hero-actions">
         <a class="btn solid" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
         <a class="btn ghost" href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
+      </div>
+    </div>
+    </div>
+
+    <!-- ===== Company screen: request staff ===== -->
+    <div id="companyScreen" class="hidden">
+      <div class="screen-switch">
+        <button type="button" class="small ghost" data-public-screen="choice" data-anchor="choiceScreen">← Back</button>
+        <span class="switch-note">Looking for a job instead?
+          <a href="#apply" data-public-screen="candidate" data-anchor="candidateScreen">Register as a candidate</a></span>
+      </div>
+      <div class="company-hero" id="company">
+        <div class="hero-copy">
+          <div class="kicker">For Companies</div>
+          <h1>Looking for staff? <em>We will help you hire.</em></h1>
+          <p class="lead">HR World Prime provides all outsourcing HR services with budget-friendly
+             charges for all profiles — screened candidates, interview coordination and joining
+             follow-up, so your team can focus on business.</p>
+          <div class="profile-tags" aria-label="Profiles we hire for">
+            <span>Sales</span><span>HR</span><span>Operations</span><span>Backend</span>
+            <span>MIS</span><span>AI-related</span><span>IT &amp; Non-IT</span>
+            <span>Freshers &amp; Interns</span><span>Campus Hiring</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn" href="#requestStaff">Register your company
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn ghost" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20are%20looking%20for%20staff.%20Please%20connect%20with%20us.">WhatsApp 8700722831</a>
+            <a class="btn ghost" href="tel:+918700722831">Call 8700722831</a>
+          </div>
+        </div>
+        <aside class="trust-panel" aria-label="Hiring support">
+          <h3>Hiring, handled end to end</h3>
+          <p>Tell us the role, location and budget. We source, screen and coordinate — you interview
+             only relevant profiles.</p>
+          <div class="trust-grid">
+            <div class="trust-item"><b>All profiles<i>.</i></b><span>Sales to specialist, fresher to experienced</span></div>
+            <div class="trust-item"><b>Budget-friendly<i>.</i></b><span>Charges designed for growing companies</span></div>
+            <div class="trust-item"><b>Campus hiring<i>.</i></b><span>Freshers &amp; interns through institutes</span></div>
+            <div class="trust-item"><b>Human-led<i>.</i></b><span>Screening and follow-up by the HWP team</span></div>
+          </div>
+          <div class="panel-cta">Prefer to talk first? Call or WhatsApp
+            <a href="https://wa.me/918700722831">8700722831</a></div>
+        </aside>
+      </div>
+
+      <section class="block" id="companyServices">
+        <div class="section-head">
+          <div class="kicker">Hiring services</div>
+          <h2>Staff for every <em>stage of growth.</em></h2>
+          <p class="sub">One partner for urgent requirements, bulk fresher hiring and ongoing
+             recruitment support.</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="num">01 / HIRING</div></div>
+            <h3>Recruitment &amp; Hiring</h3>
+            <p>Sourcing and screening for sales, HR, operations, backend, MIS, AI-related and
+               IT / non-IT profiles, with interview coordination till joining.</p></div>
+          <div class="card">
+            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/></svg></div><div class="num">02 / CAMPUS</div></div>
+            <h3>Campus &amp; Fresher Hiring</h3>
+            <p>BA, BCom, MBA and MCom freshers for sales and internship roles through our institute
+               network across Delhi NCR, UP and Haryana.</p></div>
+          <div class="card">
+            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num">03 / HR</div></div>
+            <h3>Outsourcing HR Services</h3>
+            <p>Complete HR support with budget-friendly charges — useful when you need hiring help
+               without building a full in-house HR team.</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="requestStaff">
+        <div class="section-head">
+          <div class="kicker">Company registration</div>
+          <h2>Register your company <em>with us.</em></h2>
+          <p class="sub">Share your company and hiring details. Your client account will be created
+             with your phone and email for OTP login, and our team will connect with screened
+             profiles aligned to the role, location and salary budget.</p>
+        </div>
+        <div class="apply-wrap">
+          <aside class="apply-aside">
+            <h3>What happens next?</h3>
+            <p>Your company account is created and your requirement reaches the HR World Prime
+               team directly. You will be able to login later with OTP on your registered email.
+               The client dashboard and candidate unlock are coming in the full system; for now,
+               our team will connect with you personally.</p>
+            <ul class="apply-points">
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Screened profiles</b> — relevant candidates, not bulk lists.</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Budget-friendly charges</b> for all profiles.</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Campus &amp; fresher options</b> for sales and internship hiring.</span></li>
+            </ul>
+            <div class="aside-contact">
+              Talk to us directly:<br>
+              WhatsApp / Call <a href="https://wa.me/918700722831">8700722831</a><br>
+              <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
+            </div>
+          </aside>
+          <div class="form-card">
+            <h3>Register your company</h3>
+            <p class="form-sub">Fields marked * are required. Use the phone and email you want for OTP login.</p>
+            <form id="companyForm">
+              <input class="honeypot" name="companyWebsiteTrap" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="row">
+                <div><label>Company name *</label><input name="company" required maxlength="120" autocomplete="organization"></div>
+                <div><label>Industry *</label><input name="industry" required maxlength="100" placeholder="e.g. Real Estate, Fintech, Edtech"></div>
+              </div>
+              <div class="row">
+                <div><label>Company / job location *</label><input name="location" required maxlength="100" placeholder="City"></div>
+                <div><label>Company website</label><input name="website" maxlength="200" inputmode="url" placeholder="https://…"></div>
+              </div>
+              <label>Company address</label>
+              <textarea name="address" rows="2" maxlength="300" autocomplete="street-address" placeholder="Office address"></textarea>
+              <div class="row">
+                <div><label>Contact person *</label><input name="contactPerson" required maxlength="100" autocomplete="name"></div>
+                <div><label>Designation *</label><input name="designation" required maxlength="80" placeholder="e.g. HR Manager, Founder"></div>
+              </div>
+              <div class="row">
+                <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+                <div><label>Email for OTP login *</label><input name="email" type="email" required maxlength="120" autocomplete="email"></div>
+              </div>
+              <label>Profiles needed *</label>
+              <input name="requirement" required maxlength="200" placeholder="e.g. Sales Executive, HR Intern, Backend Executive">
+              <div class="row">
+                <div><label>Number of staff needed</label><input name="staffCount" maxlength="40" inputmode="numeric" placeholder="e.g. 5"></div>
+                <div><label>Salary budget</label><input name="salaryBudget" maxlength="80" placeholder="e.g. ₹15,000–₹25,000/month"></div>
+              </div>
+              <label>Hiring mode</label>
+              <select name="hiringMode">
+                <option value="">Select hiring mode</option>
+                <option>On-site</option><option>Hybrid</option><option>Remote</option><option>Multiple modes</option>
+              </select>
+              <label>Anything else we should know?</label>
+              <textarea name="notes" rows="3" maxlength="800" placeholder="Experience, joining timeline, urgency…"></textarea>
+              <div class="form-foot">
+                <button type="submit" id="companySubmitBtn">Register company</button>
+                <span class="privacy">By registering, you agree to be contacted by HR World Prime about your hiring requirement. Your account login will use OTP sent to your registered email.</span>
+              </div>
+              <div class="msg" id="companyFormMsg"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-band">
+        <div class="kicker">Ready to hire?</div>
+        <h2>Talk to HR World Prime <em>today.</em></h2>
+        <p>Call or WhatsApp us with your requirement, or send the form above and we will connect.</p>
+        <div class="hero-actions">
+          <a class="btn solid" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20are%20looking%20for%20staff.%20Please%20connect%20with%20us.">WhatsApp 8700722831</a>
+          <a class="btn ghost" href="tel:+918700722831">Call 8700722831</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Client account (OTP login; dashboard coming in full system) ===== -->
+  <section id="clientAccount" class="hidden" aria-hidden="true">
+    <div class="cta-band" style="margin-top:56px">
+      <div class="kicker">Client account</div>
+      <h2>Your company account is <em>created.</em></h2>
+      <p id="clientAccountWho"></p>
+      <p style="margin-top:14px">The client dashboard and candidate unlock are coming in the full
+         system. For now, the HR World Prime team will connect with you personally about your
+         hiring requirement. Candidate and client data is not available in this login yet.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
+        <a class="btn ghost" href="tel:+918700722831">Call 8700722831</a>
       </div>
     </div>
   </section>
@@ -716,10 +949,10 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
     <div>
       <h4>Explore</h4>
       <ul class="footer-links">
-        <li><a href="#services">Our services</a></li>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#apply">Register as candidate</a></li>
-        <li><a href="#contact">Contact us</a></li>
+        <li><a href="#apply" data-public-screen="candidate" data-anchor="apply">Register as candidate</a></li>
+        <li><a href="#company" data-public-screen="company" data-anchor="company">Hire staff</a></li>
+        <li><a href="#services" data-public-screen="candidate" data-anchor="services">Our services</a></li>
+        <li><a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact us</a></li>
       </ul>
     </div>
     <div>
@@ -743,7 +976,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   <div class="kicker">HR World Prime</div>
   <h3 style="margin-top:12px">Team Login</h3>
   <p class="dialog-sub">Enter your registered WhatsApp number. The OTP will come only on your registered email.
-     Owner sees clients + candidates; HR team sees only candidates.</p>
+     Owner sees everything; HR team sees only candidates; client accounts get their dashboard in the full system.</p>
   <form id="otpRequestForm">
     <label>WhatsApp number</label>
     <input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 8700722831">
@@ -806,6 +1039,52 @@ async function api(action, payload = {}) {
 }
 function showMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
 
+/* ---------- public screens: choice / candidate / company ---------- */
+const PUBLIC_SCREENS = ["choice", "candidate", "company"];
+function showPublicScreen(screen, anchorId) {
+  if (!PUBLIC_SCREENS.includes(screen)) screen = "choice";
+  PUBLIC_SCREENS.forEach(name =>
+    $(name + "Screen").classList.toggle("hidden", name !== screen));
+  const target = anchorId && $(anchorId);
+  if (target && anchorId !== screen + "Screen") {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+document.querySelectorAll("[data-public-screen]").forEach(el => {
+  el.addEventListener("click", e => {
+    e.preventDefault();
+    const screen = el.dataset.publicScreen;
+    showPublicScreen(screen, el.dataset.anchor);
+    history.replaceState(null, "", "#" + (screen === "company" ? "company"
+      : screen === "candidate" ? "apply" : "home"));
+  });
+});
+(function initPublicScreen() {
+  const hash = location.hash.replace("#", "");
+  if (hash === "company" || hash === "requestStaff" || hash === "companyServices") {
+    showPublicScreen("company", hash === "company" ? "companyScreen" : hash);
+  } else if (["apply", "services", "how", "contact"].includes(hash)) {
+    showPublicScreen("candidate", hash);
+  } else {
+    showPublicScreen("choice");
+  }
+})();
+
+/* ---------- public company registration form ---------- */
+$("companyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("companySubmitBtn"); btn.disabled = true;
+  try {
+    await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
+    showMsg($("companyFormMsg"), "Thank you! Your company account is created with HR World Prime. You can login later with OTP on your registered email; the client dashboard and candidate unlock are coming in the full system. Our team will connect with you shortly. For urgent hiring, WhatsApp or call 8700722831.", true);
+    e.target.reset();
+  } catch (err) {
+    showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
+  } finally { btn.disabled = false; }
+});
+
 /* ---------- public candidate form ---------- */
 $("candidateForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -857,6 +1136,22 @@ $("logoutBtn").onclick = async () => {
 
 /* ---------- CRM ---------- */
 async function enterCrm() {
+  if (session.role === "client") {
+    candidates = []; clients = []; institutes = []; users = []; accounts = []; accountsSummary = null;
+    $("publicSite").classList.add("hidden");
+    $("crm").classList.add("hidden");
+    $("crm").setAttribute("aria-hidden", "true");
+    $("crm").style.display = "none";
+    $("clientAccount").classList.remove("hidden");
+    $("clientAccount").removeAttribute("aria-hidden");
+    $("clientAccountWho").textContent = "Logged in as " + session.email + ".";
+    $("loginBtn").classList.add("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  $("clientAccount").classList.add("hidden");
+  $("clientAccount").setAttribute("aria-hidden", "true");
   $("publicSite").classList.add("hidden");
   $("crm").classList.remove("hidden");
   $("crm").removeAttribute("aria-hidden");
@@ -922,10 +1217,18 @@ function renderStats(d) {
 const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team"];
 function allowedTabs() {
   if (!session) return [];
-  return session.role === "owner" ? OWNER_TABS : ["candidates"];
+  if (session.role === "owner") return OWNER_TABS;
+  if (session.role === "hr") return ["candidates"];
+  return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
-  if (!allowedTabs().includes(tab)) tab = "candidates";
+  const allowed = allowedTabs();
+  if (!allowed.length) {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+    OWNER_TABS.forEach(t => $("tab-" + t).classList.add("hidden"));
+    return;
+  }
+  if (!allowed.includes(tab)) tab = allowed[0];
   document.querySelectorAll(".tabs button").forEach(x =>
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
@@ -1958,7 +2261,8 @@ $("saveLoiBtn").onclick=async()=>{
 
 /* team */
 function renderUsers() {
-  $("userRows").innerHTML = users.length ? users.map(u => `<tr>
+  const hrUsers = users.filter(u => String(u.role || "").toLowerCase() === "hr");
+  $("userRows").innerHTML = hrUsers.length ? hrUsers.map(u => `<tr>
     <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>HR (candidates only)</td>
     <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`).join("")
     : '<tr><td colspan="5">No HR logins yet. Add your team above.</td></tr>';
@@ -2016,7 +2320,7 @@ function autoServiceTill() {
 }
 function openEdit(kind, record) {
   if (!session) return;
-  if (kind !== "candidate" && session.role !== "owner") return;
+  if (session.role !== "owner" && !(kind === "candidate" && session.role === "hr")) return;
   editKind = kind; editId = record?.id || "";
   const fields = kind === "candidate" ? CAND_FIELDS : kind === "institute" ? INSTITUTE_FIELDS : CLIENT_FIELDS;
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : kind === "institute" ? INSTITUTE_STATUSES : CLIENT_STATUSES;

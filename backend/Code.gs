@@ -5,14 +5,17 @@
  * SECURITY DESIGN
  * - The Sheet must stay PRIVATE. Never share/publish it.
  * - Every request is role-checked SERVER-SIDE here. An HR session token
- *   can never fetch clients, even by calling this API directly.
+ *   can never fetch clients, and a Client session token can fetch no
+ *   candidate/client/CRM data at all until the full system, even by
+ *   calling this API directly.
  * - Login identity: WhatsApp number (primary) or email (fallback).
  *   OTP is always emailed (free) to the registered inbox.
  * - OTP: 6 digits, emailed via MailApp, expires in 10 minutes,
  *   single-use, max 5 attempts, max 3 requests / email / 15 minutes.
  * - Sessions: random tokens, stored server-side, expire in 12 hours.
- * - The ONLY public write is the candidate form. Everything else
- *   needs a valid session token.
+ * - The ONLY public writes are the candidate form and company
+ *   registration (Client lead + forced Client-role login user).
+ *   Everything else needs a valid session token.
  * - No secrets in GitHub: this file contains no passwords/keys.
  *   Owner emails below are identifiers, not credentials — login still
  *   requires the OTP sent to that inbox.
@@ -52,7 +55,7 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss, 'Candidates', CANDIDATE_FIELDS);
   ensureSheet_(ss, 'Clients', CLIENT_FIELDS);
-  ensureSheet_(ss, 'Users', USER_FIELDS);       // HR users: owner adds rows here
+  ensureSheet_(ss, 'Users', USER_FIELDS);       // HR (owner-added) + Client (company registration) login users
   ensureSheet_(ss, 'Accounts', ACCOUNT_FIELDS);  // owner-only P&L / payments / expenses
   ensureSheet_(ss, 'Institutes', INSTITUTE_FIELDS); // owner-only campus placement institutes
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
@@ -160,10 +163,12 @@ function doPost(e) {
     var action = String(req.action || '');
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
+      case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
+      case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
       case 'requestOtp':      return json_(requestOtp_(req.phone || req.email));
       case 'verifyOtp':       return json_(verifyOtp_(req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
-      case 'me':              return json_(withAuth_(req, ['owner','hr'], function (s) {
+      case 'me':              return json_(withAuth_(req, ['owner','hr','client'], function (s) {
                                 return { email: s.email, role: s.role, phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr'], function () {
@@ -225,13 +230,19 @@ function roleForEmail_(email) {
   var id = identityForEmail_(email);
   return id ? id.role : null;
 }
+function storedRole_(value) {
+  var role = clean_(value, 20).toLowerCase();
+  return (role === 'hr' || role === 'client') ? role : null; // fail closed on unknown roles
+}
 function identityForEmail_(email) {
   email = normEmail_(email);
   if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', phone: OWNER_PHONE };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
-    if (normEmail_(users[i].email) === email)
-      return { email: email, role: 'hr', phone: normPhone_(users[i].phone) };
+    if (normEmail_(users[i].email) === email) {
+      var role = storedRole_(users[i].role);
+      return role ? { email: email, role: role, phone: normPhone_(users[i].phone) } : null;
+    }
   }
   return null; // not registered — no OTP is sent
 }
@@ -241,8 +252,10 @@ function identityForPhone_(phone) {
   if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', phone: phone };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
-    if (normPhone_(users[i].phone) === phone)
-      return { email: normEmail_(users[i].email), role: 'hr', phone: phone };
+    if (normPhone_(users[i].phone) === phone) {
+      var role = storedRole_(users[i].role);
+      return role ? { email: normEmail_(users[i].email), role: role, phone: phone } : null;
+    }
   }
   return null;
 }
@@ -359,6 +372,91 @@ function submitCandidate_(d) {
       '\n\nLogin to the AI Hub to view full details.');
   } catch (e) { /* notification is best-effort; data is already saved */ }
   return { submitted: true };
+}
+
+/* ---------------- public company registration ----------------
+ * Creates (1) a Client lead in Clients and (2) a Client-role login
+ * user in Users (phone + email) if one does not already exist.
+ * Role/status/source are forced server-side — request data can never
+ * choose a role. The response returns no record data. A Client token
+ * can call only 'me'/'logout': dashboard, candidates, clients,
+ * institutes, accounts and users all reject the client role in
+ * withAuth_ above, so no CRM data is available until the full system. */
+function submitCompanyRegistration_(d) {
+  if (clean_(d.companyWebsiteTrap, 200)) return { submitted: true }; // honeypot: silently drop bots
+  var phone = normPhone_(d.phone);
+  var email = normEmail_(d.email);
+  if (!clean_(d.company, 120)) throw new Error('Company name is required.');
+  if (!clean_(d.industry, 100)) throw new Error('Industry is required.');
+  if (!clean_(d.location, 100)) throw new Error('Company / job location is required.');
+  if (!clean_(d.contactPerson, 100)) throw new Error('Contact person is required.');
+  if (!clean_(d.designation, 80)) throw new Error('Designation is required.');
+  if (!phone) throw new Error('Enter a valid 10-digit phone / WhatsApp number.');
+  if (!isEmail_(email)) throw new Error('Enter a valid email for OTP login.');
+  if (!clean_(d.requirement, 200)) throw new Error('Profiles needed are required.');
+  var hiringMode = ['On-site','Hybrid','Remote','Multiple modes'].indexOf(clean_(d.hiringMode, 30)) >= 0
+    ? clean_(d.hiringMode, 30) : '';
+  // Account identity must be unambiguous: an exact existing Client
+  // account (same email + phone) is reused; any other clash with an
+  // owner/HR/client identity is rejected without creating records.
+  var byEmail = identityForEmail_(email);
+  var byPhone = identityForPhone_(phone);
+  var existingClient = !!(byEmail && byPhone && byEmail.role === 'client' &&
+    byPhone.role === 'client' && byEmail.email === email && byPhone.email === email &&
+    byEmail.phone === phone && byPhone.phone === phone);
+  if ((byEmail || byPhone) && !existingClient)
+    throw new Error('An account could not be created with these details. Please check your phone/email or contact HR World Prime on 8700722831.');
+  var notes = [
+    'Source: Website (Company Registration)',
+    'Account: Client login ' + (existingClient ? 'already existed' : 'created') +
+      ' (phone + email OTP; dashboard/unlock in full system)',
+    'Designation: ' + clean_(d.designation, 80),
+    clean_(d.address, 300) ? 'Address: ' + clean_(d.address, 300) : '',
+    clean_(d.website, 200) ? 'Website: ' + clean_(d.website, 200) : '',
+    clean_(d.staffCount, 40) ? 'Number of staff needed: ' + clean_(d.staffCount, 40) : '',
+    clean_(d.salaryBudget, 80) ? 'Salary budget: ' + clean_(d.salaryBudget, 80) : '',
+    hiringMode ? 'Hiring mode: ' + hiringMode : '',
+    clean_(d.notes, 800)
+  ].filter(function (x) { return x; }).join('\n');
+  var c = cleanClient_({
+    company: d.company,
+    contactPerson: d.contactPerson,
+    phone: phone,
+    email: email,
+    location: d.location,
+    requirement: d.requirement,
+    status: 'Lead',
+    notes: notes,
+    industry: d.industry,
+    ownerName: '',
+    mailSentDate: '',
+    companyType: 'Company'
+  });
+  var now = new Date().toISOString();
+  c.id = Utilities.getUuid();
+  c.createdAt = now;
+  c.updatedAt = now;
+  c.status = 'Lead';
+  appendRow_('Clients', CLIENT_FIELDS, c);
+  if (!existingClient) {
+    sheet_('Users').appendRow([email, 'client',
+      clean_(clean_(d.contactPerson, 100) + ' (' + clean_(d.company, 120) + ')', 160),
+      now, phone]);
+  }
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL,
+      'New company registration: ' + c.company + ' (' + c.requirement + ')',
+      'A company registered on HR World Prime AI Hub.\n\nCompany: ' + c.company +
+      '\nIndustry: ' + c.industry +
+      '\nLocation: ' + c.location +
+      '\nContact person: ' + c.contactPerson + ' (' + clean_(d.designation, 80) + ')' +
+      '\nPhone: ' + c.phone + '\nEmail: ' + c.email +
+      '\nProfiles needed: ' + c.requirement +
+      '\nClient account: ' + (existingClient ? 'already existed' : 'created (role Client)') +
+      '\n\n' + notes +
+      '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
+  } catch (e) { /* notification is best-effort; records are already saved */ }
+  return { submitted: true, accountCreated: !existingClient };
 }
 
 /* ---------------- CRUD helpers ---------------- */
