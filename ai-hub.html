@@ -488,7 +488,9 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
           </select>
           <input id="plMonth" type="month" class="hidden" aria-label="P&L month">
           <select id="plFY" class="hidden" aria-label="P&L financial year"></select>
-          <span><button class="small ghost" id="printPlBtn">Print P&amp;L</button></span>
+          <span><button class="small ghost" id="printPlBtn">Print P&amp;L</button>
+          <button class="small ghost" id="sharePlBtn">Share</button>
+          <button class="small ghost" id="waPlBtn">WhatsApp</button></span>
         </div>
         <div class="panel" style="margin-bottom:18px"><h3>HR World Prime — Profit &amp; Loss Account</h3>
           <p class="sub" id="plPeriodLabel">Since 19 June 2026</p></div>
@@ -505,7 +507,9 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       <div id="acct-balance" class="hidden">
         <div class="filters">
           <label style="margin:0">As of <input id="bsDate" type="date" aria-label="Balance sheet date"></label>
-          <span><button class="small ghost" id="printBsBtn">Print Balance Sheet</button></span>
+          <span><button class="small ghost" id="printBsBtn">Print Balance Sheet</button>
+          <button class="small ghost" id="shareBsBtn">Share</button>
+          <button class="small ghost" id="waBsBtn">WhatsApp</button></span>
         </div>
         <div class="panel" style="margin-bottom:18px"><h3>HR World Prime — Balance Sheet</h3>
           <p class="sub" id="bsLabel">Since 19 June 2026</p></div>
@@ -536,6 +540,8 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <div class="filters">
           <select id="ledgerParty" aria-label="Select party for ledger"><option value="">All Parties (Company Ledger)</option></select>
           <span><button class="small ghost" id="printLedgerBtn">Print Ledger</button>
+          <button class="small ghost" id="shareLedgerBtn">Share</button>
+          <button class="small ghost" id="waLedgerBtn">WhatsApp</button>
           <button class="small ghost" id="exportLedgerBtn">Export Ledger CSV</button></span>
         </div>
         <div class="panel" style="margin-bottom:18px"><h3 id="ledgerTitle">Company Ledger</h3>
@@ -1077,6 +1083,73 @@ $("printBsBtn").onclick = () => {
     `<p class="note">Cash &amp; Bank = Total Received − Total Paid. If negative, shown as Bank Overdraft. ` +
     `Equity = Owner Capital Invested + Net Profit/(Loss) carried.</p>`);
 };
+/* share reports: native share sheet, WhatsApp, or copy + CSV fallback */
+async function shareReport(title, summary, filename, headers, rows) {
+  if (!session || session.role !== "owner") return;
+  const text = summary;
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+  downloadCsv(filename, headers, rows);
+  showMsg($("crmMsg"), (copied ? "Summary copied. " : "") + "Report CSV downloaded — share it anywhere.", true);
+}
+function whatsAppReport(summary) {
+  if (!session || session.role !== "owner") return;
+  window.open("https://wa.me/?text=" + encodeURIComponent(summary), "_blank");
+}
+function plShareData() {
+  const { rows, label } = plFiltered(); const pl = computePL(rows);
+  const lines = ["HR World Prime — Profit & Loss Account", label, "",
+    "Income (Received):",
+    ...Object.keys(pl.inc).sort((x,y)=>pl.inc[y]-pl.inc[x]).map(k => `${k}: ${inr(pl.inc[k])}`),
+    `Total Income: ${inr(pl.totalIncome)}`, "", "Expenses (Paid):",
+    ...Object.keys(pl.exp).sort((x,y)=>pl.exp[y]-pl.exp[x]).map(k => `${k}: ${inr(pl.exp[k])}`),
+    `Total Expenses: ${inr(pl.totalExpense)}`, "",
+    `Net ${pl.net < 0 ? "Loss" : "Profit"}: ${inr(pl.net)}`,
+    "Based on entries recorded in CRM only, since 19 June 2026."];
+  const csvRows = [
+    ...Object.keys(pl.inc).map(k => ["Income", k, pl.inc[k]]),
+    ["", "Total Income", pl.totalIncome],
+    ...Object.keys(pl.exp).map(k => ["Expense", k, pl.exp[k]]),
+    ["", "Total Expenses", pl.totalExpense],
+    ["", `Net ${pl.net < 0 ? "Loss" : "Profit"}`, pl.net]];
+  return { title: "HR World Prime — Profit & Loss Account", summary: lines.join("\n"),
+    filename: `hr-world-prime-pl-${exportDate()}.csv`,
+    headers: ["Type","Category","Amount"], rows: csvRows };
+}
+function bsShareData() {
+  const bs = computeBalanceSheet();
+  const lines = ["HR World Prime — Balance Sheet", `As of ${bs.asOf} · Since 19 June 2026`, "",
+    "Liabilities & Capital:",
+    `Owner Capital Invested: ${inr(bs.capital)}`,
+    `${bs.net < 0 ? "Net Loss carried" : "Net Profit carried"}: ${inr(bs.net)}`,
+    `Expenses Payable: ${inr(bs.expensesPayable)}`,
+    ...(bs.overdraft ? [`Bank Overdraft: ${inr(bs.overdraft)}`] : []),
+    `Total Liabilities & Capital: ${inr(bs.totalLiab)}`, "", "Assets:",
+    `Cash & Bank Balance: ${inr(bs.cashBank)}`,
+    `Receivables: ${inr(bs.receivables)}`,
+    `Total Assets: ${inr(bs.totalAssets)}`, "",
+    `Balance Sheet tallied — both sides ${inr(bs.totalAssets)}`,
+    "Based on entries recorded in CRM only, since 19 June 2026."];
+  const csvRows = [["Liabilities & Capital","Owner Capital Invested",bs.capital],
+    ["Liabilities & Capital", bs.net < 0 ? "Net Loss carried" : "Net Profit carried", bs.net],
+    ["Liabilities & Capital","Expenses Payable",bs.expensesPayable],
+    ...(bs.overdraft ? [["Liabilities & Capital","Bank Overdraft",bs.overdraft]] : []),
+    ["","Total Liabilities & Capital",bs.totalLiab],
+    ["Assets","Cash & Bank Balance",bs.cashBank],
+    ["Assets","Receivables",bs.receivables],
+    ["","Total Assets",bs.totalAssets]];
+  return { title: "HR World Prime — Balance Sheet", summary: lines.join("\n"),
+    filename: `hr-world-prime-balance-sheet-${exportDate()}.csv`,
+    headers: ["Side","Particulars","Amount"], rows: csvRows };
+}
+$("sharePlBtn").onclick = () => { const d = plShareData(); shareReport(d.title, d.summary, d.filename, d.headers, d.rows); };
+$("waPlBtn").onclick = () => whatsAppReport(plShareData().summary);
+$("shareBsBtn").onclick = () => { const d = bsShareData(); shareReport(d.title, d.summary, d.filename, d.headers, d.rows); };
+$("waBsBtn").onclick = () => whatsAppReport(bsShareData().summary);
 function renderAccountRows() {
   const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
         month = $("acctMonth").value;
@@ -1177,6 +1250,26 @@ $("printLedgerBtn").onclick = () => {
     `</body></html>`);
   w.document.close(); w.focus(); w.print();
 };
+function ledgerShareData() {
+  const { party, totalDebit, totalCredit, closing } = computeLedger();
+  const title = party ? `Ledger — ${party}` : "Company Ledger (All Parties)";
+  const lines = [`HR World Prime — ${title}`, "Since 19 June 2026", "",
+    `Opening Balance: ${inr(0)}`,
+    ...ledgerData.map(r => `${r.date} — ${r.particulars} — ` +
+      `${r.debit ? "Debit " + inr(r.debit) : "Credit " + inr(r.credit)} — Balance ${inr(r.balance)}`),
+    "", `Total Debit (Paid): ${inr(totalDebit)}`,
+    `Total Credit (Received): ${inr(totalCredit)}`,
+    `Closing Balance: ${inr(closing)}`];
+  const name = party ? party.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "company";
+  return { title: `HR World Prime — ${title}`, summary: lines.join("\n"),
+    filename: `hr-world-prime-ledger-${name}-${exportDate()}.csv`,
+    headers: ["Date","Particulars","Debit (Paid)","Credit (Received)","Running Balance"],
+    rows: [["", "Opening Balance", "", "", 0],
+      ...ledgerData.map(r => [r.date, r.particulars, r.debit || "", r.credit || "", r.balance]),
+      ["", "Totals / Closing Balance", totalDebit, totalCredit, closing]] };
+}
+$("shareLedgerBtn").onclick = () => { const d = ledgerShareData(); shareReport(d.title, d.summary, d.filename, d.headers, d.rows); };
+$("waLedgerBtn").onclick = () => whatsAppReport(ledgerShareData().summary);
 document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".subtabs button").forEach(x => x.classList.remove("active"));
   b.classList.add("active");
