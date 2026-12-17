@@ -476,6 +476,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <button data-acct="made">Payment Made</button>
         <button data-acct="expenses">Expenses</button>
         <button data-acct="all">All Entries</button>
+        <button data-acct="ledger">Ledger</button>
       </div>
       <div id="acct-pl">
         <div class="pl-grid">
@@ -499,6 +500,18 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       </div>
     </div>
 
+      <div id="acct-ledger" class="hidden">
+        <div class="filters">
+          <select id="ledgerParty" aria-label="Select party for ledger"><option value="">All Parties (Company Ledger)</option></select>
+          <span><button class="small ghost" id="printLedgerBtn">Print Ledger</button>
+          <button class="small ghost" id="exportLedgerBtn">Export Ledger CSV</button></span>
+        </div>
+        <div class="panel" style="margin-bottom:18px"><h3 id="ledgerTitle">Company Ledger</h3>
+          <p class="sub" id="ledgerSummary"></p></div>
+        <div class="tablewrap"><table><thead><tr>
+          <th>Date</th><th>Particulars</th><th>Debit (Paid)</th><th>Credit (Received)</th><th>Running Balance</th>
+        </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
+      </div>
     <div id="tab-team" class="hidden">
       <div class="panel">
         <h3>Add HR login</h3>
@@ -889,7 +902,12 @@ function renderAccounts() {
   const cur = $("acctCategory").value;
   $("acctCategory").innerHTML = '<option value="">All categories</option>' +
     cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const parties = [...new Set(accounts.map(a => (a.party || "").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  const curParty = $("ledgerParty").value;
+  $("ledgerParty").innerHTML = '<option value="">All Parties (Company Ledger)</option>' +
+    parties.map(pt => `<option value="${esc(pt)}" ${pt === curParty ? "selected" : ""}>${esc(pt)}</option>`).join("");
   renderAccountRows();
+  renderLedger();
 }
 function renderAccountRows() {
   const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
@@ -911,18 +929,101 @@ function renderAccountRows() {
     <td><button class="small ghost" onclick="editAccount('${a.id}')">Open</button></td></tr>`).join("")
     : '<tr><td colspan="9">No entries yet. Add your first payment or expense.</td></tr>';
 }
+let ledgerData = [];
+function computeLedger() {
+  const party = $("ledgerParty").value;
+  const rows = accounts
+    .filter(a => !party || (a.party || "").trim() === party)
+    .slice()
+    .sort((x, y) => String(x.date).localeCompare(String(y.date)) ||
+      String(x.createdAt || "").localeCompare(String(y.createdAt || "")));
+  let balance = 0, totalDebit = 0, totalCredit = 0;
+  ledgerData = rows.map(a => {
+    const amt = Number(a.amount) || 0;
+    const debit = a.type === "Expense" ? amt : 0;
+    const credit = a.type === "Income" ? amt : 0;
+    totalDebit += debit; totalCredit += credit;
+    balance += credit - debit;
+    const particulars = [party ? "" : (a.party || ""), a.category,
+      a.notes, a.reference ? "Ref: " + a.reference : "", a.paymentMode]
+      .filter(Boolean).join(" — ");
+    return { date: String(a.date).slice(0, 10), particulars, debit, credit, balance };
+  });
+  return { party, totalDebit, totalCredit, closing: balance };
+}
+function renderLedger() {
+  if (!session || session.role !== "owner") return;
+  const { party, totalDebit, totalCredit, closing } = computeLedger();
+  $("ledgerTitle").textContent = party ? `Ledger — ${party}` : "Company Ledger (All Parties)";
+  $("ledgerSummary").textContent =
+    `Opening Balance ${inr(0)} · Total Debit (Paid) ${inr(totalDebit)} · Total Credit (Received) ${inr(totalCredit)} · Closing Balance ${inr(closing)}`;
+  const opening = `<tr><td></td><td><b>Opening Balance</b></td><td></td><td></td><td><b>${inr(0)}</b></td></tr>`;
+  $("ledgerRows").innerHTML = opening + (ledgerData.length ? ledgerData.map(r => `<tr>
+    <td>${esc(r.date)}</td><td>${esc(r.particulars)}</td>
+    <td class="amt-out">${r.debit ? inr(r.debit) : "—"}</td>
+    <td class="amt-in">${r.credit ? inr(r.credit) : "—"}</td>
+    <td class="${r.balance < 0 ? "amt-out" : "amt-in"}"><b>${inr(r.balance)}</b></td></tr>`).join("")
+    : '<tr><td colspan="5">No entries yet for this ledger.</td></tr>');
+  $("ledgerFoot").innerHTML =
+    `<tr><td></td><td><b>Totals / Closing Balance</b></td>
+     <td class="amt-out"><b>${inr(totalDebit)}</b></td>
+     <td class="amt-in"><b>${inr(totalCredit)}</b></td>
+     <td class="${closing < 0 ? "amt-out" : "amt-in"}"><b>${inr(closing)}</b></td></tr>`;
+  if (acctView === "ledger")
+    $("exportAccountsBtn").textContent = `Export CSV (${ledgerData.length})`;
+}
+function exportLedgerCsv() {
+  if (!session || session.role !== "owner") return;
+  const { party, totalDebit, totalCredit, closing } = computeLedger();
+  const name = party ? party.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "company";
+  downloadCsv(`hr-world-prime-ledger-${name}-${exportDate()}.csv`,
+    ["Date","Particulars","Debit (Paid)","Credit (Received)","Running Balance"],
+    [["", "Opening Balance", "", "", 0],
+     ...ledgerData.map(r => [r.date, r.particulars, r.debit || "", r.credit || "", r.balance]),
+     ["", "Totals / Closing Balance", totalDebit, totalCredit, closing]]);
+  showMsg($("crmMsg"), `Exported ledger (${ledgerData.length} entries) to CSV.`, true);
+}
+$("ledgerParty").addEventListener("input", renderLedger);
+$("exportLedgerBtn").onclick = exportLedgerCsv;
+$("printLedgerBtn").onclick = () => {
+  if (!session || session.role !== "owner") return;
+  const { party, totalDebit, totalCredit, closing } = computeLedger();
+  const title = party ? `Ledger — ${party}` : "Company Ledger (All Parties)";
+  const rows = ledgerData.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.particulars)}</td>` +
+    `<td style="text-align:right">${r.debit ? inr(r.debit) : "—"}</td>` +
+    `<td style="text-align:right">${r.credit ? inr(r.credit) : "—"}</td>` +
+    `<td style="text-align:right"><b>${inr(r.balance)}</b></td></tr>`).join("");
+  const w = window.open("", "_blank");
+  if (!w) { showMsg($("crmMsg"), "Popup blocked — allow popups to print the ledger.", false); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)} — HR World Prime</title>` +
+    `<style>body{font-family:Arial,sans-serif;color:#252A27;margin:32px}h2{color:#103B2E;margin:0 0 4px}` +
+    `p{color:#68716B;margin:0 0 18px}table{width:100%;border-collapse:collapse;font-size:14px}` +
+    `th{background:#174D3A;color:#fff;text-align:left;padding:10px}td{border-bottom:1px solid #E4E7E2;padding:9px 10px}` +
+    `tfoot td{font-weight:bold;border-top:2px solid #174D3A}</style></head><body>` +
+    `<h2>HR World Prime — ${esc(title)}</h2>` +
+    `<p>Opening Balance ${inr(0)} · Total Debit (Paid) ${inr(totalDebit)} · Total Credit (Received) ${inr(totalCredit)} · Closing Balance ${inr(closing)}</p>` +
+    `<table><thead><tr><th>Date</th><th>Particulars</th><th>Debit (Paid)</th><th>Credit (Received)</th><th>Running Balance</th></tr></thead>` +
+    `<tbody><tr><td></td><td><b>Opening Balance</b></td><td></td><td></td><td style="text-align:right"><b>${inr(0)}</b></td></tr>${rows}</tbody>` +
+    `<tfoot><tr><td></td><td>Totals / Closing Balance</td><td style="text-align:right">${inr(totalDebit)}</td>` +
+    `<td style="text-align:right">${inr(totalCredit)}</td><td style="text-align:right">${inr(closing)}</td></tr></tfoot></table>` +
+    `</body></html>`);
+  w.document.close(); w.focus(); w.print();
+};
 document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".subtabs button").forEach(x => x.classList.remove("active"));
   b.classList.add("active");
   acctView = b.dataset.acct;
   $("acct-pl").classList.toggle("hidden", acctView !== "pl");
-  $("acct-entries").classList.toggle("hidden", acctView === "pl");
+  $("acct-entries").classList.toggle("hidden", acctView === "pl" || acctView === "ledger");
+  $("acct-ledger").classList.toggle("hidden", acctView !== "ledger");
   if (acctView === "pl") { filteredAccounts = accounts; $("exportAccountsBtn").textContent = `Export CSV (${accounts.length})`; }
+  else if (acctView === "ledger") renderLedger();
   else renderAccountRows();
 });
 ["acctSearch","acctCategory","acctMonth"].forEach(id => $(id).addEventListener("input", renderAccountRows));
 $("exportAccountsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
+  if (acctView === "ledger") { exportLedgerCsv(); return; }
   const rows = acctView === "pl" ? accounts : filteredAccounts;
   downloadCsv(`hr-world-prime-accounts-${exportDate()}.csv`,
     ["Date","Type","Category","Party","Amount","Payment Mode","Reference","Remarks","Created Date","Updated Date"],
