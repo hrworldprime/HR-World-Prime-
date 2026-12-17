@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HWP AI Hub | Careers, Talent &amp; Hiring</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="HR World Prime AI Hub — candidate registration, recruitment & hiring, career consulting and HR solutions across India.">
 <style>
 :root{
@@ -270,13 +271,54 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   dialog{padding:26px 22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* ===== Master design system (scoped: remaining + client side; first 3 sections preserved) ===== */
+:root{--ds-forest:#174D3A;--ds-deep:#103729;--ds-secondary:#28664D;--ds-gold:#C6A15B;--ds-light-gold:#E3CD96;--ds-cream:#F8F6EF;--ds-white:#FFFFFF;--ds-ink:#202923;--ds-grey:#6B746D;--ds-border:#E4E8E1;--ds-success:#26764D;--ds-error:#B83B3B;--font-ds-head:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+html,body{overflow-x:clip}
+header.scrolled{box-shadow:0 10px 32px rgba(0,0,0,.38)}
+nav.main-nav a{position:relative}
+nav.main-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--ds-gold),var(--ds-light-gold));transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+nav.main-nav a:hover::after,nav.main-nav a:focus-visible::after{transform:scaleX(1)}
+.tagline{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:8px 16px;border:1px solid rgba(198,161,91,.5);border-radius:999px;color:var(--ds-light-gold);font-size:13px;font-weight:600;letter-spacing:.06em;background:rgba(16,55,41,.55)}
+.tagline::before,.tagline::after{content:"";width:22px;height:1px;background:var(--ds-gold)}
+.brand .brand-tagline{display:block;font-family:var(--font-body);font-size:10px;font-weight:500;letter-spacing:.04em;color:var(--muted);text-transform:none;margin-top:1px;white-space:nowrap}
+@media(max-width:640px){.brand .brand-tagline{display:none}}
+/* reveal only when JS runs -> content visible without JS */
+html:not(.js) .reveal,html:not(.js) .ds-reveal{opacity:1;transform:none}
+.ds-reveal{opacity:0;transform:translateY(16px);transition:opacity .65s ease,transform .65s ease}
+.ds-reveal.in{opacity:1;transform:none}
+/* Manrope + palette in remaining/client/CRM/footer/dialog areas */
+#apply h2,#apply h3,#contact h2,#companyScreen h1,#companyScreen h2,#companyScreen h3,#clientAccount h2,#crm h2,#crm h3,#crm h4,footer h4,.footer-brand,dialog h3{font-family:var(--font-ds-head);font-weight:700}
+#apply .kicker,#companyScreen .kicker,#clientAccount .kicker,#crm .kicker{color:var(--ds-light-gold)}
+#apply .kicker::before,#companyScreen .kicker::before,#clientAccount .kicker::before,#crm .kicker::before{background:linear-gradient(90deg,var(--ds-gold),var(--ds-light-gold))}
+#companyScreen .card:hover,#apply .form-card:hover{border-color:rgba(198,161,91,.65);box-shadow:var(--shadow-md)}
+#companyScreen .card .svc-icon{color:var(--ds-light-gold);transition:transform .3s ease,color .3s ease}
+#companyScreen .card:hover .svc-icon{transform:scale(1.06);color:var(--ds-gold)}
+#companyScreen .profile-tags span{border-color:rgba(198,161,91,.5);color:var(--ds-light-gold)}
+/* buttons: max 2px lift + press feedback in remaining areas */
+#apply button:hover:not(:disabled),#companyScreen button:hover:not(:disabled),#companyScreen .btn:hover,#clientAccount .btn:hover,#crm button:hover:not(:disabled),dialog button:hover:not(:disabled){transform:translateY(-2px)}
+#apply button:active:not(:disabled),#companyScreen button:active:not(:disabled),#companyScreen .btn:active,#clientAccount .btn:active,#crm button:active:not(:disabled),dialog button:active:not(:disabled){transform:translateY(0) scale(.98)}
+/* forms: green focus, 8-12px radius */
+#apply input,#apply select,#apply textarea,#companyScreen input,#companyScreen select,#companyScreen textarea,#crm input,#crm select,#crm textarea,dialog input,dialog select,dialog textarea{border-radius:12px}
+#apply input:focus,#apply select:focus,#apply textarea:focus,#companyScreen input:focus,#companyScreen select:focus,#companyScreen textarea:focus,#crm input:focus,#crm select:focus,#crm textarea:focus,dialog input:focus,dialog select:focus,dialog textarea:focus{border-color:var(--ds-secondary);box-shadow:0 0 0 3px rgba(40,102,77,.45),0 0 0 5px rgba(198,161,91,.18)}
+#apply label,#companyScreen label{color:var(--ds-cream)}
+/* CRM/dashboard polish */
+#crm .stat{transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+#crm .stat:hover{transform:translateY(-2px);border-color:rgba(198,161,91,.6);box-shadow:var(--shadow-md)}
+#crm .tabs button,#crm .subtabs button{transition:background .3s,color .3s,border-color .3s,transform .3s}
+dialog{animation:dsModal .4s ease both}
+@keyframes dsModal{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+/* footer deep green + gold divider + tagline */
+footer{background:linear-gradient(180deg,var(--ds-deep),#071711);border-top:1px solid rgba(198,161,91,.55);box-shadow:inset 0 3px 0 var(--ds-gold)}
+.footer-tagline{color:var(--ds-light-gold);font-family:var(--font-ds-head);font-weight:600;letter-spacing:.03em;margin-top:12px!important}
+@media(prefers-reduced-motion:reduce){.ds-reveal{opacity:1;transform:none}nav.main-nav a::after{transition:none}}
 .inv-results{display:flex;flex-direction:column;gap:6px;margin-top:8px}.inv-results button{justify-content:flex-start;text-align:left}
 </style>
 </head>
 <body>
 <header>
   <div class="header-in">
-    <div class="brand">HR WORLD <span>PRIME</span><small>AI Hub</small></div>
+    <div class="brand">HR WORLD <span>PRIME</span><small>AI Hub</small><span class="brand-tagline">One Professional Partner. All Solutions.</span></div>
     <nav class="main-nav" aria-label="Main">
       <a href="#apply" data-public-screen="candidate" data-anchor="apply">For Candidates</a>
       <a href="#company" data-public-screen="company" data-anchor="company">For Companies</a>
@@ -309,6 +351,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
         <h1>Are you looking for a <em>job</em>, or looking for <em>staff?</em></h1>
         <p class="lead">Choose your path. Candidates can register their profile for relevant openings,
            and companies can tell us the staff they need — HR World Prime will take it from there.</p>
+        <div class="tagline">One Professional Partner. All Solutions.</div>
         <div class="choice-grid">
           <button type="button" class="choice-card" data-public-screen="candidate" data-anchor="candidateScreen">
             <span class="choice-icon"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>
@@ -509,6 +552,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
           <p class="lead">HR World Prime provides all outsourcing HR services with budget-friendly
              charges for all profiles — screened candidates, interview coordination and joining
              follow-up, so your team can focus on business.</p>
+          <div class="tagline">One Professional Partner. All Solutions.</div>
           <div class="profile-tags" aria-label="Profiles we hire for">
             <span>Sales</span><span>HR</span><span>Operations</span><span>Backend</span>
             <span>MIS</span><span>AI-related</span><span>IT &amp; Non-IT</span>
@@ -537,24 +581,24 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       </div>
 
       <section class="block" id="companyServices">
-        <div class="section-head">
+        <div class="section-head ds-reveal">
           <div class="kicker">Hiring services</div>
           <h2>Staff for every <em>stage of growth.</em></h2>
           <p class="sub">One partner for urgent requirements, bulk fresher hiring and ongoing
              recruitment support.</p>
         </div>
         <div class="grid">
-          <div class="card">
+          <div class="card ds-reveal">
             <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="num">01 / HIRING</div></div>
             <h3>Recruitment &amp; Hiring</h3>
             <p>Sourcing and screening for sales, HR, operations, backend, MIS, AI-related and
                IT / non-IT profiles, with interview coordination till joining.</p></div>
-          <div class="card">
+          <div class="card ds-reveal">
             <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/></svg></div><div class="num">02 / CAMPUS</div></div>
             <h3>Campus &amp; Fresher Hiring</h3>
             <p>BA, BCom, MBA and MCom freshers for sales and internship roles through our institute
                network across Delhi NCR, UP and Haryana.</p></div>
-          <div class="card">
+          <div class="card ds-reveal">
             <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num">03 / HR</div></div>
             <h3>Outsourcing HR Services</h3>
             <p>Complete HR support with budget-friendly charges — useful when you need hiring help
@@ -563,7 +607,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
       </section>
 
       <section class="block" id="requestStaff">
-        <div class="section-head">
+        <div class="section-head ds-reveal">
           <div class="kicker">Company registration</div>
           <h2>Register your company <em>with us.</em></h2>
           <p class="sub">Share your company and hiring details. Your client account will be created
@@ -571,7 +615,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
              profiles aligned to the role, location and salary budget.</p>
         </div>
         <div class="apply-wrap">
-          <aside class="apply-aside">
+          <aside class="apply-aside ds-reveal">
             <h3>What happens next?</h3>
             <p>Your company account is created and your requirement reaches the HR World Prime
                team directly. You will be able to login later with OTP on your registered email.
@@ -588,7 +632,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
               <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
             </div>
           </aside>
-          <div class="form-card">
+          <div class="form-card ds-reveal">
             <h3>Register your company</h3>
             <p class="form-sub">Fields marked * are required. Use the phone and email you want for OTP login.</p>
             <form id="companyForm">
@@ -634,7 +678,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
         </div>
       </section>
 
-      <div class="cta-band">
+      <div class="cta-band ds-reveal">
         <div class="kicker">Ready to hire?</div>
         <h2>Talk to HR World Prime <em>today.</em></h2>
         <p>Call or WhatsApp us with your requirement, or send the form above and we will connect.</p>
@@ -647,7 +691,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   </section>
 
   <!-- ===== Client account (OTP login; dashboard coming in full system) ===== -->
-  <section id="clientAccount" class="hidden" aria-hidden="true">
+  <section id="clientAccount" class="hidden ds-reveal" aria-hidden="true">
     <div class="cta-band" style="margin-top:56px">
       <div class="kicker">Client account</div>
       <h2>Your company account is <em>created.</em></h2>
@@ -941,8 +985,9 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 
 <footer>
   <div class="footer-in">
-    <div>
+    <div class="ds-reveal">
       <div class="footer-brand">HR WORLD <span>PRIME</span></div>
+      <p class="footer-tagline">One Professional Partner. All Solutions.</p>
       <p>Good people. Better possibilities. Recruitment, career consulting and HR solutions
          for candidates and growing companies across India.</p>
     </div>
@@ -2383,14 +2428,14 @@ if (session && BACKEND_URL) {
 <script>
 /* scroll-reveal animations (visual only) */
 (function(){
-  var els=document.querySelectorAll('.reveal');
+  var els=document.querySelectorAll('.reveal,.ds-reveal');
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){
     els.forEach(function(e){e.classList.add('in')});return;
   }
   var io=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       if(en.isIntersecting){
-        var sibs=[].slice.call(en.target.parentNode.children).filter(function(c){return c.classList&&c.classList.contains('reveal')});
+        var sibs=[].slice.call(en.target.parentNode.children).filter(function(c){return c.classList&&(c.classList.contains('reveal')||c.classList.contains('ds-reveal'))});
         en.target.style.transitionDelay=(Math.min(sibs.indexOf(en.target),5)*90)+'ms';
         en.target.classList.add('in');io.unobserve(en.target);
       }
@@ -2398,6 +2443,7 @@ if (session && BACKEND_URL) {
   },{threshold:.12});
   els.forEach(function(e){io.observe(e)});
 })();
+(function(){var h=document.querySelector('header');if(!h)return;var f=function(){h.classList.toggle('scrolled',window.scrollY>8)};addEventListener('scroll',f,{passive:true});f();})();
 </script>
 </body>
 </html>
