@@ -516,9 +516,9 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
             <tbody id="bsAssetRows"></tbody><tfoot id="bsAssetFoot"></tfoot></table></div>
         </div>
         <div class="panel" style="margin-top:18px"><h3 id="bsTally">Balance Sheet tallied</h3>
-          <p class="sub">Cash &amp; Bank = Total Received − Total Paid (entries recorded in CRM only, since 19 June 2026).
+          <p class="sub">Cash &amp; Bank = Owner Capital + Total Received − Total Paid (entries recorded in CRM only, since 19 June 2026). Capital is not income and is excluded from P&amp;L.
           If negative, shown as Bank Overdraft on liabilities side. Receivables and Expenses Payable are ₹0 unless recorded.
-          Owner Capital is the balancing figure: Total Assets − Liabilities − Net Profit/(Loss) carried.</p></div>
+          Equity = Owner Capital Invested + Net Profit/(Loss) carried.</p></div>
       </div>
       <div id="acct-entries" class="hidden">
         <div class="filters">
@@ -639,6 +639,7 @@ const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed",
 const CLIENT_STATUSES = ["Lead","Mail Done","Only Mail Sent","WhatsApp Sent","Discussion","Active","Active Client","Ongoing Client","Closed"];
 const CLIENT_TYPES = ["Company","Recruitment Consultancy"];
 const INCOME_CATEGORIES = ["Recruitment Fee","Consultancy Fee","Other Income"];
+const CAPITAL_CATEGORIES = ["Owner Capital"];
 const EXPENSE_CATEGORIES = ["Laptop Rent","Office Rent","Salary","Intern Incentive","Travel","Phone/Internet",
   "Software/Tools","Marketing","Food","Electricity","Stationery","Other Expense"];
 const PAYMENT_MODES = ["Cash","UPI","Bank Transfer","Cheque","Card","Other"];
@@ -992,13 +993,16 @@ function computeBalanceSheet() {
   const rows = accounts.filter(a => { const d = String(a.date).slice(0,10);
     return d >= COMPANY_START && d <= asOf; });
   const pl = computePL(rows);
-  const cashBank = pl.net > 0 ? pl.net : 0;
-  const overdraft = pl.net < 0 ? -pl.net : 0;
+  const capital = rows.filter(a => a.type === "Capital")
+    .reduce((t,a) => t + (Number(a.amount)||0), 0);
+  const cashNet = capital + pl.net;  // capital + received - paid
+  const cashBank = cashNet > 0 ? cashNet : 0;
+  const overdraft = cashNet < 0 ? -cashNet : 0;
   const receivables = 0, expensesPayable = 0;
   const totalAssets = cashBank + receivables;
   const ownerCapital = totalAssets - expensesPayable - overdraft - pl.net;
   const totalLiab = expensesPayable + overdraft + pl.net + ownerCapital;
-  return { asOf, ...pl, cashBank, overdraft, receivables, expensesPayable,
+  return { asOf, ...pl, capital, cashBank, overdraft, receivables, expensesPayable,
            totalAssets, ownerCapital, totalLiab };
 }
 function renderBalanceSheet() {
@@ -1007,7 +1011,7 @@ function renderBalanceSheet() {
   $("bsLabel").textContent = `As of ${bs.asOf} · Since 19 June 2026`;
   const row = (k,v,cls) => `<tr><td>${esc(k)}</td><td class="${cls||""}">${inr(v)}</td></tr>`;
   $("bsLiabRows").innerHTML =
-    row("Owner Capital (balancing figure)", bs.ownerCapital) +
+    row("Owner Capital Invested", bs.capital) +
     row(bs.net < 0 ? "Net Loss carried" : "Net Profit carried", bs.net, bs.net < 0 ? "amt-out" : "amt-in") +
     row("Expenses Payable", bs.expensesPayable) +
     (bs.overdraft ? row("Bank Overdraft (paid more than received)", bs.overdraft, "amt-out") : "");
@@ -1060,7 +1064,7 @@ $("printPlBtn").onclick = () => {
 $("printBsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   const bs = computeBalanceSheet();
-  const liab = { "Owner Capital (balancing figure)": bs.ownerCapital,
+  const liab = { "Owner Capital Invested": bs.capital,
     [bs.net < 0 ? "Net Loss carried" : "Net Profit carried"]: bs.net,
     "Expenses Payable": bs.expensesPayable };
   if (bs.overdraft) liab["Bank Overdraft (paid more than received)"] = bs.overdraft;
@@ -1071,7 +1075,7 @@ $("printBsBtn").onclick = () => {
     reportTable("Assets", assets, "Total Assets", bs.totalAssets) +
     `<p><b>Balance Sheet tallied — both sides ${inr(bs.totalAssets)}</b></p>` +
     `<p class="note">Cash &amp; Bank = Total Received − Total Paid. If negative, shown as Bank Overdraft. ` +
-    `Owner Capital is the balancing figure: Total Assets − Liabilities − Net Profit/(Loss) carried.</p>`);
+    `Equity = Owner Capital Invested + Net Profit/(Loss) carried.</p>`);
 };
 function renderAccountRows() {
   const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
@@ -1085,9 +1089,9 @@ function renderAccountRows() {
   $("exportAccountsBtn").textContent = `Export CSV (${rows.length})`;
   $("acctRows").innerHTML = rows.length ? rows.map(a => `<tr>
     <td>${esc(String(a.date).slice(0, 10))}</td>
-    <td><span class="pill">${a.type === "Income" ? "Received" : "Paid"}</span></td>
+    <td><span class="pill">${a.type === "Income" ? "Received" : a.type === "Capital" ? "Capital" : "Paid"}</span></td>
     <td>${esc(a.category)}</td><td>${esc(a.party || "—")}</td>
-    <td class="${a.type === "Income" ? "amt-in" : "amt-out"}">${a.type === "Income" ? "+" : "-"}${inr(a.amount)}</td>
+    <td class="${a.type === "Expense" ? "amt-out" : "amt-in"}">${a.type === "Expense" ? "-" : "+"}${inr(a.amount)}</td>
     <td>${esc(a.paymentMode || "—")}</td><td>${esc(a.reference || "—")}</td>
     <td>${esc(a.notes || "—")}</td>
     <td><button class="small ghost" onclick="editAccount('${a.id}')">Open</button></td></tr>`).join("")
@@ -1105,7 +1109,7 @@ function computeLedger() {
   ledgerData = rows.map(a => {
     const amt = Number(a.amount) || 0;
     const debit = a.type === "Expense" ? amt : 0;
-    const credit = a.type === "Income" ? amt : 0;
+    const credit = (a.type === "Income" || a.type === "Capital") ? amt : 0;
     totalDebit += debit; totalCredit += credit;
     balance += credit - debit;
     const particulars = [party ? "" : (a.party || ""), a.category,
@@ -1198,7 +1202,7 @@ $("exportAccountsBtn").onclick = () => {
   showMsg($("crmMsg"), `Exported ${rows.length} account entries to CSV.`, true);
 };
 function accountCategoryOptions(type, current) {
-  const base = type === "Income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const base = type === "Income" ? INCOME_CATEGORIES : type === "Capital" ? CAPITAL_CATEGORIES : EXPENSE_CATEGORIES;
   const list = current && !base.includes(current) ? [current, ...base] : base;
   return list.map(c => `<option ${c === current ? "selected" : ""}>${esc(c)}</option>`).join("") +
     '<option value="__custom">Custom category…</option>';
@@ -1210,7 +1214,8 @@ function openAccountEdit(record) {
   $("editFields").innerHTML =
     `<label>Type</label><select name="type" id="acctTypeSel">
        <option value="Income" ${type === "Income" ? "selected" : ""}>Payment Received (Income)</option>
-       <option value="Expense" ${type === "Expense" ? "selected" : ""}>Payment Made / Expense</option></select>
+       <option value="Expense" ${type === "Expense" ? "selected" : ""}>Payment Made / Expense</option>
+       <option value="Capital" ${type === "Capital" ? "selected" : ""}>Owner Capital (not income)</option></select>
      <label>Category</label><select name="category" id="acctCatSel">${accountCategoryOptions(type, record?.category)}</select>
      <div id="acctCustomCat" class="hidden"><label>Custom category</label>
        <input name="customCategory" maxlength="80" placeholder="e.g. Laptop Repair"></div>

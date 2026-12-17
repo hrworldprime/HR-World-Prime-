@@ -37,7 +37,8 @@ var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
-var ACCOUNT_TYPES = ['Income','Expense'];
+var ACCOUNT_TYPES = ['Income','Expense','Capital'];
+var CAPITAL_CATEGORIES = ['Owner Capital'];
 var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Other Income'];
 var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive','Travel','Phone/Internet',
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
@@ -444,7 +445,7 @@ function cleanAccount_(d) {
   var date = clean_(d.date, 20);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = new Date().toISOString().slice(0, 10);
   var category = clean_(d.category, 80);
-  if (!category) category = type === 'Income' ? 'Other Income' : 'Other Expense';
+  if (!category) category = type === 'Income' ? 'Other Income' : type === 'Capital' ? 'Owner Capital' : 'Other Expense';
   var mode = PAYMENT_MODES.indexOf(clean_(d.paymentMode, 30)) >= 0 ? clean_(d.paymentMode, 30) : 'Other';
   return {
     date: date, type: type, category: category,
@@ -479,7 +480,7 @@ function saveAccount_(data) {
 function accountsSummary_() {
   var rows = readAll_('Accounts', ACCOUNT_FIELDS);
   var month = new Date().toISOString().slice(0, 7);
-  var out = { totalIncome: 0, totalExpense: 0, netProfit: 0,
+  var out = { totalIncome: 0, totalExpense: 0, totalCapital: 0, netProfit: 0,
     monthIncome: 0, monthExpense: 0, monthNet: 0, month: month,
     incomeByCategory: {}, expenseByCategory: {}, entries: rows.length };
   rows.forEach(function (r) {
@@ -490,13 +491,15 @@ function accountsSummary_() {
       out.totalIncome += amt;
       out.incomeByCategory[cat] = (out.incomeByCategory[cat] || 0) + amt;
       if (inMonth) out.monthIncome += amt;
-    } else {
+    } else if (r.type === 'Capital') {
+      out.totalCapital += amt;  // capital is not income; excluded from P&L
+    } else if (r.type === 'Expense') {
       out.totalExpense += amt;
       out.expenseByCategory[cat] = (out.expenseByCategory[cat] || 0) + amt;
       if (inMonth) out.monthExpense += amt;
     }
   });
-  ['totalIncome','totalExpense','monthIncome','monthExpense'].forEach(function (k) {
+  ['totalIncome','totalExpense','totalCapital','monthIncome','monthExpense'].forEach(function (k) {
     out[k] = Math.round(out[k] * 100) / 100;
   });
   out.netProfit = Math.round((out.totalIncome - out.totalExpense) * 100) / 100;
