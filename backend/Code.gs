@@ -32,7 +32,8 @@ var OTP_WINDOW_MS = 15 * 60 * 1000;
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
-  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate'];
+  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType'];
+var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
 
@@ -449,6 +450,8 @@ function cleanClient_(d) {
     phone: clean_(d.phone, 20), email: email, location: clean_(d.location, 80),
     requirement: clean_(d.requirement, 200), status: clean_(d.status, 30) || 'Lead',
     notes: clean_(d.notes, 1000), industry: clean_(d.industry, 100),
-    ownerName: clean_(d.ownerName, 100), mailSentDate: clean_(d.mailSentDate, 20)
+    ownerName: clean_(d.ownerName, 100), mailSentDate: clean_(d.mailSentDate, 20),
+    companyType: CLIENT_TYPES.indexOf(clean_(d.companyType, 40)) >= 0
+      ? clean_(d.companyType, 40) : 'Company'
   };
 }

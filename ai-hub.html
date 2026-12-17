@@ -448,9 +448,10 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <input id="clientSearch" placeholder="Search company, contact, requirement…">
         <input id="clientLocation" placeholder="Filter by location">
         <select id="clientStatus"><option value="">All statuses</option></select>
+        <select id="clientType"><option value="">All types</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th></th>
+        <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th></th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -547,6 +548,7 @@ const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVf
 
 const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed","Rejected"];
 const CLIENT_STATUSES = ["Lead","Mail Done","Only Mail Sent","WhatsApp Sent","Discussion","Active","Active Client","Ongoing Client","Closed"];
+const CLIENT_TYPES = ["Company","Recruitment Consultancy"];
 let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
 let candidates = [], clients = [], users = [];
 let loginId = "";       // WhatsApp number only
@@ -635,6 +637,8 @@ function fillStatusOptions() {
     CANDIDATE_STATUSES.map(s => `<option>${s}</option>`).join("");
   $("clientStatus").innerHTML = '<option value="">All statuses</option>' +
     CLIENT_STATUSES.map(s => `<option>${s}</option>`).join("");
+  $("clientType").innerHTML = '<option value="">All types</option>' +
+    CLIENT_TYPES.map(s => `<option>${s}</option>`).join("");
 }
 async function refreshAll() {
   try {
@@ -733,9 +737,9 @@ $("exportCandidatesBtn").onclick = () => {
 $("exportClientsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   downloadCsv(`hr-world-prime-clients-${exportDate()}.csv`,
-    ["Company","Person Name","Owner Name","Industry","Phone / WhatsApp","Email","Requirement",
+    ["Company","Type","Person Name","Owner Name","Industry","Phone / WhatsApp","Email","Requirement",
      "Location","Mail Sent Date","Status","Remarks","Created Date","Updated Date"],
-    filteredClients.map(c => [c.company,c.contactPerson,c.ownerName,c.industry,c.phone,c.email,
+    filteredClients.map(c => [c.company,c.companyType || "Company",c.contactPerson,c.ownerName,c.industry,c.phone,c.email,
       c.requirement,c.location,c.mailSentDate,c.status,c.notes,c.createdAt,c.updatedAt]));
   showMsg($("crmMsg"), `Exported ${filteredClients.length} clients to CSV.`, true);
 };
@@ -764,11 +768,12 @@ function renderCandidates() {
 /* clients (owner only; backend also enforces this) */
 function renderClients() {
   const q = $("clientSearch").value.toLowerCase(), loc = $("clientLocation").value.toLowerCase(),
-        st = $("clientStatus").value;
+        st = $("clientStatus").value, ty = $("clientType").value;
   const rows = clients.filter(c =>
-    (!q || [c.company,c.contactPerson,c.ownerName,c.industry,c.requirement,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
+    (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
-    (!st || c.status === st));
+    (!st || c.status === st) &&
+    (!ty || (c.companyType || "Company") === ty));
   filteredClients = rows;
   $("exportClientsBtn").textContent = `Export CSV (${rows.length})`;
   $("clientRows").innerHTML = rows.length ? rows.map(c => {
@@ -776,6 +781,7 @@ function renderClients() {
     const emailCell = mailCell(c.email, `Regarding hiring at ${c.company || ""}`.trim(), clientMailBody(c));
     return `<tr>
     <td><b>${esc(c.company)}</b></td>
+    <td><span class="pill">${esc(c.companyType || "Company")}</span></td>
     <td>${esc(c.contactPerson || "—")}</td>
     <td>${esc(c.ownerName || "—")}</td>
     <td>${esc(c.industry || "—")}</td>
@@ -787,9 +793,9 @@ function renderClients() {
     <td>${esc(c.notes || "—")}</td>
     <td><button class="small ghost" onclick="editClient('${c.id}')">Open</button></td></tr>`;
   }).join("")
-    : '<tr><td colspan="12">No clients yet.</td></tr>';
+    : '<tr><td colspan="13">No clients yet.</td></tr>';
 }
-["clientSearch","clientLocation","clientStatus"].forEach(id => $(id).addEventListener("input", renderClients));
+["clientSearch","clientLocation","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
 
 /* team */
 function renderUsers() {
@@ -826,7 +832,7 @@ function addRemark(chip) {
   ta.value = (cur ? cur + " | " + preset : preset).slice(0, 1000);
   ta.focus();
 }
-const CLIENT_FIELDS = [["company","Company"],["contactPerson","Person Name"],["ownerName","Owner Name"],
+const CLIENT_FIELDS = [["company","Company"],["companyType","Type"],["contactPerson","Person Name"],["ownerName","Owner Name"],
   ["industry","Industry"],["phone","Phone / WhatsApp"],["email","Email"],
   ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],["notes","Remarks"]];
 function openEdit(kind, record) {
@@ -835,7 +841,10 @@ function openEdit(kind, record) {
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : CLIENT_STATUSES;
   $("editTitle").textContent = (editId ? "Edit " : "Add ") + kind;
   $("editFields").innerHTML = fields.map(([k,label]) =>
-    `<label>${label}</label>` + (k === "notes"
+    `<label>${label}</label>` + (k === "companyType"
+      ? `<select name="${k}">${CLIENT_TYPES.map(s =>
+          `<option ${((record?.[k] || "Company") === s) ? "selected" : ""}>${s}</option>`).join("")}</select>`
+      : k === "notes"
       ? `<textarea name="${k}" rows="3" maxlength="1000" placeholder="Type remarks, or tap an option below…">${esc(record?.[k] || "")}</textarea>
          <div class="remark-chips">${REMARK_PRESETS.map(p =>
            `<button type="button" data-remark="${esc(p)}" onclick="addRemark(this)">${esc(p)}</button>`).join("")}</div>`
