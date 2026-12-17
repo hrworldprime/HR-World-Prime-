@@ -36,6 +36,12 @@ var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email',
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
+var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
+var ACCOUNT_TYPES = ['Income','Expense'];
+var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Other Income'];
+var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive','Travel','Phone/Internet',
+  'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
+var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -43,10 +49,11 @@ function setup() {
   ensureSheet_(ss, 'Candidates', CANDIDATE_FIELDS);
   ensureSheet_(ss, 'Clients', CLIENT_FIELDS);
   ensureSheet_(ss, 'Users', USER_FIELDS);       // HR users: owner adds rows here
+  ensureSheet_(ss, 'Accounts', ACCOUNT_FIELDS);  // owner-only P&L / payments / expenses
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
-  return 'Setup complete. Sheets created: Candidates, Clients, Users, Otps, Sessions.';
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Otps, Sessions.';
 }
 
 /* ---------------- Google Form -> CRM sync ----------------
@@ -130,7 +137,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -167,6 +174,17 @@ function doPost(e) {
                                 return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES) }; }));
       case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Clients', req.id); return { deleted: true }; }));
+      // Accounts (P&L / payments / expenses): OWNER ONLY — enforced here.
+      case 'listAccounts':    return json_(withAuth_(req, ['owner'], function () {
+                                return { accounts: readAll_('Accounts', ACCOUNT_FIELDS) }; }));
+      case 'addAccount':      return json_(withAuth_(req, ['owner'], function () {
+                                return { account: saveAccount_(req.data || {}) }; }));
+      case 'updateAccount':   return json_(withAuth_(req, ['owner'], function () {
+                                return { account: saveAccount_(req.data || {}) }; }));
+      case 'deleteAccount':   return json_(withAuth_(req, ['owner'], function () {
+                                deleteRow_('Accounts', req.id); return { deleted: true }; }));
+      case 'accountsSummary': return json_(withAuth_(req, ['owner'], function () {
+                                return accountsSummary_(); }));
       case 'listUsers':       return json_(withAuth_(req, ['owner'], function () {
                                 return { users: readAll_('Users', USER_FIELDS) }; }));
       case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
@@ -407,7 +425,82 @@ function dashboard_(session) {
     out.activeClients = clients.filter(function (c) {
       return c.status === 'Active' || c.status === 'Active Client' || c.status === 'Ongoing Client';
     }).length;
+    var acc = accountsSummary_();          // accounts totals: owner only
+    out.totalIncome = acc.totalIncome;
+    out.totalExpense = acc.totalExpense;
+    out.netProfit = acc.netProfit;
+    out.monthIncome = acc.monthIncome;
+    out.monthExpense = acc.monthExpense;
+    out.monthNet = acc.monthNet;
   }
+  return out;
+}
+
+/* ---------------- accounts: P&L / payments / expenses (owner only) ---------------- */
+function cleanAccount_(d) {
+  var type = ACCOUNT_TYPES.indexOf(clean_(d.type, 20)) >= 0 ? clean_(d.type, 20) : 'Expense';
+  var amount = Number(String(d.amount == null ? '' : d.amount).replace(/[,₹\s]/g, ''));
+  if (!isFinite(amount) || amount <= 0) throw new Error('Enter a valid amount greater than 0.');
+  var date = clean_(d.date, 20);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = new Date().toISOString().slice(0, 10);
+  var category = clean_(d.category, 80);
+  if (!category) category = type === 'Income' ? 'Other Income' : 'Other Expense';
+  var mode = PAYMENT_MODES.indexOf(clean_(d.paymentMode, 30)) >= 0 ? clean_(d.paymentMode, 30) : 'Other';
+  return {
+    date: date, type: type, category: category,
+    party: clean_(d.party, 120), amount: Math.round(amount * 100) / 100,
+    paymentMode: mode, reference: clean_(d.reference, 80), notes: clean_(d.notes, 1000)
+  };
+}
+function saveAccount_(data) {
+  var obj = cleanAccount_(data);
+  var sh = sheet_('Accounts');
+  var now = new Date().toISOString();
+  if (data.id) {
+    var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (rows[i][0] === data.id) {
+        obj.id = data.id;
+        obj.createdAt = rows[i][1];
+        obj.updatedAt = now;
+        sh.getRange(i + 1, 1, 1, ACCOUNT_FIELDS.length)
+          .setValues([ACCOUNT_FIELDS.map(function (f) { return safeCell_(obj[f]); })]);
+        return obj;
+      }
+    }
+    throw new Error('Entry not found. Refresh and try again.');
+  }
+  obj.id = Utilities.getUuid();
+  obj.createdAt = now;
+  obj.updatedAt = now;
+  appendRow_('Accounts', ACCOUNT_FIELDS, obj);
+  return obj;
+}
+function accountsSummary_() {
+  var rows = readAll_('Accounts', ACCOUNT_FIELDS);
+  var month = new Date().toISOString().slice(0, 7);
+  var out = { totalIncome: 0, totalExpense: 0, netProfit: 0,
+    monthIncome: 0, monthExpense: 0, monthNet: 0, month: month,
+    incomeByCategory: {}, expenseByCategory: {}, entries: rows.length };
+  rows.forEach(function (r) {
+    var amt = Number(r.amount) || 0;
+    var cat = String(r.category || 'Other');
+    var inMonth = String(r.date).slice(0, 7) === month;
+    if (r.type === 'Income') {
+      out.totalIncome += amt;
+      out.incomeByCategory[cat] = (out.incomeByCategory[cat] || 0) + amt;
+      if (inMonth) out.monthIncome += amt;
+    } else {
+      out.totalExpense += amt;
+      out.expenseByCategory[cat] = (out.expenseByCategory[cat] || 0) + amt;
+      if (inMonth) out.monthExpense += amt;
+    }
+  });
+  ['totalIncome','totalExpense','monthIncome','monthExpense'].forEach(function (k) {
+    out[k] = Math.round(out[k] * 100) / 100;
+  });
+  out.netProfit = Math.round((out.totalIncome - out.totalExpense) * 100) / 100;
+  out.monthNet = Math.round((out.monthIncome - out.monthExpense) * 100) / 100;
   return out;
 }
 

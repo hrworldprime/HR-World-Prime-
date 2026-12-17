@@ -173,6 +173,15 @@ tbody tr:last-child td{border-bottom:none}
 .pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--primary-tint);border:1px solid var(--primary);color:var(--secondary);font-size:12px;font-weight:600;white-space:nowrap}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:28px;box-shadow:var(--shadow-sm);margin-bottom:18px}
 .panel h3{font-size:18px;margin-bottom:6px}
+.stat .pos{color:var(--primary)}.stat .neg{color:var(--bad)}
+.amt-in{color:var(--primary);font-weight:600;white-space:nowrap}
+.amt-out{color:var(--bad);font-weight:600;white-space:nowrap}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.subtabs button{background:var(--surface);color:var(--muted);border-color:var(--border);padding:8px 18px;font-size:14px}
+.subtabs button.active{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.pl-grid{grid-template-columns:1fr}}
+tfoot td{font-weight:700;background:var(--bg)}
 
 /* ---------- footer ---------- */
 footer{background:var(--secondary);border-top:3px solid var(--accent);color:#B9C9BF}
@@ -420,6 +429,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       <button data-tab="dashboard" class="active">Dashboard</button>
       <button data-tab="candidates">Candidates</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
+      <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
       <button data-tab="team" id="teamTab" class="hidden">Team (HR logins)</button>
     </div>
     <div class="msg" id="crmMsg"></div>
@@ -453,6 +463,40 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       <div class="tablewrap"><table><thead><tr>
         <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th></th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-accounts" class="hidden">
+      <div class="toolbar"><h3>Accounts Department</h3>
+        <span><button class="small ghost" id="exportAccountsBtn">Export CSV</button>
+        <button class="small" id="addAccountBtn">+ Add entry</button></span></div>
+      <div class="stats" id="accountStats" style="margin-bottom:20px"></div>
+      <div class="subtabs">
+        <button data-acct="pl" class="active">P&amp;L</button>
+        <button data-acct="received">Payment Received</button>
+        <button data-acct="made">Payment Made</button>
+        <button data-acct="expenses">Expenses</button>
+        <button data-acct="all">All Entries</button>
+      </div>
+      <div id="acct-pl">
+        <div class="pl-grid">
+          <div class="tablewrap"><table><thead><tr><th>Income (Received)</th><th>Amount</th></tr></thead>
+            <tbody id="plIncomeRows"></tbody><tfoot id="plIncomeFoot"></tfoot></table></div>
+          <div class="tablewrap"><table><thead><tr><th>Expenses (Paid)</th><th>Amount</th></tr></thead>
+            <tbody id="plExpenseRows"></tbody><tfoot id="plExpenseFoot"></tfoot></table></div>
+        </div>
+        <div class="panel" style="margin-top:18px"><h3 id="plNet">Net P&amp;L: ₹0</h3>
+          <p class="sub" id="plMonthNet"></p></div>
+      </div>
+      <div id="acct-entries" class="hidden">
+        <div class="filters">
+          <input id="acctSearch" placeholder="Search party, category, reference, remarks…">
+          <select id="acctCategory"><option value="">All categories</option></select>
+          <input id="acctMonth" type="month" aria-label="Filter by month">
+        </div>
+        <div class="tablewrap"><table><thead><tr>
+          <th>Date</th><th>Type</th><th>Category</th><th>Party</th><th>Amount</th><th>Mode</th><th>Reference</th><th>Remarks</th><th></th>
+        </tr></thead><tbody id="acctRows"></tbody></table></div>
+      </div>
     </div>
 
     <div id="tab-team" class="hidden">
@@ -549,8 +593,12 @@ const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVf
 const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed","Rejected"];
 const CLIENT_STATUSES = ["Lead","Mail Done","Only Mail Sent","WhatsApp Sent","Discussion","Active","Active Client","Ongoing Client","Closed"];
 const CLIENT_TYPES = ["Company","Recruitment Consultancy"];
+const INCOME_CATEGORIES = ["Recruitment Fee","Consultancy Fee","Other Income"];
+const EXPENSE_CATEGORIES = ["Laptop Rent","Office Rent","Salary","Intern Incentive","Travel","Phone/Internet",
+  "Software/Tools","Marketing","Food","Electricity","Stationery","Other Expense"];
+const PAYMENT_MODES = ["Cash","UPI","Bank Transfer","Cheque","Card","Other"];
 let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
-let candidates = [], clients = [], users = [];
+let candidates = [], clients = [], users = [], accounts = [], accountsSummary = null, acctView = "pl";
 let loginId = "";       // WhatsApp number only
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -626,8 +674,9 @@ async function enterCrm() {
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
-  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates · " : "HR view — candidates only · ") + session.email;
+  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · " : "HR view — candidates only · ") + session.email;
   $("clientsTab").classList.toggle("hidden", !isOwner);
+  $("accountsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
   fillStatusOptions();
   await refreshAll();
@@ -651,6 +700,9 @@ async function refreshAll() {
       renderClients();
       users = (await api("listUsers")).users;
       renderUsers();
+      accounts = (await api("listAccounts")).accounts;
+      accountsSummary = await api("accountsSummary");
+      renderAccounts();
     }
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
@@ -661,13 +713,16 @@ function renderStats(d) {
     <div class="stat"><b>${d.byStatus.Placed || 0}</b><span>Placed</span></div>`;
   if (session.role === "owner") html +=
     `<div class="stat"><b>${d.totalClients ?? 0}</b><span>Total clients</span></div>
-     <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>`;
+     <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>
+     <div class="stat"><b>${inr(d.totalIncome ?? 0)}</b><span>Total received</span></div>
+     <div class="stat"><b>${inr(d.totalExpense ?? 0)}</b><span>Total paid / expenses</span></div>
+     <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
   $("stats").innerHTML = html;
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
   b.classList.add("active");
-  ["dashboard","candidates","clients","team"].forEach(t =>
+  ["dashboard","candidates","clients","accounts","team"].forEach(t =>
     $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
 });
 
@@ -797,6 +852,125 @@ function renderClients() {
 }
 ["clientSearch","clientLocation","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
 
+/* accounts department (owner only; backend also enforces this) */
+function inr(v) {
+  const n = Number(v) || 0;
+  return (n < 0 ? "-₹" : "₹") + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+let filteredAccounts = [];
+function acctViewFilter(a) {
+  if (acctView === "received") return a.type === "Income";
+  if (acctView === "made" || acctView === "expenses") return a.type === "Expense";
+  return true;
+}
+function renderAccounts() {
+  if (!session || session.role !== "owner") return;
+  const sm = accountsSummary || {};
+  $("accountStats").innerHTML =
+    `<div class="stat"><b class="pos">${inr(sm.totalIncome)}</b><span>Total received</span></div>
+     <div class="stat"><b class="neg">${inr(sm.totalExpense)}</b><span>Total paid / expenses</span></div>
+     <div class="stat"><b class="${(sm.netProfit || 0) < 0 ? "neg" : "pos"}">${inr(sm.netProfit)}</b><span>Net P&amp;L</span></div>
+     <div class="stat"><b class="${(sm.monthNet || 0) < 0 ? "neg" : "pos"}">${inr(sm.monthNet)}</b><span>This month net</span></div>`;
+  const catRows = (obj, cls) => {
+    const keys = Object.keys(obj || {}).sort((x, y) => obj[y] - obj[x]);
+    return keys.length ? keys.map(k =>
+      `<tr><td>${esc(k)}</td><td class="${cls}">${inr(obj[k])}</td></tr>`).join("")
+      : '<tr><td colspan="2">No entries yet.</td></tr>';
+  };
+  $("plIncomeRows").innerHTML = catRows(sm.incomeByCategory, "amt-in");
+  $("plExpenseRows").innerHTML = catRows(sm.expenseByCategory, "amt-out");
+  $("plIncomeFoot").innerHTML = `<tr><td>Total Income</td><td class="amt-in">${inr(sm.totalIncome)}</td></tr>`;
+  $("plExpenseFoot").innerHTML = `<tr><td>Total Expenses</td><td class="amt-out">${inr(sm.totalExpense)}</td></tr>`;
+  $("plNet").textContent = `Net P&L: ${inr(sm.netProfit)}` +
+    ((sm.netProfit || 0) < 0 ? " (Loss)" : " (Profit)");
+  $("plMonthNet").textContent =
+    `This month — Received ${inr(sm.monthIncome)} · Paid ${inr(sm.monthExpense)} · Net ${inr(sm.monthNet)}`;
+  const cats = [...new Set(accounts.map(a => a.category).filter(Boolean))].sort();
+  const cur = $("acctCategory").value;
+  $("acctCategory").innerHTML = '<option value="">All categories</option>' +
+    cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+  renderAccountRows();
+}
+function renderAccountRows() {
+  const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
+        month = $("acctMonth").value;
+  const rows = accounts.filter(a => acctViewFilter(a) &&
+    (!q || [a.party,a.category,a.reference,a.notes,a.paymentMode].join(" ").toLowerCase().includes(q)) &&
+    (!cat || a.category === cat) &&
+    (!month || String(a.date).slice(0, 7) === month))
+    .slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  filteredAccounts = rows;
+  $("exportAccountsBtn").textContent = `Export CSV (${rows.length})`;
+  $("acctRows").innerHTML = rows.length ? rows.map(a => `<tr>
+    <td>${esc(String(a.date).slice(0, 10))}</td>
+    <td><span class="pill">${a.type === "Income" ? "Received" : "Paid"}</span></td>
+    <td>${esc(a.category)}</td><td>${esc(a.party || "—")}</td>
+    <td class="${a.type === "Income" ? "amt-in" : "amt-out"}">${a.type === "Income" ? "+" : "-"}${inr(a.amount)}</td>
+    <td>${esc(a.paymentMode || "—")}</td><td>${esc(a.reference || "—")}</td>
+    <td>${esc(a.notes || "—")}</td>
+    <td><button class="small ghost" onclick="editAccount('${a.id}')">Open</button></td></tr>`).join("")
+    : '<tr><td colspan="9">No entries yet. Add your first payment or expense.</td></tr>';
+}
+document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".subtabs button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  acctView = b.dataset.acct;
+  $("acct-pl").classList.toggle("hidden", acctView !== "pl");
+  $("acct-entries").classList.toggle("hidden", acctView === "pl");
+  if (acctView === "pl") { filteredAccounts = accounts; $("exportAccountsBtn").textContent = `Export CSV (${accounts.length})`; }
+  else renderAccountRows();
+});
+["acctSearch","acctCategory","acctMonth"].forEach(id => $(id).addEventListener("input", renderAccountRows));
+$("exportAccountsBtn").onclick = () => {
+  if (!session || session.role !== "owner") return;
+  const rows = acctView === "pl" ? accounts : filteredAccounts;
+  downloadCsv(`hr-world-prime-accounts-${exportDate()}.csv`,
+    ["Date","Type","Category","Party","Amount","Payment Mode","Reference","Remarks","Created Date","Updated Date"],
+    rows.map(a => [String(a.date).slice(0,10), a.type, a.category, a.party, a.amount,
+      a.paymentMode, a.reference, a.notes, a.createdAt, a.updatedAt]));
+  showMsg($("crmMsg"), `Exported ${rows.length} account entries to CSV.`, true);
+};
+function accountCategoryOptions(type, current) {
+  const base = type === "Income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const list = current && !base.includes(current) ? [current, ...base] : base;
+  return list.map(c => `<option ${c === current ? "selected" : ""}>${esc(c)}</option>`).join("") +
+    '<option value="__custom">Custom category…</option>';
+}
+function openAccountEdit(record) {
+  editKind = "account"; editId = record?.id || "";
+  const type = record?.type || (acctView === "received" ? "Income" : "Expense");
+  $("editTitle").textContent = (editId ? "Edit " : "Add ") + "account entry";
+  $("editFields").innerHTML =
+    `<label>Type</label><select name="type" id="acctTypeSel">
+       <option value="Income" ${type === "Income" ? "selected" : ""}>Payment Received (Income)</option>
+       <option value="Expense" ${type === "Expense" ? "selected" : ""}>Payment Made / Expense</option></select>
+     <label>Category</label><select name="category" id="acctCatSel">${accountCategoryOptions(type, record?.category)}</select>
+     <div id="acctCustomCat" class="hidden"><label>Custom category</label>
+       <input name="customCategory" maxlength="80" placeholder="e.g. Laptop Repair"></div>
+     <div class="row">
+       <div><label>Date</label><input name="date" type="date" value="${esc(String(record?.date || exportDate()).slice(0,10))}"></div>
+       <div><label>Amount (₹) *</label><input name="amount" type="number" min="0" step="0.01" required value="${esc(record?.amount ?? "")}" placeholder="e.g. 5000"></div>
+     </div>
+     <label>Party (client / vendor / person)</label>
+     <input name="party" maxlength="120" value="${esc(record?.party || "")}" placeholder="e.g. Company name / Laptop shop">
+     <div class="row">
+       <div><label>Payment mode</label><select name="paymentMode">${PAYMENT_MODES.map(m =>
+         `<option ${record?.paymentMode === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
+       <div><label>Reference / invoice no.</label>
+         <input name="reference" maxlength="80" value="${esc(record?.reference || "")}"></div>
+     </div>
+     <label>Remarks</label>
+     <textarea name="notes" rows="3" maxlength="1000" placeholder="e.g. Laptop rent — June">${esc(record?.notes || "")}</textarea>` +
+    (editId ? `<p style="margin-top:14px"><button type="button" class="ghost" onclick="deleteRecord()">Delete this entry</button></p>` : "");
+  const typeSel = $("acctTypeSel"), catSel = $("acctCatSel");
+  const syncCustom = () => $("acctCustomCat").classList.toggle("hidden", catSel.value !== "__custom");
+  typeSel.onchange = () => { catSel.innerHTML = accountCategoryOptions(typeSel.value); syncCustom(); };
+  catSel.onchange = syncCustom; syncCustom();
+  $("editDialog").showModal();
+}
+function editAccount(id) { openAccountEdit(accounts.find(a => a.id === id)); }
+$("addAccountBtn").onclick = () => openAccountEdit(null);
+
 /* team */
 function renderUsers() {
   $("userRows").innerHTML = users.length ? users.map(u => `<tr>
@@ -861,8 +1035,11 @@ $("addClientBtn").onclick = () => openEdit("client", null);
 $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
   const data = { ...Object.fromEntries(new FormData(e.target)), id: editId || undefined };
+  if (editKind === "account" && data.category === "__custom") data.category = data.customCategory || "";
+  delete data.customCategory;
   try {
-    await api(editKind === "candidate" ? "saveCandidate" : "saveClient", { data });
+    await api(editKind === "candidate" ? "saveCandidate"
+      : editKind === "account" ? (editId ? "updateAccount" : "addAccount") : "saveClient", { data });
     $("editDialog").close(); await refreshAll();
     showMsg($("crmMsg"), "Saved.", true);
   } catch (err) { showMsg($("editMsg"), err.message, false); }
@@ -870,7 +1047,8 @@ $("editForm").addEventListener("submit", async e => {
 async function deleteRecord() {
   if (!confirm("Delete this " + editKind + " permanently?")) return;
   try {
-    await api(editKind === "candidate" ? "deleteCandidate" : "deleteClient", { id: editId });
+    await api(editKind === "candidate" ? "deleteCandidate"
+      : editKind === "account" ? "deleteAccount" : "deleteClient", { id: editId });
     $("editDialog").close(); await refreshAll();
   } catch (err) { showMsg($("editMsg"), err.message, false); }
 }
