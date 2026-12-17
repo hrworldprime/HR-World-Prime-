@@ -379,15 +379,20 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .old-card .old-ico{color:var(--ds-light-gold);font-size:24px;line-height:1}
 #choiceScreen .old-card b{display:block;font-size:20px;margin:14px 0 6px;color:#F7F3E8}
 #choiceScreen .old-card span{color:#B9C9BF;line-height:1.6}
-#choiceScreen .old-card.hwp{grid-column:1/-1;order:-1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:1;overflow:visible;padding:44px 24px 40px;border:1px solid rgba(227,205,150,.55);background:radial-gradient(ellipse at 50% 0%,rgba(198,161,91,.22),transparent 60%),linear-gradient(150deg,#174D3A,#0B241B);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(227,205,150,.35);animation:rise .9s .2s ease both}
-#choiceScreen .old-card.hwp .hwp-big{font-family:'Fraunces',Georgia,serif;font-size:clamp(76px,14vw,128px);line-height:1;font-weight:600;color:var(--ds-light-gold);letter-spacing:.14em;text-indent:.14em;opacity:1;overflow:visible;text-shadow:0 0 34px rgba(198,161,91,.45);animation:hwpFloat 5s ease-in-out infinite}
-@supports((-webkit-background-clip:text) or (background-clip:text)){
-#choiceScreen .old-card.hwp .hwp-big{background:linear-gradient(100deg,#8a6d2f 0%,#C6A15B 28%,#F3E3B3 50%,#C6A15B 72%,#8a6d2f 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-text-stroke:1px rgba(227,205,150,.35);animation:hwpFloat 5s ease-in-out infinite,hwpShimmer 4.5s linear infinite}
-}
-#choiceScreen .old-card.hwp .hwp-line{letter-spacing:.42em;text-indent:.42em;font-size:clamp(13px,2.6vw,17px);font-weight:700;color:#F7F3E8;margin-top:16px;opacity:1;animation:rise .8s .45s ease both}
-#choiceScreen .old-card.hwp .hwp-line:last-child{color:var(--ds-light-gold);margin-top:10px;animation-delay:.6s}
-@keyframes hwpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes hwpShimmer{0%{background-position:110% 0}100%{background-position:-110% 0}}
+#choiceScreen .old-card.hwp{grid-column:1/-1;order:-1;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:1;overflow:hidden;padding:52px 24px 46px;border:1px solid rgba(227,205,150,.65);background:linear-gradient(150deg,#1B5A43,#0B241B);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(227,205,150,.35);animation:rise .9s .2s ease both,hwpGlowPulse 3.2s ease-in-out infinite}
+#choiceScreen .old-card.hwp::before{content:"";position:absolute;inset:-45%;z-index:-1;background:radial-gradient(circle at 50% 42%,rgba(243,227,179,.42),rgba(198,161,91,.18) 34%,transparent 62%);animation:hwpRadialMove 6s ease-in-out infinite alternate;pointer-events:none}
+#choiceScreen .old-card.hwp::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(243,227,179,.16) 50%,transparent 70%);background-size:240% 100%;animation:hwpShimmer 3.4s linear infinite;pointer-events:none}
+#choiceScreen .old-card.hwp .hwp-big{display:flex;justify-content:center;gap:.14em;font-family:'Fraunces',Georgia,serif;font-size:clamp(84px,15vw,140px);line-height:1;font-weight:600;opacity:1;overflow:visible;padding:10px 0 4px}
+#choiceScreen .old-card.hwp .hwp-big i{font-style:normal;display:inline-block;color:var(--ds-light-gold);background:linear-gradient(100deg,#8a6d2f 0%,#C6A15B 28%,#FFF0BE 50%,#C6A15B 72%,#8a6d2f 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(227,205,150,.4);filter:drop-shadow(0 0 18px rgba(198,161,91,.55));animation:hwpLetter 2.6s ease-in-out infinite,hwpShimmer 2.8s linear infinite;will-change:transform,filter,background-position}
+#choiceScreen .old-card.hwp .hwp-big i:nth-child(2){animation-delay:.28s,.28s}
+#choiceScreen .old-card.hwp .hwp-big i:nth-child(3){animation-delay:.56s,.56s}
+#choiceScreen .old-card.hwp .hwp-line{letter-spacing:.42em;text-indent:.42em;font-size:clamp(13px,2.6vw,17px);font-weight:700;color:#F7F3E8;margin-top:18px;opacity:1;animation:hwpLinePulse 3.2s ease-in-out infinite}
+#choiceScreen .old-card.hwp .hwp-line:last-child{color:var(--ds-light-gold);margin-top:10px;animation-delay:.5s}
+@keyframes hwpLetter{0%,100%{transform:translateY(10px) scale(.97);filter:drop-shadow(0 0 10px rgba(198,161,91,.35))}35%{transform:translateY(-16px) scale(1.05);filter:drop-shadow(0 0 34px rgba(243,227,179,.95))}65%{transform:translateY(-4px) scale(1.01);filter:drop-shadow(0 0 20px rgba(198,161,91,.6))}}
+@keyframes hwpShimmer{0%{background-position:115% 0}100%{background-position:-115% 0}}
+@keyframes hwpGlowPulse{0%,100%{box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 rgba(198,161,91,0),inset 0 1px 0 rgba(227,205,150,.35)}50%{box-shadow:0 22px 60px rgba(0,0,0,.4),0 0 46px rgba(198,161,91,.42),inset 0 1px 0 rgba(243,227,179,.65)}}
+@keyframes hwpRadialMove{0%{transform:translate(-9%,-6%) scale(1)}100%{transform:translate(9%,7%) scale(1.18)}}
+@keyframes hwpLinePulse{0%,100%{opacity:.78;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
 #choiceScreen .old-sec{padding:84px 0 8px;max-width:1060px}
 #choiceScreen .old-kicker{color:var(--ds-light-gold);font-size:12.5px;font-weight:700;letter-spacing:.32em;text-transform:uppercase}
 #choiceScreen .old-sec h2{font-size:clamp(34px,5.4vw,58px);line-height:1.08;font-weight:600;letter-spacing:-.025em;color:#F7F3E8;margin:20px 0 16px}
@@ -410,7 +415,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .old-ready h3{font-size:clamp(28px,4.4vw,44px);color:#F7F3E8;margin:16px 0 12px}
 #choiceScreen .old-ready p{color:#B9C9BF;line-height:1.7;max-width:640px}
 @media(max-width:760px){#choiceScreen .old-hero-cards,#choiceScreen .old-journey{grid-template-columns:1fr}#choiceScreen .old-svc{grid-template-columns:1fr;gap:10px}#choiceScreen .old-sec{padding-top:60px}#choiceScreen .old-ready{padding:36px 24px}}
-@media(prefers-reduced-motion:reduce){#choiceScreen .old-hero-cards,#choiceScreen .old-card.hwp,#choiceScreen .old-card.hwp .hwp-big,#choiceScreen .old-card.hwp .hwp-line{animation:none}}
+@media(prefers-reduced-motion:reduce){#choiceScreen .old-hero-cards,#choiceScreen .old-card.hwp,#choiceScreen .old-card.hwp .hwp-big,#choiceScreen .old-card.hwp .hwp-big i,#choiceScreen .old-card.hwp .hwp-line,#choiceScreen .old-card.hwp::before,#choiceScreen .old-card.hwp::after{animation:none}}
 
 @media(prefers-reduced-motion:reduce){#choiceScreen .ref-hero h1,#choiceScreen .ref-lead,#choiceScreen .ref-actions,#choiceScreen .ref-eyebrow,#choiceScreen .ref-choice-head{animation:none}}
 </style>
@@ -462,7 +467,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <div class="old-hero-cards">
           <div class="old-card"><div class="old-ico">✳</div><b>Open registration</b><span>All industries &amp; experience levels</span></div>
           <div class="old-card"><div class="old-ico">⌁</div><b>Human-led review</b><span>Profiles reviewed by HWP team</span></div>
-          <div class="old-card hwp"><div class="hwp-big">HWP</div><div class="hwp-line">PEOPLE FIRST</div><div class="hwp-line">OPPORTUNITY ALWAYS</div></div>
+          <div class="old-card hwp"><div class="hwp-big" aria-label="HWP"><i>H</i><i>W</i><i>P</i></div><div class="hwp-line">PEOPLE FIRST</div><div class="hwp-line">OPPORTUNITY ALWAYS</div></div>
           <div class="old-card"><div class="old-ico">↗</div><b>Career ready</b><span>Make your next move</span></div>
           <div class="old-card"><div class="old-ico">✦</div><b>Talent meets opportunity</b><span>Across India · Across industries</span></div>
           <div class="old-card"><b style="margin-top:0">A smarter way to connect talent and opportunity.</b><span>One Professional Partner. All Solutions.</span></div>
