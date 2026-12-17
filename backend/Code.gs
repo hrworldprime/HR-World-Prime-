@@ -16,7 +16,7 @@
  *   requires the OTP sent to that inbox.
  */
 
-var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com'];
+var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
