@@ -216,17 +216,18 @@
     </div>
 
     <div id="tab-team" class="hidden">
-      <p class="sub">HR team members login with OTP on their email and see <b>only candidates</b>.
+      <p class="sub">HR team members login with their WhatsApp number (OTP is emailed to them) and see <b>only candidates</b>.
          Client data is never sent to HR logins — the backend blocks it server-side.</p>
       <form id="addUserForm">
         <div class="row">
           <div><label>HR name</label><input name="name" maxlength="80"></div>
-          <div><label>HR email *</label><input name="email" type="email" required maxlength="120"></div>
+          <div><label>HR WhatsApp number *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div>
+          <div><label>HR email (OTP will be sent here) *</label><input name="email" type="email" required maxlength="120"></div>
         </div>
         <p style="margin-top:14px"><button type="submit" class="small">Add HR login</button></p>
       </form>
       <div class="tablewrap" style="margin-top:16px"><table><thead><tr>
-        <th>Name</th><th>Email</th><th>Role</th><th></th>
+        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th></th>
       </tr></thead><tbody id="userRows"></tbody></table></div>
     </div>
   </section>
@@ -240,13 +241,21 @@
 
 <!-- Login dialog -->
 <dialog id="loginDialog">
-  <h3 style="margin-top:0">Team Login (OTP)</h3>
-  <p style="color:var(--muted)">Enter your registered email. A one-time code will be emailed to you.
+  <h3 style="margin-top:0">Team Login</h3>
+  <p style="color:var(--muted)">Enter your registered WhatsApp number. A one-time code will be sent to your email.
      Owner sees clients + candidates; HR team sees only candidates.</p>
   <form id="otpRequestForm">
+    <label>WhatsApp number</label>
+    <input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 8700722831">
+    <p style="margin-top:14px"><button type="submit">Send OTP</button>
+    <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
+    <p style="margin-top:10px"><a href="#" id="useEmailLink" style="font-size:13px">Login with email instead</a></p>
+  </form>
+  <form id="emailRequestForm" class="hidden">
     <label>Email</label><input name="email" type="email" required maxlength="120" autocomplete="email">
     <p style="margin-top:14px"><button type="submit">Send OTP</button>
     <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
+    <p style="margin-top:10px"><a href="#" id="usePhoneLink" style="font-size:13px">Login with WhatsApp number</a></p>
   </form>
   <form id="otpVerifyForm" class="hidden">
     <label>Enter the 6-digit OTP from your email</label>
@@ -278,7 +287,8 @@ const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed",
 const CLIENT_STATUSES = ["Lead","Discussion","Active","Closed"];
 let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
 let candidates = [], clients = [], users = [];
-let loginEmail = "";
+let loginId = "";       // phone (primary) or email (fallback)
+let loginByPhone = true;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -310,23 +320,45 @@ $("candidateForm").addEventListener("submit", async e => {
   } finally { btn.disabled = false; }
 });
 
-/* ---------- OTP login ---------- */
+/* ---------- OTP login: WhatsApp number primary, OTP by email ---------- */
+function normPhone(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : "";
+}
 $("loginBtn").onclick = () => { $("loginDialog").showModal(); };
+$("useEmailLink").onclick = e => { e.preventDefault();
+  $("otpRequestForm").classList.add("hidden"); $("emailRequestForm").classList.remove("hidden"); };
+$("usePhoneLink").onclick = e => { e.preventDefault();
+  $("emailRequestForm").classList.add("hidden"); $("otpRequestForm").classList.remove("hidden"); };
+async function requestOtpFlow() {
+  await api("requestOtp", loginByPhone ? { phone: loginId } : { email: loginId });
+  $("otpRequestForm").classList.add("hidden");
+  $("emailRequestForm").classList.add("hidden");
+  $("otpVerifyForm").classList.remove("hidden");
+  showMsg($("loginMsg"), "If this " + (loginByPhone ? "number" : "email") +
+    " is registered, an OTP has been sent to the registered email. It expires in 10 minutes.", true);
+}
 $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
-  loginEmail = new FormData(e.target).get("email").trim().toLowerCase();
-  try {
-    await api("requestOtp", { email: loginEmail });
-    $("otpRequestForm").classList.add("hidden");
-    $("otpVerifyForm").classList.remove("hidden");
-    showMsg($("loginMsg"), "If this email is registered, an OTP has been sent to it. It expires in 10 minutes.", true);
-  } catch (err) { showMsg($("loginMsg"), err.message, false); }
+  loginByPhone = true;
+  loginId = normPhone(new FormData(e.target).get("phone"));
+  if (!loginId) { showMsg($("loginMsg"), "Enter a valid 10-digit WhatsApp number.", false); return; }
+  try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
+});
+$("emailRequestForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  loginByPhone = false;
+  loginId = new FormData(e.target).get("email").trim().toLowerCase();
+  try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
 $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
-    const data = await api("verifyOtp", { email: loginEmail, otp: new FormData(e.target).get("otp").trim() });
-    session = { token: data.token, email: data.email, role: data.role };
+    const payload = loginByPhone ? { phone: loginId } : { email: loginId };
+    const data = await api("verifyOtp", { ...payload, otp: new FormData(e.target).get("otp").trim() });
+    session = { token: data.token, email: data.email, role: data.role, phone: data.phone || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
     enterCrm();
@@ -426,15 +458,15 @@ function renderClients() {
 /* team */
 function renderUsers() {
   $("userRows").innerHTML = users.length ? users.map(u => `<tr>
-    <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>HR (candidates only)</td>
+    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>HR (candidates only)</td>
     <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`).join("")
-    : '<tr><td colspan="4">No HR logins yet. Add your team above.</td></tr>';
+    : '<tr><td colspan="5">No HR logins yet. Add your team above.</td></tr>';
 }
 $("addUserForm").addEventListener("submit", async e => {
   e.preventDefault();
   try { await api("addUser", { data: Object.fromEntries(new FormData(e.target)) });
     e.target.reset(); await refreshAll();
-    showMsg($("crmMsg"), "HR login added. They can now login with OTP on their email.", true);
+    showMsg($("crmMsg"), "HR login added. They can now login with their WhatsApp number; OTP will be emailed to them.", true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
 async function removeUser(email) {

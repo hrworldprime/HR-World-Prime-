@@ -6,6 +6,8 @@
  * - The Sheet must stay PRIVATE. Never share/publish it.
  * - Every request is role-checked SERVER-SIDE here. An HR session token
  *   can never fetch clients, even by calling this API directly.
+ * - Login identity: WhatsApp number (primary) or email (fallback).
+ *   OTP is always emailed (free) to the registered inbox.
  * - OTP: 6 digits, emailed via MailApp, expires in 10 minutes,
  *   single-use, max 5 attempts, max 3 requests / email / 15 minutes.
  * - Sessions: random tokens, stored server-side, expire in 12 hours.
@@ -17,6 +19,9 @@
  */
 
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
+var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
+var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
+var USER_FIELDS = ['email','role','name','addedAt','phone'];
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -36,7 +41,7 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss, 'Candidates', CANDIDATE_FIELDS);
   ensureSheet_(ss, 'Clients', CLIENT_FIELDS);
-  ensureSheet_(ss, 'Users', ['email','role','name','addedAt']);       // HR users: owner adds rows here
+  ensureSheet_(ss, 'Users', USER_FIELDS);       // HR users: owner adds rows here
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   return 'Setup complete. Sheets created: Candidates, Clients, Users, Otps, Sessions.';
@@ -46,13 +51,23 @@ function ensureSheet_(ss, name, headers) {
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
     sh.setFrozenRows(1);
+  } else {
+    // Migration: add any missing headers (e.g. Users.phone) without wiping data.
+    var existing = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0]
+      .map(function (h) { return String(h).trim(); });
+    headers.forEach(function (h) {
+      if (existing.indexOf(h) < 0) {
+        sh.getRange(1, existing.length + 1).setValue(h);
+        existing.push(h);
+      }
+    });
   }
   return sh;
 }
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: ['email','role','name','addedAt'],
+    Users: USER_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -70,11 +85,11 @@ function doPost(e) {
     var action = String(req.action || '');
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
-      case 'requestOtp':      return json_(requestOtp_(req.email));
-      case 'verifyOtp':       return json_(verifyOtp_(req.email, req.otp));
+      case 'requestOtp':      return json_(requestOtp_(req.phone || req.email));
+      case 'verifyOtp':       return json_(verifyOtp_(req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
       case 'me':              return json_(withAuth_(req, ['owner','hr'], function (s) {
-                                return { email: s.email, role: s.role }; }));
+                                return { email: s.email, role: s.role, phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr'], function () {
                                 return { candidates: readAll_('Candidates', CANDIDATE_FIELDS) }; }));
@@ -90,7 +105,7 @@ function doPost(e) {
       case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Clients', req.id); return { deleted: true }; }));
       case 'listUsers':       return json_(withAuth_(req, ['owner'], function () {
-                                return { users: readAll_('Users', ['email','role','name','addedAt']) }; }));
+                                return { users: readAll_('Users', USER_FIELDS) }; }));
       case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
       case 'removeUser':      return json_(withAuth_(req, ['owner'], function () {
                                 deleteUser_(req.email); return { removed: true }; }));
@@ -110,20 +125,48 @@ function json_(obj) {
 
 /* ---------------- auth: OTP + sessions ---------------- */
 function roleForEmail_(email) {
+  var id = identityForEmail_(email);
+  return id ? id.role : null;
+}
+function identityForEmail_(email) {
   email = normEmail_(email);
-  if (OWNER_EMAILS.indexOf(email) >= 0) return 'owner';
-  var users = readAll_('Users', ['email','role','name','addedAt']);
+  if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', phone: OWNER_PHONE };
+  var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
-    if (normEmail_(users[i].email) === email) return 'hr';
+    if (normEmail_(users[i].email) === email)
+      return { email: email, role: 'hr', phone: normPhone_(users[i].phone) };
   }
   return null; // not registered — no OTP is sent
 }
-function requestOtp_(email) {
-  email = normEmail_(email);
-  if (!isEmail_(email)) throw new Error('Enter a valid email');
-  var role = roleForEmail_(email);
+function identityForPhone_(phone) {
+  phone = normPhone_(phone);
+  if (!phone) return null;
+  if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', phone: phone };
+  var users = readAll_('Users', USER_FIELDS);
+  for (var i = 0; i < users.length; i++) {
+    if (normPhone_(users[i].phone) === phone)
+      return { email: normEmail_(users[i].email), role: 'hr', phone: phone };
+  }
+  return null;
+}
+function resolveIdentity_(identifier) {
+  identifier = clean_(identifier, 120);
+  if (identifier.indexOf('@') >= 0) {
+    if (!isEmail_(normEmail_(identifier))) throw new Error('Enter a valid email');
+    return identityForEmail_(identifier);
+  }
+  if (!normPhone_(identifier)) throw new Error('Enter a valid 10-digit WhatsApp number');
+  return identityForPhone_(identifier);
+}
+function phoneForEmail_(email) {
+  var id = identityForEmail_(email);
+  return id ? id.phone : '';
+}
+function requestOtp_(identifier) {
+  var identity = resolveIdentity_(identifier);
   // Same response either way, so outsiders cannot probe who is registered.
-  if (!role) return { sent: true };
+  if (!identity) return { sent: true };
+  var email = identity.email;
   var sh = sheet_('Otps');
   var now = Date.now();
   var rows = sh.getDataRange().getValues();
@@ -139,11 +182,11 @@ function requestOtp_(email) {
     'If you did not request this, ignore this email.\n\nHR World Prime\nWhatsApp: 8700722831');
   return { sent: true };
 }
-function verifyOtp_(email, otp) {
-  email = normEmail_(email);
+function verifyOtp_(identifier, otp) {
   otp = String(otp || '').trim();
-  var role = roleForEmail_(email);
-  if (!role) throw new Error('This email is not registered. Ask the owner to add you.');
+  var identity = resolveIdentity_(identifier);
+  if (!identity) throw new Error('Login failed. Check your number and request a new OTP.');
+  var email = identity.email, role = identity.role;
   var sh = sheet_('Otps');
   var rows = sh.getDataRange().getValues();
   var now = Date.now();
@@ -156,7 +199,7 @@ function verifyOtp_(email, otp) {
       var token = Utilities.getUuid() + Utilities.getUuid();
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
       cleanupSessions_();
-      return { token: token, email: email, role: role };
+      return { token: token, email: email, role: role, phone: identity.phone };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
     throw new Error('Wrong OTP. Please check and try again.');
@@ -264,11 +307,15 @@ function deleteRow_(sheetName, id) {
 }
 function addUser_(d) {
   var email = normEmail_(d.email);
+  var phone = normPhone_(d.phone);
   if (!isEmail_(email)) throw new Error('Enter a valid HR email');
+  if (!phone) throw new Error('Enter a valid 10-digit HR WhatsApp number');
   if (OWNER_EMAILS.indexOf(email) >= 0) throw new Error('That is already an owner email.');
+  if (phone === OWNER_PHONE) throw new Error('That is already the owner WhatsApp number.');
   if (roleForEmail_(email)) throw new Error('This email is already added.');
-  sheet_('Users').appendRow([email, 'hr', clean_(d.name, 80), new Date().toISOString()]);
-  return { added: true, email: email };
+  if (identityForPhone_(phone)) throw new Error('This WhatsApp number is already added.');
+  sheet_('Users').appendRow([email, 'hr', clean_(d.name, 80), new Date().toISOString(), phone]);
+  return { added: true, email: email, phone: phone };
 }
 function deleteUser_(email) {
   email = normEmail_(email);
@@ -311,6 +358,12 @@ function safeCell_(v) {
 }
 function normEmail_(v) { return clean_(v, 120).toLowerCase(); }
 function isEmail_(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function normPhone_(v) {
+  var digits = String(v == null ? '' : v).replace(/\D/g, '');
+  if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+  if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? digits : '';
+}
 function cleanCandidate_(d) {
   var email = normEmail_(d.email);
   if (email && !isEmail_(email)) throw new Error('Enter a valid candidate email');
