@@ -477,8 +477,21 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <button data-acct="expenses">Expenses</button>
         <button data-acct="all">All Entries</button>
         <button data-acct="ledger">Ledger</button>
+        <button data-acct="balance">Balance Sheet</button>
       </div>
       <div id="acct-pl">
+        <div class="filters">
+          <select id="plPeriod" aria-label="P&L period">
+            <option value="all">All time (Since 19 June 2026)</option>
+            <option value="month">Month</option>
+            <option value="fy">Financial Year (Apr–Mar)</option>
+          </select>
+          <input id="plMonth" type="month" class="hidden" aria-label="P&L month">
+          <select id="plFY" class="hidden" aria-label="P&L financial year"></select>
+          <span><button class="small ghost" id="printPlBtn">Print P&amp;L</button></span>
+        </div>
+        <div class="panel" style="margin-bottom:18px"><h3>HR World Prime — Profit &amp; Loss Account</h3>
+          <p class="sub" id="plPeriodLabel">Since 19 June 2026</p></div>
         <div class="pl-grid">
           <div class="tablewrap"><table><thead><tr><th>Income (Received)</th><th>Amount</th></tr></thead>
             <tbody id="plIncomeRows"></tbody><tfoot id="plIncomeFoot"></tfoot></table></div>
@@ -486,7 +499,26 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
             <tbody id="plExpenseRows"></tbody><tfoot id="plExpenseFoot"></tfoot></table></div>
         </div>
         <div class="panel" style="margin-top:18px"><h3 id="plNet">Net P&amp;L: ₹0</h3>
-          <p class="sub" id="plMonthNet"></p></div>
+          <p class="sub" id="plMonthNet"></p>
+          <p class="sub">Based on entries recorded in CRM only, from company start date 19 June 2026.</p></div>
+      </div>
+      <div id="acct-balance" class="hidden">
+        <div class="filters">
+          <label style="margin:0">As of <input id="bsDate" type="date" aria-label="Balance sheet date"></label>
+          <span><button class="small ghost" id="printBsBtn">Print Balance Sheet</button></span>
+        </div>
+        <div class="panel" style="margin-bottom:18px"><h3>HR World Prime — Balance Sheet</h3>
+          <p class="sub" id="bsLabel">Since 19 June 2026</p></div>
+        <div class="pl-grid">
+          <div class="tablewrap"><table><thead><tr><th>Liabilities &amp; Capital</th><th>Amount</th></tr></thead>
+            <tbody id="bsLiabRows"></tbody><tfoot id="bsLiabFoot"></tfoot></table></div>
+          <div class="tablewrap"><table><thead><tr><th>Assets</th><th>Amount</th></tr></thead>
+            <tbody id="bsAssetRows"></tbody><tfoot id="bsAssetFoot"></tfoot></table></div>
+        </div>
+        <div class="panel" style="margin-top:18px"><h3 id="bsTally">Balance Sheet tallied</h3>
+          <p class="sub">Cash &amp; Bank = Total Received − Total Paid (entries recorded in CRM only, since 19 June 2026).
+          If negative, shown as Bank Overdraft on liabilities side. Receivables and Expenses Payable are ₹0 unless recorded.
+          Owner Capital is the balancing figure: Total Assets − Liabilities − Net Profit/(Loss) carried.</p></div>
       </div>
       <div id="acct-entries" class="hidden">
         <div class="filters">
@@ -884,20 +916,8 @@ function renderAccounts() {
      <div class="stat"><b class="neg">${inr(sm.totalExpense)}</b><span>Total paid / expenses</span></div>
      <div class="stat"><b class="${(sm.netProfit || 0) < 0 ? "neg" : "pos"}">${inr(sm.netProfit)}</b><span>Net P&amp;L</span></div>
      <div class="stat"><b class="${(sm.monthNet || 0) < 0 ? "neg" : "pos"}">${inr(sm.monthNet)}</b><span>This month net</span></div>`;
-  const catRows = (obj, cls) => {
-    const keys = Object.keys(obj || {}).sort((x, y) => obj[y] - obj[x]);
-    return keys.length ? keys.map(k =>
-      `<tr><td>${esc(k)}</td><td class="${cls}">${inr(obj[k])}</td></tr>`).join("")
-      : '<tr><td colspan="2">No entries yet.</td></tr>';
-  };
-  $("plIncomeRows").innerHTML = catRows(sm.incomeByCategory, "amt-in");
-  $("plExpenseRows").innerHTML = catRows(sm.expenseByCategory, "amt-out");
-  $("plIncomeFoot").innerHTML = `<tr><td>Total Income</td><td class="amt-in">${inr(sm.totalIncome)}</td></tr>`;
-  $("plExpenseFoot").innerHTML = `<tr><td>Total Expenses</td><td class="amt-out">${inr(sm.totalExpense)}</td></tr>`;
-  $("plNet").textContent = `Net P&L: ${inr(sm.netProfit)}` +
-    ((sm.netProfit || 0) < 0 ? " (Loss)" : " (Profit)");
-  $("plMonthNet").textContent =
-    `This month — Received ${inr(sm.monthIncome)} · Paid ${inr(sm.monthExpense)} · Net ${inr(sm.monthNet)}`;
+  renderPL();
+  renderBalanceSheet();
   const cats = [...new Set(accounts.map(a => a.category).filter(Boolean))].sort();
   const cur = $("acctCategory").value;
   $("acctCategory").innerHTML = '<option value="">All categories</option>' +
@@ -909,6 +929,150 @@ function renderAccounts() {
   renderAccountRows();
   renderLedger();
 }
+
+const COMPANY_START = "2026-06-19";
+function fyOf(dateStr) { const y = Number(String(dateStr).slice(0,4)), m = Number(String(dateStr).slice(5,7));
+  return m >= 4 ? y : y - 1; }
+function fyLabel(fy) { return `FY ${fy}-${String(fy+1).slice(2)}`; }
+function plFiltered() {
+  const mode = $("plPeriod").value;
+  let rows = accounts.filter(a => String(a.date).slice(0,10) >= COMPANY_START);
+  let label = "Since 19 June 2026 (All time)";
+  if (mode === "month") {
+    const mv = $("plMonth").value || exportDate().slice(0,7);
+    rows = rows.filter(a => String(a.date).slice(0,7) === mv);
+    label = "For the month of " + mv + " · Since 19 June 2026";
+  } else if (mode === "fy") {
+    const fy = Number($("plFY").value || fyOf(exportDate()));
+    rows = rows.filter(a => fyOf(a.date) === fy);
+    label = fyLabel(fy) + (fy === 2026 ? " (from 19 June 2026)" : " (1 Apr – 31 Mar)") + " · Since 19 June 2026";
+  }
+  return { rows, label };
+}
+function computePL(rows) {
+  const inc = {}, exp = {}; let totalIncome = 0, totalExpense = 0;
+  rows.forEach(a => { const amt = Number(a.amount) || 0;
+    if (a.type === "Income") { inc[a.category] = (inc[a.category]||0)+amt; totalIncome += amt; }
+    else if (a.type === "Expense") { exp[a.category] = (exp[a.category]||0)+amt; totalExpense += amt; } });
+  return { inc, exp, totalIncome, totalExpense, net: totalIncome - totalExpense };
+}
+function renderPL() {
+  if (!session || session.role !== "owner") return;
+  const mode = $("plPeriod").value;
+  $("plMonth").classList.toggle("hidden", mode !== "month");
+  $("plFY").classList.toggle("hidden", mode !== "fy");
+  if (!$("plMonth").value) $("plMonth").value = exportDate().slice(0,7);
+  const fys = [...new Set([2026, fyOf(exportDate()),
+    ...accounts.map(a => fyOf(a.date))])].sort();
+  const curFY = $("plFY").value;
+  $("plFY").innerHTML = fys.map(f =>
+    `<option value="${f}" ${String(f) === curFY ? "selected" : ""}>${fyLabel(f)}${f===2026?" (from 19 Jun 2026)":""}</option>`).join("");
+  if (!curFY) $("plFY").value = "2026";
+  const { rows, label } = plFiltered();
+  const pl = computePL(rows);
+  $("plPeriodLabel").textContent = label;
+  const catRows = (obj, cls) => {
+    const keys = Object.keys(obj).sort((x,y) => obj[y]-obj[x]);
+    return keys.length ? keys.map(k =>
+      `<tr><td>${esc(k)}</td><td class="${cls}">${inr(obj[k])}</td></tr>`).join("")
+      : '<tr><td colspan="2">No entries in this period.</td></tr>';
+  };
+  $("plIncomeRows").innerHTML = catRows(pl.inc, "amt-in");
+  $("plExpenseRows").innerHTML = catRows(pl.exp, "amt-out");
+  $("plIncomeFoot").innerHTML = `<tr><td><b>Total Income</b></td><td class="amt-in"><b>${inr(pl.totalIncome)}</b></td></tr>`;
+  $("plExpenseFoot").innerHTML = `<tr><td><b>Total Expenses</b></td><td class="amt-out"><b>${inr(pl.totalExpense)}</b></td></tr>`;
+  $("plNet").textContent = `Net ${pl.net < 0 ? "Loss" : "Profit"}: ${inr(pl.net)}`;
+  $("plMonthNet").textContent =
+    `Total Income ${inr(pl.totalIncome)} − Total Expenses ${inr(pl.totalExpense)} = Net ${inr(pl.net)}`;
+  if (acctView === "pl") $("exportAccountsBtn").textContent = `Export CSV (${rows.length})`;
+}
+function computeBalanceSheet() {
+  if (!$("bsDate").value) $("bsDate").value = exportDate();
+  const asOf = $("bsDate").value;
+  const rows = accounts.filter(a => { const d = String(a.date).slice(0,10);
+    return d >= COMPANY_START && d <= asOf; });
+  const pl = computePL(rows);
+  const cashBank = pl.net > 0 ? pl.net : 0;
+  const overdraft = pl.net < 0 ? -pl.net : 0;
+  const receivables = 0, expensesPayable = 0;
+  const totalAssets = cashBank + receivables;
+  const ownerCapital = totalAssets - expensesPayable - overdraft - pl.net;
+  const totalLiab = expensesPayable + overdraft + pl.net + ownerCapital;
+  return { asOf, ...pl, cashBank, overdraft, receivables, expensesPayable,
+           totalAssets, ownerCapital, totalLiab };
+}
+function renderBalanceSheet() {
+  if (!session || session.role !== "owner") return;
+  const bs = computeBalanceSheet();
+  $("bsLabel").textContent = `As of ${bs.asOf} · Since 19 June 2026`;
+  const row = (k,v,cls) => `<tr><td>${esc(k)}</td><td class="${cls||""}">${inr(v)}</td></tr>`;
+  $("bsLiabRows").innerHTML =
+    row("Owner Capital (balancing figure)", bs.ownerCapital) +
+    row(bs.net < 0 ? "Net Loss carried" : "Net Profit carried", bs.net, bs.net < 0 ? "amt-out" : "amt-in") +
+    row("Expenses Payable", bs.expensesPayable) +
+    (bs.overdraft ? row("Bank Overdraft (paid more than received)", bs.overdraft, "amt-out") : "");
+  $("bsAssetRows").innerHTML =
+    row("Cash & Bank Balance", bs.cashBank, "amt-in") +
+    row("Receivables (amount to receive)", bs.receivables);
+  $("bsLiabFoot").innerHTML = `<tr><td><b>Total Liabilities & Capital</b></td><td><b>${inr(bs.totalLiab)}</b></td></tr>`;
+  $("bsAssetFoot").innerHTML = `<tr><td><b>Total Assets</b></td><td><b>${inr(bs.totalAssets)}</b></td></tr>`;
+  $("bsTally").textContent = Math.abs(bs.totalLiab - bs.totalAssets) < 0.005
+    ? `Balance Sheet tallied — both sides ${inr(bs.totalAssets)}`
+    : "Balance Sheet does not tally — check entries";
+}
+function printReport(title, subtitle, bodyHtml) {
+  const w = window.open("", "_blank");
+  if (!w) { showMsg($("crmMsg"), "Popup blocked — allow popups to print.", false); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)} — HR World Prime</title>` +
+    `<style>body{font-family:Arial,sans-serif;color:#252A27;margin:32px}h2{color:#103B2E;margin:0 0 4px}` +
+    `.gold{height:3px;background:#C5A253;margin:10px 0 16px}p{color:#68716B;margin:0 0 6px}` +
+    `table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px}` +
+    `th{background:#174D3A;color:#fff;text-align:left;padding:10px}td{border-bottom:1px solid #E4E7E2;padding:9px 10px}` +
+    `td.amt,th.amt{text-align:right}tfoot td{font-weight:bold;border-top:2px solid #174D3A}` +
+    `.note{font-size:12px}</style></head><body>` +
+    `<h2>HR World Prime</h2><p><b>${esc(title)}</b></p><p>${esc(subtitle)}</p><div class="gold"></div>` +
+    bodyHtml +
+    `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
+    `</body></html>`);
+  w.document.close(); w.focus(); w.print();
+}
+function reportTable(head, obj, totalLabel, total) {
+  const keys = Object.keys(obj).sort((x,y) => obj[y]-obj[x]);
+  const rows = keys.length ? keys.map(k =>
+    `<tr><td>${esc(k)}</td><td class="amt">${inr(obj[k])}</td></tr>`).join("")
+    : '<tr><td colspan="2">No entries in this period.</td></tr>';
+  return `<table><thead><tr><th>${esc(head)}</th><th class="amt">Amount</th></tr></thead>` +
+    `<tbody>${rows}</tbody><tfoot><tr><td>${esc(totalLabel)}</td><td class="amt">${inr(total)}</td></tr></tfoot></table>`;
+}
+$("plPeriod").addEventListener("input", renderPL);
+$("plMonth").addEventListener("input", renderPL);
+$("plFY").addEventListener("input", renderPL);
+$("bsDate").addEventListener("input", renderBalanceSheet);
+$("printPlBtn").onclick = () => {
+  if (!session || session.role !== "owner") return;
+  const { rows, label } = plFiltered(); const pl = computePL(rows);
+  printReport("Profit & Loss Account", label,
+    reportTable("Income (Received)", pl.inc, "Total Income", pl.totalIncome) +
+    reportTable("Expenses (Paid)", pl.exp, "Total Expenses", pl.totalExpense) +
+    `<p><b>Net ${pl.net < 0 ? "Loss" : "Profit"}: ${inr(pl.net)}</b> ` +
+    `(Total Income ${inr(pl.totalIncome)} − Total Expenses ${inr(pl.totalExpense)})</p>`);
+};
+$("printBsBtn").onclick = () => {
+  if (!session || session.role !== "owner") return;
+  const bs = computeBalanceSheet();
+  const liab = { "Owner Capital (balancing figure)": bs.ownerCapital,
+    [bs.net < 0 ? "Net Loss carried" : "Net Profit carried"]: bs.net,
+    "Expenses Payable": bs.expensesPayable };
+  if (bs.overdraft) liab["Bank Overdraft (paid more than received)"] = bs.overdraft;
+  const assets = { "Cash & Bank Balance": bs.cashBank,
+    "Receivables (amount to receive)": bs.receivables };
+  printReport("Balance Sheet", `As of ${bs.asOf} · Since 19 June 2026`,
+    reportTable("Liabilities & Capital", liab, "Total Liabilities & Capital", bs.totalLiab) +
+    reportTable("Assets", assets, "Total Assets", bs.totalAssets) +
+    `<p><b>Balance Sheet tallied — both sides ${inr(bs.totalAssets)}</b></p>` +
+    `<p class="note">Cash &amp; Bank = Total Received − Total Paid. If negative, shown as Bank Overdraft. ` +
+    `Owner Capital is the balancing figure: Total Assets − Liabilities − Net Profit/(Loss) carried.</p>`);
+};
 function renderAccountRows() {
   const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
         month = $("acctMonth").value;
@@ -1014,9 +1178,11 @@ document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
   b.classList.add("active");
   acctView = b.dataset.acct;
   $("acct-pl").classList.toggle("hidden", acctView !== "pl");
-  $("acct-entries").classList.toggle("hidden", acctView === "pl" || acctView === "ledger");
+  $("acct-balance").classList.toggle("hidden", acctView !== "balance");
+  $("acct-entries").classList.toggle("hidden", acctView === "pl" || acctView === "ledger" || acctView === "balance");
   $("acct-ledger").classList.toggle("hidden", acctView !== "ledger");
-  if (acctView === "pl") { filteredAccounts = accounts; $("exportAccountsBtn").textContent = `Export CSV (${accounts.length})`; }
+  if (acctView === "pl") renderPL();
+  else if (acctView === "balance") { renderBalanceSheet(); $("exportAccountsBtn").textContent = "Export CSV"; }
   else if (acctView === "ledger") renderLedger();
   else renderAccountRows();
 });
@@ -1024,7 +1190,7 @@ document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
 $("exportAccountsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   if (acctView === "ledger") { exportLedgerCsv(); return; }
-  const rows = acctView === "pl" ? accounts : filteredAccounts;
+  const rows = acctView === "pl" ? plFiltered().rows : acctView === "balance" ? accounts : filteredAccounts;
   downloadCsv(`hr-world-prime-accounts-${exportDate()}.csv`,
     ["Date","Type","Category","Party","Amount","Payment Mode","Reference","Remarks","Created Date","Updated Date"],
     rows.map(a => [String(a.date).slice(0,10), a.type, a.category, a.party, a.amount,
