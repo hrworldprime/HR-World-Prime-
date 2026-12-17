@@ -431,7 +431,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       <button data-tab="candidates">Candidates</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
-      <button data-tab="team" id="teamTab" class="hidden">Team (HR logins)</button>
+      <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
     </div>
     <div class="msg" id="crmMsg"></div>
 
@@ -603,6 +603,12 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
       </div>
     <div id="tab-team" class="hidden">
+      <div class="toolbar"><h3>Internal Team</h3></div>
+      <div class="subtabs">
+        <button data-team="logins" class="active">HR Logins</button>
+        <button data-team="loi">LOI Generator</button>
+      </div>
+      <div id="team-logins">
       <div class="panel">
         <h3>Add HR login</h3>
         <p class="sub">HR team members login with their WhatsApp number (OTP is emailed to them) and see <b>only candidates</b>.
@@ -619,6 +625,54 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
       <div class="tablewrap"><table><thead><tr>
         <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th></th>
       </tr></thead><tbody id="userRows"></tbody></table></div>
+      </div>
+      <div id="team-loi" class="hidden">
+        <div class="panel">
+          <h3>LOI / Offer Letter Generator — HR World Prime</h3>
+          <p class="sub">Candidate details bharo — Letter of Intent same brand format mein preview hoga.
+             Print se PDF save karke Mail LOI se bhejo (PDF attach karna hoga).</p>
+          <form id="loiForm">
+            <div class="row">
+              <div><label>Candidate full name *</label><input id="loiName" required maxlength="100" placeholder="e.g. Siddhi Sachin Khandve"></div>
+              <div><label>Position *</label><input id="loiPosition" required maxlength="80" value="HR Intern"></div>
+            </div>
+            <label>Address / City</label>
+            <textarea id="loiAddress" rows="2" maxlength="300" placeholder="Permanent address, City - PIN"></textarea>
+            <div class="row">
+              <div><label>Candidate email *</label><input id="loiEmail" type="email" maxlength="120" placeholder="candidate@gmail.com"></div>
+              <div><label>Candidate mobile / WhatsApp</label><input id="loiPhone" type="tel" maxlength="15" placeholder="10-digit number"></div>
+            </div>
+            <div class="row">
+              <div><label>Date of joining *</label><input id="loiJoining" type="date" required></div>
+              <div><label>LOI date</label><input id="loiDate" type="date"></div>
+            </div>
+            <div class="row">
+              <div><label>Work mode</label><select id="loiMode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+              <div><label>Location</label><input id="loiLocation" maxlength="80" value="PAN India"></div>
+            </div>
+            <div class="row">
+              <div><label>Working days</label><input id="loiDays" maxlength="80" value="Monday to Friday (5 days)"></div>
+              <div><label>Working hours</label><input id="loiHours" maxlength="80" value="9:00 AM – 5:00 PM"></div>
+            </div>
+            <label>Stipend / Incentive terms</label>
+            <textarea id="loiTerms" rows="3" maxlength="600">First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive: ₹500 per successful company hiring; Candidate Placement Incentive: ₹200 per successful candidate placement.</textarea>
+            <label>CC emails (comma separated)</label>
+            <input id="loiCc" maxlength="300" value="careers.hrworldprime@outlook.in, info.hrworldprime@gmail.com, tanwar_nidhi@yahoo.com, nishu.hrgme@gmail.com">
+            <label style="display:flex;gap:8px;align-items:center;margin-top:14px">
+              <input type="checkbox" id="loiSaveTeam" style="width:auto"> Save as team member (HR login bhi ban jayega — candidates only)</label>
+          </form>
+          <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="small" id="saveLoiBtn">Save Team Member</button>
+            <button type="button" class="small ghost" id="printLoiBtn">Print / Save PDF</button>
+            <button type="button" class="small ghost" id="mailLoiBtn">Mail LOI</button>
+            <button type="button" class="small ghost" id="copyLoiBtn">Copy Mail Body</button>
+            <button type="button" class="small ghost" id="shareLoiBtn">Share</button>
+            <button type="button" class="small ghost" id="waLoiBtn">WhatsApp</button>
+          </p>
+          <div class="msg" id="loiMsg"></div>
+        </div>
+        <div id="loiPreview"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -1638,6 +1692,131 @@ $("waInvoiceBtn").onclick=()=>{
   const text=invoiceSummary(v)+"\n\nInvoice PDF main alag se bhej rahi hoon.\n\nThank you,\nNidhi\nHR World Prime";
   window.open(wa?`https://wa.me/${wa}?text=${encodeURIComponent(text)}`
     :"https://wa.me/?text="+encodeURIComponent(text),"_blank");
+};
+
+
+/* ---------- LOI / offer letter generation (owner only) ---------- */
+document.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-team]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  ["logins","loi"].forEach(t=>$("team-"+t).classList.toggle("hidden",t!==b.dataset.team));
+  if(b.dataset.team==="loi") initLoi();
+});
+let loiInitDone=false;
+function initLoi(){
+  if(!loiInitDone){ $("loiDate").value=exportDate(); if(!$("loiJoining").value)$("loiJoining").value=exportDate(); loiInitDone=true; }
+  renderLoiPreview();
+}
+function loiData(){
+  return { name:$("loiName").value.trim(), position:$("loiPosition").value.trim()||"HR Intern",
+    address:$("loiAddress").value.trim(), email:$("loiEmail").value.trim(),
+    phone:$("loiPhone").value.trim(), joining:$("loiJoining").value, date:$("loiDate").value,
+    mode:$("loiMode").value, location:$("loiLocation").value.trim(),
+    days:$("loiDays").value.trim(), hours:$("loiHours").value.trim(),
+    terms:$("loiTerms").value.trim(), cc:$("loiCc").value.trim() };
+}
+function loiBodyText(v){
+  return `Dear ${v.name||"Candidate"},\n\nGreetings from HR World Prime!\n\nWe are pleased to inform you that you have been shortlisted for the position of ${v.position} at HR World Prime.\n\nPosition Details:\n- Position: ${v.position}\n- Date of Joining: ${fmtDateLong(v.joining)}\n- Work Mode: ${v.mode}\n- Location: ${v.location}\n- Working Days: ${v.days}\n- Working Hours: ${v.hours}\n- Stipend / Incentives: ${v.terms}\n\nKey Work Areas:\n- Company research and identifying active hiring requirements\n- Connecting with HRs, recruiters, founders and hiring decision-makers\n- HR business development and client coordination\n- Candidate sourcing and screening\n- Interview coordination and follow-ups\n- Maintaining company and candidate databases\n- Supporting IT and Non-IT recruitment\n\nGrowth Opportunity: Based on performance, business requirements and available positions, there may be an opportunity for a full-time role after successful completion of the internship. An internship certificate will be provided upon successful completion as per company policy.\n\nPlease confirm your acceptance by replying to this email.\n\nWe look forward to having you on the team.\n\nWarm regards,\nAlka Panwar\nHR Manager\nHR World Prime\nBridging the Gap Between People & Technology\nEmail: careers.hrworldprime@outlook.in\nWhatsApp: 8700722831`;
+}
+function loiHtml(v){
+  const rows=[["Position",v.position],["Date of Joining",fmtDateLong(v.joining)],["Work Mode",v.mode],
+    ["Location",v.location],["Working Days",v.days],["Working Hours",v.hours]];
+  return `<div class="inv-sheet"><div class="inv-topbar"></div>
+  <div class="inv-head"><div class="inv-brand">HR<small>WORLD PRIME</small></div>
+    <div class="inv-title"><h1 style="font-size:30px">LETTER OF INTENT</h1><p>Recruitment &nbsp;•&nbsp; HR Consulting &nbsp;•&nbsp; Staffing Solutions</p></div></div>
+  <div class="inv-meta">
+    <div><span class="inv-label">Date</span><b>${esc(fmtDateLong(v.date))}</b></div>
+    <div><span class="inv-label">Position</span><b>${esc(v.position)}</b></div>
+    <div><span class="inv-label">Joining Date</span><b class="due">${esc(fmtDateLong(v.joining))}</b></div></div>
+  <p style="font-size:14px;line-height:1.7">To,<br><b>${esc(v.name||"Candidate Name")}</b>
+  ${v.address?`<br><span style="white-space:pre-line;color:#444">${esc(v.address)}</span>`:""}
+  ${v.email?`<br><span style="color:#444">${esc(v.email)}</span>`:""}${v.phone?`<br><span style="color:#444">Mobile: ${esc(v.phone)}</span>`:""}</p>
+  <p style="font-size:14px"><b>Subject: Letter of Intent – ${esc(v.position)} at HR World Prime</b></p>
+  <p style="font-size:14px;line-height:1.7">Dear ${esc((v.name||"Candidate").split(/\s+/)[0])},<br><br>
+  Greetings from HR World Prime!<br><br>
+  We are pleased to inform you that you have been shortlisted for the position of <b>${esc(v.position)}</b> at HR World Prime.</p>
+  <table class="inv-table"><thead><tr><th>POSITION DETAILS</th><th>DETAILS</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1]||"—")}</td></tr>`).join("")}
+  <tr><td><b>Stipend / Incentives</b></td><td>${esc(v.terms)}</td></tr></tbody></table>
+  <h3 style="color:#174D3A;margin:24px 0 8px">Key Work Areas</h3>
+  <ul style="font-size:14px;line-height:1.8;margin:0;padding-left:20px">
+    <li>Company research and identifying active hiring requirements</li>
+    <li>Connecting with HRs, recruiters, founders and hiring decision-makers</li>
+    <li>HR business development and client coordination</li>
+    <li>Candidate sourcing and screening</li>
+    <li>Interview coordination and follow-ups</li>
+    <li>Maintaining company and candidate databases</li>
+    <li>Supporting IT and Non-IT recruitment</li></ul>
+  <h3 style="color:#174D3A;margin:24px 0 8px">Growth Opportunity</h3>
+  <p style="font-size:14px;line-height:1.7">Based on performance, business requirements and available positions, there may be an opportunity
+  for a full-time role after successful completion of the internship. An internship certificate will be provided upon
+  successful completion as per company policy.</p>
+  <p style="font-size:14px;line-height:1.7">Please confirm your acceptance by replying to this email.<br>
+  We look forward to having you on the team.</p>
+  <div class="inv-terms"><div><span class="inv-label">Terms &amp; Conditions</span>
+    <ol><li>${esc(v.terms)}</li>
+    <li>Working days ${esc(v.days)}, working hours ${esc(v.hours)}, work mode ${esc(v.mode)} (${esc(v.location)}).</li>
+    <li><b>All disputes, if any, are subject to Delhi jurisdiction only.</b></li></ol></div>
+    <div class="inv-sign"><b style="color:#252A27">For HR World Prime</b><div class="line"></div>
+      <b>Nidhi</b><span>Director &amp; Founder</span><span>Authorized Signatory</span>
+      <span style="margin-top:8px">Alka Panwar, HR Manager</span></div></div>
+  <div class="inv-foot"><em>Bridging the Gap Between People &amp; Technology</em>
+    <p>HR World Prime &nbsp;|&nbsp; careers.hrworldprime@outlook.in &nbsp;|&nbsp; WhatsApp: 8700722831</p></div>
+  </div>`;
+}
+function renderLoiPreview(){ const el=$("loiPreview"); if(el) el.innerHTML=loiHtml(loiData()); }
+["loiName","loiPosition","loiAddress","loiEmail","loiPhone","loiJoining","loiDate","loiMode","loiLocation","loiDays","loiHours","loiTerms"]
+  .forEach(id=>{ const el=$(id); if(el) el.addEventListener("input",renderLoiPreview); });
+function validateLoi(v){
+  if(!v.name||!v.position||!v.joining) throw new Error("Candidate name, position aur joining date bharo.");
+}
+$("printLoiBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
+  const v=loiData();
+  try{ validateLoi(v); }catch(e){ showMsg($("loiMsg"),e.message,false); return; }
+  const w=window.open("","_blank");
+  if(!w){ showMsg($("loiMsg"),"Popup blocked — allow popups to print / save PDF.",false); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>Letter of Intent - ${esc(v.name)} - HR World Prime</title><style>${INVOICE_CSS}</style></head><body>${loiHtml(v)}</body></html>`);
+  w.document.close(); w.focus(); w.print();
+};
+$("mailLoiBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
+  const v=loiData();
+  try{ validateLoi(v); }catch(e){ showMsg($("loiMsg"),e.message,false); return; }
+  if(!v.email){ showMsg($("loiMsg"),"Candidate email bharo, phir Mail LOI dabao.",false); return; }
+  const subject=`Letter of Intent – ${v.position} at HR World Prime`;
+  location.href=`mailto:${encodeURIComponent(v.email)}?cc=${encodeURIComponent(v.cc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(loiBodyText(v))}`;
+  showMsg($("loiMsg"),"Mail khul gaya hai — Print / Save PDF karke LOI PDF attach kar dena (browser direct attach nahi kar sakta).",true);
+};
+$("copyLoiBtn").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(loiBodyText(loiData()));
+    showMsg($("loiMsg"),"Mail body copy ho gaya.",true);
+  }catch(e){ showMsg($("loiMsg"),"Copy nahi hua — browser permission check karo.",false); }
+};
+$("shareLoiBtn").onclick=()=>{
+  const v=loiData();
+  shareReport(`Letter of Intent – ${v.position} - HR World Prime`,loiBodyText(v),
+    `loi-${(v.name||"candidate").replace(/[^a-z0-9]+/gi,"-")}.csv`,
+    ["Candidate","Position","Joining","Mode","Location","Email"],
+    [[v.name,v.position,v.joining,v.mode,v.location,v.email]]);
+};
+$("waLoiBtn").onclick=()=>{
+  const v=loiData(); const wa=waNumber(v.phone);
+  const text=`Hi ${(v.name||"").split(/\s+/)[0]}, greetings from HR World Prime!\n\nYou have been shortlisted for the position of ${v.position} at HR World Prime. Date of Joining: ${fmtDateLong(v.joining)} (${v.mode}, ${v.location}).\n\nYour Letter of Intent is being shared on email. Please confirm your acceptance by replying to the email.\n\nThank you,\nNidhi\nDirector & Founder\nHR World Prime\nWhatsApp: 8700722831`;
+  window.open(wa?`https://wa.me/${wa}?text=${encodeURIComponent(text)}`
+    :"https://wa.me/?text="+encodeURIComponent(text),"_blank");
+};
+$("saveLoiBtn").onclick=async()=>{
+  if(!session||session.role!=="owner") return;
+  const v=loiData();
+  try{
+    validateLoi(v);
+    if(!$("loiSaveTeam").checked) throw new Error("Pehle 'Save as team member' tick karo, phir Save dabao.");
+    if(!v.email||!v.phone) throw new Error("Team login ke liye candidate email aur mobile dono chahiye.");
+    await api("addUser",{data:{name:v.name,email:v.email,phone:v.phone}});
+    await refreshAll();
+    showMsg($("loiMsg"),`${v.name} team member save ho gaya (HR login, candidates only). Joining: ${fmtDateLong(v.joining)}.`,true);
+  }catch(e){ showMsg($("loiMsg"),e.message,false); }
 };
 
 /* team */
