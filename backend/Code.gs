@@ -32,7 +32,7 @@ var OTP_WINDOW_MS = 15 * 60 * 1000;
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
-  'requirement','status','notes','updatedAt'];
+  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Discussion','Active','Closed'];
 
@@ -446,6 +446,7 @@ function cleanClient_(d) {
     company: clean_(d.company, 120), contactPerson: clean_(d.contactPerson, 100),
     phone: clean_(d.phone, 20), email: email, location: clean_(d.location, 80),
     requirement: clean_(d.requirement, 200), status: clean_(d.status, 30) || 'Lead',
-    notes: clean_(d.notes, 1000)
+    notes: clean_(d.notes, 1000), industry: clean_(d.industry, 100),
+    ownerName: clean_(d.ownerName, 100), mailSentDate: clean_(d.mailSentDate, 20)
   };
 }
