@@ -48,6 +48,9 @@ button:hover:not(:disabled),.btn:hover{background:var(--secondary);border-color:
 button.ghost,.btn.ghost{background:var(--surface);color:var(--primary);border-color:var(--border)}
 button.ghost:hover:not(:disabled),.btn.ghost:hover{background:var(--primary-tint);color:var(--secondary);border-color:var(--primary)}
 button.small{padding:8px 16px;font-size:13px}
+.remark-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.remark-chips button{padding:5px 11px;font-size:12px;font-weight:500;background:var(--primary-tint);color:var(--secondary);border-color:var(--border)}
+.remark-chips button:hover:not(:disabled){background:var(--primary);color:#fff;border-color:var(--primary);transform:none;box-shadow:none}
 button:disabled{opacity:.55;cursor:wait}
 .btn svg{flex:none}
 
@@ -812,7 +815,17 @@ async function removeUser(email) {
 let editKind = "", editId = "";
 const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email","Email"],["location","Location"],
   ["profile","Profile"],["experience","Experience"],["currentSalary","Current salary"],
-  ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Notes"]];
+  ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Remarks"]];
+const REMARK_PRESETS = ["Interested","Not interested","Call later","No response","Follow-up pending",
+  "Requirement shared","Interview scheduled","Profile shared","Negotiation","Closed - Won","Closed - Lost"];
+function addRemark(chip) {
+  const ta = document.querySelector('#editFields textarea[name="notes"]');
+  if (!ta) return;
+  const preset = chip.dataset.remark;
+  const cur = ta.value.trim().replace(/\|+\s*$/, "").trim();
+  ta.value = (cur ? cur + " | " + preset : preset).slice(0, 1000);
+  ta.focus();
+}
 const CLIENT_FIELDS = [["company","Company"],["contactPerson","Person Name"],["ownerName","Owner Name"],
   ["industry","Industry"],["phone","Phone / WhatsApp"],["email","Email"],
   ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],["notes","Remarks"]];
@@ -823,7 +836,9 @@ function openEdit(kind, record) {
   $("editTitle").textContent = (editId ? "Edit " : "Add ") + kind;
   $("editFields").innerHTML = fields.map(([k,label]) =>
     `<label>${label}</label>` + (k === "notes"
-      ? `<textarea name="${k}" rows="3" maxlength="1000">${esc(record?.[k] || "")}</textarea>`
+      ? `<textarea name="${k}" rows="3" maxlength="1000" placeholder="Type remarks, or tap an option below…">${esc(record?.[k] || "")}</textarea>
+         <div class="remark-chips">${REMARK_PRESETS.map(p =>
+           `<button type="button" data-remark="${esc(p)}" onclick="addRemark(this)">${esc(p)}</button>`).join("")}</div>`
       : `<input name="${k}" ${k === "mailSentDate" ? 'type="date"' : ""} value="${esc(record?.[k] || "")}" maxlength="300">`)).join("") +
     `<label>Status</label><select name="status">${statuses.map(s =>
       `<option ${record?.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>` +
