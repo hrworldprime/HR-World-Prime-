@@ -482,12 +482,14 @@ function accountsSummary_() {
   var month = new Date().toISOString().slice(0, 7);
   var out = { totalIncome: 0, totalExpense: 0, totalCapital: 0, netProfit: 0,
     monthIncome: 0, monthExpense: 0, monthNet: 0, month: month,
-    incomeByCategory: {}, expenseByCategory: {}, entries: rows.length };
+    incomeByCategory: {}, expenseByCategory: {}, entries: rows.length, totalReceivable: 0 };
   rows.forEach(function (r) {
     var amt = Number(r.amount) || 0;
     var cat = String(r.category || 'Other');
     var inMonth = String(r.date).slice(0, 7) === month;
-    if (r.type === 'Income') {
+    if (r.type === 'Income' && /Payment:\s*Pending/i.test(String(r.notes || ''))) {
+      out.totalReceivable = (out.totalReceivable || 0) + amt; // pending invoice, not income yet
+    } else if (r.type === 'Income') {
       out.totalIncome += amt;
       out.incomeByCategory[cat] = (out.incomeByCategory[cat] || 0) + amt;
       if (inMonth) out.monthIncome += amt;

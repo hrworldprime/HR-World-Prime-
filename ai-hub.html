@@ -233,6 +233,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
   dialog{padding:26px 22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+.inv-results{display:flex;flex-direction:column;gap:6px;margin-top:8px}.inv-results button{justify-content:flex-start;text-align:left}
 </style>
 </head>
 <body>
@@ -478,6 +479,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <button data-acct="all">All Entries</button>
         <button data-acct="ledger">Ledger</button>
         <button data-acct="balance">Balance Sheet</button>
+        <button data-acct="invoice">Generate Invoice</button>
       </div>
       <div id="acct-pl">
         <div class="filters">
@@ -523,6 +525,56 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
           <p class="sub">Cash &amp; Bank = Owner Capital + Total Received − Total Paid (entries recorded in CRM only, since 19 June 2026). Capital is not income and is excluded from P&amp;L.
           If negative, shown as Bank Overdraft on liabilities side. Receivables and Expenses Payable are ₹0 unless recorded.
           Equity = Owner Capital Invested + Net Profit/(Loss) carried.</p></div>
+      </div>
+
+      <div id="acct-invoice" class="hidden">
+        <div class="panel">
+          <h3>Generate Invoice — HR World Prime</h3>
+          <p class="sub">Client search karke select karo, candidate details bharo — invoice exact saved format mein preview hoga.
+             Save karne par Accounts mein entry banegi. Print se PDF save karke Mail Invoice se bhejo (PDF attach karna hoga).</p>
+          <form id="invoiceForm">
+            <div class="row">
+              <div><label>Client search *</label>
+                <input id="invClientSearch" placeholder="Company name type karo…" autocomplete="off">
+                <div id="invClientResults" class="inv-results"></div></div>
+              <div><label>Client email</label><input id="invClientEmail" type="email" placeholder="client@company.com"></div>
+            </div>
+            <div class="row">
+              <div><label>Billed To (company name) *</label><input id="invClientName" required maxlength="160"></div>
+              <div><label>Client WhatsApp / phone</label><input id="invClientPhone" maxlength="20"></div>
+            </div>
+            <label>Client address</label>
+            <textarea id="invClientAddress" rows="2" maxlength="300" placeholder="Address, Sector, City, State - PIN"></textarea>
+            <div class="row">
+              <div><label>Candidate name *</label><input id="invCandidate" required maxlength="100"></div>
+              <div><label>Payment status</label><select id="invPayStatus">
+                <option value="Pending">Pending (payment aana hai)</option>
+                <option value="Received">Received (payment aa gaya)</option></select></div>
+            </div>
+            <div class="row">
+              <div><label>Monthly salary (₹) *</label><input id="invSalary" type="number" min="0" step="1" required placeholder="e.g. 30000"></div>
+              <div><label>Fee rate (%) *</label><input id="invFeeRate" type="number" min="0" step="0.01" required value="5"></div>
+            </div>
+            <div class="row">
+              <div><label>Date of joining *</label><input id="invJoining" type="date" required></div>
+              <div><label>Invoice date *</label><input id="invDate" type="date" required></div>
+            </div>
+            <div class="row">
+              <div><label>Invoice No.</label><input id="invNo" maxlength="40"></div>
+              <div><label>Amount (₹) — auto salary × fee%</label><input id="invAmount" type="number" min="0" step="0.01" required></div>
+            </div>
+          </form>
+          <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="small" id="saveInvoiceBtn">Save Invoice to Accounts</button>
+            <button type="button" class="small ghost" id="printInvoiceBtn">Print / Save PDF</button>
+            <button type="button" class="small ghost" id="mailInvoiceBtn">Mail Invoice</button>
+            <button type="button" class="small ghost" id="copyInvoiceBtn">Copy Mail Body</button>
+            <button type="button" class="small ghost" id="shareInvoiceBtn">Share</button>
+            <button type="button" class="small ghost" id="waInvoiceBtn">WhatsApp</button>
+          </p>
+          <div class="msg" id="invoiceMsg"></div>
+        </div>
+        <div id="invoicePreview"></div>
       </div>
       <div id="acct-entries" class="hidden">
         <div class="filters">
@@ -959,7 +1011,8 @@ function plFiltered() {
 function computePL(rows) {
   const inc = {}, exp = {}; let totalIncome = 0, totalExpense = 0;
   rows.forEach(a => { const amt = Number(a.amount) || 0;
-    if (a.type === "Income") { inc[a.category] = (inc[a.category]||0)+amt; totalIncome += amt; }
+    if (a.type === "Income" && /Payment:\s*Pending/i.test(a.notes || "")) { /* receivable, not income yet */ }
+    else if (a.type === "Income") { inc[a.category] = (inc[a.category]||0)+amt; totalIncome += amt; }
     else if (a.type === "Expense") { exp[a.category] = (exp[a.category]||0)+amt; totalExpense += amt; } });
   return { inc, exp, totalIncome, totalExpense, net: totalIncome - totalExpense };
 }
@@ -1004,11 +1057,13 @@ function computeBalanceSheet() {
   const cashNet = capital + pl.net;  // capital + received - paid
   const cashBank = cashNet > 0 ? cashNet : 0;
   const overdraft = cashNet < 0 ? -cashNet : 0;
-  const receivables = 0, expensesPayable = 0;
+  const receivables = rows.filter(a => a.type === "Income" && /Payment:\s*Pending/i.test(a.notes || ""))
+    .reduce((t,a) => t + (Number(a.amount)||0), 0), expensesPayable = 0;
   const totalAssets = cashBank + receivables;
-  const ownerCapital = totalAssets - expensesPayable - overdraft - pl.net;
-  const totalLiab = expensesPayable + overdraft + pl.net + ownerCapital;
-  return { asOf, ...pl, capital, cashBank, overdraft, receivables, expensesPayable,
+  const netCarried = pl.net + receivables; // pending invoice = receivable + earned income in BS
+  const ownerCapital = totalAssets - expensesPayable - overdraft - netCarried;
+  const totalLiab = expensesPayable + overdraft + netCarried + ownerCapital;
+  return { asOf, ...pl, netCarried, capital, cashBank, overdraft, receivables, expensesPayable,
            totalAssets, ownerCapital, totalLiab };
 }
 function renderBalanceSheet() {
@@ -1018,7 +1073,7 @@ function renderBalanceSheet() {
   const row = (k,v,cls) => `<tr><td>${esc(k)}</td><td class="${cls||""}">${inr(v)}</td></tr>`;
   $("bsLiabRows").innerHTML =
     row("Owner Capital Invested", bs.capital) +
-    row(bs.net < 0 ? "Net Loss carried" : "Net Profit carried", bs.net, bs.net < 0 ? "amt-out" : "amt-in") +
+    row(bs.netCarried < 0 ? "Net Loss carried" : "Net Profit carried", bs.netCarried, bs.netCarried < 0 ? "amt-out" : "amt-in") +
     row("Expenses Payable", bs.expensesPayable) +
     (bs.overdraft ? row("Bank Overdraft (paid more than received)", bs.overdraft, "amt-out") : "");
   $("bsAssetRows").innerHTML =
@@ -1071,7 +1126,7 @@ $("printBsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   const bs = computeBalanceSheet();
   const liab = { "Owner Capital Invested": bs.capital,
-    [bs.net < 0 ? "Net Loss carried" : "Net Profit carried"]: bs.net,
+    [bs.netCarried < 0 ? "Net Loss carried" : "Net Profit carried"]: bs.netCarried,
     "Expenses Payable": bs.expensesPayable };
   if (bs.overdraft) liab["Bank Overdraft (paid more than received)"] = bs.overdraft;
   const assets = { "Cash & Bank Balance": bs.cashBank,
@@ -1125,7 +1180,7 @@ function bsShareData() {
   const lines = ["HR World Prime — Balance Sheet", `As of ${bs.asOf} · Since 19 June 2026`, "",
     "Liabilities & Capital:",
     `Owner Capital Invested: ${inr(bs.capital)}`,
-    `${bs.net < 0 ? "Net Loss carried" : "Net Profit carried"}: ${inr(bs.net)}`,
+    `${bs.netCarried < 0 ? "Net Loss carried" : "Net Profit carried"}: ${inr(bs.netCarried)}`,
     `Expenses Payable: ${inr(bs.expensesPayable)}`,
     ...(bs.overdraft ? [`Bank Overdraft: ${inr(bs.overdraft)}`] : []),
     `Total Liabilities & Capital: ${inr(bs.totalLiab)}`, "", "Assets:",
@@ -1135,7 +1190,7 @@ function bsShareData() {
     `Balance Sheet tallied — both sides ${inr(bs.totalAssets)}`,
     "Based on entries recorded in CRM only, since 19 June 2026."];
   const csvRows = [["Liabilities & Capital","Owner Capital Invested",bs.capital],
-    ["Liabilities & Capital", bs.net < 0 ? "Net Loss carried" : "Net Profit carried", bs.net],
+    ["Liabilities & Capital", bs.netCarried < 0 ? "Net Loss carried" : "Net Profit carried", bs.netCarried],
     ["Liabilities & Capital","Expenses Payable",bs.expensesPayable],
     ...(bs.overdraft ? [["Liabilities & Capital","Bank Overdraft",bs.overdraft]] : []),
     ["","Total Liabilities & Capital",bs.totalLiab],
@@ -1276,11 +1331,13 @@ document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
   acctView = b.dataset.acct;
   $("acct-pl").classList.toggle("hidden", acctView !== "pl");
   $("acct-balance").classList.toggle("hidden", acctView !== "balance");
-  $("acct-entries").classList.toggle("hidden", acctView === "pl" || acctView === "ledger" || acctView === "balance");
+  $("acct-entries").classList.toggle("hidden", acctView === "pl" || acctView === "ledger" || acctView === "balance" || acctView === "invoice");
   $("acct-ledger").classList.toggle("hidden", acctView !== "ledger");
+  $("acct-invoice").classList.toggle("hidden", acctView !== "invoice");
   if (acctView === "pl") renderPL();
   else if (acctView === "balance") { renderBalanceSheet(); $("exportAccountsBtn").textContent = "Export CSV"; }
   else if (acctView === "ledger") renderLedger();
+  else if (acctView === "invoice") { initInvoice(); renderInvoicePreview(); }
   else renderAccountRows();
 });
 ["acctSearch","acctCategory","acctMonth"].forEach(id => $(id).addEventListener("input", renderAccountRows));
@@ -1335,6 +1392,230 @@ function openAccountEdit(record) {
 }
 function editAccount(id) { openAccountEdit(accounts.find(a => a.id === id)); }
 $("addAccountBtn").onclick = () => openAccountEdit(null);
+
+
+/* ---------- invoice generation (owner only, exact saved format) ---------- */
+const INVOICE_CSS = `
+.inv-sheet{background:#fff;color:#252A27;font-family:Arial,Helvetica,sans-serif;max-width:820px;margin:0 auto 24px;padding:0 44px 28px;border:1px solid #E4E7E2;box-shadow:0 8px 30px rgba(16,59,46,.10)}
+.inv-topbar{height:10px;background:#174D3A;border-bottom:3px solid #C5A253;margin:0 -44px 26px}
+.inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.inv-brand{color:#174D3A;font-family:Georgia,serif;font-size:30px;line-height:1.05}
+.inv-brand small{display:block;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.18em;color:#856A2E;margin-top:5px}
+.inv-title{text-align:right}.inv-title h1{margin:0;color:#174D3A;font-size:42px;letter-spacing:.01em}
+.inv-title p{margin:4px 0 0;color:#68716B;font-size:13px}
+.inv-meta{display:grid;grid-template-columns:1fr 1fr 1fr;background:#F4F6F1;border-top:3px solid #174D3A;border-left:1px solid #E4E7E2;border-right:1px solid #E4E7E2;border-bottom:1px solid #E4E7E2;margin:26px 0}
+.inv-meta div{padding:13px 16px}.inv-meta div+div{border-left:1px solid #E4E7E2}
+.inv-label{color:#B08A2E;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase}
+.inv-meta b{display:block;margin-top:5px;font-size:16px}.inv-meta .due{color:#174D3A}
+.inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.inv-parties .name{color:#174D3A;font-weight:bold;font-size:17px;margin-top:5px;text-transform:uppercase}
+.inv-parties .addr{color:#444;font-size:13px;line-height:1.55;margin-top:4px;white-space:pre-line}
+.inv-table{width:100%;border-collapse:collapse;font-size:14px}
+.inv-table th{background:#174D3A;color:#fff;text-align:left;padding:12px 14px;font-size:12px;letter-spacing:.05em}
+.inv-table td{padding:14px;vertical-align:top;border-bottom:1px solid #E4E7E2}
+.inv-table .r,.inv-table th.r{text-align:right}
+.inv-sub{color:#68716B;font-size:13px;margin-top:7px}.inv-sub b{color:#252A27}
+.inv-totals{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;align-items:start}
+.inv-words{font-weight:bold;margin-top:6px}
+.inv-total-row{display:flex;justify-content:space-between;padding:7px 14px}
+.inv-grand{display:flex;justify-content:space-between;background:#174D3A;color:#fff;font-weight:bold;padding:13px 14px;margin-top:6px}
+.inv-cover{background:#F4F6F1;border:1px solid #E4E7E2;border-left:5px solid #C5A253;padding:18px;margin-top:26px}
+.inv-cover h3{margin:0 0 14px;color:#174D3A;letter-spacing:.03em}
+.inv-cover-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr;gap:14px;font-size:13px}
+.inv-cover-grid b{display:block;margin-top:4px}
+.inv-cover p{color:#68716B;font-size:12px;line-height:1.6;margin:12px 0 0}
+.inv-terms{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;margin-top:26px;font-size:12.5px;line-height:1.65;color:#444}
+.inv-terms ol{margin:8px 0 0;padding-left:17px}
+.inv-sign{text-align:center;color:#252A27}.inv-sign .line{border-top:1px solid #68716B;margin:52px 10px 8px}
+.inv-sign b{color:#174D3A}.inv-sign span{display:block;color:#68716B;font-size:12px}
+.inv-foot{border-top:1px solid #E4E7E2;margin-top:34px;padding-top:14px;text-align:center}
+.inv-foot em{color:#2d8064}.inv-foot p{color:#68716B;font-size:11.5px;margin:6px 0 0}
+@media(max-width:640px){.inv-sheet{padding:0 18px 20px}.inv-topbar{margin:0 -18px 20px}.inv-meta,.inv-parties,.inv-totals,.inv-terms{grid-template-columns:1fr}.inv-cover-grid{grid-template-columns:1fr 1fr}.inv-title h1{font-size:30px}}
+@media print{body{margin:0}.inv-sheet{box-shadow:none;border:none;max-width:none}}
+`;
+(function(){ const st=document.createElement("style"); st.textContent=INVOICE_CSS; document.head.appendChild(st); })();
+function amountInWords(num) {
+  num = Math.round(Number(num) || 0);
+  if (!num) return "Rupees Zero Only";
+  const ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const two=n=>n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?" "+ones[n%10]:"");
+  const three=n=>(Math.floor(n/100)?ones[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?two(n%100):"");
+  let out="", n=num;
+  const crore=Math.floor(n/10000000); n%=10000000;
+  const lakh=Math.floor(n/100000); n%=100000;
+  const thousand=Math.floor(n/1000); n%=1000;
+  if(crore) out+=three(crore)+" Crore ";
+  if(lakh) out+=two(lakh)+" Lakh ";
+  if(thousand) out+=two(thousand)+" Thousand ";
+  if(n) out+=three(n);
+  return "Rupees "+out.trim()+" Only";
+}
+function fmtDateLong(dstr, shortMonth) {
+  if(!dstr) return "—";
+  const d=new Date(dstr+"T00:00:00"); if(isNaN(d)) return dstr;
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:shortMonth?"short":"long",year:"numeric"});
+}
+function nextInvoiceNo() {
+  let max=71; // last issued HWP/2026-27/0071
+  accounts.forEach(a=>{ const m=String(a.reference||"").match(/HWP\/\d{4}-\d{2}\/(\d+)/i);
+    if(m) max=Math.max(max,parseInt(m[1],10)); });
+  const d=$("invDate").value||exportDate(); const fy=fyOf(d);
+  return `HWP/${fy}-${String(fy+1).slice(2)}/${String(max+1).padStart(4,"0")}`;
+}
+let invoiceInitDone=false;
+function initInvoice() {
+  if(!invoiceInitDone){
+    $("invDate").value=exportDate(); $("invJoining").value=exportDate();
+    invoiceInitDone=true;
+  }
+  if(!$("invNo").value || /^HWP\/\d{4}-\d{2}\/\d+$/.test($("invNo").value))
+    $("invNo").value=nextInvoiceNo();
+}
+function invoiceData() {
+  const salary=Number($("invSalary").value)||0, rate=Number($("invFeeRate").value)||0;
+  const amount=Number($("invAmount").value)||0;
+  return { client:$("invClientName").value.trim(), address:$("invClientAddress").value.trim(),
+    email:$("invClientEmail").value.trim(), phone:$("invClientPhone").value.trim(),
+    candidate:$("invCandidate").value.trim(), salary, rate, amount,
+    joining:$("invJoining").value, date:$("invDate").value,
+    no:$("invNo").value.trim(), payStatus:$("invPayStatus").value };
+}
+function coverageTill(joining){ if(!joining) return "";
+  const d=new Date(joining+"T00:00:00"); d.setMonth(d.getMonth()+6);
+  return d.toISOString().slice(0,10); }
+function invoiceHtml(v) {
+  const amt2=v.amount.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return `<div class="inv-sheet"><div class="inv-topbar"></div>
+  <div class="inv-head"><div class="inv-brand">HR<small>WORLD PRIME</small></div>
+    <div class="inv-title"><h1>INVOICE</h1><p>Recruitment &nbsp;•&nbsp; HR Consulting &nbsp;•&nbsp; Staffing Solutions</p></div></div>
+  <div class="inv-meta">
+    <div><span class="inv-label">Invoice No.</span><b>${esc(v.no||"—")}</b></div>
+    <div><span class="inv-label">Invoice Date</span><b>${esc(fmtDateLong(v.date))}</b></div>
+    <div><span class="inv-label">Amount Due</span><b class="due">₹ ${amt2}</b></div></div>
+  <div class="inv-parties">
+    <div><span class="inv-label">From</span><div class="name" style="text-transform:none">HR World Prime</div></div>
+    <div><span class="inv-label">Billed To</span><div class="name">${esc(v.client||"Client Name")}</div>
+      ${v.address?`<div class="addr">${esc(v.address)}</div>`:""}</div></div>
+  <table class="inv-table"><thead><tr><th>#</th><th>DESCRIPTION OF SERVICE</th><th class="r">FEE RATE</th><th class="r">AMOUNT (₹)</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>One-time Hiring Fee</b>
+    <div class="inv-sub">Candidate Name &nbsp;&nbsp;<b>${esc(v.candidate||"—")}</b></div>
+    <div class="inv-sub">Monthly Salary &nbsp;&nbsp;<b>₹ ${v.salary.toLocaleString("en-IN")}</b></div>
+    <div class="inv-sub">Date of Joining &nbsp;&nbsp;<b>${esc(fmtDateLong(v.joining,true))}</b></div></td>
+    <td class="r">${esc(v.rate)}%</td><td class="r"><b>${amt2}</b></td></tr></tbody></table>
+  <div class="inv-totals"><div><span class="inv-label">Amount in Words</span>
+      <div class="inv-words">${esc(amountInWords(v.amount))}</div></div>
+    <div><div class="inv-total-row"><span>Sub Total</span><span>₹ ${amt2}</span></div>
+      <div class="inv-grand"><span>TOTAL PAYABLE</span><span>₹ ${amt2}</span></div></div></div>
+  <div class="inv-cover"><h3>REPLACEMENT SUPPORT COVERAGE</h3>
+    <div class="inv-cover-grid">
+      <div><span class="inv-label">Candidate</span><b>${esc(v.candidate||"—")}</b></div>
+      <div><span class="inv-label">Client</span><b>${esc(v.client||"—")}</b></div>
+      <div><span class="inv-label">Date of Joining</span><b>${esc(fmtDateLong(v.joining,true))}</b></div>
+      <div><span class="inv-label">Coverage Period</span><b>6 Months</b></div>
+      <div><span class="inv-label">Reference</span><b>${esc(v.no||"—")}</b></div>
+      <div style="grid-column:span 3"><p style="margin:0">This invoice serves as the reference document for replacement support on the above placement.
+      Eligibility, scope and procedure are governed by the agreed terms between HR World Prime and the client.</p></div>
+    </div></div>
+  <div class="inv-terms"><div><span class="inv-label">Terms &amp; Conditions</span>
+    <ol><li>Payment, replacement eligibility, scope of services and all related conditions are governed by the written agreement between HR World Prime and the client.</li>
+    <li>Replacement support for this placement is applicable for 6 months from the date of joining (${esc(fmtDateLong(v.joining))}), as per the agreed terms.</li>
+    <li><b>All disputes, if any, are subject to Delhi jurisdiction only.</b></li></ol></div>
+    <div class="inv-sign"><b style="color:#252A27">For HR World Prime</b><div class="line"></div>
+      <b>Nidhi</b><span>Director &amp; Founder</span><span>Authorized Signatory</span></div></div>
+  <div class="inv-foot"><em>Empowering People, Enabling Growth</em>
+    <p>Subject to Delhi jurisdiction only &nbsp;|&nbsp; This is a computer-generated invoice and does not require a physical stamp.</p></div>
+  </div>`;
+}
+function renderInvoicePreview(){ $("invoicePreview").innerHTML=invoiceHtml(invoiceData()); }
+function syncInvoiceAmount(){
+  const salary=Number($("invSalary").value)||0, rate=Number($("invFeeRate").value)||0;
+  if(salary&&rate) $("invAmount").value=Math.round(salary*rate)/100;
+  renderInvoicePreview();
+}
+["invSalary","invFeeRate"].forEach(id=>$(id).addEventListener("input",syncInvoiceAmount));
+["invClientName","invClientAddress","invCandidate","invJoining","invNo","invAmount"].forEach(id=>
+  $(id).addEventListener("input",renderInvoicePreview));
+$("invDate").addEventListener("input",()=>{ initInvoice(); renderInvoicePreview(); });
+$("invClientSearch").addEventListener("input",()=>{
+  const q=$("invClientSearch").value.trim().toLowerCase();
+  const box=$("invClientResults");
+  if(q.length<2){ box.innerHTML=""; return; }
+  const hits=clients.filter(c=>[c.company,c.contactPerson,c.email,c.location].join(" ").toLowerCase().includes(q)).slice(0,12);
+  box.innerHTML=hits.map(c=>`<button type="button" class="small ghost" data-inv-client="${esc(c.id)}">${esc(c.company)}${c.location?" — "+esc(c.location):""}</button>`).join("")
+    || '<p class="sub">No client found — neeche manually bhar do.</p>';
+  box.querySelectorAll("[data-inv-client]").forEach(b=>b.onclick=()=>{
+    const c=clients.find(x=>x.id===b.dataset.invClient); if(!c) return;
+    $("invClientName").value=c.company||""; $("invClientEmail").value=c.email||"";
+    $("invClientPhone").value=c.phone||""; $("invClientAddress").value=c.location||"";
+    $("invClientSearch").value=c.company||""; box.innerHTML=""; renderInvoicePreview();
+  });
+});
+function invoiceSummary(v){
+  return `HR World Prime — Invoice ${v.no}\nInvoice Date: ${fmtDateLong(v.date)}\nBilled To: ${v.client}\n`+
+  `Candidate: ${v.candidate} (Joining: ${fmtDateLong(v.joining,true)})\nMonthly Salary: ₹${v.salary.toLocaleString("en-IN")} · Fee Rate: ${v.rate}%\n`+
+  `Total Payable: ₹${v.amount.toLocaleString("en-IN",{minimumFractionDigits:2})} (${amountInWords(v.amount)})\n`+
+  `Replacement Support Coverage: 6 Months (till ${fmtDateLong(coverageTill(v.joining),true)})`;
+}
+function invoiceMailBody(v){
+  const person=v.client||"Team";
+  return `Dear ${person} Team,\n\nHope you are doing well.\n\nPlease find attached Invoice ${v.no} dated ${fmtDateLong(v.date)} for the one-time hiring fee for candidate ${v.candidate} (Date of Joining: ${fmtDateLong(v.joining)}).\n\nInvoice Amount: ₹${v.amount.toLocaleString("en-IN",{minimumFractionDigits:2})} (${amountInWords(v.amount)})\nReplacement support coverage: 6 months from the date of joining, as per the agreed terms.\n\nKindly process the payment and let us know once done. Please feel free to reach out for any clarification.\n\nThank you,\nNidhi\nDirector & Founder\nHR World Prime\nWhatsApp: 8700722831`;
+}
+function validateInvoice(v){
+  if(!v.client||!v.candidate||!v.salary||!v.amount||!v.joining||!v.date||!v.no)
+    throw new Error("Client, candidate, salary, amount, joining date, invoice date aur invoice no. bharo.");
+}
+$("printInvoiceBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
+  const v=invoiceData();
+  try{ validateInvoice(v); }catch(e){ showMsg($("invoiceMsg"),e.message,false); return; }
+  const w=window.open("","_blank");
+  if(!w){ showMsg($("invoiceMsg"),"Popup blocked — allow popups to print / save PDF.",false); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${esc(v.no)} — HR World Prime</title><style>${INVOICE_CSS}</style></head><body>${invoiceHtml(v)}</body></html>`);
+  w.document.close(); w.focus(); w.print();
+};
+$("saveInvoiceBtn").onclick=async()=>{
+  if(!session||session.role!=="owner") return;
+  const v=invoiceData();
+  try{
+    validateInvoice(v);
+    if(accounts.some(a=>String(a.reference||"").trim().toLowerCase()===v.no.toLowerCase()))
+      throw new Error(`Invoice ${v.no} pehle se Accounts mein saved hai — duplicate nahi banaya.`);
+    await api("addAccount",{data:{date:v.date,type:"Income",category:"Recruitment Fee",
+      party:v.client,amount:v.amount,paymentMode:"Other",reference:v.no,
+      notes:`Invoice ${v.no} | Candidate: ${v.candidate} | Joining: ${v.joining} | Salary: ₹${v.salary} | Fee: ${v.rate}% | Replacement coverage 6 months till ${coverageTill(v.joining)} | Payment: ${v.payStatus}`}});
+    await refreshAll(); initInvoice(); renderInvoicePreview();
+    showMsg($("invoiceMsg"),`Invoice ${v.no} saved in Accounts (Payment: ${v.payStatus}). Next invoice no. ready hai.`,true);
+  }catch(e){ showMsg($("invoiceMsg"),e.message,false); }
+};
+$("mailInvoiceBtn").onclick=()=>{
+  if(!session||session.role!=="owner") return;
+  const v=invoiceData();
+  try{ validateInvoice(v); }catch(e){ showMsg($("invoiceMsg"),e.message,false); return; }
+  if(!v.email){ showMsg($("invoiceMsg"),"Client email bharo, phir Mail Invoice dabao.",false); return; }
+  const subject=`Invoice ${v.no} - HR World Prime`;
+  location.href=`mailto:${encodeURIComponent(v.email)}?cc=${encodeURIComponent("careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com")}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(invoiceMailBody(v))}`;
+  showMsg($("invoiceMsg"),"Mail khul gaya hai — Print / Save PDF karke invoice PDF attach kar dena (browser direct attach nahi kar sakta).",true);
+};
+$("copyInvoiceBtn").onclick=async()=>{
+  const v=invoiceData();
+  try{ await navigator.clipboard.writeText(invoiceMailBody(v));
+    showMsg($("invoiceMsg"),"Mail body copy ho gaya.",true);
+  }catch(e){ showMsg($("invoiceMsg"),"Copy nahi hua — browser permission check karo.",false); }
+};
+$("shareInvoiceBtn").onclick=()=>{
+  const v=invoiceData();
+  shareReport(`Invoice ${v.no} - HR World Prime`,invoiceSummary(v),
+    `invoice-${v.no.replace(/[^a-z0-9]+/gi,"-")}.csv`,
+    ["Invoice No","Date","Client","Candidate","Amount","Payment Status"],
+    [[v.no,v.date,v.client,v.candidate,v.amount,v.payStatus]]);
+};
+$("waInvoiceBtn").onclick=()=>{
+  const v=invoiceData(); const wa=waNumber(v.phone);
+  const text=invoiceSummary(v)+"\n\nInvoice PDF main alag se bhej rahi hoon.\n\nThank you,\nNidhi\nHR World Prime";
+  window.open(wa?`https://wa.me/${wa}?text=${encodeURIComponent(text)}`
+    :"https://wa.me/?text="+encodeURIComponent(text),"_blank");
+};
 
 /* team */
 function renderUsers() {
