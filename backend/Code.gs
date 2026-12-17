@@ -34,7 +34,7 @@ var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','prof
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
-var CLIENT_STATUSES = ['Lead','Discussion','Active','Closed'];
+var CLIENT_STATUSES = ['Lead','Mail Done','Discussion','Active','Closed'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
