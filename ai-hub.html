@@ -445,7 +445,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <select id="clientStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Contact</th><th>Requirement</th><th>Location</th><th>Status</th><th></th>
+        <th>Company</th><th>Contact Person</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Status</th><th></th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -684,16 +684,28 @@ function renderClients() {
   const q = $("clientSearch").value.toLowerCase(), loc = $("clientLocation").value.toLowerCase(),
         st = $("clientStatus").value;
   const rows = clients.filter(c =>
-    (!q || [c.company,c.contactPerson,c.requirement,c.phone].join(" ").toLowerCase().includes(q)) &&
+    (!q || [c.company,c.contactPerson,c.requirement,c.phone,c.email].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
-  $("clientRows").innerHTML = rows.length ? rows.map(c => `<tr>
+  $("clientRows").innerHTML = rows.length ? rows.map(c => {
+    const digits = String(c.phone || "").replace(/\D/g, "");
+    const wa = digits.length === 10 ? "91" + digits : digits;
+    const phoneCell = c.phone
+      ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(c.phone)}</a>`
+      : "—";
+    const emailCell = c.email
+      ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`
+      : "—";
+    return `<tr>
     <td><b>${esc(c.company)}</b></td>
-    <td>${esc(c.contactPerson)}<br>${esc(c.phone)}<br>${esc(c.email)}</td>
+    <td>${esc(c.contactPerson || "—")}</td>
+    <td>${phoneCell}</td>
+    <td>${emailCell}</td>
     <td>${esc(c.requirement)}</td><td>${esc(c.location)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
-    <td><button class="small ghost" onclick="editClient('${c.id}')">Open</button></td></tr>`).join("")
-    : '<tr><td colspan="6">No clients yet.</td></tr>';
+    <td><button class="small ghost" onclick="editClient('${c.id}')">Open</button></td></tr>`;
+  }).join("")
+    : '<tr><td colspan="8">No clients yet.</td></tr>';
 }
 ["clientSearch","clientLocation","clientStatus"].forEach(id => $(id).addEventListener("input", renderClients));
 
