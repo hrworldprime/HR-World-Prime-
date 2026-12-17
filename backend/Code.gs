@@ -37,6 +37,8 @@ var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email',
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
+var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt'];
+var INSTITUTE_STATUSES = ['Lead','Mail Sent','WhatsApp Sent','Discussion','Tie-up Done','Closed'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -52,10 +54,11 @@ function setup() {
   ensureSheet_(ss, 'Clients', CLIENT_FIELDS);
   ensureSheet_(ss, 'Users', USER_FIELDS);       // HR users: owner adds rows here
   ensureSheet_(ss, 'Accounts', ACCOUNT_FIELDS);  // owner-only P&L / payments / expenses
+  ensureSheet_(ss, 'Institutes', INSTITUTE_FIELDS); // owner-only campus placement institutes
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
-  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Otps, Sessions.';
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Otps, Sessions.';
 }
 
 /* ---------------- Google Form -> CRM sync ----------------
@@ -139,7 +142,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -176,6 +179,17 @@ function doPost(e) {
                                 return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES) }; }));
       case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Clients', req.id); return { deleted: true }; }));
+      // Campus Placement Institutes: OWNER ONLY — enforced here.
+      case 'listInstitutes':  return json_(withAuth_(req, ['owner'], function () {
+                                return { institutes: readAll_('Institutes', INSTITUTE_FIELDS) }; }));
+      case 'addInstitute':    return json_(withAuth_(req, ['owner'], function () {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
+      case 'updateInstitute': return json_(withAuth_(req, ['owner'], function () {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
+      case 'saveInstitute':   return json_(withAuth_(req, ['owner'], function () {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
+      case 'deleteInstitute': return json_(withAuth_(req, ['owner'], function () {
+                                deleteRow_('Institutes', req.id); return { deleted: true }; }));
       // Accounts (P&L / payments / expenses): OWNER ONLY — enforced here.
       case 'listAccounts':    return json_(withAuth_(req, ['owner'], function () {
                                 return { accounts: readAll_('Accounts', ACCOUNT_FIELDS) }; }));
@@ -359,8 +373,8 @@ function appendRow_(sheetName, fields, obj) {
   sheet_(sheetName).appendRow(fields.map(function (f) { return safeCell_(obj[f]); }));
 }
 function saveRow_(sheetName, fields, data, statuses) {
-  var isCandidate = sheetName === 'Candidates';
-  var obj = isCandidate ? cleanCandidate_(data) : cleanClient_(data);
+  var obj = sheetName === 'Candidates' ? cleanCandidate_(data)
+    : sheetName === 'Institutes' ? cleanInstitute_(data) : cleanClient_(data);
   if (statuses.indexOf(obj.status) < 0) obj.status = statuses[0];
   var sh = sheet_(sheetName);
   var now = new Date().toISOString();
@@ -428,6 +442,9 @@ function dashboard_(session) {
     out.activeClients = clients.filter(function (c) {
       return c.status === 'Active' || c.status === 'Active Client' || c.status === 'Ongoing Client';
     }).length;
+    var institutes = readAll_('Institutes', INSTITUTE_FIELDS);
+    out.totalInstitutes = institutes.length;
+    out.instituteTieUps = institutes.filter(function (i) { return i.status === 'Tie-up Done'; }).length;
     var acc = accountsSummary_();          // accounts totals: owner only
     out.totalIncome = acc.totalIncome;
     out.totalExpense = acc.totalExpense;
@@ -557,5 +574,17 @@ function cleanClient_(d) {
     ownerName: clean_(d.ownerName, 100), mailSentDate: clean_(d.mailSentDate, 20),
     companyType: CLIENT_TYPES.indexOf(clean_(d.companyType, 40)) >= 0
       ? clean_(d.companyType, 40) : 'Company'
+  };
+}
+
+function cleanInstitute_(d) {
+  var email = normEmail_(d.email);
+  if (email && !isEmail_(email)) throw new Error('Enter a valid institute email');
+  if (!clean_(d.institute, 160)) throw new Error('Institute name is required.');
+  return {
+    institute: clean_(d.institute, 160), courses: clean_(d.courses, 120),
+    location: clean_(d.location, 120), phone: clean_(d.phone, 30), email: email,
+    placementPerson: clean_(d.placementPerson, 100),
+    status: clean_(d.status, 30) || 'Lead', notes: clean_(d.notes, 1000)
   };
 }
