@@ -6,21 +6,22 @@
 <title>HWP AI Hub | Careers, Talent &amp; Hiring</title>
 <meta name="description" content="HR World Prime AI Hub — candidate registration, recruitment & hiring, career consulting and HR solutions across India.">
 <style>
-  :root{--ink:#14213d;--gold:#c9a227;--bg:#f7f5ef;--card:#fff;--muted:#5b6472;--line:#e5e0d2;--ok:#177245;--bad:#b3261e}
+  :root{--ink:#0b3d2e;--deep:#062a20;--deepest:#041f18;--green:#17634b;--green2:#2d8064;--accent:#1fa855;--gold:#c7a23a;--goldlight:#ead889;--bg:#fbfaf5;--card:#fff;--muted:#687a73;--line:#d9e8de;--tint:#eef7f1;--tint2:#eaf5ef;--ok:#17634b;--bad:#b3261e}
   *{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg)}
-  header{position:sticky;top:0;background:rgba(247,245,239,.95);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:5}
+  header{position:sticky;top:0;background:rgba(251,250,245,.95);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:5}
   .brand{font-weight:bold;letter-spacing:.12em} .brand span{color:var(--gold)}
   .contact{font-size:14px} .contact a{color:var(--ink);text-decoration:none;font-weight:bold}
   button{font-family:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:15px}
   button.ghost{background:transparent;color:var(--ink)} button.small{padding:5px 11px;font-size:13px}
   button:disabled{opacity:.55;cursor:wait}
+  button:hover:not(:disabled){background:var(--green);border-color:var(--green)} button.ghost:hover:not(:disabled){background:var(--tint);color:var(--ink)}
   main{max-width:1060px;margin:0 auto;padding:0 18px 60px}
   .hero{padding:56px 0 30px;text-align:center}
   .kicker{letter-spacing:.35em;font-size:12px;color:var(--gold);text-transform:uppercase}
   h1{font-size:clamp(34px,7vw,58px);margin:14px 0 10px;line-height:1.08} h1 em{color:var(--gold)}
   .hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:18px;line-height:1.55}
   .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-  .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
+  .badge{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
   h2{font-size:30px;margin:44px 0 6px} .sub{color:var(--muted);margin:0 0 18px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -31,8 +32,8 @@
   label{display:block;font-size:14px;margin:12px 0 5px;font-weight:bold}
   input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
   .msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none;line-height:1.45}
-  .msg.ok{display:block;background:#e7f4ec;color:var(--ok)} .msg.bad{display:block;background:#fbeae9;color:var(--bad)}
-  .setup{display:none;background:#fff7dd;border:1px solid var(--gold);border-radius:14px;padding:16px 18px;margin-top:22px;line-height:1.55}
+   .msg.ok{display:block;background:var(--tint);color:var(--ok)} .msg.bad{display:block;background:#fbeae9;color:var(--bad)}
+  .setup{display:none;background:var(--tint2);border:1px solid var(--gold);border-radius:14px;padding:16px 18px;margin-top:22px;line-height:1.55}
   footer{border-top:1px solid var(--line);padding:26px 18px;text-align:center;color:var(--muted);line-height:1.7}
   footer a{color:var(--ink);font-weight:bold}
   /* CRM */
@@ -45,10 +46,10 @@
   @media(max-width:640px){.filters{grid-template-columns:1fr}}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
-  th{background:#efe9d8} .tablewrap{overflow-x:auto}
-  .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#efe9d8;font-size:13px}
+  th{background:var(--tint)} .tablewrap{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--tint2);font-size:13px}
   dialog{border:1px solid var(--line);border-radius:18px;padding:24px;max-width:440px;width:calc(100% - 32px);color:var(--ink)}
-  dialog::backdrop{background:rgba(20,33,61,.45)}
+  dialog::backdrop{background:rgba(4,31,24,.45)}
   .hidden{display:none!important}
 </style>
 </head>
