@@ -30,7 +30,8 @@ var MAX_OTP_REQUESTS = 3;          // per email per 15 minutes
 var OTP_WINDOW_MS = 15 * 60 * 1000;
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
-  'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source'];
+  'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
+  'placedCompany','joiningDate','placedSalary','serviceTillDate'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType'];
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
@@ -419,7 +420,8 @@ function dashboard_(session) {
     if (byStatus[c.status] !== undefined) byStatus[c.status]++;
     if (String(c.createdAt).slice(0, 10) === today) newToday++;
   });
-  var out = { totalCandidates: candidates.length, newToday: newToday, byStatus: byStatus };
+  var out = { totalCandidates: candidates.length, newToday: newToday, byStatus: byStatus,
+    placedCandidates: byStatus.Placed || 0 };
   if (session.role === 'owner') {           // client numbers: owner only
     var clients = readAll_('Clients', CLIENT_FIELDS);
     out.totalClients = clients.length;
@@ -536,7 +538,11 @@ function cleanCandidate_(d) {
     experience: clean_(d.experience, 60), currentSalary: clean_(d.currentSalary, 40),
     expectedSalary: clean_(d.expectedSalary, 40), resumeLink: clean_(d.resumeLink, 300),
     notes: clean_(d.notes, 1000), status: clean_(d.status, 30) || 'New',
-    source: clean_(d.source, 40) || 'AI Hub'
+    source: clean_(d.source, 40) || 'AI Hub',
+    placedCompany: clean_(d.placedCompany, 120),
+    joiningDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '',
+    placedSalary: clean_(d.placedSalary, 40),
+    serviceTillDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.serviceTillDate, 20)) ? clean_(d.serviceTillDate, 20) : ''
   };
 }
 function cleanClient_(d) {

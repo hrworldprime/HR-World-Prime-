@@ -446,7 +446,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <input id="candLocation" placeholder="Filter by location">
         <select id="candStatus"><option value="">All statuses</option></select>
       </div>
-      <div class="tablewrap"><table><thead><tr>
+      <div class="tablewrap"><table><thead><tr id="candHead">
         <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th></th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
@@ -814,7 +814,7 @@ function renderStats(d) {
   let html = `<div class="stat"><b>${d.totalCandidates}</b><span>Total candidates</span></div>
     <div class="stat"><b>${d.newToday}</b><span>New today</span></div>
     <div class="stat"><b>${d.byStatus.Interview || 0}</b><span>In interview</span></div>
-    <div class="stat"><b>${d.byStatus.Placed || 0}</b><span>Placed</span></div>`;
+    <div class="stat"><b>${d.placedCandidates ?? d.byStatus.Placed ?? 0}</b><span>Placed candidates</span></div>`;
   if (session.role === "owner") html +=
     `<div class="stat"><b>${d.totalClients ?? 0}</b><span>Total clients</span></div>
      <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>
@@ -888,9 +888,9 @@ function exportDate() { return new Date().toISOString().slice(0, 10); }
 $("exportCandidatesBtn").onclick = () => {
   downloadCsv(`hr-world-prime-candidates-${exportDate()}.csv`,
     ["Candidate","Phone / WhatsApp","Email","Profile","Location","Experience",
-     "Current Salary","Expected Salary","Resume Link","Status","Source","Remarks","Created Date","Updated Date"],
+     "Current Salary","Expected Salary","Resume Link","Status","Placed Company","Joining Date","Placed Salary","Service Till Date","Source","Remarks","Created Date","Updated Date"],
     filteredCandidates.map(c => [c.name,c.phone,c.email,c.profile,c.location,c.experience,
-      c.currentSalary,c.expectedSalary,c.resumeLink,c.status,c.source,c.notes,c.createdAt,c.updatedAt]));
+      c.currentSalary,c.expectedSalary,c.resumeLink,c.status,c.placedCompany,c.joiningDate,c.placedSalary,c.serviceTillDate,c.source,c.notes,c.createdAt,c.updatedAt]));
   showMsg($("crmMsg"), `Exported ${filteredCandidates.length} candidates to CSV.`, true);
 };
 $("exportClientsBtn").onclick = () => {
@@ -904,23 +904,46 @@ $("exportClientsBtn").onclick = () => {
 };
 
 /* candidates */
+function fmtPlacedDate(v) {
+  if (!v) return "—";
+  const d = new Date(String(v).slice(0,10) + "T00:00:00");
+  return isNaN(d) ? esc(v) : d.toLocaleDateString("en-IN", {day:"2-digit",month:"short",year:"numeric"});
+}
+function fmtSalary(v) {
+  if (v === "" || v == null) return "—";
+  const n = Number(String(v).replace(/[,₹\s]/g, ""));
+  return isFinite(n) && n > 0 ? "₹" + n.toLocaleString("en-IN") : esc(v);
+}
 function renderCandidates() {
   const q = $("candSearch").value.toLowerCase(), loc = $("candLocation").value.toLowerCase(),
         st = $("candStatus").value;
+  const placedView = st === "Placed";
   const rows = candidates.filter(c =>
-    (!q || [c.name,c.phone,c.email,c.profile].join(" ").toLowerCase().includes(q)) &&
+    (!q || [c.name,c.phone,c.email,c.profile,c.placedCompany].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
   filteredCandidates = rows;
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
-  $("candRows").innerHTML = rows.length ? rows.map(c => `<tr>
+  $("candHead").innerHTML = placedView
+    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th></th>"
+    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th></th>";
+  $("candRows").innerHTML = rows.length ? rows.map(c => placedView ? `<tr>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${waCell(c.phone, candidateWaMsg(c))}</td>
+    <td>${esc(c.profile)}</td>
+    <td><b>${esc(c.placedCompany || "—")}</b></td>
+    <td>${fmtPlacedDate(c.joiningDate)}</td>
+    <td>${fmtSalary(c.placedSalary)}</td>
+    <td>${fmtPlacedDate(c.serviceTillDate)}</td>
+    <td><span class="pill">${esc(c.status)}</span></td>
+    <td><button class="small ghost" onclick="editCandidate('${c.id}')">Open</button></td></tr>` : `<tr>
     <td><b>${esc(c.name)}</b></td>
     <td>${waCell(c.phone, candidateWaMsg(c))}</td>
     <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td><button class="small ghost" onclick="editCandidate('${c.id}')">Open</button></td></tr>`).join("")
-    : '<tr><td colspan="8">No candidates yet.</td></tr>';
+    : `<tr><td colspan="${placedView ? 9 : 8}">No candidates yet.</td></tr>`;
 }
 ["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
 
@@ -1642,6 +1665,8 @@ let editKind = "", editId = "";
 const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email","Email"],["location","Location"],
   ["profile","Profile"],["experience","Experience"],["currentSalary","Current salary"],
   ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Remarks"]];
+const PLACED_FIELDS = [["placedCompany","Placed company"],["joiningDate","Date of joining"],
+  ["placedSalary","Placed salary (monthly ₹)"],["serviceTillDate","Service till (replacement coverage)"]];
 const REMARK_PRESETS = ["Interested","Not interested","Call later","No response","Follow-up pending",
   "Requirement shared","Interview scheduled","Profile shared","Negotiation","Closed - Won","Closed - Lost"];
 function addRemark(chip) {
@@ -1655,11 +1680,29 @@ function addRemark(chip) {
 const CLIENT_FIELDS = [["company","Company"],["companyType","Type"],["contactPerson","Person Name"],["ownerName","Owner Name"],
   ["industry","Industry"],["phone","Phone / WhatsApp"],["email","Email"],
   ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],["notes","Remarks"]];
+function togglePlacedFields(status) {
+  const el = $("placedFields");
+  if (el) el.classList.toggle("hidden", status !== "Placed");
+  if (status === "Placed") autoServiceTill();
+}
+function autoServiceTill() {
+  const j = document.querySelector('#editFields input[name="joiningDate"]');
+  const t = document.querySelector('#editFields input[name="serviceTillDate"]');
+  if (!j || !t || !j.value || t.value) return;
+  const d = new Date(j.value + "T00:00:00");
+  if (isNaN(d)) return;
+  d.setMonth(d.getMonth() + 6);
+  t.value = d.toISOString().slice(0,10);
+}
 function openEdit(kind, record) {
   editKind = kind; editId = record?.id || "";
   const fields = kind === "candidate" ? CAND_FIELDS : CLIENT_FIELDS;
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : CLIENT_STATUSES;
   $("editTitle").textContent = (editId ? "Edit " : "Add ") + kind;
+  const placedHtml = kind === "candidate" ? `<div id="placedFields" class="${record?.status === "Placed" ? "" : "hidden"}">
+      <p style="margin:16px 0 4px"><b>Placement details</b></p>` +
+    PLACED_FIELDS.map(([k,label]) => `<label>${label}</label><input name="${k}" ${k.endsWith("Date") ? 'type="date"' : ""} value="${esc(String(record?.[k] || "").slice(0,10))}" maxlength="120">`).join("") +
+    `</div>` : "";
   $("editFields").innerHTML = fields.map(([k,label]) =>
     `<label>${label}</label>` + (k === "companyType"
       ? `<select name="${k}">${CLIENT_TYPES.map(s =>
@@ -1669,7 +1712,8 @@ function openEdit(kind, record) {
          <div class="remark-chips">${REMARK_PRESETS.map(p =>
            `<button type="button" data-remark="${esc(p)}" onclick="addRemark(this)">${esc(p)}</button>`).join("")}</div>`
       : `<input name="${k}" ${k === "mailSentDate" ? 'type="date"' : ""} value="${esc(record?.[k] || "")}" maxlength="300">`)).join("") +
-    `<label>Status</label><select name="status">${statuses.map(s =>
+    placedHtml +
+    `<label>Status</label><select name="status" onchange="togglePlacedFields(this.value)">${statuses.map(s =>
       `<option ${record?.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>` +
     (editId ? `<p style="margin-top:14px"><button type="button" class="ghost" onclick="deleteRecord()">Delete this ${kind}</button></p>` : "");
   $("editDialog").showModal();
@@ -1680,6 +1724,7 @@ $("addCandidateBtn").onclick = () => openEdit("candidate", null);
 $("addClientBtn").onclick = () => openEdit("client", null);
 $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if (editKind === "candidate") autoServiceTill();
   const data = { ...Object.fromEntries(new FormData(e.target)), id: editId || undefined };
   if (editKind === "account" && data.category === "__custom") data.category = data.customCategory || "";
   delete data.customCategory;
