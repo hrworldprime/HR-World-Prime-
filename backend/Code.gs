@@ -34,7 +34,7 @@ var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','prof
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
-var CLIENT_STATUSES = ['Lead','Mail Done','Discussion','Active','Closed'];
+var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -403,7 +403,9 @@ function dashboard_(session) {
   if (session.role === 'owner') {           // client numbers: owner only
     var clients = readAll_('Clients', CLIENT_FIELDS);
     out.totalClients = clients.length;
-    out.activeClients = clients.filter(function (c) { return c.status === 'Active'; }).length;
+    out.activeClients = clients.filter(function (c) {
+      return c.status === 'Active' || c.status === 'Active Client' || c.status === 'Ongoing Client';
+    }).length;
   }
   return out;
 }

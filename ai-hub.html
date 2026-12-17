@@ -541,7 +541,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
 
 const CANDIDATE_STATUSES = ["New","Screened","Interview","Shortlisted","Placed","Rejected"];
-const CLIENT_STATUSES = ["Lead","Mail Done","Discussion","Active","Closed"];
+const CLIENT_STATUSES = ["Lead","Mail Done","Only Mail Sent","WhatsApp Sent","Discussion","Active","Active Client","Ongoing Client","Closed"];
 let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
 let candidates = [], clients = [], users = [];
 let loginId = "";       // WhatsApp number only
