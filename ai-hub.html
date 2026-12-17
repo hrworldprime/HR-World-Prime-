@@ -432,7 +432,7 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
         <select id="candStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>Candidate</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th></th>
+        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th></th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
 
@@ -662,6 +662,44 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
     $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
 });
 
+/* click-to-reachout helpers */
+function waNumber(phone) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  if (d.length === 10) d = "91" + d;
+  return d;
+}
+function waCell(phone, message) {
+  if (!phone) return "—";
+  const wa = waNumber(phone);
+  if (!wa) return esc(phone);
+  return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" title="WhatsApp par message bhejo">${esc(phone)}</a>`;
+}
+function mailCell(email, subject, body) {
+  if (!email) return "—";
+  return `<a href="mailto:${esc(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Mail bhejo">${esc(email)}</a>`;
+}
+function candidateWaMsg(c) {
+  const first = String(c.name || "").trim().split(/\s+/)[0] || "there";
+  const role = c.profile ? ` for ${c.profile} roles` : "";
+  return `Hi ${first}, hope you are doing well.\n\nI am Nidhi from HR World Prime. We have suitable job openings${role} and would like to discuss your profile.\n\nPlease let me know a good time to talk, or share your updated resume here.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+}
+function candidateMailBody(c) {
+  const first = String(c.name || "").trim().split(/\s+/)[0] || "Candidate";
+  const role = c.profile ? ` for ${c.profile} roles` : "";
+  return `Dear ${first},\n\nHope you are doing well.\n\nI am Nidhi from HR World Prime. We have suitable job openings${role} and would like to discuss your profile.\n\nPlease reply to this email or WhatsApp me on 8700722831 with your updated resume and a good time to talk.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+}
+function clientWaMsg(c) {
+  const req = c.requirement ? ` for ${c.requirement}` : "";
+  const loc = c.location ? ` in ${c.location}` : "";
+  return `Hi, hope you are doing well.\n\nI came across the openings${req} at ${c.company || "your company"}${loc} and wanted to reach out. We provide all outsourcing HR services with budget-friendly charges for all profiles, and support companies by sharing screened candidate profiles aligned to the role.\n\nIf these requirements are still open, I would be happy to assist. Could you please let me know whom I should coordinate with regarding these positions?\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+}
+function clientMailBody(c) {
+  const req = c.requirement ? ` for ${c.requirement}` : "";
+  const loc = c.location ? ` in ${c.location}` : "";
+  return `Dear Hiring Manager,\n\nHope you are doing well.\n\nI came across the openings${req} at ${c.company || "your company"}${loc} and wanted to reach out. We provide all outsourcing HR services with budget-friendly charges for all profiles, and support companies by sharing screened candidate profiles aligned to the role.\n\nIf these requirements are still open, I would be happy to assist. Could you please let me know whom I should coordinate with regarding these positions? You can also drop me a WhatsApp message on 8700722831 for any discussion.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+}
+
 /* candidates */
 function renderCandidates() {
   const q = $("candSearch").value.toLowerCase(), loc = $("candLocation").value.toLowerCase(),
@@ -671,11 +709,13 @@ function renderCandidates() {
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
   $("candRows").innerHTML = rows.length ? rows.map(c => `<tr>
-    <td><b>${esc(c.name)}</b><br>${esc(c.phone)}<br>${esc(c.email)}</td>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${waCell(c.phone, candidateWaMsg(c))}</td>
+    <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td><button class="small ghost" onclick="editCandidate('${c.id}')">Open</button></td></tr>`).join("")
-    : '<tr><td colspan="6">No candidates yet.</td></tr>';
+    : '<tr><td colspan="8">No candidates yet.</td></tr>';
 }
 ["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
 
@@ -688,14 +728,8 @@ function renderClients() {
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
   $("clientRows").innerHTML = rows.length ? rows.map(c => {
-    const digits = String(c.phone || "").replace(/\D/g, "");
-    const wa = digits.length === 10 ? "91" + digits : digits;
-    const phoneCell = c.phone
-      ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(c.phone)}</a>`
-      : "—";
-    const emailCell = c.email
-      ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`
-      : "—";
+    const phoneCell = waCell(c.phone, clientWaMsg(c));
+    const emailCell = mailCell(c.email, `Regarding hiring at ${c.company || ""}`.trim(), clientMailBody(c));
     return `<tr>
     <td><b>${esc(c.company)}</b></td>
     <td>${esc(c.contactPerson || "—")}</td>
