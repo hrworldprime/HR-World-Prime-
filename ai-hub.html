@@ -425,7 +425,8 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
 
     <div id="tab-candidates" class="hidden">
       <div class="toolbar"><h3>Candidates</h3>
-        <button class="small" id="addCandidateBtn">+ Add candidate</button></div>
+        <span><button class="small ghost" id="exportCandidatesBtn">Export CSV</button>
+        <button class="small" id="addCandidateBtn">+ Add candidate</button></span></div>
       <div class="filters">
         <input id="candSearch" placeholder="Search name, phone, profile…">
         <input id="candLocation" placeholder="Filter by location">
@@ -438,7 +439,8 @@ dialog::backdrop{background:rgba(16,59,46,.55);backdrop-filter:blur(3px)}
 
     <div id="tab-clients" class="hidden">
       <div class="toolbar"><h3>Clients</h3>
-        <button class="small" id="addClientBtn">+ Add client</button></div>
+        <span><button class="small ghost" id="exportClientsBtn">Export CSV</button>
+        <button class="small" id="addClientBtn">+ Add client</button></span></div>
       <div class="filters">
         <input id="clientSearch" placeholder="Search company, contact, requirement…">
         <input id="clientLocation" placeholder="Filter by location">
@@ -700,6 +702,41 @@ function clientMailBody(c) {
   return `Dear Hiring Manager,\n\nHope you are doing well.\n\nI came across the openings${req} at ${c.company || "your company"}${loc} and wanted to reach out. We provide all outsourcing HR services with budget-friendly charges for all profiles, and support companies by sharing screened candidate profiles aligned to the role.\n\nIf these requirements are still open, I would be happy to assist. Could you please let me know whom I should coordinate with regarding these positions? You can also drop me a WhatsApp message on 8700722831 for any discussion.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
 }
 
+/* CSV export (filtered view, client-side only) */
+let filteredCandidates = [], filteredClients = [];
+function csvCell(v) {
+  let s = String(v == null ? "" : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function downloadCsv(filename, headers, rows) {
+  const csv = "\uFEFF" + [headers].concat(rows)
+    .map(r => r.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportDate() { return new Date().toISOString().slice(0, 10); }
+$("exportCandidatesBtn").onclick = () => {
+  downloadCsv(`hr-world-prime-candidates-${exportDate()}.csv`,
+    ["Candidate","Phone / WhatsApp","Email","Profile","Location","Experience",
+     "Current Salary","Expected Salary","Resume Link","Status","Source","Remarks","Created Date","Updated Date"],
+    filteredCandidates.map(c => [c.name,c.phone,c.email,c.profile,c.location,c.experience,
+      c.currentSalary,c.expectedSalary,c.resumeLink,c.status,c.source,c.notes,c.createdAt,c.updatedAt]));
+  showMsg($("crmMsg"), `Exported ${filteredCandidates.length} candidates to CSV.`, true);
+};
+$("exportClientsBtn").onclick = () => {
+  if (!session || session.role !== "owner") return;
+  downloadCsv(`hr-world-prime-clients-${exportDate()}.csv`,
+    ["Company","Person Name","Owner Name","Industry","Phone / WhatsApp","Email","Requirement",
+     "Location","Mail Sent Date","Status","Remarks","Created Date","Updated Date"],
+    filteredClients.map(c => [c.company,c.contactPerson,c.ownerName,c.industry,c.phone,c.email,
+      c.requirement,c.location,c.mailSentDate,c.status,c.notes,c.createdAt,c.updatedAt]));
+  showMsg($("crmMsg"), `Exported ${filteredClients.length} clients to CSV.`, true);
+};
+
 /* candidates */
 function renderCandidates() {
   const q = $("candSearch").value.toLowerCase(), loc = $("candLocation").value.toLowerCase(),
@@ -708,6 +745,8 @@ function renderCandidates() {
     (!q || [c.name,c.phone,c.email,c.profile].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
+  filteredCandidates = rows;
+  $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candRows").innerHTML = rows.length ? rows.map(c => `<tr>
     <td><b>${esc(c.name)}</b></td>
     <td>${waCell(c.phone, candidateWaMsg(c))}</td>
@@ -727,6 +766,8 @@ function renderClients() {
     (!q || [c.company,c.contactPerson,c.ownerName,c.industry,c.requirement,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
+  filteredClients = rows;
+  $("exportClientsBtn").textContent = `Export CSV (${rows.length})`;
   $("clientRows").innerHTML = rows.length ? rows.map(c => {
     const phoneCell = waCell(c.phone, clientWaMsg(c));
     const emailCell = mailCell(c.email, `Regarding hiring at ${c.company || ""}`.trim(), clientMailBody(c));
