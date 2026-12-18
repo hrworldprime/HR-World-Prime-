@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
