@@ -3700,6 +3700,9 @@ function loiBodyText(v){
 function loiHtml(v){
   const rows=[["Position",v.position],["Date of Joining",fmtDateLong(v.joining)],["Work Mode",v.mode],
     ["Location",v.location],["Working Days",v.days],["Working Hours",v.hours]];
+  if(v.empCode) rows.splice(1,0,["Employee Code",v.empCode]);
+  if(v.durationMonths) rows.push(["Internship Duration",v.durationMonths+" Months"]);
+  if(v.endDate) rows.push(["Internship End Date",fmtDateLong(v.endDate)]);
   return `<div class="inv-sheet"><div class="inv-topbar"></div>
   <div class="inv-head"><div class="inv-brand">HR<small>WORLD PRIME</small></div>
     <div class="inv-title"><h1 style="font-size:30px">LETTER OF INTENT</h1><p>Recruitment &nbsp;•&nbsp; HR Consulting &nbsp;•&nbsp; Staffing Solutions</p></div></div>
@@ -4109,6 +4112,65 @@ function internshipInfo(m) {
     doneText: doneMonths ? doneMonths + " mahine " + (doneDays % 30) + " din (" + doneDays + " din)" : doneDays + " din",
     leftText: leftDays === 0 ? "Aaj last date / complete" : (leftMonths ? leftMonths + " mahine " + (leftDays % 30) + " din (" + leftDays + " din)" : leftDays + " din") };
 }
+/* My LOI: autofill PDF, internship duration complete hone tak locked (owner kabhi bhi download) */
+const loiMembersByEmail = {};
+function loiEndDate(m) {
+  const ii = internshipInfo(m);
+  if (ii && ii.end) return ii.end;
+  const doj = String((m && m.joiningDate) || "").slice(0,10);
+  if (!doj) return "";
+  const months = Number(m && m.internshipMonths) || 6;
+  const e = new Date(doj + "T00:00:00"); e.setMonth(e.getMonth() + months);
+  return e.toISOString().slice(0,10);
+}
+function loiUnlocked(m) {
+  const end = loiEndDate(m);
+  return !!end && todayIst() > end;
+}
+function memberLoiData(m) {
+  const months = Number(m.internshipMonths) || 6;
+  return { name: m.name || "", position: m.position || "HR Intern", address: "",
+    email: m.email || "", phone: m.phone || "", joining: String(m.joiningDate || "").slice(0,10),
+    date: String(m.joiningDate || "").slice(0,10) || todayIst(), mode: "Remote", location: "PAN India",
+    days: "Monday to Friday (5 days)", hours: "9:00 AM – 5:00 PM",
+    terms: "First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive: ₹500 per successful company hiring; Candidate Placement Incentive: ₹200 per successful candidate placement.",
+    empCode: m.empCode || "", durationMonths: months, endDate: loiEndDate(m) };
+}
+function downloadMemberLoi(email) {
+  const m = loiMembersByEmail[String(email || "").toLowerCase()];
+  if (!m) { alert("LOI details nahi mili. Page refresh karke phir try karo."); return; }
+  if (!isOwner() && !loiUnlocked(m)) {
+    alert("Internship complete hone par download hoga. End date: " + (loiEndDate(m) || "—"));
+    return;
+  }
+  const v = memberLoiData(m);
+  if (!v.name || !v.joining) { alert("LOI ke liye naam aur joining date owner ko set karna hoga."); return; }
+  const w = window.open("", "_blank");
+  if (!w) { alert("Popup blocked — allow popups to download / save PDF."); return; }
+  w.document.write(`<!DOCTYPE html><html><head><title>Letter of Intent - ${esc(v.name)} - HR World Prime</title><style>${INVOICE_CSS}</style></head><body>${loiHtml(v)}</body></html>`);
+  w.document.close(); w.focus(); w.print();
+}
+function myLoiHtml(m) {
+  loiMembersByEmail[String(m.email || "").toLowerCase()] = m;
+  const end = loiEndDate(m);
+  const unlocked = loiUnlocked(m);
+  const owner = isOwner();
+  const canDownload = owner || unlocked;
+  const status = !end
+    ? "Joining date set hone par LOI yahan add ho jayega."
+    : unlocked
+      ? "Internship complete ho gayi hai (end date " + end + "). Ab LOI download kar sakte ho."
+      : "Internship complete hone par download hoga, end date " + end + ". Usse pehle LOI sirf dikhega, open/download nahi hoga.";
+  return `<h4 style="margin:18px 0 10px">${owner ? "LOI" : "My LOI"}</h4>
+    <div class="panel" style="margin:10px 0;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <span class="pill" style="font-size:13px;padding:8px 12px">PDF</span>
+      <div style="flex:1;min-width:220px"><b>Letter of Intent</b>
+        <p class="sub" style="margin:4px 0 0">${esc(m.name || "")}${m.empCode ? " · " + esc(m.empCode) : ""} · ${esc(m.position || "HR Intern")}${end ? " · End date " + esc(end) : ""}<br>${esc(status)}</p></div>
+      ${canDownload
+        ? `<button class="small" onclick="downloadMemberLoi('${esc(m.email)}')">Download LOI PDF</button>`
+        : `<button class="small ghost" disabled title="Internship complete hone par download hoga">Locked — Download</button>`}
+    </div>`;
+}
 function tenureText(doj) {
   if (!doj) return "—";
   const d = new Date(doj + "T00:00:00"); if (isNaN(d)) return "—";
@@ -4188,7 +4250,8 @@ function memberDashHtml(m) {
     <h4 style="margin:14px 0 10px">Placed candidates — Emp wise (${m.placedCount ?? 0})</h4>
     <p class="sub">Sirf invoice number show hota hai, pura invoice nahi.</p>
     <div class="tablewrap"><table><thead><tr><th>Emp Code</th><th>Candidate</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Invoice No.</th></tr></thead>
-    <tbody>${placedRows}</tbody></table></div></div>`;
+    <tbody>${placedRows}</tbody></table></div>
+    ${myLoiHtml(m)}</div>`;
 }
 function renderTeamDashboard(data) {
   teamDashCache = data;
@@ -4344,6 +4407,11 @@ function renderTeams(report, attendance) {
       : "Aaj koi activity nahi";
     const st = empStatusOf(u);
     const stCell = `<span class="pill">${st}</span>` + (st === "Left" && u.leaveDate ? "<br>Leave: " + esc(String(u.leaveDate).slice(0,10)) + "<br>Emp Code inactive" : "");
+    loiMembersByEmail[String(u.email || "").toLowerCase()] = u;
+    const loiEnd = loiEndDate(u);
+    const loiCell = !loiEnd ? "Joining date pending"
+      : loiUnlocked(u) ? "Download available<br>End: " + esc(loiEnd)
+      : "Locked till " + esc(loiEnd);
     const actCell = st === "Left"
       ? `<button class="small ghost" onclick="setEmpStatusUi('${esc(u.email)}','Active')">Wapas Active karo</button>`
       : `<button class="small ghost" onclick="setEmpStatusUi('${esc(u.email)}','Left')">Left mark karo</button>`;
@@ -4351,12 +4419,12 @@ function renderTeams(report, attendance) {
       <td>${u.phone ? waCell(u.phone, "Hello " + (u.name || "") + ", HR World Prime team se baat karni hai.") : "—"}</td>
       <td>${mailCell(u.email, "HR World Prime", "")}</td>
       <td>${esc(doj || "—")}${doj ? "<br>(" + esc(tenureText(doj)) + ")" : ""}</td>
-      <td>${intern}</td><td>${attText}</td><td>${repText}</td><td>${actCell}</td></tr>`;
+      <td>${intern}</td><td>${attText}</td><td>${repText}</td><td>${loiCell}<br><button class="small ghost" onclick="downloadMemberLoi('${esc(u.email)}')">Download LOI</button></td><td>${actCell}</td></tr>`;
   };
   const section = (title, list) => `<h4 style="margin:22px 0 10px">${title} (${list.length})</h4>` +
     (list.length ? `<div class="tablewrap"><table><thead><tr>
       <th>Name</th><th>Emp Code</th><th>Position</th><th>Status</th><th>Number / WhatsApp</th><th>Email</th>
-      <th>Date of Joining</th><th>Internship</th><th>Aaj ki Attendance</th><th>Aaj ki Report</th><th>Action</th>
+      <th>Date of Joining</th><th>Internship</th><th>Aaj ki Attendance</th><th>Aaj ki Report</th><th>LOI</th><th>Action</th>
       </tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>`
       : `<p class="sub">${title} me abhi koi member nahi hai.</p>`);
   const left = team.filter(u => empStatusOf(u) === "Left");
