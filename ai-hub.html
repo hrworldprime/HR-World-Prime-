@@ -1739,7 +1739,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <button class="small" id="addCandidateBtn">+ Add candidate</button></span></div>
       <div class="filters">
         <input id="candSearch" placeholder="Search name, phone, profile…">
-        <input id="candLocation" placeholder="Filter by location">
+        <select id="candState" aria-label="Filter by state"><option value="">All states</option></select>
+        <select id="candCity" aria-label="Filter by city"><option value="">All cities</option></select>
         <select id="candStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr id="candHead">
@@ -1753,7 +1754,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <button class="small" id="addClientBtn">+ Add client</button></span></div>
       <div class="filters">
         <input id="clientSearch" placeholder="Search company, contact, requirement…">
-        <input id="clientLocation" placeholder="Filter by location">
+        <select id="clientState" aria-label="Filter by state"><option value="">All states</option></select>
+        <select id="clientCity" aria-label="Filter by city"><option value="">All cities</option></select>
         <select id="clientStatus"><option value="">All statuses</option></select>
         <select id="clientType"><option value="">All types</option></select>
       </div>
@@ -1769,7 +1771,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <p class="sub">BA / MBA / BCom / MCom freshers — Sales aur Internship roles (up to ₹15k) ke liye campus placement tie-up. Number par click = WhatsApp, mail par click = tie-up proposal mail (CC dono).</p>
       <div class="filters">
         <input id="instSearch" placeholder="Search institute, person, mail, number…">
-        <input id="instLocation" placeholder="Filter by location">
+        <select id="instState" aria-label="Filter by state"><option value="">All states</option></select>
+        <select id="instCity" aria-label="Filter by city"><option value="">All cities</option></select>
         <select id="instCourse"><option value="">All courses</option><option>BA</option><option>MBA</option><option>BCom</option><option>MCom</option></select>
         <select id="instStatus"><option value="">All statuses</option></select>
       </div>
@@ -2498,9 +2501,11 @@ async function refreshAll() {
     const dash = await api("dashboard");
     renderStats(dash);
     candidates = (await api("listCandidates")).candidates;
+    fillLocationFilters("cand", candidates);
     renderCandidates();
     if (session.role === "hr") {
       try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
+      fillLocationFilters("inst", institutes);
       renderInstitutes();
     }
     loadReport();
@@ -2510,8 +2515,10 @@ async function refreshAll() {
     if (session.role !== "owner") loadIncentives();
     if (session.role === "owner") {
       clients = (await api("listClients")).clients;
+      fillLocationFilters("client", clients);
       renderClients();
       try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
+      fillLocationFilters("inst", institutes);
       renderInstitutes();
       users = (await api("listUsers")).users;
       renderUsers();
@@ -2812,6 +2819,77 @@ $("exportInstitutesBtn").onclick = () => {
   showMsg($("crmMsg"), `Exported ${filteredInstitutes.length} institutes to CSV.`, true);
 };
 
+
+/* ===== Location fields: City + State saaf filter (purana location text parse hota hai, data change nahi hota) ===== */
+const INDIA_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry","Remote / Pan India"];
+const STATE_ALIASES = {"up":"Uttar Pradesh","u.p.":"Uttar Pradesh","mp":"Madhya Pradesh","m.p.":"Madhya Pradesh","uk":"Uttarakhand","uttaranchal":"Uttarakhand","hp":"Himachal Pradesh","jk":"Jammu and Kashmir","j&k":"Jammu and Kashmir","wb":"West Bengal","tn":"Tamil Nadu","ap":"Andhra Pradesh","ts":"Telangana","cg":"Chhattisgarh","orissa":"Odisha","pondicherry":"Puducherry","nct":"Delhi","new delhi":"Delhi","delhi ncr":"Delhi","ncr":"Delhi"};
+const CITY_STATE = {"Delhi":"Delhi","New Delhi":"Delhi","Noida":"Uttar Pradesh","Greater Noida":"Uttar Pradesh","Ghaziabad":"Uttar Pradesh","Lucknow":"Uttar Pradesh","Kanpur":"Uttar Pradesh","Agra":"Uttar Pradesh","Varanasi":"Uttar Pradesh","Prayagraj":"Uttar Pradesh","Allahabad":"Uttar Pradesh","Meerut":"Uttar Pradesh","Aligarh":"Uttar Pradesh","Bareilly":"Uttar Pradesh","Gorakhpur":"Uttar Pradesh","Moradabad":"Uttar Pradesh","Saharanpur":"Uttar Pradesh","Jhansi":"Uttar Pradesh","Mathura":"Uttar Pradesh","Ayodhya":"Uttar Pradesh","Firozabad":"Uttar Pradesh","Muzaffarnagar":"Uttar Pradesh","Hapur":"Uttar Pradesh","Modinagar":"Uttar Pradesh","Bulandshahr":"Uttar Pradesh","Bijnor":"Uttar Pradesh","Rampur":"Uttar Pradesh","Shahjahanpur":"Uttar Pradesh","Sitapur":"Uttar Pradesh","Hardoi":"Uttar Pradesh","Raebareli":"Uttar Pradesh","Unnao":"Uttar Pradesh","Dehradun":"Uttarakhand","Haridwar":"Uttarakhand","Haldwani":"Uttarakhand","Rishikesh":"Uttarakhand","Roorkee":"Uttarakhand","Kashipur":"Uttarakhand","Rudrapur":"Uttarakhand","Gurugram":"Haryana","Gurgaon":"Haryana","Faridabad":"Haryana","Karnal":"Haryana","Panipat":"Haryana","Ambala":"Haryana","Rohtak":"Haryana","Hisar":"Haryana","Sonipat":"Haryana","Panchkula":"Haryana","Yamunanagar":"Haryana","Kurukshetra":"Haryana","Bhiwani":"Haryana","Sirsa":"Haryana","Rewari":"Haryana","Palwal":"Haryana","Jaipur":"Rajasthan","Jodhpur":"Rajasthan","Udaipur":"Rajasthan","Kota":"Rajasthan","Ajmer":"Rajasthan","Bikaner":"Rajasthan","Alwar":"Rajasthan","Bhilwara":"Rajasthan","Sikar":"Rajasthan","Sri Ganganagar":"Rajasthan","Mumbai":"Maharashtra","Pune":"Maharashtra","Nagpur":"Maharashtra","Nashik":"Maharashtra","Thane":"Maharashtra","Navi Mumbai":"Maharashtra","Aurangabad":"Maharashtra","Kolhapur":"Maharashtra","Solapur":"Maharashtra","Amravati":"Maharashtra","Nanded":"Maharashtra","Sangli":"Maharashtra","Satara":"Maharashtra","Ratnagiri":"Maharashtra","Bengaluru":"Karnataka","Bangalore":"Karnataka","Mysuru":"Karnataka","Mysore":"Karnataka","Mangaluru":"Karnataka","Hubballi":"Karnataka","Belagavi":"Karnataka","Davanagere":"Karnataka","Ballari":"Karnataka","Chennai":"Tamil Nadu","Coimbatore":"Tamil Nadu","Madurai":"Tamil Nadu","Tiruchirappalli":"Tamil Nadu","Trichy":"Tamil Nadu","Salem":"Tamil Nadu","Vellore":"Tamil Nadu","Erode":"Tamil Nadu","Tirunelveli":"Tamil Nadu","Hyderabad":"Telangana","Warangal":"Telangana","Nizamabad":"Telangana","Karimnagar":"Telangana","Vijayawada":"Andhra Pradesh","Visakhapatnam":"Andhra Pradesh","Vizag":"Andhra Pradesh","Guntur":"Andhra Pradesh","Nellore":"Andhra Pradesh","Tirupati":"Andhra Pradesh","Kakinada":"Andhra Pradesh","Rajahmundry":"Andhra Pradesh","Kolkata":"West Bengal","Howrah":"West Bengal","Durgapur":"West Bengal","Siliguri":"West Bengal","Asansol":"West Bengal","Kharagpur":"West Bengal","Ahmedabad":"Gujarat","Surat":"Gujarat","Vadodara":"Gujarat","Rajkot":"Gujarat","Bhavnagar":"Gujarat","Jamnagar":"Gujarat","Gandhinagar":"Gujarat","Anand":"Gujarat","Mehsana":"Gujarat","Indore":"Madhya Pradesh","Bhopal":"Madhya Pradesh","Jabalpur":"Madhya Pradesh","Gwalior":"Madhya Pradesh","Ujjain":"Madhya Pradesh","Sagar":"Madhya Pradesh","Satna":"Madhya Pradesh","Raipur":"Chhattisgarh","Bhilai":"Chhattisgarh","Bilaspur":"Chhattisgarh","Durg":"Chhattisgarh","Patna":"Bihar","Gaya":"Bihar","Muzaffarpur":"Bihar","Bhagalpur":"Bihar","Darbhanga":"Bihar","Purnia":"Bihar","Ranchi":"Jharkhand","Jamshedpur":"Jharkhand","Dhanbad":"Jharkhand","Bokaro":"Jharkhand","Hazaribagh":"Jharkhand","Bhubaneswar":"Odisha","Cuttack":"Odisha","Rourkela":"Odisha","Berhampur":"Odisha","Sambalpur":"Odisha","Guwahati":"Assam","Dibrugarh":"Assam","Silchar":"Assam","Jorhat":"Assam","Kochi":"Kerala","Thiruvananthapuram":"Kerala","Kozhikode":"Kerala","Thrissur":"Kerala","Kollam":"Kerala","Kannur":"Kerala","Ludhiana":"Punjab","Amritsar":"Punjab","Jalandhar":"Punjab","Patiala":"Punjab","Bathinda":"Punjab","Mohali":"Punjab","Hoshiarpur":"Punjab","Chandigarh":"Chandigarh","Shimla":"Himachal Pradesh","Dharamshala":"Himachal Pradesh","Solan":"Himachal Pradesh","Mandi":"Himachal Pradesh","Jammu":"Jammu and Kashmir","Srinagar":"Jammu and Kashmir","Panaji":"Goa","Margao":"Goa","Vasco da Gama":"Goa","Imphal":"Manipur","Shillong":"Meghalaya","Aizawl":"Mizoram","Kohima":"Nagaland","Itanagar":"Arunachal Pradesh","Agartala":"Tripura","Gangtok":"Sikkim","Port Blair":"Andaman and Nicobar Islands","Puducherry":"Puducherry","Leh":"Ladakh","Kargil":"Ladakh","Alipur":"Delhi","Rohini":"Delhi","Dwarka":"Delhi","Karol Bagh":"Delhi","Lajpat Nagar":"Delhi","Saket":"Delhi","Pitampura":"Delhi","Janakpuri":"Delhi","Laxmi Nagar":"Delhi","Shahdara":"Delhi","Narela":"Delhi","Bawana":"Delhi","Okhla":"Delhi","Tilak Nagar":"Delhi"};
+const CITY_CANON = {"Gurgaon":"Gurugram","Bangalore":"Bengaluru","New Delhi":"Delhi","Allahabad":"Prayagraj","Mysore":"Mysuru","Vizag":"Visakhapatnam","Trichy":"Tiruchirappalli"};
+function locNorm(v){return String(v||"").toLowerCase().replace(/[._]/g," ").replace(/\s+/g," ").trim();}
+function locTitle(v){return String(v||"").trim().replace(/\s+/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
+const CITY_NAMES_SORTED = Object.keys(CITY_STATE).sort((a,b)=>b.length-a.length);
+const LOC_CACHE = new Map();
+function parseLocation(raw){
+  const cacheKey = String(raw||"");
+  if(LOC_CACHE.has(cacheKey)) return LOC_CACHE.get(cacheKey);
+  const result = parseLocationInner(raw);
+  LOC_CACHE.set(cacheKey, result);
+  return result;
+}
+function parseLocationInner(raw){
+  const text = String(raw||"").trim();
+  if(!text) return {city:"",state:"",cityRaw:""};
+  const low = " " + locNorm(text) + " ";
+  if(/\b(remote|pan india|work from home|wfh)\b/.test(low) && !Object.keys(CITY_STATE).some(c=>low.includes(" "+locNorm(c)+" ")))
+    return {city:"Remote / Pan India",state:"Remote / Pan India",cityRaw:""};
+  let state = "";
+  for(const st of INDIA_STATES){ if(st!=="Remote / Pan India" && low.includes(" "+locNorm(st)+" ")){ state=st; break; } }
+  if(!state){ for(const a in STATE_ALIASES){ if(low.includes(" "+locNorm(a)+" ")){ state=STATE_ALIASES[a]; break; } } }
+  let city = "";
+  for(const c of CITY_NAMES_SORTED){ if(low.includes(" "+locNorm(c)+" ")){ city = CITY_CANON[c]||c; if(!state) state = CITY_STATE[c]; break; } }
+  const parts = text.split(/[,/|]|\s+-\s+/).map(x=>x.trim()).filter(Boolean);
+  let cityRaw = "";
+  for(const part of parts){
+    const pl = locNorm(part);
+    if(pl==="delhi ncr" || pl==="ncr"){ cityRaw = "Delhi NCR"; break; }
+    if(INDIA_STATES.some(st=>locNorm(st)===pl) || STATE_ALIASES[pl]) continue;
+    cityRaw = part.replace(/\b\d{6}\b/g,"").trim();
+    break;
+  }
+  if(!city && cityRaw) city = locTitle(cityRaw.replace(/\b(sector|phase|block|plot|road|nagar extension)\b.*$/i,"").trim() || cityRaw);
+  if(city && locNorm(city)===locNorm(state)) city = state==="Delhi" ? "Delhi" : "";
+  return {city,state,cityRaw};
+}
+function fmtLocation(raw){
+  const p = parseLocation(raw);
+  if(p.city && p.state && p.city!==p.state) return p.city + ", " + p.state;
+  return p.city || p.state || String(raw||"—");
+}
+function locMatch(raw, state, city){
+  if(!state && !city) return true;
+  const p = parseLocation(raw);
+  return (!state || p.state===state) && (!city || p.city===city);
+}
+const LOC_FILTER_ROWS = {};
+function fillLocationFilters(prefix, rows){
+  LOC_FILTER_ROWS[prefix] = rows || [];
+  const stateEl = $(prefix+"State"), cityEl = $(prefix+"City");
+  if(!stateEl || !cityEl) return;
+  const parsed = LOC_FILTER_ROWS[prefix].map(r=>parseLocation(r.location));
+  const countBy = key => { const m=new Map(); parsed.forEach(p=>{ if(p[key]) m.set(p[key],(m.get(p[key])||0)+1); }); return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])); };
+  const curState = stateEl.value, curCity = cityEl.value;
+  stateEl.innerHTML = '<option value="">All states</option>' + countBy("state").map(([v,n])=>`<option value="${esc(v)}" ${v===curState?"selected":""}>${esc(v)} (${n})</option>`).join("");
+  const cityRows = curState ? parsed.filter(p=>p.state===curState) : parsed;
+  const cityMap = new Map(); cityRows.forEach(p=>{ if(p.city) cityMap.set(p.city,(cityMap.get(p.city)||0)+1); });
+  const cities = [...cityMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  cityEl.innerHTML = '<option value="">All cities</option>' + cities.map(([v,n])=>`<option value="${esc(v)}" ${v===curCity?"selected":""}>${esc(v)} (${n})</option>`).join("");
+  if(curCity && !cityMap.has(curCity)) cityEl.value = "";
+}
+function bindLocationFilters(prefix, renderFn){
+  $(prefix+"State").addEventListener("change", ()=>{ fillLocationFilters(prefix, LOC_FILTER_ROWS[prefix]||[]); renderFn(); });
+  $(prefix+"City").addEventListener("change", renderFn);
+}
+
 /* candidates */
 function fmtPlacedDate(v) {
   if (!v) return "—";
@@ -2824,12 +2902,12 @@ function fmtSalary(v) {
   return isFinite(n) && n > 0 ? "₹" + n.toLocaleString("en-IN") : esc(v);
 }
 function renderCandidates() {
-  const q = $("candSearch").value.toLowerCase(), loc = $("candLocation").value.toLowerCase(),
+  const q = $("candSearch").value.toLowerCase(),
         st = $("candStatus").value;
   const placedView = st === "Placed";
   const rows = candidates.filter(c =>
-    (!q || [c.name,c.phone,c.email,c.profile,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
-    (!loc || String(c.location).toLowerCase().includes(loc)) &&
+    (!q || [c.name,c.phone,c.email,c.profile,c.location,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
+    locMatch(c.location, $("candState").value, $("candCity").value) &&
     (!st || c.status === st));
   filteredCandidates = rows;
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
@@ -2851,14 +2929,15 @@ function renderCandidates() {
     <td><b>${esc(c.name)}</b></td>
     <td>${candidatePhoneCell(c)}</td>
     <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
-    <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
+    <td>${esc(c.profile)}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
     : `<tr><td colspan="${placedView ? 11 : 10}">No candidates yet.</td></tr>`;
 }
-["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
+["candSearch","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
+bindLocationFilters("cand", renderCandidates);
 
 /* clients (owner only; backend also enforces this) */
 /* Discussion/active rows always on top, Closed at the bottom (Nidhi, 2026-12-18) */
@@ -2872,11 +2951,11 @@ function sortByStatusPriority(rows, priority) {
   return rows.slice().sort((a, b) => (rank(a) - rank(b)) || when(b).localeCompare(when(a)));
 }
 function renderClients() {
-  const q = $("clientSearch").value.toLowerCase(), loc = $("clientLocation").value.toLowerCase(),
+  const q = $("clientSearch").value.toLowerCase(),
         st = $("clientStatus").value, ty = $("clientType").value;
   const rows = sortByStatusPriority(clients.filter(c =>
-    (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
-    (!loc || String(c.location).toLowerCase().includes(loc)) &&
+    (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.location,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
+    locMatch(c.location, $("clientState").value, $("clientCity").value) &&
     (!st || c.status === st) &&
     (!ty || (c.companyType || "Company") === ty)), CLIENT_STATUS_PRIORITY);
   filteredClients = rows;
@@ -2892,7 +2971,7 @@ function renderClients() {
     <td>${esc(c.industry || "—")}</td>
     <td>${phoneCell}</td>
     <td>${emailCell}</td>
-    <td>${esc(c.requirement)}</td><td>${esc(c.location)}</td>
+    <td>${esc(c.requirement)}</td><td>${esc(fmtLocation(c.location))}</td>
     <td>${esc(c.mailSentDate || "—")}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
@@ -2901,15 +2980,16 @@ function renderClients() {
   }).join("")
     : '<tr><td colspan="14">No clients yet.</td></tr>';
 }
-["clientSearch","clientLocation","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
+["clientSearch","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
+bindLocationFilters("client", renderClients);
 
 /* campus placement institutes (owner sab; HR sirf list + add; freelancer blocked — backend bhi enforce karta hai) */
 function renderInstitutes() {
-  const q = $("instSearch").value.toLowerCase(), loc = $("instLocation").value.toLowerCase(),
+  const q = $("instSearch").value.toLowerCase(),
         course = $("instCourse").value, st = $("instStatus").value;
   const rows = sortByStatusPriority(institutes.filter(i =>
     (!q || [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.notes].join(" ").toLowerCase().includes(q)) &&
-    (!loc || String(i.location).toLowerCase().includes(loc)) &&
+    locMatch(i.location, $("instState").value, $("instCity").value) &&
     (!course || String(i.courses).split(/[;,]/).map(x => x.trim()).includes(course)) &&
     (!st || i.status === st)), INSTITUTE_STATUS_PRIORITY);
   filteredInstitutes = rows;
@@ -2917,7 +2997,7 @@ function renderInstitutes() {
   $("instRows").innerHTML = rows.length ? rows.map(i => `<tr>
     <td><b>${esc(i.institute)}</b></td>
     <td>${esc(i.courses || "—")}</td>
-    <td>${esc(i.location || "—")}</td>
+    <td>${esc(fmtLocation(i.location))}</td>
     <td>${waCell(i.phone, instituteWaMsg(i), `${i.institute || "Institute"} — ${i.phone || ""}`)}</td>
     <td>${instituteMailCell(i)}</td>
     <td>${esc(i.placementPerson || "—")}</td>
@@ -2927,7 +3007,8 @@ function renderInstitutes() {
     <td>${instituteActions(i)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button>` : ""}</td></tr>`).join("")
     : '<tr><td colspan="10">No institutes yet.</td></tr>';
 }
-["instSearch","instLocation","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
+["instSearch","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
+bindLocationFilters("inst", renderInstitutes);
 
 /* accounts department (owner only; backend also enforces this) */
 function inr(v) {
@@ -4326,7 +4407,7 @@ async function removeUser(email) {
 
 /* add / edit dialogs */
 let editKind = "", editId = "";
-const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email","Email"],["location","Location"],
+const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email","Email"],["locCity","City"],["locState","State"],
   ["profile","Profile"],["experience","Experience"],["currentSalary","Current salary"],
   ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Remarks"]];
 const PLACED_FIELDS = [["placedCompany","Placed company"],["joiningDate","Date of joining"],
@@ -4342,11 +4423,11 @@ function addRemark(chip) {
   ta.value = (cur ? cur + " | " + preset : preset).slice(0, 1000);
   ta.focus();
 }
-const INSTITUTE_FIELDS = [["institute","Institute"],["courses","Courses (BA; MBA; BCom; MCom)"],["location","Location"],
+const INSTITUTE_FIELDS = [["institute","Institute"],["courses","Courses (BA; MBA; BCom; MCom)"],["locCity","City"],["locState","State"],
   ["phone","Number / WhatsApp"],["email","Mail"],["placementPerson","Placement Person"],["notes","Remarks"]];
 const CLIENT_FIELDS = [["company","Company"],["companyType","Type"],["contactPerson","Person Name"],["ownerName","Owner Name"],
   ["industry","Industry"],["phone","Phone / WhatsApp"],["email","Email"],
-  ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],
+  ["locCity","City"],["locState","State"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],
   ["website","Website"],["servicesRequired","Services Required"],["verificationStatus","Verification Status"],
   ["syncStatus","Sync Status"],["assignedManager","Assigned Manager"],["lastContactDate","Last Contact Date"],
   ["nextFollowUpDate","Next Follow-up Date"],["registrationSource","Registration Source"],["notes","Remarks / Internal Notes"]];
@@ -4377,8 +4458,14 @@ function openEdit(kind, record) {
       <p style="margin:16px 0 4px"><b>Placement details</b></p>` +
     PLACED_FIELDS.map(([k,label]) => `<label>${label}</label><input name="${k}" ${k.endsWith("Date") ? 'type="date"' : ""} value="${esc(k.endsWith("Date") ? String(record?.[k] || "").slice(0,10) : String(record?.[k] || ""))}" maxlength="120">`).join("") +
     `</div>` : "";
+  const locParsed = parseLocation(record?.location || "");
   $("editFields").innerHTML = fields.map(([k,label]) =>
-    `<label>${label}</label>` + (k === "companyType"
+    `<label>${label}</label>` + (k === "locCity"
+      ? `<input name="locCity" value="${esc(locParsed.cityRaw || (locParsed.city==="Remote / Pan India" ? "" : locParsed.city))}" maxlength="120" placeholder="City — e.g. Noida">`
+      : k === "locState"
+      ? `<select name="locState"><option value="">Select state</option>${INDIA_STATES.map(s =>
+          `<option ${locParsed.state === s ? "selected" : ""}>${s}</option>`).join("")}</select>`
+      : k === "companyType"
       ? `<select name="${k}">${CLIENT_TYPES.map(s =>
           `<option ${((record?.[k] || "Company") === s) ? "selected" : ""}>${s}</option>`).join("")}</select>`
       : k === "notes"
@@ -4402,6 +4489,12 @@ $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (editKind === "candidate") autoServiceTill();
   const data = { ...Object.fromEntries(new FormData(e.target)), id: editId || undefined };
+  if ("locCity" in data || "locState" in data) {
+    const city = String(data.locCity || "").trim(), state = String(data.locState || "").trim();
+    data.location = state === "Remote / Pan India" && !city ? "Remote / Pan India"
+      : [city, state].filter(Boolean).join(", ");
+    delete data.locCity; delete data.locState;
+  }
   if (editKind === "account" && data.category === "__custom") data.category = data.customCategory || "";
   delete data.customCategory;
   try {
