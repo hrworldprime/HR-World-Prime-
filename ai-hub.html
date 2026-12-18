@@ -474,6 +474,24 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 .locked-rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(198,161,91,.16);color:#DCE6DF;font-size:14.5px}
 .locked-rows .masked{letter-spacing:.08em;color:#F7F3E8;font-weight:700;filter:blur(.4px)}
 .locked-card .unlock-btn{width:100%;text-align:center}
+.plan-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.plan-card:hover{transform:translateY(-5px);border-color:rgba(227,205,150,.85);box-shadow:0 24px 55px rgba(0,0,0,.42)}
+.plan-card.featured{border-color:rgba(227,205,150,.9);background:radial-gradient(circle at 85% 0,rgba(227,205,150,.28),transparent 42%),linear-gradient(160deg,rgba(31,92,68,.82),rgba(8,28,21,.95))}
+.plan-kicker{color:var(--ds-light-gold);font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.plan-price{font-size:38px!important;line-height:1;margin:12px 0 4px!important}
+.plan-name{color:#F7F3E8;font-weight:800;font-size:17px;margin-bottom:16px}
+.plan-features{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.plan-features li{display:flex;gap:11px;align-items:flex-start;color:#E7EFE9;line-height:1.45;font-size:15px}
+.plan-features li::before{content:"✓";flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#E3CD96,#C6A15B);color:#14231B;font-weight:900;font-size:13px}
+.plan-features b{color:#fff}
+.plan-note{color:#B9C9BF;font-size:13px;line-height:1.55;margin-top:12px}
+.wallet-plan{position:relative;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.wallet-plan:hover{transform:translateY(-3px);border-color:rgba(227,205,150,.8);box-shadow:0 16px 38px rgba(0,0,0,.32)}
+.wallet-plan.featured{border-color:rgba(227,205,150,.9);background:radial-gradient(circle at 90% 0,rgba(227,205,150,.24),transparent 45%),rgba(16,55,41,.72)}
+.wallet-plan .plan-price{font-size:30px!important;color:#F7F3E8;font-weight:800}
+.wallet-plan .plan-features li{font-size:14px}
+.wallet-plan button{width:100%;margin-top:4px}
+.credit-value{font-size:30px;color:#F7F3E8;font-weight:800;line-height:1.1}
 .locked-note{color:#B9C9BF;line-height:1.7;margin-top:18px;max-width:820px}
 @media(max-width:900px){.client-flow{grid-template-columns:1fr 1fr}.locked-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.client-flow{grid-template-columns:1fr}}
@@ -801,14 +819,15 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <div class="portal-unlock" id="portalUnlock">
             <span class="portal-badge">Token Wallet · Resume Unlock</span>
             <h3>Get Tokens. Unlock Resumes. 🔓</h3>
-            <p><b>1 resume unlock = 100 tokens.</b> <b>1 free token</b> on login, and 1 more on your next
-               login after 48 hours. Token plans: <b>₹299 = 69 tokens · ₹499 = 129 tokens ·
-               ₹999 = 299 tokens · ₹1,999 = 699 tokens</b>. <b>Payment accepted by all modes:</b>
+            <p><b>Starter Hiring Plan — ₹299:</b> <b>2 Job Posts + 30 Credits + 10 Candidate Resume &amp; Number Unlocks.</b>
+               Plan unlock credits are separate from wallet tokens, so each credit unlocks one candidate without using 100 tokens.
+               Other token plans: <b>₹499 = 129 tokens · ₹999 = 299 tokens · ₹1,999 = 699 tokens</b> (1 resume unlock = 100 tokens).
+               <b>1 free token</b> on login, and 1 more on your next login after 48 hours. <b>Payment accepted by all modes:</b>
                UPI and QR are live now; cards and netbanking will be available when the payment gateway is live.
                Pay via UPI to <b>8700722831@nyes</b>, submit your UTR and screenshot, and tokens are credited
                only after manual verification. No auto unlock before verification.</p>
             <div class="locked-grid" id="publicTokenPlans">
-              <article class="locked-card"><h3>₹299</h3><div class="cand-meta"><b>69 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=299.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs299">Pay ₹299 via UPI</a></p><img alt="UPI QR for ₹299 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D299.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs299"></article>
+              <article class="locked-card plan-card featured"><span class="plan-kicker">Best Starter Plan</span><h3 class="plan-price">₹299</h3><div class="plan-name">Starter Hiring Plan</div><ul class="plan-features"><li><span><b>2 Job Posts</b><br>Publish two live openings</span></li><li><span><b>30 Credits</b><br>Added to your wallet</span></li><li><span><b>10 Candidate Unlocks</b><br>Resume &amp; number for 10 candidates</span></li></ul><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=299.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs299">Pay ₹299 via UPI</a></p><img alt="UPI QR for ₹299 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D299.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs299"></article>
               <article class="locked-card"><h3>₹499</h3><div class="cand-meta"><b>129 tokens</b> · 1 resume unlock + 29 remaining</div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=499.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs499">Pay ₹499 via UPI</a></p><img alt="UPI QR for ₹499 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D499.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs499"></article>
               <article class="locked-card"><h3>₹999</h3><div class="cand-meta"><b>299 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs999">Pay ₹999 via UPI</a></p><img alt="UPI QR for ₹999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs999"></article>
               <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=1999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs1999">Pay ₹1,999 via UPI</a></p><img alt="UPI QR for ₹1,999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D1999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs1999"></article>
@@ -1385,7 +1404,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <div class="dash-card"><b id="sumShort">–</b><br>Shortlisted / interviews</div>
         <div class="dash-card"><b id="sumUnlock">–</b><br>Unlocked profiles</div>
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
-        <div class="dash-card"><b id="sumTokens">–</b><br>Token wallet balance (1 resume = 100 tokens)</div>
+        <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
       </div><p class="sub" id="clientDashNote"></p></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
@@ -1500,17 +1519,19 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <div class="dash-grid" id="clientAppsGrid"></div></div>
     <div class="pd-panel" id="walletPanel"><h3>🪙 Token Wallet</h3>
       <div class="dash-grid">
-        <div class="dash-card"><b id="walletBalance">–</b><br>Tokens balance</div>
-        <div class="dash-card"><b>100 tokens</b><br>1 resume unlock</div>
+        <div class="dash-card"><div class="credit-value" id="walletBalance">–</div>Wallet credits / tokens</div>
+        <div class="dash-card"><div class="credit-value" id="walletJobCredits">–</div>Job post credits remaining</div>
+        <div class="dash-card"><div class="credit-value" id="walletUnlockCredits">–</div>Candidate resume &amp; number unlocks remaining</div>
+        <div class="dash-card"><b>1 unlock credit</b><br>1 candidate resume &amp; number<br><span class="sub">or 100 tokens without a plan credit</span></div>
         <div class="dash-card"><b>1 token free</b><br>On login · 1 more free on your next login after 48 hours</div>
         <div class="dash-card"><b id="walletNextFree">–</b><br>Next free login token</div>
       </div>
       <h4>Token Plans</h4>
       <div class="dash-grid" id="tokenPlansGrid">
-        <div class="dash-card"><b>₹299</b><br>69 tokens<br><button class="small" data-token-plan="299">Pay ₹299 via UPI</button></div>
-        <div class="dash-card"><b>₹499</b><br>129 tokens<br><button class="small" data-token-plan="499">Pay ₹499 via UPI</button></div>
-        <div class="dash-card"><b>₹999</b><br>299 tokens<br><button class="small" data-token-plan="999">Pay ₹999 via UPI</button></div>
-        <div class="dash-card"><b>₹1,999</b><br>699 tokens<br><button class="small" data-token-plan="1999">Pay ₹1,999 via UPI</button></div>
+        <div class="dash-card wallet-plan featured"><span class="plan-kicker">Best Starter Plan</span><div class="plan-price">₹299</div><div class="plan-name">Starter Hiring Plan</div><ul class="plan-features"><li><span><b>2 Job Posts</b></span></li><li><span><b>30 Credits</b></span></li><li><span><b>10 Candidate Unlocks</b><br>Resume &amp; number included</span></li></ul><button class="small" data-token-plan="299">Pay ₹299 via UPI</button></div>
+        <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹499</div><ul class="plan-features"><li><span><b>129 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="499">Pay ₹499 via UPI</button></div>
+        <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹999</div><ul class="plan-features"><li><span><b>299 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="999">Pay ₹999 via UPI</button></div>
+        <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹1,999</div><ul class="plan-features"><li><span><b>699 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="1999">Pay ₹1,999 via UPI</button></div>
       </div>
       <div class="msg" id="walletMsg"></div>
       <div id="upiPayBox" class="hidden" style="border:1px solid #c9a227;border-radius:14px;padding:16px;margin:14px 0">
@@ -1536,7 +1557,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button class="small" type="submit">Filter</button>
       <button class="small ghost" type="button" data-clear="payFilterForm">Clear</button></form>
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
-      <p class="sub">Token plans: ₹299=69, ₹499=129, ₹999=299, ₹1,999=699 tokens. 1 resume unlock = 100 tokens.
+      <p class="sub">₹299 Starter Hiring Plan: 2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks. Other plans: ₹499=129, ₹999=299, ₹1,999=699 tokens; 1 resume unlock = 100 tokens without a plan unlock credit.
       Payment accepted by all modes: UPI/QR live now (8700722831@nyes, manual verification); cards/netbanking when the gateway is live.
       After verification, your HWP invoice is emailed automatically, saved in your client account, and available here. Pending or failed payments do not credit tokens or unlock profiles.</p>
       <div id="paymentInvoicePreview"></div></div>
@@ -4386,10 +4407,12 @@ function renderUnlocks(){var f=$("unlockFilterForm");var d=f?Object.fromEntries(
   :'<p class="sub">No unlock records found.</p>';}
 function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  if($("walletBalance"))$("walletBalance").textContent=bal;
+ if($("walletJobCredits"))$("walletJobCredits").textContent=w?(w.jobPostCredits||0):"–";
+ if($("walletUnlockCredits"))$("walletUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
  if($("sumTokens"))$("sumTokens").textContent=bal;
  if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
  var box=$("tokenLedgerGrid");if(!box)return;
- box.innerHTML=w&&w.ledger&&w.ledger.length?w.ledger.map(function(x){return '<div class="dash-card"><b>'+(Number(x.tokens)>0?"+":"")+pEsc(x.tokens)+' tokens</b><br>'+
+ box.innerHTML=w&&w.ledger&&w.ledger.length?w.ledger.map(function(x){var benefit=[Number(x.jobPostCredits)?((Number(x.jobPostCredits)>0?"+":"")+x.jobPostCredits+" job post credits"):"",Number(x.unlockCredits)?((Number(x.unlockCredits)>0?"+":"")+x.unlockCredits+" unlock credits"):""].filter(Boolean).join(" · ");return '<div class="dash-card"><b>'+(Number(x.tokens)>0?"+":"")+pEsc(x.tokens)+' credits/tokens</b>'+(benefit?'<br><b>'+pEsc(benefit)+'</b>':"")+'<br>'+
   pEsc(x.type)+' · Balance: '+pEsc(x.balanceAfter)+'<br>'+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
   (x.note?'<br>'+pEsc(x.note):"")+'</div>';}).join("")
   :'<p class="sub">Your token ledger will appear here. 1 free token on login, and 1 more on your next login after 48 hours.</p>';}
@@ -4409,7 +4432,7 @@ function tokenInvoiceHtml(x){
   <table class="inv-table"><thead><tr><th>#</th><th>DESCRIPTION OF SERVICE</th><th class="r">TOKENS</th><th class="r">AMOUNT (₹)</th></tr></thead>
   <tbody><tr><td>1</td><td><b>${pEsc(x.product||"Token Plan")}</b>
     <div class="inv-sub">Purchase / Plan &nbsp;&nbsp;<b>₹ ${pEsc(amt)} = ${pEsc(x.tokens||"")} tokens</b></div>
-    <div class="inv-sub">1 resume unlock = 100 tokens</div></td>
+    ${amt===299?'<div class="inv-sub"><b>Includes: 2 Job Posts + 30 Credits + 10 Candidate Resume &amp; Number Unlocks</b></div>':'<div class="inv-sub">1 resume unlock = 100 tokens</div>'}</td>
     <td class="r">${pEsc(x.tokens||"")}</td><td class="r"><b>${amt2}</b></td></tr></tbody></table>
   <div class="inv-totals"><div><span class="inv-label">Amount in Words</span><div class="inv-words">${pEsc(amountInWords(amt))}</div></div>
     <div><div class="inv-total-row"><span>Sub Total</span><span>₹ ${amt2}</span></div>
@@ -4423,7 +4446,7 @@ function tokenInvoiceHtml(x){
     </div><p>This invoice is saved in the HR World Prime CRM client account for this purchase.</p></div>
   <div class="inv-terms"><div><span class="inv-label">Terms &amp; Conditions</span>
     <ol><li>Tokens are credited to the client wallet after payment verification.</li>
-    <li>1 resume unlock uses 100 tokens.</li>
+    ${amt===299?'<li>Starter Hiring Plan includes 2 job posts, 30 credits and 10 candidate resume &amp; number unlock credits.</li>':'<li>1 resume unlock uses 100 tokens.</li>'}
     <li><b>All disputes, if any, are subject to Delhi jurisdiction only.</b></li></ol></div>
     <div class="inv-sign"><b style="color:#252A27">For HR World Prime</b><div class="line"></div>
       <b>Nidhi</b><span>Director &amp; Founder</span><span>Authorized Signatory</span></div></div>
@@ -4515,7 +4538,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  try{var d=await api("searchCandidatePreviews",{data:data});
   portalState.candTotal=(d.total!=null?d.total:d.candidates.length);portalState.candPage=d.page||data.page;
   $("candResultCount").textContent=portalState.candTotal+" candidate(s) mile — page "+portalState.candPage+
-   ". Phone, email and resume are locked; 1 resume unlock = 100 tokens. Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" tokens.";
+   ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+'</span><h3>'+pEsc(c.profile)+'</h3>'+
    '<div class="cand-meta">'+pEsc(c.location)+' · '+pEsc(c.experience)+'<br>'+pEsc(c.skills||"")+
@@ -4525,11 +4548,11 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    '<div class="locked-rows"><div><span>Phone</span><span class="masked">Locked 🔒</span></div>'+
    '<div><span>Email</span><span class="masked">Locked 🔒</span></div>'+
    '<div><span>Resume</span><span class="masked">Locked 🔒</span></div></div>'+
-   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">🔓 Unlock Resume — 100 Tokens</button> '+
+   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">🔓 Unlock Resume &amp; Number — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> '+
    '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">Save</button></article>';}).join("")
    :'<p class="sub">No candidate matches this filter. Reduce the filters or clear all and search again.</p>';
   document.querySelectorAll("[data-unlock]").forEach(function(b){b.onclick=async function(){
-   if(!confirm("1 resume unlock = 100 tokens. 100 tokens will be deducted from your wallet. Continue?"))return;
+   if(!confirm(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?"1 candidate unlock credit will be used to unlock this candidate\u2019s resume and number. Continue?":"1 resume unlock = 100 tokens. 100 tokens will be deducted from your wallet. Continue?"))return;
    try{var r=await api("requestUnlock",{candidateId:b.dataset.unlock});showMsg($("unlockMsg"),r.message,true);loadClientPortal();}
    catch(err){showMsg($("unlockMsg"),err.message,false);}};});
   document.querySelectorAll("[data-save-cand]").forEach(function(b){b.onclick=function(){var p=b.dataset.saveCand.split("|");
@@ -4580,10 +4603,10 @@ document.addEventListener("DOMContentLoaded",function(){});
   try{var r=await api("requestTokenPlan",{amount:Number(b.dataset.tokenPlan)});
    currentTokenPayment=r;showMsg($("walletMsg"),r.message,true);
    var box=$("upiPayBox");box.classList.remove("hidden");
-   $("upiPayTitle").textContent="Pay \u20B9"+r.plan.amount+" via UPI — "+r.plan.tokens+" tokens";
+   $("upiPayTitle").textContent="Pay \u20B9"+r.plan.amount+" via UPI — "+(r.plan.amount===299?"2 Job Posts + 30 Credits + 10 Candidate Unlocks":r.plan.tokens+" tokens");
    $("upiPayLink").href=r.upiLink;
    $("upiQrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data="+encodeURIComponent(r.upiLink);
-   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, I paid Rs"+r.plan.amount+" for "+r.plan.tokens+" tokens via UPI 8700722831@nyes. Payment ID: "+r.paymentId+". I am sending the payment screenshot. UTR: ");
+   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, I paid Rs"+r.plan.amount+" for "+(r.plan.amount===299?"Starter Hiring Plan (2 job posts + 30 credits + 10 candidate unlocks)":r.plan.tokens+" tokens")+" via UPI 8700722831@nyes. Payment ID: "+r.paymentId+". I am sending the payment screenshot. UTR: ");
    box.scrollIntoView({behavior:"smooth",block:"center"});loadClientPortal();
   }catch(e){showMsg($("walletMsg"),e.message,false);}};});
  var utrForm=$("utrForm");
@@ -4591,7 +4614,7 @@ document.addEventListener("DOMContentLoaded",function(){});
   if(!currentTokenPayment){showMsg($("walletMsg"),"Please select a token plan first.",false);return;}
   try{var r=await api("submitTokenPaymentProof",{id:currentTokenPayment.paymentId,utr:$("utrInput").value.trim()});
    showMsg($("walletMsg"),r.message,true);
-   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, token payment screenshot. Amount: Rs"+currentTokenPayment.plan.amount+", Tokens: "+currentTokenPayment.plan.tokens+", UTR: "+$("utrInput").value.trim()+", Payment ID: "+currentTokenPayment.paymentId);
+   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, token payment screenshot. Amount: Rs"+currentTokenPayment.plan.amount+", Plan: "+(currentTokenPayment.plan.amount===299?"Starter Hiring Plan - 2 job posts + 30 credits + 10 candidate unlocks":currentTokenPayment.plan.tokens+" tokens")+", UTR: "+$("utrInput").value.trim()+", Payment ID: "+currentTokenPayment.paymentId);
    loadClientPortal();
   }catch(err){showMsg($("walletMsg"),err.message,false);}});
  var cjf=$("candJobFilterForm");

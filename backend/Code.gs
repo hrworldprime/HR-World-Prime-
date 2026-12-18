@@ -72,11 +72,11 @@ var UPI_PAYEE_NAME = 'HR World Prime';
 function upiLink_(amount, note) { return 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent(UPI_PAYEE_NAME) + '&am=' + Number(amount).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(note || 'HR World Prime token plan'); }
 /* Token wallet (additive): plans approved 2026-12-18. 1 resume unlock = 100 tokens.
    Login par 1 token free; 48 hours baad next login par phir 1 free (client only). */
-var TOKEN_PLANS = [{amount:299,tokens:69},{amount:499,tokens:129},{amount:999,tokens:299},{amount:1999,tokens:699}];
+var TOKEN_PLANS = [{amount:299,tokens:30,credits:30,jobPosts:2,unlockCredits:10,name:'Starter Hiring Plan',benefits:'2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks'},{amount:499,tokens:129,credits:129,jobPosts:0,unlockCredits:0},{amount:999,tokens:299,credits:299,jobPosts:0,unlockCredits:0},{amount:1999,tokens:699,credits:699,jobPosts:0,unlockCredits:0}];
 var TOKEN_UNLOCK_COST = 100;
 var TOKEN_LOGIN_FREE = 1;
 var TOKEN_FREE_INTERVAL_MS = 48*60*60*1000;
-var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balanceAfter','reference','note'];
+var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balanceAfter','reference','note','jobPostCredits','unlockCredits']; // additive plan-benefit credits
 /* HWP internal wallet (owner-only, additive tab): petty cash + client payment credits.
    Reserve note: keep up to Rs 1,000 reserve in wallet when client payments start. */
 var INTERNAL_WALLET_FIELDS = ['id','createdAt','date','type','category','amount','balanceAfter','party','reference','note','addedBy'];
@@ -988,16 +988,27 @@ function clientHasVerifiedPayment_(email) {
       clean_(x.status,30) === 'Successful' && Number(x.amount) > 0;
   });
 }
+function ledgerNum_(v){ return Number(String(v==null?'':v).replace(/^'/,''))||0; } // safeCell_ negative numbers ko '-1 text banata hai
+function planCreditBalance_(email, field){ return tokenLedgerRows_(email).reduce(function(a,x){return a+ledgerNum_(x[field]);},0); }
+function jobPostCreditBalance_(email){ return planCreditBalance_(email,'jobPostCredits'); }
+function unlockCreditBalance_(email){ return planCreditBalance_(email,'unlockCredits'); }
+function clientHasOtherVerifiedPlan_(email){
+  return readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).some(function(x){
+    return normEmail_(x.clientEmail)===normEmail_(email) && clean_(x.status,30)==='Successful' && Number(x.amount)>299;
+  });
+}
 function activateClientJobsAfterPayment_(email) {
-  // Payment verify hote hi client ki Pending Payment jobs live (Open) ho jati hain.
-  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues(), n = 0;
+  var credits = jobPostCreditBalance_(email), n = 0;
+  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
   var stCol = JOB_POSTING_FIELDS.indexOf('status') + 1;
   var upCol = JOB_POSTING_FIELDS.indexOf('updatedAt') + 1;
   for (var i = 1; i < rows.length; i++) {
     if (normEmail_(rows[i][2]) === normEmail_(email) &&
         clean_(rows[i][stCol-1],30) === 'Pending Payment') {
+      if (credits <= 0 && !clientHasOtherVerifiedPlan_(email)) break;
       sh.getRange(i+1, stCol).setValue('Open');
       sh.getRange(i+1, upCol).setValue(new Date().toISOString());
+      if (credits > 0) { appendTokenLedger_(email,'job_post_used',0,rows[i][0],'1 job post credit used - job is now live',-1,0); credits--; }
       n++;
     }
   }
@@ -1018,13 +1029,15 @@ function postJob_(s, d) {
     documents: clean_(d.documents,300), state: clean_(d.state,80),
     status: clean_(d.saveDraft,10)==='1' ? 'Draft'
       : (s.role === 'client'
-          ? (clientHasVerifiedPayment_(s.email) ? 'Open' : 'Pending Payment')
-          : 'Open'), // owner + HR team + freelancer jobs seedha live; client job payment ke baad live
+          ? ((jobPostCreditBalance_(s.email) > 0 || clientHasOtherVerifiedPlan_(s.email)) ? 'Open' : 'Pending Payment')
+          : 'Open'), // owner + HR team + freelancer jobs seedha live; client job plan credit/payment ke baad live
     updatedAt: now };
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
-  return { job: j, message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal. Share it on WhatsApp or copy the job link.'
+  if (s.role === 'client' && j.status === 'Open' && jobPostCreditBalance_(s.email) > 0)
+    appendTokenLedger_(s.email,'job_post_used',0,j.id,'1 job post credit used - job is now live',-1,0);
+  return { job: j, jobPostCredits: s.role==='client' ? jobPostCreditBalance_(s.email) : '', message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal. Share it on WhatsApp or copy the job link.'
     : j.status === 'Draft' ? 'Draft saved.'
-    : 'Job saved as Pending Payment. It is NOT visible to candidates yet. Buy a token plan and complete UPI payment; after HR World Prime verifies your payment, this job will go live on the Candidate Portal automatically.' };
+    : 'Job saved as Pending Payment. It is NOT visible to candidates yet. The Rs299 Starter Hiring Plan includes 2 job posts; after HR World Prime verifies your payment, this job will go live automatically using 1 job post credit.' };
 }
 function updateJobPostingStatus_(s, id, status) {
   var allowed = (s.role === 'owner' || s.role === 'hr' || s.role === 'freelancer')
@@ -1035,8 +1048,11 @@ function updateJobPostingStatus_(s, id, status) {
   var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
   for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
     if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email)) throw new Error('Ye job aapki nahi hai.');
+    var wasOpen = clean_(rows[i][JOB_POSTING_FIELDS.indexOf('status')],30) === 'Open';
     if (s.role === 'client' && (status === 'Pending Review' || status === 'Pending Payment'))
-      status = clientHasVerifiedPayment_(s.email) ? 'Open' : 'Pending Payment';
+      status = (jobPostCreditBalance_(s.email) > 0 || clientHasOtherVerifiedPlan_(s.email)) ? 'Open' : 'Pending Payment';
+    if (s.role === 'client' && status === 'Open' && !wasOpen && jobPostCreditBalance_(s.email) > 0)
+      appendTokenLedger_(s.email,'job_post_used',0,id,'1 job post credit used - job is now live',-1,0);
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
     return { updated: true, status: status };
@@ -1212,10 +1228,10 @@ function updateApplicationStatus_(s,d){
   throw new Error('Application nahi mili.');
 }
 function tokenLedgerRows_(email){ return readAll_('TokenLedger',TOKEN_LEDGER_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(email);}); }
-function tokenBalance_(email){ return tokenLedgerRows_(email).reduce(function(a,x){return a+(Number(x.tokens)||0);},0); }
-function appendTokenLedger_(email,type,tokens,reference,note){
+function tokenBalance_(email){ return tokenLedgerRows_(email).reduce(function(a,x){return a+ledgerNum_(x.tokens);},0); }
+function appendTokenLedger_(email,type,tokens,reference,note,jobPostCredits,unlockCredits){
   var bal=tokenBalance_(email)+tokens, now=new Date().toISOString();
-  var row={id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(email),type:type,tokens:tokens,balanceAfter:bal,reference:clean_(reference,120),note:clean_(note,300)};
+  var row={id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(email),type:type,tokens:tokens,balanceAfter:bal,reference:clean_(reference,120),note:clean_(note,300),jobPostCredits:Number(jobPostCredits)||0,unlockCredits:Number(unlockCredits)||0};
   appendRow_('TokenLedger',TOKEN_LEDGER_FIELDS,row); return row;
 }
 function grantLoginToken_(email){
@@ -1231,7 +1247,7 @@ function grantLoginToken_(email){
 function myTokenWallet_(s){
   var rows=tokenLedgerRows_(s.email), free=rows.filter(function(x){return x.type==='login_free';});
   var last=free.length?Date.parse(free[free.length-1].createdAt):0;
-  return {balance:tokenBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,upiId:UPI_ID,
+  return {balance:tokenBalance_(s.email),credits:tokenBalance_(s.email),jobPostCredits:jobPostCreditBalance_(s.email),unlockCredits:unlockCreditBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,upiId:UPI_ID,
     nextFreeAt:last?new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString():'',
     ledger:rows.slice(-50).reverse()};
 }
@@ -1241,10 +1257,10 @@ function requestTokenPlan_(s,amount){
   if(!plan) throw new Error('Invalid token plan.');
   var now=new Date().toISOString(), id=Utilities.getUuid();
   appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:id,createdAt:now,clientEmail:normEmail_(s.email),candidateId:'',
-    product:'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
+    product:plan.amount===299 ? 'Starter Hiring Plan Rs299 = 2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks' : 'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
     gateway:'UPI ('+UPI_ID+') - manual verify',gatewayRef:'',updatedAt:now,tokens:plan.tokens,utr:'',proofNote:''});
   return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP token plan Rs'+plan.amount+' '+id.slice(0,8)),
-    message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. Tokens are credited only after HR World Prime verifies the payment. No auto unlock before verification.'};
+    message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. '+(plan.amount===299?'Your 2 job posts, 30 credits and 10 candidate resume & number unlocks are activated only after HR World Prime verifies the payment.':'Tokens are credited only after HR World Prime verifies the payment.')+' No auto unlock before verification.'};
 }
 function submitTokenPaymentProof_(s,id,utr){
   utr=clean_(utr,40).replace(/[^A-Za-z0-9]/g,'');
@@ -1279,7 +1295,8 @@ function verifyTokenPayment_(id,paymentRef){
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(paymentRef);
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
       payment.status='Successful'; payment.gatewayRef=paymentRef; payment.updatedAt=now;
-      appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
+      var plan=TOKEN_PLANS.filter(function(p){return p.amount===Number(payment.amount);})[0]||{};
+      appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI plan payment verified by owner. UTR: '+paymentRef+(plan.amount===299?' | Starter Hiring Plan: 2 job posts + 30 credits + 10 candidate unlocks':''),Number(plan.jobPosts)||0,Number(plan.unlockCredits)||0);
     }
     creditInternalWalletFromClientPayment_(payment);
     var activatedJobs = activateClientJobsAfterPayment_(email);
@@ -1332,7 +1349,7 @@ function paymentInvoiceHtml_(v){
   +'<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">FROM</span><div style="color:#174D3A;font-weight:bold;font-size:17px;margin-top:5px">HR World Prime</div><div style="color:#444;font-size:13px;line-height:1.55;margin-top:4px">WhatsApp: 8700722831<br>careers.hrworldprime@outlook.in</div></td>'
   +'<td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">BILLED TO</span><div style="color:#174D3A;font-weight:bold;font-size:17px;margin-top:5px;text-transform:uppercase">'+escHtml_(v.company||'Client')+'</div><div style="color:#444;font-size:13px;line-height:1.55;margin-top:4px">'+escHtml_(v.contactPerson||'')+(v.location?'<br>'+escHtml_(v.location):'')+'<br>'+escHtml_(v.clientEmail)+'</div></td></tr></table>'
   +'<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="background:#174D3A;color:#fff;text-align:left;padding:12px 14px">#</th><th style="background:#174D3A;color:#fff;text-align:left;padding:12px 14px">DESCRIPTION OF SERVICE</th><th style="background:#174D3A;color:#fff;text-align:right;padding:12px 14px">TOKENS</th><th style="background:#174D3A;color:#fff;text-align:right;padding:12px 14px">AMOUNT (Rs)</th></tr></thead>'
-  +'<tbody><tr><td style="padding:14px;border-bottom:1px solid #E4E7E2">1</td><td style="padding:14px;border-bottom:1px solid #E4E7E2"><b>'+escHtml_(v.product)+'</b><div style="color:#68716B;font-size:13px;margin-top:7px">Purchase / Plan &nbsp;<b style="color:#252A27">Rs '+amt+' = '+escHtml_(v.tokens)+' tokens</b></div><div style="color:#68716B;font-size:13px;margin-top:7px">1 resume unlock = 100 tokens</div></td>'
+  +'<tbody><tr><td style="padding:14px;border-bottom:1px solid #E4E7E2">1</td><td style="padding:14px;border-bottom:1px solid #E4E7E2"><b>'+escHtml_(v.product)+'</b><div style="color:#68716B;font-size:13px;margin-top:7px">Purchase / Plan &nbsp;<b style="color:#252A27">Rs '+amt+' = '+escHtml_(v.tokens)+' tokens</b></div>'+(amt===299?'<div style="color:#174D3A;font-size:13px;font-weight:bold;margin-top:7px">Includes: 2 Job Posts + 30 Credits + 10 Candidate Resume &amp; Number Unlocks</div>':'<div style="color:#68716B;font-size:13px;margin-top:7px">1 resume unlock = 100 tokens</div>')+'</td>'
   +'<td style="padding:14px;border-bottom:1px solid #E4E7E2;text-align:right">'+escHtml_(v.tokens)+'</td><td style="padding:14px;border-bottom:1px solid #E4E7E2;text-align:right"><b>'+amt2+'</b></td></tr></tbody></table>'
   +'<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr><td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">AMOUNT IN WORDS</span><div style="font-weight:bold;margin-top:6px">'+escHtml_(amountInWords_(amt))+'</div></td>'
   +'<td style="width:50%"><div style="display:block;padding:7px 14px;text-align:right">Sub Total &nbsp; Rs '+amt2+'</div><div style="background:#174D3A;color:#fff;font-weight:bold;padding:13px 14px;margin-top:6px;text-align:right">TOTAL PAID &nbsp; Rs '+amt2+'</div></td></tr></table>'
@@ -1432,13 +1449,16 @@ function requestUnlock_(s, candidateId) {
   if (existing && existing.status === 'Unlocked')
     return { unlock: existing, balance: tokenBalance_(s.email), message: 'Already unlocked. Tokens dobara nahi kate.' };
   var balance = tokenBalance_(s.email), now = new Date().toISOString();
-  if (balance < TOKEN_UNLOCK_COST) {
+  var unlockCredits = unlockCreditBalance_(s.email);
+  if (unlockCredits <= 0 && balance < TOKEN_UNLOCK_COST) {
     if (!existing) appendRow_('Unlocks', UNLOCK_FIELDS, { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
       candidateId: candidateId, status: 'Pending Payment', paymentRef: '', amount: '', unlockedAt: '', updatedAt: now, tokensUsed: '' });
     return { balance: balance, unlockCost: TOKEN_UNLOCK_COST, plans: TOKEN_PLANS,
-      message: 'Resume unlock ke liye 100 tokens chahiye. Aapke wallet me '+balance+' tokens hain — '+(TOKEN_UNLOCK_COST-balance)+' tokens aur chahiye. Token plan lo: Rs299=69, Rs499=129, Rs999=299, Rs1999=699 tokens.' };
+      message: 'Candidate resume & number unlock ke liye 1 plan unlock credit ya 100 tokens chahiye. Aapke paas '+unlockCredits+' unlock credits aur '+balance+' tokens hain. Rs299 Starter Hiring Plan me 2 job posts + 30 credits + 10 candidate resume & number unlocks milte hain.' };
   }
-  appendTokenLedger_(s.email,'resume_unlock',-TOKEN_UNLOCK_COST,candidateId,'1 resume unlock = 100 tokens');
+  var usedUnlockCredit = unlockCredits > 0;
+  if (usedUnlockCredit) appendTokenLedger_(s.email,'plan_unlock_used',0,candidateId,'1 candidate resume & number unlock credit used (Rs299 Starter Hiring Plan)',0,-1);
+  else appendTokenLedger_(s.email,'resume_unlock',-TOKEN_UNLOCK_COST,candidateId,'1 resume unlock = 100 tokens');
   var u;
   if (existing) {
     var sh=sheet_('Unlocks'),rows=sh.getDataRange().getValues();
@@ -1447,19 +1467,20 @@ function requestUnlock_(s, candidateId) {
       sh.getRange(i+1,UNLOCK_FIELDS.indexOf('paymentRef')+1).setValue('Token Wallet');
       sh.getRange(i+1,UNLOCK_FIELDS.indexOf('unlockedAt')+1).setValue(now);
       sh.getRange(i+1,UNLOCK_FIELDS.indexOf('updatedAt')+1).setValue(now);
-      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('tokensUsed')+1).setValue(TOKEN_UNLOCK_COST);
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('tokensUsed')+1).setValue(usedUnlockCredit ? '1 unlock credit' : TOKEN_UNLOCK_COST);
     }
     u=existing; u.status='Unlocked';
   } else {
     u={id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(s.email),candidateId:candidateId,status:'Unlocked',
-      paymentRef:'Token Wallet',amount:'',unlockedAt:now,updatedAt:now,tokensUsed:TOKEN_UNLOCK_COST};
+      paymentRef:usedUnlockCredit?'Plan Unlock Credit':'Token Wallet',amount:'',unlockedAt:now,updatedAt:now,tokensUsed:usedUnlockCredit?'1 unlock credit':TOKEN_UNLOCK_COST};
     appendRow_('Unlocks',UNLOCK_FIELDS,u);
   }
   appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(s.email),
-    candidateId:candidateId,product:'Resume unlock (100 tokens)',amount:'',status:'Successful',gateway:'Token Wallet',
-    gatewayRef:'',updatedAt:now,tokens:-TOKEN_UNLOCK_COST});
-  return { unlock:u, balance:tokenBalance_(s.email),
-    message:'Candidate unlock ho gaya. 100 tokens kate, wallet balance: '+tokenBalance_(s.email)+' tokens. Unlocked Profiles me number/resume dekho.' };
+    candidateId:candidateId,product:usedUnlockCredit?'Candidate resume & number unlock (1 plan credit)':'Resume unlock (100 tokens)',amount:'',status:'Successful',gateway:usedUnlockCredit?'Plan Unlock Credit':'Token Wallet',
+    gatewayRef:'',updatedAt:now,tokens:usedUnlockCredit?0:-TOKEN_UNLOCK_COST});
+  return { unlock:u, balance:tokenBalance_(s.email), unlockCredits:unlockCreditBalance_(s.email),
+    message: usedUnlockCredit ? 'Candidate resume & number unlock ho gaya. 1 unlock credit used, remaining unlock credits: '+unlockCreditBalance_(s.email)+'. Unlocked Profiles me number/resume dekho.'
+      : 'Candidate unlock ho gaya. 100 tokens kate, wallet balance: '+tokenBalance_(s.email)+' tokens. Unlocked Profiles me number/resume dekho.' };
 }
 function listMyUnlocks_(s) {
   var cands = {}; readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){ cands[c.id]=c; });
