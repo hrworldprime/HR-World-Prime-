@@ -3727,7 +3727,7 @@ function memberReportHtml(m) {
     : '<tr><td colspan="3">Is date par koi activity nahi hai.</td></tr>';
   return `<div class="panel" style="margin-bottom:18px">
     <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
-    <p class="sub">${esc(m.email)}${m.joiningDate ? " · Date of Joining: " + esc(String(m.joiningDate).slice(0,10)) : ""}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
+    <p class="sub">${esc(m.email)}${m.joiningDate ? " · Date of Joining: " + esc(String(m.joiningDate).slice(0,10)) : ""}${(() => { const ii = internshipInfo(m); return ii ? " · Internship " + (ii.months ? ii.months + " mahine, " : "") + "end " + ii.end + " · Complete: " + ii.doneText + " · Bacha: " + ii.leftText : ""; })()}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
     <div class="stats" style="margin-bottom:14px">${stats}</div>
     <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Kaam</th><th>Detail</th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>`;
@@ -3986,6 +3986,24 @@ async function loadTeamDashboard() {
     $("teamdashBody").innerHTML = `<p class="sub">Dashboard load nahi hua: ${esc(err.message)} (backend redeploy ke baad chalega)</p>`;
   }
 }
+/* Internship duration: aaj ki date (IST) se roz auto calculate — kitna complete, kitna bacha */
+function internshipInfo(m) {
+  const doj = String((m && m.joiningDate) || "").slice(0,10);
+  const months = Number(m && m.internshipMonths) || 0;
+  let end = String((m && m.internshipEndDate) || "").slice(0,10);
+  if (!doj || (!months && !end)) return null;
+  const start = new Date(doj + "T00:00:00");
+  if (!end && months) { const e = new Date(start); e.setMonth(e.getMonth() + months); end = e.toISOString().slice(0,10); }
+  const endD = new Date(end + "T00:00:00");
+  const today = new Date(todayIst() + "T00:00:00");
+  const totalDays = Math.max(0, Math.round((endD - start) / 86400000));
+  const doneDays = Math.min(totalDays, Math.max(0, Math.round((today - start) / 86400000)));
+  const leftDays = Math.max(0, Math.round((endD - today) / 86400000));
+  const doneMonths = Math.floor(doneDays / 30), leftMonths = Math.floor(leftDays / 30);
+  return { months, end, totalDays, doneDays, leftDays,
+    doneText: doneMonths ? doneMonths + " mahine " + (doneDays % 30) + " din (" + doneDays + " din)" : doneDays + " din",
+    leftText: leftDays === 0 ? "Aaj last date / complete" : (leftMonths ? leftMonths + " mahine " + (leftDays % 30) + " din (" + leftDays + " din)" : leftDays + " din") };
+}
 function tenureText(doj) {
   if (!doj) return "—";
   const d = new Date(doj + "T00:00:00"); if (isNaN(d)) return "—";
@@ -4028,6 +4046,7 @@ function memberDashHtml(m) {
   const inc = m.incentives || {};
   const prog = m.progress || {};
   const doj = String(m.joiningDate || "").slice(0,10);
+  const ii = internshipInfo(m);
   const placedRows = (m.placedList || []).length ? m.placedList.map(c => `<tr>
       <td>${esc(c.empCode || m.empCode || "—")}</td>
       <td><b>${esc(c.name || "—")}</b></td><td>${esc(c.profile || "—")}</td>
@@ -4042,6 +4061,9 @@ function memberDashHtml(m) {
     <div class="stats" style="margin-bottom:14px">
       <div class="stat"><b>${esc(doj || "—")}</b><span>Date of joining</span></div>
       <div class="stat"><b>${esc(tenureText(doj))}</b><span>Team me samay</span></div>
+      ${ii ? `<div class="stat"><b>${ii.months ? ii.months + " mahine" : "—"}</b><span>Internship duration (end ${esc(ii.end)})</span></div>
+      <div class="stat"><b>${esc(ii.doneText)}</b><span>Internship complete (aaj tak)</span></div>
+      <div class="stat"><b>${esc(ii.leftText)}</b><span>Internship bacha hua</span></div>` : ""}
       <div class="stat"><b>${prog.percent ?? 0}%</b><span>Overall progress</span></div>
       <div class="stat"><b>${prog.taskDone ?? 0}/${prog.taskTotal ?? 0}</b><span>Task done / total</span></div>
       <div class="stat"><b>${prog.checklistDone ?? 0}/${prog.checklistTotal ?? 0}</b><span>Checklist done</span></div>

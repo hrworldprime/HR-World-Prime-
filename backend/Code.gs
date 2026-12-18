@@ -24,7 +24,7 @@
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
 var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
-var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate']; // joiningDate additive (team dashboard DOJ)
+var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate','internshipMonths','internshipEndDate']; // joiningDate + internship duration additive
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -548,6 +548,7 @@ function teamReport_(session, dateStr) {
     if (role !== 'hr' && role !== 'freelancer') return;
     members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), joiningDate: String(u.joiningDate || '').slice(0, 10),
+      internshipMonths: Number(u.internshipMonths) || '', internshipEndDate: String(u.internshipEndDate || '').slice(0, 10),
       loginTimes: [], firstLogin: '', lastActivity: '',
       candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', lateMinutes: 0, earlyOutMinutes: 0, activities: [] };
   });
@@ -1644,8 +1645,10 @@ function addUser_(d) {
   var empCode = clean_(d.empCode, 30);
   if (empCode && empCodeTaken_(empCode, '')) throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
   var joiningDate = /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '';
-  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80), joiningDate]);
-  return { added: true, email: email, phone: phone, role: role, empCode: empCode, joiningDate: joiningDate };
+  var internshipMonths = Number(d.internshipMonths) > 0 ? Number(d.internshipMonths) : '';
+  var internshipEndDate = /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.internshipEndDate, 20)) ? clean_(d.internshipEndDate, 20) : '';
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80), joiningDate, internshipMonths, internshipEndDate]);
+  return { added: true, email: email, phone: phone, role: role, empCode: empCode, joiningDate: joiningDate, internshipMonths: internshipMonths, internshipEndDate: internshipEndDate };
 }
 function empCodeTaken_(empCode, exceptEmail) {
   var code = clean_(empCode, 30).toLowerCase();
@@ -1731,7 +1734,9 @@ function teamDashboard_(session) {
     if (role !== 'hr' && role !== 'freelancer') return;
     members.push({ name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), phone: normPhone_(u.phone), position: clean_(u.position, 80),
-      joiningDate: String(u.joiningDate || '').slice(0, 10), addedAt: u.addedAt || '' });
+      joiningDate: String(u.joiningDate || '').slice(0, 10),
+      internshipMonths: Number(u.internshipMonths) || '', internshipEndDate: String(u.internshipEndDate || '').slice(0, 10),
+      addedAt: u.addedAt || '' });
   });
   if (session.role !== 'owner') {
     members = members.filter(function (m) { return m.email === normEmail_(session.email); });
