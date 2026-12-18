@@ -1194,7 +1194,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <div id="team-logins">
       <div class="panel">
         <h3>Add team login</h3>
-        <p class="sub">HR aur Freelancer team WhatsApp number se login karti hai (OTP unke email par jata hai).
+        <p class="sub">HR aur Freelancer team <b>Employee Code</b> se login karti hai (OTP unke email par jata hai). Jinka code abhi khaali hai, unka number login code milne tak chalega.
            <b>HR Team</b> Candidates + Campus Placement Institutes dekhti hai, <b>Freelancer Team</b> sirf Candidates.
            Team sirf naya <b>add</b> kar sakti hai — edit, delete, download kuch nahi. Client data team ko kabhi nahi jata, backend server-side block karta hai.
            Team ka login/add/WhatsApp-call connect Activity me log hota hai — Team Reports tab me dikhta hai.</p>
@@ -1307,11 +1307,11 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 <dialog id="loginDialog">
   <div class="kicker">HR World Prime</div>
   <h3 style="margin-top:12px">Team Login</h3>
-  <p class="dialog-sub">Enter your registered WhatsApp number. The OTP will come only on your registered email.
-     Owner sees everything; HR + Freelancer team sees only candidates (add only); client accounts get their dashboard in the full system.</p>
+  <p class="dialog-sub">Owner: company WhatsApp number daalo. Team (HR + Freelancer): apna <b>Employee Code</b> daalo (jaise HWP0065).
+     OTP sirf registered email par aayega.</p>
   <form id="otpRequestForm">
-    <label>WhatsApp number</label>
-    <input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 8700722831">
+    <label>Employee Code (Team) / WhatsApp number (Owner)</label>
+    <input name="phone" type="text" required maxlength="30" autocomplete="username" placeholder="e.g. HWP0065">
     <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button type="submit">Send OTP</button>
     <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
   </form>
@@ -1352,7 +1352,7 @@ const EXPENSE_CATEGORIES = ["Laptop Rent","Office Rent","Salary","Intern Incenti
 const PAYMENT_MODES = ["Cash","UPI","Bank Transfer","Cheque","Card","Other"];
 let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
 let candidates = [], clients = [], institutes = [], users = [], accounts = [], accountsSummary = null, acctView = "pl";
-let loginId = "";       // WhatsApp number only
+let loginId = "";       // Owner: WhatsApp number; Team: Employee Code
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Added date + time (IST) + kisne add kiya — purani entries me data na ho to — */
@@ -1525,7 +1525,7 @@ api("listJobs").then(data => {
 bindCandidateForm("candidateForm", "submitBtn", "formMsg");
 bindCandidateForm("landingCandidateForm", "landingSubmitBtn", "landingFormMsg");
 
-/* ---------- OTP login: WhatsApp number only, OTP on registered email ---------- */
+/* ---------- OTP login: Owner number se, Team Emp Code se; OTP registered email par ---------- */
 function normPhone(v) {
   let d = String(v || "").replace(/\D/g, "");
   if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
@@ -1534,21 +1534,22 @@ function normPhone(v) {
 }
 $("loginBtn").onclick = () => { $("loginDialog").showModal(); };
 async function requestOtpFlow() {
-  await api("requestOtp", { phone: loginId });
+  await api("requestOtp", { identifier: loginId });
   $("otpRequestForm").classList.add("hidden");
   $("otpVerifyForm").classList.remove("hidden");
   showMsg($("loginMsg"), "If this number is registered, the OTP has been sent to the registered email only. It expires in 10 minutes.", true);
 }
 $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
-  loginId = normPhone(new FormData(e.target).get("phone"));
-  if (!loginId) { showMsg($("loginMsg"), "Enter a valid 10-digit WhatsApp number.", false); return; }
+  const raw = String(new FormData(e.target).get("phone") || "").trim();
+  loginId = normPhone(raw) || raw.toUpperCase();
+  if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), "Apna Employee Code daalo (team) ya WhatsApp number (owner).", false); return; }
   try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
 $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
-    const data = await api("verifyOtp", { phone: loginId, otp: new FormData(e.target).get("otp").trim() });
+    const data = await api("verifyOtp", { identifier: loginId, otp: new FormData(e.target).get("otp").trim() });
     session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
@@ -2887,7 +2888,7 @@ $("addUserForm").addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(e.target));
   try { await api("addUser", { data });
     e.target.reset(); await refreshAll();
-    showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. They can now login with their WhatsApp number; OTP will be emailed to them. Team sirf naya add kar sakti hai" + (data.role === "freelancer" ? " (candidates)." : " (candidates + campus institutes)."), true);
+    showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. Team Employee Code se login karegi; OTP unke email par jayega. Team sirf naya add kar sakti hai" + (data.role === "freelancer" ? " (candidates)." : " (candidates + campus institutes)."), true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
 async function editEmpCode(email, current) {

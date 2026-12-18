@@ -175,8 +175,8 @@ function doPost(e) {
       case 'listJobs':        return json_(listJobs_());                            // public job profiles
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
-      case 'requestOtp':      return json_(requestOtp_(req.phone || req.email));
-      case 'verifyOtp':       return json_(verifyOtp_(req.phone || req.email, req.otp));
+      case 'requestOtp':      return json_(requestOtp_(req.identifier || req.phone || req.email));
+      case 'verifyOtp':       return json_(verifyOtp_(req.identifier || req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
       case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client'], function (s) {
                                 return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
@@ -301,14 +301,38 @@ function identityForPhone_(phone) {
   }
   return null;
 }
+function identityForEmpCode_(empCode) {
+  var code = clean_(empCode, 30).toLowerCase();
+  if (!code) return null;
+  var users = readAll_('Users', USER_FIELDS);
+  for (var i = 0; i < users.length; i++) {
+    if (clean_(users[i].empCode, 30).toLowerCase() === code) {
+      var role = storedRole_(users[i].role);
+      if (role !== 'hr' && role !== 'freelancer') return null; // Emp Code login sirf team ke liye
+      return { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80),
+               phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30) };
+    }
+  }
+  return null;
+}
 function resolveIdentity_(identifier) {
   identifier = clean_(identifier, 120);
   if (identifier.indexOf('@') >= 0) {
     if (!isEmail_(normEmail_(identifier))) throw new Error('Enter a valid email');
     return identityForEmail_(identifier);
   }
-  if (!normPhone_(identifier)) throw new Error('Enter a valid 10-digit WhatsApp number');
-  return identityForPhone_(identifier);
+  if (normPhone_(identifier)) {
+    var byPhone = identityForPhone_(identifier);
+    // Owner number pehle jaisa; team jiska Emp Code hai wo code se hi login karegi.
+    // Jinka code abhi khaali hai (jaise Lakshi) unka number login tab tak chalega.
+    if (byPhone && byPhone.role !== 'owner' && byPhone.empCode)
+      throw new Error('Team login Employee Code se hoga. Apna Emp Code daalo (jaise HWP0065).');
+    return byPhone;
+  }
+  // Number/email nahi hai to Employee Code samjho (team login)
+  var byCode = identityForEmpCode_(identifier);
+  if (!byCode) throw new Error('Galat Employee Code. Apna sahi Emp Code daalo, ya owner se confirm karo.');
+  return byCode;
 }
 function phoneForEmail_(email) {
   var id = identityForEmail_(email);
