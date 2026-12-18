@@ -214,6 +214,7 @@ tbody tr:hover{background:var(--cream-deep)}
 tbody tr:last-child td{border-bottom:none}
 .pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--primary-tint);border:1px solid rgba(197,162,83,.5);color:var(--accent-ink);font-size:12px;font-weight:600;white-space:nowrap}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:210px}
+.phone-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .act-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid;white-space:nowrap;line-height:1.2}
 .act-btn svg{width:13px;height:13px;flex:none}
 .act-wa{background:#1faa55;border-color:#1faa55;color:#fff}
@@ -987,7 +988,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <select id="candStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr id="candHead">
-        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Added</th><th>Actions</th>
+        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
 
@@ -1663,8 +1664,20 @@ function actionButtons(phone, waMsg, email, subject, body, cc) {
   return `<span class="row-actions">${waBtn}${mailBtn}${callBtn}</span>`;
 }
 function candidateActions(c) {
-  return actionButtons(c.phone, candidateWaMsg(c), c.email,
-    "Regarding job opportunities - HR World Prime", candidateMailBody(c), "");
+  // WhatsApp + Call buttons number ke paas hain (candidatePhoneCell); yahan sirf Mail.
+  return c.email
+    ? `<span class="row-actions"><a class="act-btn act-mail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Regarding job opportunities - HR World Prime")}&body=${encodeURIComponent(candidateMailBody(c))}" title="Mail bhejo">${ICON_MAIL}Mail</a></span>`
+    : `<span class="row-actions"><span class="act-btn act-off" title="Mail nahi hai">${ICON_MAIL}Mail</span></span>`;
+}
+/* Candidate number + uske paas WhatsApp / Call button (team + owner dono ke liye) */
+function candidatePhoneCell(c) {
+  if (!c.phone) return "—";
+  const wa = waNumber(c.phone), tel = telNumber(c.phone);
+  const waBtn = wa
+    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(candidateWaMsg(c))}" target="_blank" rel="noopener" title="WhatsApp par message bhejo">${ICON_WA}WhatsApp</a>` : "";
+  const callBtn = tel
+    ? `<a class="act-btn act-call" href="tel:${tel}" title="Call karo">${ICON_CALL}Call</a>` : "";
+  return `${waCell(c.phone, candidateWaMsg(c))}<span class="phone-actions">${waBtn}${callBtn}</span>`;
 }
 function clientActions(c) {
   return actionButtons(c.phone, clientWaMsg(c), c.email,
@@ -1772,33 +1785,35 @@ function renderCandidates() {
         st = $("candStatus").value;
   const placedView = st === "Placed";
   const rows = candidates.filter(c =>
-    (!q || [c.name,c.phone,c.email,c.profile,c.placedCompany].join(" ").toLowerCase().includes(q)) &&
+    (!q || [c.name,c.phone,c.email,c.profile,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st));
   filteredCandidates = rows;
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
-    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Added</th><th>Actions</th>"
-    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Added</th><th>Actions</th>";
+    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
+    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>";
   $("candRows").innerHTML = rows.length ? rows.map(c => placedView ? `<tr>
     <td><b>${esc(c.name)}</b></td>
-    <td>${waCell(c.phone, candidateWaMsg(c))}</td>
+    <td>${candidatePhoneCell(c)}</td>
     <td>${esc(c.profile)}</td>
     <td><b>${esc(c.placedCompany || "—")}</b></td>
     <td>${fmtPlacedDate(c.joiningDate)}</td>
     <td>${fmtSalary(c.placedSalary)}</td>
     <td>${fmtPlacedDate(c.serviceTillDate)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
+    <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>` : `<tr>
     <td><b>${esc(c.name)}</b></td>
-    <td>${waCell(c.phone, candidateWaMsg(c))}</td>
+    <td>${candidatePhoneCell(c)}</td>
     <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
+    <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
-    : `<tr><td colspan="${placedView ? 10 : 9}">No candidates yet.</td></tr>`;
+    : `<tr><td colspan="${placedView ? 11 : 10}">No candidates yet.</td></tr>`;
 }
 ["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
 
