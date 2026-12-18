@@ -57,7 +57,7 @@ var TEAM_TASK_STATUSES = ['Pending','In Progress','Done'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
-var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Token Plan','Other Income'];
+var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Token Plan','Book Sale','Other Income'];
 var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive','Travel','Phone/Internet',
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
@@ -81,6 +81,15 @@ var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balan
    Reserve note: keep up to Rs 1,000 reserve in wallet when client payments start. */
 var INTERNAL_WALLET_FIELDS = ['id','createdAt','date','type','category','amount','balanceAfter','party','reference','note','addedBy'];
 var INTERNAL_WALLET_RESERVE = 1000;
+/* Book sale (additive): The Real Side of HR, Rs399, India + worldwide.
+   Download is NEVER public: buyer pays UPI 8700722831@nyes, submits UTR,
+   owner verifies, only then a private download token is emailed.
+   The actual file link lives ONLY in Script Properties
+   (BOOK_DOWNLOAD_URL_PDF / BOOK_DOWNLOAD_URL_EPUB, private Drive links
+   set by owner) - never in GitHub code or the public page. */
+var BOOK_TITLE = 'The Real Side of HR - My HR Journey';
+var BOOK_PRICE = 399;
+var BOOK_ORDER_FIELDS = ['id','createdAt','name','email','phone','country','format','amount','status','utr','proofNote','downloadToken','tokenExpiresAt','verifiedAt','updatedAt','confirmationStatus'];
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -103,6 +112,7 @@ function setup() {
   ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
   ensureSheet_(ss, 'TeamTasks', TEAM_TASK_FIELDS); // individual task/checklist/progress
   ensureSheet_(ss, 'InternalWallet', INTERNAL_WALLET_FIELDS); // owner-only petty cash / internal wallet
+  ensureSheet_(ss, 'BookOrders', BOOK_ORDER_FIELDS); // book sale orders Rs399, owner-verified download
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -192,7 +202,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -336,6 +346,10 @@ function doPost(e) {
       case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
       case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { return submitTokenPaymentProof_(s, req.id, req.utr); }));
       case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyTokenPayment_(req.id, req.paymentRef); }));
+      case 'requestBookOrder': return json_(requestBookOrder_(req.data || {}));       // public book order Rs399
+      case 'submitBookPaymentProof': return json_(submitBookPaymentProof_(req.id, req.email, req.utr)); // public, order+email must match
+      case 'bookDownload': return json_(bookDownload_(req.id, req.email, req.token)); // verified order + private token only
+      case 'verifyBookPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyBookPayment_(req.id, req.paymentRef); }));
       case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
@@ -1588,10 +1602,132 @@ function creditInternalWalletFromClientPayment_(payment){
     'Client token plan payment verified. '+(clean_(payment.product,160)||'')+' UTR: '+clean_(payment.gatewayRef||payment.utr,120),
     'System (verified client payment)');
 }
+
+/* ---------------- Book sale: Rs399, India + worldwide ---------------- */
+function requestBookOrder_(d){
+  if(clean_(d.website,100)) return {orderId:'',message:'Order received.'}; // honeypot: silently drop bots
+  var name=clean_(d.name,100), email=normEmail_(d.email), phone=clean_(d.phone,20), country=clean_(d.country,60);
+  var format=['PDF + EPUB','PDF','EPUB'].indexOf(clean_(d.format,20))>=0?clean_(d.format,20):'PDF + EPUB';
+  if(!name) throw new Error('Please enter your name.');
+  if(!isEmail_(email)) throw new Error('Please enter a valid email - your download token will be sent there.');
+  if(phone.replace(/\D/g,'').length<7) throw new Error('Please enter your WhatsApp / phone number.');
+  if(!country) throw new Error('Please enter your country.');
+  var now=new Date().toISOString(), id=Utilities.getUuid();
+  appendRow_('BookOrders',BOOK_ORDER_FIELDS,{id:id,createdAt:now,name:name,email:email,phone:phone,country:country,
+    format:format,amount:BOOK_PRICE,status:'Pending',utr:'',proofNote:'',downloadToken:'',tokenExpiresAt:'',
+    verifiedAt:'',updatedAt:now,confirmationStatus:''});
+  try{ MailApp.sendEmail(NOTIFY_EMAIL,'New book order Rs399: '+name+' ('+country+')',
+    'Book: '+BOOK_TITLE+'\nAmount: Rs'+BOOK_PRICE+'\nName: '+name+'\nEmail: '+email+'\nPhone: '+phone+
+    '\nCountry: '+country+'\nFormat: '+format+'\nOrder ID: '+id+
+    '\n\nBuyer pays UPI '+UPI_ID+', submits UTR + WhatsApp screenshot. Verify in AI Hub owner dashboard > Book Orders. No download before verification.');
+  }catch(e){}
+  return {orderId:id,amount:BOOK_PRICE,upiId:UPI_ID,upiLink:upiLink_(BOOK_PRICE,'HWP Book Rs399 '+id.slice(0,8)),
+    message:'Order placed. Pay Rs'+BOOK_PRICE+' via UPI to '+UPI_ID+', submit your UTR and send the payment screenshot on WhatsApp 8700722831. Your private download token will be emailed only after HR World Prime verifies the payment.'};
+}
+function findBookOrderRow_(id){
+  var sh=sheet_('BookOrders'),rows=sh.getDataRange().getValues();
+  for(var i=1;i<rows.length;i++) if(rows[i][0]===clean_(id,80)){
+    var o={}; BOOK_ORDER_FIELDS.forEach(function(f,j){o[f]=rows[i][j];}); return {sh:sh,row:i+1,order:o};
+  }
+  return null;
+}
+function submitBookPaymentProof_(id,email,utr){
+  utr=clean_(utr,40).replace(/[^A-Za-z0-9]/g,'');
+  if(utr.length<6) throw new Error('Please enter a valid UTR / transaction reference.');
+  var found=findBookOrderRow_(id);
+  if(!found) throw new Error('Book order not found. Please check your Order ID.');
+  if(normEmail_(found.order.email)!==normEmail_(email)) throw new Error('This order does not belong to that email.');
+  if(clean_(found.order.status,30)==='Successful')
+    return {submitted:true,already:true,message:'Payment already verified. Please check your email for the private download token.'};
+  var rows=sheet_('BookOrders').getDataRange().getValues();
+  for(var i=1;i<rows.length;i++){
+    var rowUtr=clean_(rows[i][BOOK_ORDER_FIELDS.indexOf('utr')],40);
+    if(rowUtr && rowUtr===utr && rows[i][0]!==found.order.id) throw new Error('This UTR is already submitted for another book order.');
+  }
+  found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('utr')+1).setValue(utr);
+  found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('proofNote')+1).setValue('UTR submitted; screenshot via WhatsApp 8700722831');
+  found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+  return {submitted:true,status:'Pending',message:'UTR submitted. Please also send the payment screenshot on WhatsApp 8700722831. Your download token will be emailed after owner verification. No download before verification.'};
+}
+function verifyBookPayment_(id,paymentRef){
+  var found=findBookOrderRow_(id);
+  if(!found) throw new Error('Book order nahi mili.');
+  var o=found.order, now=new Date().toISOString();
+  paymentRef=clean_(paymentRef,120)||clean_(o.utr,40);
+  var already=clean_(o.status,30)==='Successful';
+  if(!already){
+    if(!paymentRef) throw new Error('UTR / payment reference required before sending the book download.');
+    var token=Utilities.getUuid()+Utilities.getUuid();
+    var expires=new Date(Date.now()+30*24*60*60*1000).toISOString(); // token valid 30 days
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('status')+1).setValue('Successful');
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('utr')+1).setValue(paymentRef);
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('downloadToken')+1).setValue(token);
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('tokenExpiresAt')+1).setValue(expires);
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('verifiedAt')+1).setValue(now);
+    found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    o.status='Successful'; o.utr=paymentRef; o.downloadToken=token; o.tokenExpiresAt=expires; o.verifiedAt=now;
+    // Accounts income + internal wallet, idempotent by order reference
+    var ref='book-order:'+o.id;
+    if(!readAll_('Accounts',ACCOUNT_FIELDS).some(function(r){return clean_(r.reference,120)===ref;}))
+      appendRow_('Accounts',ACCOUNT_FIELDS,{id:Utilities.getUuid(),createdAt:now,
+        date:Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd'),type:'Income',category:'Book Sale',
+        party:clean_(o.name,120),amount:BOOK_PRICE,paymentMode:'UPI',reference:ref,
+        notes:'Book sale: '+BOOK_TITLE+' | '+clean_(o.format,20)+' | '+normEmail_(o.email)+' | '+clean_(o.country,60)+' | UTR: '+paymentRef,updatedAt:now});
+    if(!internalWalletRows_().some(function(r){return clean_(r.reference,160)===ref;}))
+      appendInternalWallet_('Credit','Book Sale',BOOK_PRICE,clean_(o.name,160),ref,
+        'Book payment verified. '+BOOK_TITLE+' UTR: '+paymentRef,'System (verified book payment)');
+  }
+  var emailSent=false;
+  try{
+    MailApp.sendEmail({to:normEmail_(o.email),cc:'careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com',
+      subject:'Your book download - '+BOOK_TITLE+' (Payment Verified)',
+      body:'Hello '+clean_(o.name,100)+',\n\nThank you for buying "'+BOOK_TITLE+'" by Nidhi Tanwar, Founder & CEO, HR World Prime.\n'+
+        'Payment of Rs'+BOOK_PRICE+' via UPI ('+UPI_ID+') is verified. UTR / Reference: '+clean_(o.utr,60)+'\n\n'+
+        'To download your book ('+clean_(o.format,20)+'), open:\nhttps://hrworldprime.github.io/HR-World-Prime-/ai-hub.html?book=1#bookSale\n'+
+        'and enter in "Already Paid & Verified? Download Your Book":\nOrder ID: '+o.id+'\nEmail: '+normEmail_(o.email)+
+        '\nPrivate download token: '+clean_(o.downloadToken,140)+'\nToken valid till: '+clean_(o.tokenExpiresAt,40)+
+        '\n\nPlease do not share your token. For any help, WhatsApp 8700722831.\n\nThank you,\nNidhi Tanwar\nFounder & CEO\nHR World Prime\nWhatsApp: 8700722831'});
+    emailSent=true;
+  }catch(e){}
+  found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('confirmationStatus')+1)
+    .setValue(emailSent?'Email Sent | WhatsApp Ready':'Email Failed | WhatsApp Ready');
+  var waPhone=String(o.phone||'').replace(/\D/g,'');
+  if(waPhone.length===10) waPhone='91'+waPhone;
+  var waMsg='Hello '+clean_(o.name,100)+', your payment of Rs'+BOOK_PRICE+' for the book "'+BOOK_TITLE+'" is verified. '+
+    'Download here: https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html?book=1#bookSale '+
+    'Order ID: '+o.id+' | Email: '+normEmail_(o.email)+' | Private download token: '+clean_(o.downloadToken,140)+
+    ' | Token valid 30 days. Thank you - HR World Prime, WhatsApp 8700722831';
+  return {verified:true,already:already,emailSent:emailSent,
+    whatsappLink:waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(waMsg):'',
+    message:emailSent?'Book payment verified. Private download token emailed to buyer. WhatsApp confirmation is ready to send.'
+                      :'Book payment verified and saved in Accounts. Email could not be sent; WhatsApp confirmation is ready to send.'};
+}
+function bookDownload_(id,email,token){
+  var found=findBookOrderRow_(id);
+  if(!found) throw new Error('Book order not found.');
+  var o=found.order;
+  if(normEmail_(o.email)!==normEmail_(email)) throw new Error('This order does not belong to that email.');
+  if(clean_(o.status,30)!=='Successful')
+    throw new Error('Payment is not verified yet. Download unlocks only after HR World Prime verifies your UPI payment.');
+  if(!clean_(token,140) || clean_(token,140)!==clean_(o.downloadToken,140))
+    throw new Error('Invalid download token. Please use the private token sent to your email after verification.');
+  if(o.tokenExpiresAt && Date.parse(o.tokenExpiresAt)<Date.now())
+    throw new Error('Download token expired. Please WhatsApp 8700722831 for a fresh token.');
+  var props=PropertiesService.getScriptProperties();
+  var pdf=clean_(props.getProperty('BOOK_DOWNLOAD_URL_PDF'),500);
+  var epub=clean_(props.getProperty('BOOK_DOWNLOAD_URL_EPUB'),500);
+  var url=clean_(o.format,20)==='EPUB'?(epub||pdf):(pdf||epub);
+  if(!url) return {verified:true,downloadUrl:'',
+    message:'Payment verified. Your book download is being prepared and will be sent to your email / WhatsApp shortly. For help, WhatsApp 8700722831.'};
+  return {verified:true,downloadUrl:url,
+    message:'Payment verified. Your book is ready - tap Download My Book. Please do not share this link.'};
+}
 function portalAdmin_() {
   return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){var st=clean_(j.status,30);return st==='Pending Review'||st==='Pending Payment';}),
     pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}),
-    pendingTokenPayments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending' && Number(x.tokens)>0;}) };
+    pendingTokenPayments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending' && Number(x.tokens)>0;}),
+    pendingBookOrders: readAll_('BookOrders', BOOK_ORDER_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending';})
+      .map(function(x){ x.downloadToken=''; return x; }) };
 }
 
 /* ---------------- CRUD helpers ---------------- */
