@@ -56,6 +56,12 @@ var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Other Income'];
 var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive','Travel','Phone/Internet',
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
+/* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
+var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt'];
+var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt'];
+var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt'];
+var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt'];
+var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -69,6 +75,10 @@ function setup() {
   ensureSheet_(ss, 'Activity', ACTIVITY_FIELDS);  // team login/add/connect log (notifications + reports)
   ensureSheet_(ss, 'Attendance', ATTENDANCE_FIELDS); // team check-in/out; Sat-Sun weekly off
   ensureSheet_(ss, 'Incentives', INCENTIVE_FIELDS);  // team incentives; owner fills, team sirf apna dekhti hai
+  ensureSheet_(ss, 'JobPostings', JOB_POSTING_FIELDS);
+  ensureSheet_(ss, 'Applications', APPLICATION_FIELDS);
+  ensureSheet_(ss, 'Unlocks', UNLOCK_FIELDS);
+  ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -158,7 +168,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -182,7 +192,7 @@ function doPost(e) {
       case 'requestOtp':      return json_(requestOtp_(req.identifier || req.phone || req.email));
       case 'verifyOtp':       return json_(verifyOtp_(req.identifier || req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
-      case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client'], function (s) {
+      case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client','candidate'], function (s) {
                                 return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function () {
@@ -265,6 +275,18 @@ function doPost(e) {
                                 return { incentive: saveIncentive_(s, req.data || {}) }; }));
       case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Incentives', req.id); return { deleted: true }; }));
+      case 'listJobPostings': return json_(listJobPostings_());
+      case 'postJob': return json_(withAuth_(req, ['client'], function (s) { return postJob_(s, req.data || {}); }));
+      case 'listMyJobPostings': return json_(withAuth_(req, ['client'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner'], function (s) { return updateJobPostingStatus_(s, req.id, req.status); }));
+      case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
+      case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
+      case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { return listJobApplications_(s); }));
+      case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}); }));
+      case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
+      case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
+      case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { return verifyUnlock_(req.id, req.paymentRef); }));
+      case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -286,7 +308,7 @@ function roleForEmail_(email) {
 }
 function storedRole_(value) {
   var role = clean_(value, 20).toLowerCase();
-  return (role === 'hr' || role === 'freelancer' || role === 'client') ? role : null; // fail closed on unknown roles
+  return (role === 'hr' || role === 'freelancer' || role === 'client' || role === 'candidate') ? role : null; // fail closed on unknown roles
 }
 function identityForEmail_(email) {
   email = normEmail_(email);
@@ -706,6 +728,14 @@ function submitCandidate_(d) {
   c.source = 'AI Hub';
   c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  // Additive: candidate OTP account (role candidate) if identity is free/exact.
+  try {
+    var cEmail = normEmail_(c.email), cPhone = normPhone_(c.phone);
+    if (isEmail_(cEmail) && cPhone) {
+      var be = identityForEmail_(cEmail), bp = identityForPhone_(cPhone);
+      if (!be && !bp) sheet_('Users').appendRow([cEmail, 'candidate', clean_(c.name,80), c.createdAt, cPhone, '', clean_(c.profile,80)]);
+    }
+  } catch (e2) {}
   try {
     MailApp.sendEmail(NOTIFY_EMAIL, 'New candidate: ' + c.name + ' (' + c.profile + ')',
       'A new candidate registered on HR World Prime AI Hub.\n\nName: ' + c.name +
@@ -758,6 +788,10 @@ function submitCompanyRegistration_(d) {
     clean_(d.staffCount, 40) ? 'Number of staff needed: ' + clean_(d.staffCount, 40) : '',
     clean_(d.salaryBudget, 80) ? 'Salary budget: ' + clean_(d.salaryBudget, 80) : '',
     hiringMode ? 'Hiring mode: ' + hiringMode : '',
+    clean_(d.companySize, 60) ? 'Company size: ' + clean_(d.companySize, 60) : '',
+    clean_(d.companyType, 60) ? 'Company type: ' + clean_(d.companyType, 60) : '',
+    clean_(d.hiringLocations, 160) ? 'Hiring locations: ' + clean_(d.hiringLocations, 160) : '',
+    clean_(d.verification, 160) ? 'Verification detail: ' + clean_(d.verification, 160) : '',
     clean_(d.notes, 800)
   ].filter(function (x) { return x; }).join('\n');
   var c = cleanClient_({
@@ -801,6 +835,112 @@ function submitCompanyRegistration_(d) {
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
   return { submitted: true, accountCreated: !existingClient };
+}
+
+
+/* ---------------- portal: jobs, applications, locked previews, unlock ----------------
+ * Payment gateway is NOT live: requestUnlock creates pending records only.
+ * Unlock happens only via owner verifyUnlock (manual payment verification)
+ * until Razorpay/UPI credentials + approved price are configured server-side. */
+function listJobPostings_() {
+  return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Open';})
+    .map(function(j){ delete j.clientEmail; return j; }) };
+}
+function postJob_(s, d) {
+  if (!clean_(d.title,120) || !clean_(d.location,100)) throw new Error('Job title and location are required.');
+  var now = new Date().toISOString();
+  var j = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
+    company: clean_(d.company,120), title: clean_(d.title,120), department: clean_(d.department,80),
+    description: clean_(d.description,1500), skills: clean_(d.skills,300), qualification: clean_(d.qualification,160),
+    experience: clean_(d.experience,80), salary: clean_(d.salary,80), employmentType: clean_(d.employmentType,40),
+    workMode: clean_(d.workMode,30), location: clean_(d.location,100), vacancies: clean_(d.vacancies,20),
+    workingDays: clean_(d.workingDays,80), benefits: clean_(d.benefits,300), joiningTimeline: clean_(d.joiningTimeline,80),
+    deadline: clean_(d.deadline,20), screeningQuestions: clean_(d.screeningQuestions,500),
+    status: 'Pending Review', updatedAt: now };
+  appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
+  return { job: j, message: 'Job submitted for HWP review. Approved job candidate portal par dikhegi.' };
+}
+function updateJobPostingStatus_(s, id, status) {
+  var allowed = s.role === 'owner' ? ['Open','Paused','Closed','Pending Review'] : ['Paused','Closed','Pending Review'];
+  status = clean_(status,30);
+  if (allowed.indexOf(status) < 0) throw new Error('Invalid job status.');
+  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
+  for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
+    if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email)) throw new Error('Ye job aapki nahi hai.');
+    sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
+    sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    return { updated: true, status: status };
+  }
+  throw new Error('Job nahi mili.');
+}
+function applyJob_(s, jobId) {
+  var job = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return j.id===jobId && clean_(j.status,30)==='Open';})[0];
+  if (!job) throw new Error('Job open nahi hai.');
+  var dup = readAll_('Applications', APPLICATION_FIELDS).some(function(a){return a.jobId===jobId && normEmail_(a.candidateEmail)===normEmail_(s.email);});
+  if (dup) return { applied: true, already: true };
+  var now = new Date().toISOString();
+  appendRow_('Applications', APPLICATION_FIELDS, { id: Utilities.getUuid(), createdAt: now, jobId: jobId,
+    jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email), candidateName: s.name || '', status: 'Applied', updatedAt: now });
+  return { applied: true };
+}
+function listJobApplications_(s) {
+  var myJobs = {}; readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
+  return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return myJobs[a.jobId];})
+    .map(function(a){ return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle, candidateName:a.candidateName, status:a.status }; }) };
+}
+function candidatePreview_(c) {
+  var notes = String(c.notes || '');
+  function pick(label){ var m = notes.match(new RegExp(label + ':[ ]*([^\\n]+)')); return m ? clean_(m[1],160) : ''; }
+  return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
+    profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
+    expectedSalary: clean_(c.expectedSalary,40), skills: pick('Skills'), qualification: pick('Qualification'),
+    workMode: pick('Work mode'), notice: pick('Notice/Joining'), locked: true,
+    phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
+}
+function searchCandidatePreviews_(d) {
+  var q = clean_(d.q,80).toLowerCase(), loc = clean_(d.location,80).toLowerCase();
+  var rows = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
+    if (clean_(c.status,30) === 'Placed' || clean_(c.status,30) === 'Rejected') return false;
+    var hay = [c.profile,c.location,c.experience,c.notes].join(' ').toLowerCase();
+    return (!q || hay.indexOf(q) >= 0) && (!loc || String(c.location||'').toLowerCase().indexOf(loc) >= 0);
+  }).slice(0,50).map(candidatePreview_);
+  return { candidates: rows };
+}
+function requestUnlock_(s, candidateId) {
+  candidateId = clean_(candidateId,80);
+  var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){return c.id===candidateId;})[0];
+  if (!cand) throw new Error('Candidate nahi mila.');
+  var existing = readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return normEmail_(u.clientEmail)===normEmail_(s.email) && u.candidateId===candidateId;})[0];
+  if (existing) return { unlock: existing, message: existing.status === 'Unlocked' ? 'Already unlocked.' : 'Unlock request pending hai. Payment verify hote hi details khulengi.' };
+  var now = new Date().toISOString();
+  var u = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email), candidateId: candidateId,
+    status: 'Pending Payment', paymentRef: '', amount: '', unlockedAt: '', updatedAt: now };
+  appendRow_('Unlocks', UNLOCK_FIELDS, u);
+  appendRow_('PortalPayments', PORTAL_PAYMENT_FIELDS, { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
+    candidateId: candidateId, product: 'Candidate profile unlock', amount: '', status: 'Pending', gateway: 'Not configured', gatewayRef: '', updatedAt: now });
+  return { unlock: u, message: 'Unlock request save ho gayi. Payment gateway abhi live nahi hai — HWP payment verify karke unlock karegi.' };
+}
+function listMyUnlocks_(s) {
+  var cands = {}; readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){ cands[c.id]=c; });
+  return { unlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return normEmail_(u.clientEmail)===normEmail_(s.email);})
+    .map(function(u){ var c = cands[u.candidateId] || {}; var base = candidatePreview_(c);
+      if (clean_(u.status,30) === 'Unlocked') { base.locked=false; base.name=clean_(c.name,100); base.phone=clean_(c.phone,20); base.email=clean_(c.email,120); base.resume=clean_(c.resumeLink,300); }
+      base.unlockId=u.id; base.unlockStatus=u.status; return base; }) };
+}
+function verifyUnlock_(id, paymentRef) {
+  var sh = sheet_('Unlocks'), rows = sh.getDataRange().getValues(), now = new Date().toISOString();
+  for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
+    sh.getRange(i+1, UNLOCK_FIELDS.indexOf('status')+1).setValue('Unlocked');
+    sh.getRange(i+1, UNLOCK_FIELDS.indexOf('paymentRef')+1).setValue(clean_(paymentRef,120));
+    sh.getRange(i+1, UNLOCK_FIELDS.indexOf('unlockedAt')+1).setValue(now);
+    sh.getRange(i+1, UNLOCK_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    return { unlocked: true };
+  }
+  throw new Error('Unlock request nahi mili.');
+}
+function portalAdmin_() {
+  return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Pending Review';}),
+    pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}) };
 }
 
 /* ---------------- CRUD helpers ---------------- */

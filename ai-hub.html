@@ -189,6 +189,32 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)
 .cta-band .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on-primary)}
 .cta-band .btn.solid:hover{background:#D3B26A;border-color:#D3B26A}
 
+
+/* ---------- portal dashboards ---------- */
+async function loadLivePostings(){
+  try{ const d=await api("listJobPostings"); const box=$("livePostings"); if(!box) return;
+    box.innerHTML = d.jobs.length ? '<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+d.jobs.map(j=>`<article class="job-card"><span class="job-code">${esc(j.company||"HR World Prime")}</span><h3>${esc(j.title)}</h3><p>${esc(j.location)} · ${esc(j.salary||"Salary not disclosed")} · ${esc(j.experience||"")}</p><p>${esc(j.description||"")}</p><button type="button" class="small" data-apply-posting="${esc(j.id)}">Apply</button></article>`).join("")+'</div>' : '';
+    box.querySelectorAll("[data-apply-posting]").forEach(b=>b.onclick=async()=>{ if(!session||session.role!=="candidate"){ alert("Apply karne ke liye pehle Candidate register/login karo."); showPublicScreen("candidate","apply"); return; } try{ await api("applyJob",{jobId:b.dataset.applyPosting}); alert("Application submit ho gayi."); }catch(e){ alert(e.message); } });
+  }catch(e){ /* backend redeploy pending: profile jobs fallback remains */ }
+}
+loadLivePostings();
+async function loadClientPortal(){
+  try{ const d=await api("listMyJobPostings"); $("myJobsGrid").innerHTML=d.jobs.length?d.jobs.map(j=>`<div class="dash-card"><b>${esc(j.title)}</b><br>${esc(j.location)} · ${esc(j.status)}<br><button class="small ghost" data-job-status="${esc(j.id)}|Paused">Pause</button> <button class="small ghost" data-job-status="${esc(j.id)}|Closed">Close</button></div>`).join(""):'<p class="sub">Abhi koi job post nahi hai.</p>';
+    document.querySelectorAll("[data-job-status]").forEach(b=>b.onclick=async()=>{const [id,status]=b.dataset.jobStatus.split("|"); await api("updateJobPostingStatus",{id,status}); loadClientPortal();});
+  }catch(e){ $("myJobsGrid").innerHTML='<p class="sub">Portal backend update deploy hone ke baad ye live hoga.</p>'; }
+  try{ const d=await api("listMyUnlocks"); $("myUnlocksGrid").innerHTML=d.unlocks.length?d.unlocks.map(u=>`<div class="dash-card"><b>${esc(u.profile)}</b><br>${esc(u.location)} · ${esc(u.unlockStatus)}<br>${u.locked?'Number/Resume Locked 🔒':esc(u.name)+'<br>'+esc(u.phone)+'<br>'+esc(u.email)+'<br>'+esc(u.resume)}</div>`).join(""):'<p class="sub">Koi unlock request nahi hai.</p>'; }catch(e){}
+  try{ const d=await api("listJobApplications"); $("clientAppsGrid").innerHTML=d.applications.length?d.applications.map(a=>`<div class="dash-card"><b>${esc(a.candidateName)}</b><br>${esc(a.jobTitle)} · ${esc(a.status)}</div>`).join(""):'<p class="sub">Abhi applications nahi aayi.</p>'; }catch(e){}
+}
+async function loadCandidatePortal(){
+  try{ const d=await api("listMyApplications"); $("myAppsGrid").innerHTML=d.applications.length?d.applications.map(a=>`<div class="dash-card"><b>${esc(a.jobTitle)}</b><br>${esc(a.company)} · ${esc(a.status)}</div>`).join(""):'<p class="sub">Abhi kisi live job par apply nahi kiya.</p>'; }
+  catch(e){ $("myAppsGrid").innerHTML='<p class="sub">Portal backend update deploy hone ke baad applications dikhengi.</p>'; }
+}
+$("postJobForm")?.addEventListener("submit", async e=>{ e.preventDefault(); try{ const d=await api("postJob",{data:Object.fromEntries(new FormData(e.target))}); showMsg($("postJobMsg"),d.message,true); e.target.reset(); loadClientPortal(); }catch(err){ showMsg($("postJobMsg"),err.message,false); } });
+$("candSearchForm")?.addEventListener("submit", async e=>{ e.preventDefault(); try{ const d=await api("searchCandidatePreviews",{data:Object.fromEntries(new FormData(e.target))});
+  $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(c=>`<article class="locked-card"><span class="cand-code">${esc(c.code)}</span><h3>${esc(c.profile)}</h3><div class="cand-meta">${esc(c.location)} · ${esc(c.experience)}<br>${esc(c.skills||"")}</div><div class="locked-rows"><div><span>Phone</span><span class="masked">Locked 🔒</span></div><div><span>Email</span><span class="masked">Locked 🔒</span></div><div><span>Resume</span><span class="masked">Locked 🔒</span></div></div><button class="small unlock-btn" data-unlock="${esc(c.candidateId)}">Unlock Candidate Profile</button></article>`).join(""):'<p class="sub">Is search me candidate nahi mila.</p>';
+  document.querySelectorAll("[data-unlock]").forEach(b=>b.onclick=async()=>{ try{ const r=await api("requestUnlock",{candidateId:b.dataset.unlock}); showMsg($("unlockMsg"),r.message,true); loadClientPortal(); }catch(err){ showMsg($("unlockMsg"),err.message,false); } });
+ }catch(err){ showMsg($("unlockMsg"),err.message,false); } });
+
 /* ---------- CRM ---------- */
 #crm{display:none;padding-top:48px}
 .crm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -567,6 +593,16 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 @media(max-width:700px){.first-tabs{padding:46px 20px 40px;border-radius:24px}.ft-tab{padding:34px 28px 32px}}
 @media(prefers-reduced-motion:reduce){.first-tabs::before,.ft-tab{animation:none}.ft-tab::after{transition:none}}
 
+
+/* ===== Portal dashboards (client/candidate only; internal CRM untouched) ===== */
+.portal-dash{max-width:1180px;margin:44px auto;padding:0 20px 70px}
+.portal-dash h2{color:#F7F3E8;font-size:clamp(30px,5vw,48px);margin:10px 0}
+.portal-dash .pd-panel{border:1px solid rgba(198,161,91,.35);border-radius:18px;padding:26px;background:linear-gradient(160deg,rgba(23,77,58,.45),rgba(10,31,24,.85));margin-top:18px}
+.portal-dash h3{color:#F7F3E8;margin-top:0}.portal-dash label{color:#DCE6DF}
+.portal-dash .dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.portal-dash .dash-card{border:1px solid rgba(198,161,91,.3);border-radius:14px;padding:18px;color:#DCE6DF;background:rgba(16,55,41,.45)}
+.portal-dash .dash-card b{color:#F7F3E8}
+@media(max-width:900px){.portal-dash .dash-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -698,7 +734,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
                 <li>Screened profiles, interview coordination, joining follow-up</li>
               </ol>
               <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="companyScreen">Register Company ↗</a>
-              <button type="button" class="btn ref-btn ref-btn-outline" id="portalClientLogin">Client Login (OTP)</button>
+              <button type="button" class="btn ref-btn ref-btn-outline" id="portalClientLogin" data-login-mode="client">Client Login (OTP)</button>
             </div>
           </div>
           <div class="portal-unlock" id="portalUnlock">
@@ -819,6 +855,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
               <div><label>Current salary</label><input name="currentSalary" maxlength="40" placeholder="e.g. ₹25,000/month"></div>
               <div><label>Expected salary</label><input name="expectedSalary" maxlength="40" placeholder="e.g. ₹35,000/month"></div>
             </div>
+            <div class="row"><div><label>Skills</label><input name="extra_skills" maxlength="200" placeholder="e.g. Tally, Excel, Calling"></div>
+            <div><label>Highest qualification</label><input name="extra_qualification" maxlength="120" placeholder="e.g. BCom, MBA"></div></div>
+            <div class="row"><div><label>Preferred location</label><input name="extra_preferredLocation" maxlength="100"></div>
+            <div><label>Work mode</label><select name="extra_workMode"><option value="">Select</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div></div>
+            <div class="row"><div><label>Notice / joining availability</label><input name="extra_notice" maxlength="80" placeholder="Immediate / 15 days"></div>
+            <div><label>Languages</label><input name="extra_languages" maxlength="120" placeholder="Hindi, English"></div></div>
+            <label>Professional summary</label><textarea name="extra_summary" rows="2" maxlength="600"></textarea>
+            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" style="width:auto;margin-top:4px"> <span>Main consent deta/deti hoon ki HWP mera preview (profile, location, experience, skills) employers ko dikha sake. Number/resume payment unlock ke baad hi share ho.</span></label>
             <label>Resume link (Google Drive / LinkedIn, optional)</label>
             <input name="resumeLink" maxlength="300" placeholder="https://…">
             <label>Anything else we should know?</label>
@@ -864,7 +908,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <nav class="portal-tabs" aria-label="Candidate portal">
         <a href="#jobs" data-public-screen="candidate" data-anchor="jobs">💼 Jobs</a>
         <a href="#apply" data-public-screen="candidate" data-anchor="apply">👤 Register / Profile</a>
-        <button type="button" onclick="document.getElementById('loginBtn').click()">🔐 Login (OTP)</button>
+        <button type="button" data-login-mode="candidate">🔐 Candidate Login (OTP)</button>
         <a href="#how" data-public-screen="candidate" data-anchor="how">⚙️ How It Works</a>
         <a href="#contact" data-public-screen="candidate" data-anchor="contact">📞 Contact</a>
       </nav>
@@ -965,7 +1009,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <div><label>Search job profile</label><input id="jobSearch" placeholder="e.g. Sales, HR, Accounts, HWP002"></div>
         <div><label>Category filter</label><select id="jobCategory"><option value="">All categories</option></select></div>
       </div>
-      <p class="jobs-count" id="jobsCount"></p>
+      <div id="livePostings"></div><p class="jobs-count" id="jobsCount"></p>
       <div class="jobs-grid" id="jobsGrid"></div>
     </section>
 
@@ -1011,6 +1055,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
               <div><label>Current salary</label><input name="currentSalary" maxlength="40" placeholder="e.g. ₹25,000/month"></div>
               <div><label>Expected salary</label><input name="expectedSalary" maxlength="40" placeholder="e.g. ₹35,000/month"></div>
             </div>
+            <div class="row"><div><label>Skills</label><input name="extra_skills" maxlength="200" placeholder="e.g. Tally, Excel, Calling"></div>
+            <div><label>Highest qualification</label><input name="extra_qualification" maxlength="120" placeholder="e.g. BCom, MBA"></div></div>
+            <div class="row"><div><label>Preferred location</label><input name="extra_preferredLocation" maxlength="100"></div>
+            <div><label>Work mode</label><select name="extra_workMode"><option value="">Select</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div></div>
+            <div class="row"><div><label>Notice / joining availability</label><input name="extra_notice" maxlength="80" placeholder="Immediate / 15 days"></div>
+            <div><label>Languages</label><input name="extra_languages" maxlength="120" placeholder="Hindi, English"></div></div>
+            <label>Professional summary</label><textarea name="extra_summary" rows="2" maxlength="600"></textarea>
+            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" style="width:auto;margin-top:4px"> <span>Main consent deta/deti hoon ki HWP mera preview (profile, location, experience, skills) employers ko dikha sake. Number/resume payment unlock ke baad hi share ho.</span></label>
             <label>Resume link (Google Drive / LinkedIn, optional)</label>
             <input name="resumeLink" maxlength="300" placeholder="https://…">
             <label>Anything else we should know?</label>
@@ -1048,7 +1100,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <a href="#requestStaff" data-public-screen="company" data-anchor="requestStaff">🏢 Company Details</a>
         <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">👥 Candidates (Locked)</a>
         <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">🔓 Unlock / Payment</a>
-        <button type="button" onclick="document.getElementById('loginBtn').click()">🔐 Client Login (OTP)</button>
+        <button type="button" data-login-mode="client">🔐 Client Login (OTP)</button>
       </nav>
 
       <div class="company-hero" id="company">
@@ -1172,6 +1224,10 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
                 <option value="">Select hiring mode</option>
                 <option>On-site</option><option>Hybrid</option><option>Remote</option><option>Multiple modes</option>
               </select>
+              <div class="row"><div><label>Company size</label><input name="companySize" maxlength="60" placeholder="e.g. 11-50"></div>
+              <div><label>Company type</label><input name="companyType" maxlength="60" placeholder="Private / Startup / Proprietorship"></div></div>
+              <div class="row"><div><label>Hiring locations</label><input name="hiringLocations" maxlength="160"></div>
+              <div><label>Verification detail (optional)</label><input name="verification" maxlength="160" placeholder="GST / CIN / website proof"></div></div>
               <label>Anything else we should know?</label>
               <textarea name="notes" rows="3" maxlength="800" placeholder="Experience, joining timeline, urgency…"></textarea>
               <div class="form-foot">
@@ -1219,19 +1275,31 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
   </section>
 
   <!-- ===== Client account (OTP login; dashboard coming in full system) ===== -->
-  <section id="clientAccount" class="hidden ds-reveal" aria-hidden="true">
-    <div class="cta-band" style="margin-top:56px">
-      <div class="kicker">Client account</div>
-      <h2>Your company account is <em>created.</em></h2>
-      <p id="clientAccountWho"></p>
-      <p style="margin-top:14px">The client dashboard and candidate unlock are coming in the full
-         system. For now, the HR World Prime team will connect with you personally about your
-         hiring requirement. Candidate and client data is not available in this login yet.</p>
-      <div class="hero-actions">
-        <a class="btn solid" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
-        <a class="btn ghost" href="tel:+918700722831">Call 8700722831</a>
-      </div>
-    </div>
+  <section id="clientAccount" class="hidden portal-dash" aria-hidden="true">
+    <div class="kicker">Client / Employer Portal</div>
+    <h2>Company Dashboard</h2><p class="sub" id="clientAccountWho"></p>
+    <nav class="portal-tabs"><a href="#postJobPanel">Post a Job</a><a href="#myJobsPanel">Manage Jobs</a><a href="#candSearchPanel">Search Candidates</a><a href="#unlockPanel">Unlocked Profiles</a><a href="#clientAppsPanel">Applications</a></nav>
+    <div class="pd-panel" id="postJobPanel"><h3>Post a Job</h3>
+      <form id="postJobForm"><div class="row"><div><label>Company *</label><input name="company" required maxlength="120"></div><div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
+      <div class="row"><div><label>Location *</label><input name="location" required maxlength="100"></div><div><label>Salary</label><input name="salary" maxlength="80"></div></div>
+      <div class="row"><div><label>Experience</label><input name="experience" maxlength="80"></div><div><label>Vacancies</label><input name="vacancies" maxlength="20"></div></div>
+      <div class="row"><div><label>Work mode</label><select name="workMode"><option>Office</option><option>Hybrid</option><option>Remote</option></select></div><div><label>Employment type</label><select name="employmentType"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div></div>
+      <label>Skills</label><input name="skills" maxlength="300"><label>Job description</label><textarea name="description" rows="3" maxlength="1500"></textarea>
+      <button type="submit">Submit Job for Review</button><div class="msg" id="postJobMsg"></div></form></div>
+    <div class="pd-panel" id="myJobsPanel"><h3>My Jobs</h3><div class="dash-grid" id="myJobsGrid"></div></div>
+    <div class="pd-panel" id="candSearchPanel"><h3>Search Candidates (Locked Preview)</h3>
+      <form id="candSearchForm"><div class="row"><div><label>Profile / skill</label><input name="q" placeholder="Sales, Tally, HR"></div><div><label>Location</label><input name="location" placeholder="Delhi"></div></div><button type="submit">Search</button></form>
+      <p class="sub">Number, email aur resume locked rahenge. Ek payment = ek candidate unlock. Payment gateway abhi live nahi hai; unlock request ke baad HWP payment verify karke unlock karegi.</p>
+      <div class="locked-grid" id="candPreviewGrid"></div><div class="msg" id="unlockMsg"></div></div>
+    <div class="pd-panel" id="unlockPanel"><h3>Unlocked / Pending Profiles</h3><div class="dash-grid" id="myUnlocksGrid"></div></div>
+    <div class="pd-panel" id="clientAppsPanel"><h3>Applications Received</h3><div class="dash-grid" id="clientAppsGrid"></div></div>
+  </section>
+
+  <section id="candidateAccount" class="hidden portal-dash" aria-hidden="true">
+    <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
+    <nav class="portal-tabs"><a href="#jobs" data-public-screen="candidate" data-anchor="jobs">Find Jobs</a><a href="#apply" data-public-screen="candidate" data-anchor="apply">My Profile</a></nav>
+    <div class="pd-panel"><h3>Applied Jobs / Application Status</h3><div class="dash-grid" id="myAppsGrid"></div></div>
+    <div class="pd-panel"><h3>Privacy</h3><p class="sub">Aapka number/resume employer ko tabhi dikhega jab profile unlock verify hoga. Job apply karne se automatic unlock nahi hota.</p></div>
   </section>
 
   <!-- ===== CRM (after OTP login) ===== -->
@@ -1759,7 +1827,11 @@ function bindCandidateForm(formId, btnId, msgId) {
     e.preventDefault();
     const btn = $(btnId); btn.disabled = true;
     try {
-      await api("submitCandidate", { data: Object.fromEntries(new FormData(e.target)) });
+      const fd = Object.fromEntries(new FormData(e.target));
+      const extra = [["Skills",fd.extra_skills],["Qualification",fd.extra_qualification],["Preferred location",fd.extra_preferredLocation],["Work mode",fd.extra_workMode],["Notice/Joining",fd.extra_notice],["Languages",fd.extra_languages],["Summary",fd.extra_summary],["Preview consent",fd.extra_visibility?"Yes":""]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join("\n");
+      fd.notes = [fd.notes, extra].filter(Boolean).join("\n");
+      Object.keys(fd).forEach(k=>{ if(k.startsWith("extra_")) delete fd[k]; });
+      await api("submitCandidate", { data: fd });
       showMsg($(msgId), "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you for relevant openings.", true);
       e.target.reset();
     } catch (err) {
@@ -1841,8 +1913,8 @@ function normPhone(v) {
 let loginMode = "team";
 function setLoginMode(mode) {
   loginMode = mode;
-  $("loginTitle").textContent = mode === "owner" ? "Owner Login" : "Team Login";
-  $("loginLabel").textContent = mode === "owner" ? "WhatsApp Number" : "Employee Code";
+  $("loginTitle").textContent = mode === "owner" ? "Owner Login" : mode === "client" ? "Client Login" : mode === "candidate" ? "Candidate Login" : "Team Login";
+  $("loginLabel").textContent = mode === "owner" ? "WhatsApp Number" : (mode === "client" || mode === "candidate") ? "Registered WhatsApp Number / Email" : "Employee Code";
   $("loginModeToggle").textContent = mode === "owner" ? "Team Login" : "Owner Login";
   $("otpRequestForm").reset();
   $("otpRequestForm").classList.remove("hidden");
@@ -1851,6 +1923,7 @@ function setLoginMode(mode) {
 }
 $("loginModeToggle").onclick = () => setLoginMode(loginMode === "owner" ? "team" : "owner");
 $("loginBtn").onclick = () => { setLoginMode("team"); $("loginDialog").showModal(); };
+document.querySelectorAll("[data-login-mode]").forEach(b=>b.addEventListener("click",()=>{ setLoginMode(b.dataset.loginMode); $("loginDialog").showModal(); }));
 async function requestOtpFlow() {
   await api("requestOtp", { identifier: loginId });
   $("otpRequestForm").classList.add("hidden");
@@ -1860,7 +1933,7 @@ async function requestOtpFlow() {
 $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = String(new FormData(e.target).get("phone") || "").trim();
-  loginId = normPhone(raw) || raw.toUpperCase();
+  loginId = normPhone(raw) || (raw.includes("@") ? raw.toLowerCase() : raw.toUpperCase());
   if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), loginMode === "owner" ? "Apna WhatsApp number daalo." : "Apna Employee Code daalo.", false); return; }
   try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
@@ -1882,18 +1955,16 @@ $("logoutBtn").onclick = async () => {
 
 /* ---------- CRM ---------- */
 async function enterCrm() {
-  if (session.role === "client") {
+  if (session.role === "client" || session.role === "candidate") {
     candidates = []; clients = []; institutes = []; users = []; accounts = []; accountsSummary = null;
     $("publicSite").classList.add("hidden"); document.body.classList.remove("ref-first");
-    $("crm").classList.add("hidden");
-    $("crm").setAttribute("aria-hidden", "true");
-    $("crm").style.display = "none";
-    $("clientAccount").classList.remove("hidden");
-    $("clientAccount").removeAttribute("aria-hidden");
-    $("clientAccountWho").textContent = "Logged in as " + session.email + ".";
-    $("loginBtn").classList.add("hidden");
-    $("logoutBtn").classList.remove("hidden");
+    $("crm").classList.add("hidden"); $("crm").setAttribute("aria-hidden", "true"); $("crm").style.display = "none";
+    const panel = session.role === "client" ? $("clientAccount") : $("candidateAccount");
+    panel.classList.remove("hidden"); panel.removeAttribute("aria-hidden");
+    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = "Logged in as " + session.email + ".";
+    $("loginBtn").classList.add("hidden"); $("logoutBtn").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (session.role === "client") loadClientPortal(); else loadCandidatePortal();
     return;
   }
   $("clientAccount").classList.add("hidden");
