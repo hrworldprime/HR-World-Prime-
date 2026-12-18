@@ -24,7 +24,7 @@
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
 var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
-var USER_FIELDS = ['email','role','name','addedAt','phone','empCode'];
+var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position'];
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -665,7 +665,7 @@ function submitCompanyRegistration_(d) {
   if (!existingClient) {
     sheet_('Users').appendRow([email, 'client',
       clean_(clean_(d.contactPerson, 100) + ' (' + clean_(d.company, 120) + ')', 160),
-      now, phone]);
+      now, phone, '', '']);
   }
   try {
     MailApp.sendEmail(NOTIFY_EMAIL,
@@ -744,7 +744,7 @@ function addUser_(d) {
   if (identityForPhone_(phone)) throw new Error('This WhatsApp number is already added.');
   var empCode = clean_(d.empCode, 30);
   if (empCode && empCodeTaken_(empCode, '')) throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
-  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode]);
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80)]);
   return { added: true, email: email, phone: phone, role: role, empCode: empCode };
 }
 function empCodeTaken_(empCode, exceptEmail) {
