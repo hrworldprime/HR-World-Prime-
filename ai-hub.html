@@ -1201,6 +1201,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <form id="addUserForm">
           <div class="row">
             <div><label>Name</label><input name="name" maxlength="80"></div>
+            <div><label>Employee Code</label><input name="empCode" maxlength="30" placeholder="e.g. HWP-EMP01"></div>
             <div><label>Team type *</label><select name="role"><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select></div>
             <div><label>WhatsApp number *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div>
             <div><label>Email (OTP will be sent here) *</label><input name="email" type="email" required maxlength="120"></div>
@@ -1210,11 +1211,11 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       </div>
       <h4 style="margin:22px 0 10px">HR Team</h4>
       <div class="tablewrap"><table><thead><tr>
-        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
+        <th>Name</th><th>Emp Code</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
       </tr></thead><tbody id="userRowsHr"></tbody></table></div>
       <h4 style="margin:22px 0 10px">Freelancer Team</h4>
       <div class="tablewrap"><table><thead><tr>
-        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
+        <th>Name</th><th>Emp Code</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
       </tr></thead><tbody id="userRowsFreelancer"></tbody></table></div>
       </div>
       <div id="team-loi" class="hidden">
@@ -1547,7 +1548,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const data = await api("verifyOtp", { phone: loginId, otp: new FormData(e.target).get("otp").trim() });
-    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", phone: data.phone || "" };
+    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
     enterCrm();
@@ -1586,7 +1587,8 @@ async function enterCrm() {
   const isOwner = session.role === "owner";
   $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · "
     : session.role === "freelancer" ? "Freelancer view — candidates only, add only · "
-    : "HR view — candidates + campus placement institutes, add only · ") + session.email;
+    : "HR view — candidates + campus placement institutes, add only · ") +
+    (session.empCode ? session.empCode + " · " : "") + session.email;
   $("exportCandidatesBtn").classList.toggle("hidden", !isOwner);
   $("exportInstitutesBtn").classList.toggle("hidden", !isOwner);
   renderJobs();
@@ -2768,7 +2770,7 @@ function memberReportHtml(m) {
       <td>${esc(a.detail || "—")}</td></tr>`).join("")
     : '<tr><td colspan="3">Is date par koi activity nahi hai.</td></tr>';
   return `<div class="panel" style="margin-bottom:18px">
-    <h3>${esc(m.name)} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
+    <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
     <p class="sub">${esc(m.email)}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
     <div class="stats" style="margin-bottom:14px">${stats}</div>
     <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Kaam</th><th>Detail</th></tr></thead>
@@ -2815,7 +2817,7 @@ function memberAttendanceHtml(m, today) {
       <td><span class="pill">${esc(d.status)}</span></td>
       <td>${fmtTimeIst(d.checkIn)}</td><td>${fmtTimeIst(d.checkOut)}</td></tr>`).join("");
   return `<div class="panel" style="margin-bottom:18px">
-    <h3>${esc(m.name)} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
+    <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
     <p class="sub">${esc(m.email)}</p>
     <div class="stats" style="margin-bottom:14px">
       <div class="stat"><b>${m.counts.present}</b><span>Present days</span></div>
@@ -2867,15 +2869,16 @@ $("attendanceMonth").addEventListener("change", loadAttendance);
 /* team */
 function renderUsers() {
   const row = (u, label) => `<tr>
-    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>${label} (${label === "HR" ? "candidates + campus institutes" : "candidates only"}, add only)</td>
+    <td>${esc(u.name)}</td><td>${esc(u.empCode || "—")}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>${label} (${label === "HR" ? "candidates + campus institutes" : "candidates only"}, add only)</td>
     <td>${esc(fmtAddedAt(u.addedAt) || "—")}</td>
-    <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`;
+    <td><button class="small ghost" onclick="editEmpCode('${esc(u.email)}','${esc(u.empCode || "")}')">Emp Code</button>
+    <button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`;
   const hrUsers = users.filter(u => String(u.role || "").toLowerCase() === "hr");
   const frUsers = users.filter(u => String(u.role || "").toLowerCase() === "freelancer");
   $("userRowsHr").innerHTML = hrUsers.length ? hrUsers.map(u => row(u, "HR")).join("")
-    : '<tr><td colspan="6">No HR logins yet. Add your team above.</td></tr>';
+    : '<tr><td colspan="7">No HR logins yet. Add your team above.</td></tr>';
   $("userRowsFreelancer").innerHTML = frUsers.length ? frUsers.map(u => row(u, "Freelancer")).join("")
-    : '<tr><td colspan="6">No freelancer logins yet. Add above, Team type me Freelancer choose karke.</td></tr>';
+    : '<tr><td colspan="7">No freelancer logins yet. Add above, Team type me Freelancer choose karke.</td></tr>';
 }
 $("addUserForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -2886,6 +2889,14 @@ $("addUserForm").addEventListener("submit", async e => {
     showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. They can now login with their WhatsApp number; OTP will be emailed to them. Team sirf naya add kar sakti hai" + (data.role === "freelancer" ? " (candidates)." : " (candidates + campus institutes)."), true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
+async function editEmpCode(email, current) {
+  if (!session || session.role !== "owner") return;
+  const code = prompt("Employee Code for " + email + " (khaali chhodo to code hat jayega):", current || "");
+  if (code === null) return;
+  try { await api("setEmpCode", { email, empCode: code.trim() }); await refreshAll();
+    showMsg($("crmMsg"), "Employee Code save ho gaya: " + (code.trim() || "(khaali)"), true);
+  } catch (err) { showMsg($("crmMsg"), err.message, false); }
+}
 async function removeUser(email) {
   if (!session || session.role !== "owner") return;
   if (!confirm("Remove team login for " + email + "? Their live sessions end immediately.")) return;
@@ -2990,7 +3001,7 @@ async function deleteRecord() {
 
 /* restore session */
 if (session && BACKEND_URL) {
-  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; enterCrm(); })
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; enterCrm(); })
     .catch(() => { session = null; sessionStorage.removeItem("hwpSession"); });
 }
 </script>

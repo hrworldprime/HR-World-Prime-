@@ -24,7 +24,7 @@
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
 var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
-var USER_FIELDS = ['email','role','name','addedAt','phone'];
+var USER_FIELDS = ['email','role','name','addedAt','phone','empCode'];
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -43,9 +43,9 @@ var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Disc
 var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt','addedAt','addedBy'];
 var INSTITUTE_STATUSES = ['Lead','Mail Sent','WhatsApp Sent','Discussion','Tie-up Done','Closed'];
 var JOB_FIELDS = ['code','profile','category','description','status','addedAt','addedBy'];
-var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail'];
+var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail','actorEmpCode'];
 var ACTIVITY_TYPES = ['login','candidate_add','institute_add','whatsapp_click','call_click','check_in','check_out'];
-var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status'];
+var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status','actorEmpCode'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -179,7 +179,7 @@ function doPost(e) {
       case 'verifyOtp':       return json_(verifyOtp_(req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
       case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client'], function (s) {
-                                return { email: s.email, role: s.role, name: s.name || '', phone: phoneForEmail_(s.email) }; }));
+                                return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function () {
                                 return { candidates: readAll_('Candidates', CANDIDATE_FIELDS) }; }));
@@ -233,6 +233,8 @@ function doPost(e) {
       case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
       case 'removeUser':      return json_(withAuth_(req, ['owner'], function () {
                                 deleteUser_(req.email); return { removed: true }; }));
+      case 'setEmpCode':      return json_(withAuth_(req, ['owner'], function () {
+                                return setEmpCode_(req.email, req.empCode); }));
       // Activity log: WhatsApp/Call click (frontend fire-and-forget). Sirf click types
       // allowed hain taaki koi fake login/add event na bana sake.
       case 'logActivity':     return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
@@ -276,12 +278,12 @@ function storedRole_(value) {
 }
 function identityForEmail_(email) {
   email = normEmail_(email);
-  if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', name: 'Nidhi', phone: OWNER_PHONE };
+  if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', name: 'Nidhi', phone: OWNER_PHONE, empCode: '' };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
     if (normEmail_(users[i].email) === email) {
       var role = storedRole_(users[i].role);
-      return role ? { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone) } : null;
+      return role ? { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30) } : null;
     }
   }
   return null; // not registered — no OTP is sent
@@ -289,12 +291,12 @@ function identityForEmail_(email) {
 function identityForPhone_(phone) {
   phone = normPhone_(phone);
   if (!phone) return null;
-  if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', name: 'Nidhi', phone: phone };
+  if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', name: 'Nidhi', phone: phone, empCode: '' };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
     if (normPhone_(users[i].phone) === phone) {
       var role = storedRole_(users[i].role);
-      return role ? { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone } : null;
+      return role ? { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone, empCode: clean_(users[i].empCode, 30) } : null;
     }
   }
   return null;
@@ -350,9 +352,9 @@ function verifyOtp_(identifier, otp) {
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
       cleanupSessions_();
       if (role === 'hr' || role === 'freelancer')
-        logActivity_({ email: email, role: role, name: identity.name || '' }, 'login',
+        logActivity_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }, 'login',
           'Login — ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
-      return { token: token, email: email, role: role, name: identity.name || '', phone: identity.phone };
+      return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
     throw new Error('Wrong OTP. Please check and try again.');
@@ -368,7 +370,7 @@ function sessionFor_(token) {
       if (now > Number(rows[i][3])) return null;           // expired
       var identity = identityForEmail_(rows[i][1]);
       if (!identity) return null;                          // user removed since login
-      return { email: identity.email, role: identity.role, name: identity.name || '' }; // role from CURRENT record, never trusted from session row
+      return { email: identity.email, role: identity.role, name: identity.name || '', empCode: identity.empCode || '' }; // role from CURRENT record, never trusted from session row
     }
   }
   return null;
@@ -383,7 +385,7 @@ function actorLabel_(s) {
   if (!s) return '';
   if (s.role === 'owner') return 'Nidhi (Owner)';
   var label = s.role === 'freelancer' ? 'Freelancer' : 'HR';
-  return (s.name || s.email) + ' (' + label + ')';
+  return (s.name || s.email) + ' (' + (s.empCode ? s.empCode + ', ' : '') + label + ')';
 }
 function logout_(token) {
   var sh = sheet_('Sessions');
@@ -423,7 +425,7 @@ function logActivity_(s, type, detail) {
       id: Utilities.getUuid(), createdAt: now.toISOString(),
       createdAtIst: parts.date + ' ' + parts.time,
       actorName: s.name || s.email || '', actorRole: s.role || '',
-      actorEmail: s.email || '', type: type, detail: clean_(detail, 300)
+      actorEmail: s.email || '', type: type, detail: clean_(detail, 300), actorEmpCode: s.empCode || ''
     });
   } catch (e) { /* activity log best-effort hai; asal kaam rukna nahi chahiye */ }
 }
@@ -435,7 +437,7 @@ function teamReport_(session, dateStr) {
   readAll_('Users', USER_FIELDS).forEach(function (u) {
     var role = storedRole_(u.role);
     if (role !== 'hr' && role !== 'freelancer') return;
-    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role,
+    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), loginTimes: [], firstLogin: '', lastActivity: '',
       candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
   });
@@ -443,7 +445,7 @@ function teamReport_(session, dateStr) {
     var mine = members[normEmail_(session.email)];
     members = {};
     if (mine) members[normEmail_(session.email)] = mine;
-    else members[normEmail_(session.email)] = { name: session.name || session.email, role: session.role,
+    else members[normEmail_(session.email)] = { name: session.name || session.email, role: session.role, empCode: session.empCode || '',
       email: normEmail_(session.email), loginTimes: [], firstLogin: '', lastActivity: '',
       candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
   }
@@ -458,7 +460,7 @@ function teamReport_(session, dateStr) {
     if (!m) {
       if (session.role !== 'owner') return;      // team: sirf apna
       if (a.actorRole !== 'hr' && a.actorRole !== 'freelancer') return; // owner activity report me nahi
-      m = members[key] = { name: a.actorName || key, role: a.actorRole, email: key,
+      m = members[key] = { name: a.actorName || key, role: a.actorRole, empCode: a.actorEmpCode || '', email: key,
         loginTimes: [], firstLogin: '', lastActivity: '', candidateAdds: 0,
         instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
     }
@@ -497,7 +499,7 @@ function attendanceMark_(s, kind) {
   if (kind === 'checkOut') throw new Error('Aaj check-in nahi hua hai. Pehle check-in karo.');
   appendRow_('Attendance', ATTENDANCE_FIELDS, { id: Utilities.getUuid(), date: today,
     actorName: s.name || s.email, actorRole: s.role, actorEmail: s.email,
-    checkIn: nowIso, checkOut: '', status: 'Present' });
+    checkIn: nowIso, checkOut: '', status: 'Present', actorEmpCode: s.empCode || '' });
   logActivity_(s, 'check_in', 'Check-in — ' + istParts_(new Date()).time);
   return { date: today, checkIn: nowIso, checkOut: '', status: 'Present' };
 }
@@ -508,14 +510,14 @@ function attendanceList_(session, monthStr) {
   readAll_('Users', USER_FIELDS).forEach(function (u) {
     var role = storedRole_(u.role);
     if (role !== 'hr' && role !== 'freelancer') return;
-    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role,
+    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), records: {}, counts: { present: 0, absent: 0, weeklyOff: 0 } };
   });
   if (session.role !== 'owner') {           // one user one visibility
     var mine = members[normEmail_(session.email)];
     members = {};
     members[normEmail_(session.email)] = mine || { name: session.name || session.email,
-      role: session.role, email: normEmail_(session.email), records: {},
+      role: session.role, empCode: session.empCode || '', email: normEmail_(session.email), records: {},
       counts: { present: 0, absent: 0, weeklyOff: 0 } };
   }
   readAll_('Attendance', ATTENDANCE_FIELDS).forEach(function (r) {
@@ -548,7 +550,7 @@ function attendanceList_(session, monthStr) {
       days.push({ date: date, day: dayNames[dow], status: status,
         checkIn: rec ? rec.checkIn : '', checkOut: rec ? rec.checkOut : '' });
     }
-    return { name: m.name, role: m.role, email: m.email, counts: m.counts, days: days };
+    return { name: m.name, role: m.role, empCode: m.empCode || '', email: m.email, counts: m.counts, days: days };
   });
   list.sort(function (x, y) { return (x.role + x.name).localeCompare(y.role + y.name); });
   return { month: month, today: today, members: list };
@@ -740,8 +742,34 @@ function addUser_(d) {
   if (phone === OWNER_PHONE) throw new Error('That is already the owner WhatsApp number.');
   if (roleForEmail_(email)) throw new Error('This email is already added.');
   if (identityForPhone_(phone)) throw new Error('This WhatsApp number is already added.');
-  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone]);
-  return { added: true, email: email, phone: phone, role: role };
+  var empCode = clean_(d.empCode, 30);
+  if (empCode && empCodeTaken_(empCode, '')) throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode]);
+  return { added: true, email: email, phone: phone, role: role, empCode: empCode };
+}
+function empCodeTaken_(empCode, exceptEmail) {
+  var code = clean_(empCode, 30).toLowerCase();
+  if (!code) return false;
+  return readAll_('Users', USER_FIELDS).some(function (u) {
+    return clean_(u.empCode, 30).toLowerCase() === code &&
+      normEmail_(u.email) !== normEmail_(exceptEmail);
+  });
+}
+function setEmpCode_(email, empCode) {
+  email = normEmail_(email);
+  empCode = clean_(empCode, 30);
+  if (empCode && empCodeTaken_(empCode, email))
+    throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
+  var sh = sheet_('Users');
+  var rows = sh.getDataRange().getValues();
+  var col = USER_FIELDS.indexOf('empCode') + 1;
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][0]) === email) {
+      sh.getRange(i + 1, col).setValue(empCode);
+      return { email: email, empCode: empCode };
+    }
+  }
+  throw new Error('Team member nahi mila.');
 }
 function deleteUser_(email) {
   email = normEmail_(email);
