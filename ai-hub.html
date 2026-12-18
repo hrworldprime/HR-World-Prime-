@@ -1683,14 +1683,24 @@ function renderCandidates() {
 ["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
 
 /* clients (owner only; backend also enforces this) */
+/* Discussion/active rows always on top, Closed at the bottom (Nidhi, 2026-12-18) */
+const CLIENT_STATUS_PRIORITY = { "Discussion": 0, "Active": 1, "Active Client": 1, "Ongoing Client": 1,
+  "WhatsApp Sent": 2, "Only Mail Sent": 2, "Mail Done": 2, "Lead": 3, "Closed": 5 };
+const INSTITUTE_STATUS_PRIORITY = { "Discussion": 0, "Tie-up Done": 1,
+  "WhatsApp Sent": 2, "Mail Sent": 2, "Lead": 3, "Closed": 5 };
+function sortByStatusPriority(rows, priority) {
+  const rank = r => (r.status in priority ? priority[r.status] : 4);
+  const when = r => String(r.updatedAt || r.mailSentDate || r.createdAt || "");
+  return rows.slice().sort((a, b) => (rank(a) - rank(b)) || when(b).localeCompare(when(a)));
+}
 function renderClients() {
   const q = $("clientSearch").value.toLowerCase(), loc = $("clientLocation").value.toLowerCase(),
         st = $("clientStatus").value, ty = $("clientType").value;
-  const rows = clients.filter(c =>
+  const rows = sortByStatusPriority(clients.filter(c =>
     (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(c.location).toLowerCase().includes(loc)) &&
     (!st || c.status === st) &&
-    (!ty || (c.companyType || "Company") === ty));
+    (!ty || (c.companyType || "Company") === ty)), CLIENT_STATUS_PRIORITY);
   filteredClients = rows;
   $("exportClientsBtn").textContent = `Export CSV (${rows.length})`;
   $("clientRows").innerHTML = rows.length ? rows.map(c => {
@@ -1718,11 +1728,11 @@ function renderClients() {
 function renderInstitutes() {
   const q = $("instSearch").value.toLowerCase(), loc = $("instLocation").value.toLowerCase(),
         course = $("instCourse").value, st = $("instStatus").value;
-  const rows = institutes.filter(i =>
+  const rows = sortByStatusPriority(institutes.filter(i =>
     (!q || [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.notes].join(" ").toLowerCase().includes(q)) &&
     (!loc || String(i.location).toLowerCase().includes(loc)) &&
     (!course || String(i.courses).split(/[;,]/).map(x => x.trim()).includes(course)) &&
-    (!st || i.status === st));
+    (!st || i.status === st)), INSTITUTE_STATUS_PRIORITY);
   filteredInstitutes = rows;
   $("exportInstitutesBtn").textContent = `Export CSV (${rows.length})`;
   $("instRows").innerHTML = rows.length ? rows.map(i => `<tr>
