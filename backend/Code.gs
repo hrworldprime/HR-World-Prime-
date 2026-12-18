@@ -34,15 +34,15 @@ var OTP_WINDOW_MS = 15 * 60 * 1000;
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
-  'placedCompany','joiningDate','placedSalary','serviceTillDate'];
+  'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
-  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType'];
+  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy'];
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
-var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt'];
+var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt','addedAt','addedBy'];
 var INSTITUTE_STATUSES = ['Lead','Mail Sent','WhatsApp Sent','Discussion','Tie-up Done','Closed'];
-var JOB_FIELDS = ['code','profile','category','description','status'];
+var JOB_FIELDS = ['code','profile','category','description','status','addedAt','addedBy'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -113,6 +113,8 @@ function onFormSubmit(e) {
     c.id = Utilities.getUuid();
     c.createdAt = new Date().toISOString();
     c.updatedAt = c.createdAt;
+    c.addedAt = c.createdAt;
+    c.addedBy = 'Candidate (self)';
     c.status = 'New';
     appendRow_('Candidates', CANDIDATE_FIELDS, c);
     try {
@@ -171,31 +173,34 @@ function doPost(e) {
       case 'requestOtp':      return json_(requestOtp_(req.phone || req.email));
       case 'verifyOtp':       return json_(verifyOtp_(req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
-      case 'me':              return json_(withAuth_(req, ['owner','hr','client'], function (s) {
-                                return { email: s.email, role: s.role, phone: phoneForEmail_(s.email) }; }));
-      case 'dashboard':       return json_(withAuth_(req, ['owner','hr'], dashboard_));
-      case 'listCandidates':  return json_(withAuth_(req, ['owner','hr'], function () {
+      case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client'], function (s) {
+                                return { email: s.email, role: s.role, name: s.name || '', phone: phoneForEmail_(s.email) }; }));
+      case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
+      case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function () {
                                 return { candidates: readAll_('Candidates', CANDIDATE_FIELDS) }; }));
-      case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr'], function () {
-                                return { candidate: saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES) }; }));
-      case 'deleteCandidate': return json_(withAuth_(req, ['owner','hr'], function () {
+      // Team (HR + Freelancer) sirf NAYA candidate add kar sakti hai — edit owner-only.
+      case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                if (s.role !== 'owner' && req.data && req.data.id)
+                                  throw new Error('Team sirf naya candidate add kar sakti hai. Edit sirf owner kar sakti hai.');
+                                return { candidate: saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES, actorLabel_(s)) }; }));
+      case 'deleteCandidate': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Candidates', req.id); return { deleted: true }; }));
       // Clients: OWNER ONLY — enforced here, not just hidden in the UI.
       case 'listClients':     return json_(withAuth_(req, ['owner'], function () {
                                 return { clients: readAll_('Clients', CLIENT_FIELDS) }; }));
-      case 'saveClient':      return json_(withAuth_(req, ['owner'], function () {
-                                return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES) }; }));
+      case 'saveClient':      return json_(withAuth_(req, ['owner'], function (s) {
+                                return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES, actorLabel_(s)) }; }));
       case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Clients', req.id); return { deleted: true }; }));
       // Campus Placement Institutes: OWNER ONLY — enforced here.
       case 'listInstitutes':  return json_(withAuth_(req, ['owner'], function () {
                                 return { institutes: readAll_('Institutes', INSTITUTE_FIELDS) }; }));
-      case 'addInstitute':    return json_(withAuth_(req, ['owner'], function () {
-                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
-      case 'updateInstitute': return json_(withAuth_(req, ['owner'], function () {
-                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
-      case 'saveInstitute':   return json_(withAuth_(req, ['owner'], function () {
-                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES) }; }));
+      case 'addInstitute':    return json_(withAuth_(req, ['owner'], function (s) {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
+      case 'updateInstitute': return json_(withAuth_(req, ['owner'], function (s) {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
+      case 'saveInstitute':   return json_(withAuth_(req, ['owner'], function (s) {
+                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
       case 'deleteInstitute': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Institutes', req.id); return { deleted: true }; }));
       // Accounts (P&L / payments / expenses): OWNER ONLY — enforced here.
@@ -235,16 +240,16 @@ function roleForEmail_(email) {
 }
 function storedRole_(value) {
   var role = clean_(value, 20).toLowerCase();
-  return (role === 'hr' || role === 'client') ? role : null; // fail closed on unknown roles
+  return (role === 'hr' || role === 'freelancer' || role === 'client') ? role : null; // fail closed on unknown roles
 }
 function identityForEmail_(email) {
   email = normEmail_(email);
-  if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', phone: OWNER_PHONE };
+  if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', name: 'Nidhi', phone: OWNER_PHONE };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
     if (normEmail_(users[i].email) === email) {
       var role = storedRole_(users[i].role);
-      return role ? { email: email, role: role, phone: normPhone_(users[i].phone) } : null;
+      return role ? { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone) } : null;
     }
   }
   return null; // not registered — no OTP is sent
@@ -252,12 +257,12 @@ function identityForEmail_(email) {
 function identityForPhone_(phone) {
   phone = normPhone_(phone);
   if (!phone) return null;
-  if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', phone: phone };
+  if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', name: 'Nidhi', phone: phone };
   var users = readAll_('Users', USER_FIELDS);
   for (var i = 0; i < users.length; i++) {
     if (normPhone_(users[i].phone) === phone) {
       var role = storedRole_(users[i].role);
-      return role ? { email: normEmail_(users[i].email), role: role, phone: phone } : null;
+      return role ? { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone } : null;
     }
   }
   return null;
@@ -312,7 +317,7 @@ function verifyOtp_(identifier, otp) {
       var token = Utilities.getUuid() + Utilities.getUuid();
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
       cleanupSessions_();
-      return { token: token, email: email, role: role, phone: identity.phone };
+      return { token: token, email: email, role: role, name: identity.name || '', phone: identity.phone };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
     throw new Error('Wrong OTP. Please check and try again.');
@@ -328,7 +333,7 @@ function sessionFor_(token) {
       if (now > Number(rows[i][3])) return null;           // expired
       var identity = identityForEmail_(rows[i][1]);
       if (!identity) return null;                          // user removed since login
-      return { email: identity.email, role: identity.role }; // role from CURRENT record, never trusted from session row
+      return { email: identity.email, role: identity.role, name: identity.name || '' }; // role from CURRENT record, never trusted from session row
     }
   }
   return null;
@@ -338,6 +343,12 @@ function withAuth_(req, allowedRoles, fn) {
   if (!s) throw new Error('Session expired. Please login again.');
   if (allowedRoles.indexOf(s.role) < 0) throw new Error('Not allowed for your role.');
   return fn(s);
+}
+function actorLabel_(s) {
+  if (!s) return '';
+  if (s.role === 'owner') return 'Nidhi (Owner)';
+  var label = s.role === 'freelancer' ? 'Freelancer' : 'HR';
+  return (s.name || s.email) + ' (' + label + ')';
 }
 function logout_(token) {
   var sh = sheet_('Sessions');
@@ -368,7 +379,8 @@ function listJobs_() {
     var status = clean_(rows[i][4], 30) || 'Active';
     if (status.toLowerCase() !== 'active') continue;
     jobs.push({ code: clean_(rows[i][0], 20), profile: clean_(rows[i][1], 100),
-      category: clean_(rows[i][2], 80), description: clean_(rows[i][3], 300), status: status });
+      category: clean_(rows[i][2], 80), description: clean_(rows[i][3], 300), status: status,
+      addedAt: clean_(rows[i][5], 40) });
   }
   return { jobs: jobs };
 }
@@ -381,6 +393,8 @@ function submitCandidate_(d) {
   c.createdAt = new Date().toISOString();
   c.updatedAt = c.createdAt;
   c.status = 'New';
+  c.addedAt = c.createdAt;
+  c.addedBy = 'Candidate (self)';
   c.source = 'AI Hub';
   c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
@@ -456,6 +470,8 @@ function submitCompanyRegistration_(d) {
   c.id = Utilities.getUuid();
   c.createdAt = now;
   c.updatedAt = now;
+  c.addedAt = now;
+  c.addedBy = 'Company (self)';
   c.status = 'Lead';
   appendRow_('Clients', CLIENT_FIELDS, c);
   if (!existingClient) {
@@ -494,7 +510,7 @@ function readAll_(sheetName, fields) {
 function appendRow_(sheetName, fields, obj) {
   sheet_(sheetName).appendRow(fields.map(function (f) { return safeCell_(obj[f]); }));
 }
-function saveRow_(sheetName, fields, data, statuses) {
+function saveRow_(sheetName, fields, data, statuses, addedBy) {
   var obj = sheetName === 'Candidates' ? cleanCandidate_(data)
     : sheetName === 'Institutes' ? cleanInstitute_(data) : cleanClient_(data);
   if (statuses.indexOf(obj.status) < 0) obj.status = statuses[0];
@@ -507,6 +523,8 @@ function saveRow_(sheetName, fields, data, statuses) {
         obj.id = data.id;
         obj.createdAt = rows[i][1];
         obj.updatedAt = now;
+        obj.addedAt = rows[i][fields.indexOf('addedAt')] || '';
+        obj.addedBy = rows[i][fields.indexOf('addedBy')] || '';
         sh.getRange(i + 1, 1, 1, fields.length)
           .setValues([fields.map(function (f) { return safeCell_(obj[f]); })]);
         return obj;
@@ -516,6 +534,8 @@ function saveRow_(sheetName, fields, data, statuses) {
   obj.id = Utilities.getUuid();
   obj.createdAt = now;
   obj.updatedAt = now;
+  obj.addedAt = now;
+  obj.addedBy = addedBy || '';
   appendRow_(sheetName, fields, obj);
   return obj;
 }
@@ -527,14 +547,15 @@ function deleteRow_(sheetName, id) {
 function addUser_(d) {
   var email = normEmail_(d.email);
   var phone = normPhone_(d.phone);
-  if (!isEmail_(email)) throw new Error('Enter a valid HR email');
-  if (!phone) throw new Error('Enter a valid 10-digit HR WhatsApp number');
+  var role = clean_(d.role, 20).toLowerCase() === 'freelancer' ? 'freelancer' : 'hr';
+  if (!isEmail_(email)) throw new Error('Enter a valid team email');
+  if (!phone) throw new Error('Enter a valid 10-digit team WhatsApp number');
   if (OWNER_EMAILS.indexOf(email) >= 0) throw new Error('That is already an owner email.');
   if (phone === OWNER_PHONE) throw new Error('That is already the owner WhatsApp number.');
   if (roleForEmail_(email)) throw new Error('This email is already added.');
   if (identityForPhone_(phone)) throw new Error('This WhatsApp number is already added.');
-  sheet_('Users').appendRow([email, 'hr', clean_(d.name, 80), new Date().toISOString(), phone]);
-  return { added: true, email: email, phone: phone };
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone]);
+  return { added: true, email: email, phone: phone, role: role };
 }
 function deleteUser_(email) {
   email = normEmail_(email);

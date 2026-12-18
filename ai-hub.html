@@ -987,7 +987,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <select id="candStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr id="candHead">
-        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Actions</th>
+        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
 
@@ -1002,7 +1002,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <select id="clientType"><option value="">All types</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Actions</th>
+        <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -1018,7 +1018,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <select id="instStatus"><option value="">All statuses</option></select>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Actions</th>
+        <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="instRows"></tbody></table></div>
     </div>
 
@@ -1161,26 +1161,32 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
     <div id="tab-team" class="hidden">
       <div class="toolbar"><h3>Internal Team</h3></div>
       <div class="subtabs">
-        <button data-team="logins" class="active">HR Logins</button>
+        <button data-team="logins" class="active">Team Logins</button>
         <button data-team="loi">LOI Generator</button>
       </div>
       <div id="team-logins">
       <div class="panel">
-        <h3>Add HR login</h3>
-        <p class="sub">HR team members login with their WhatsApp number (OTP is emailed to them) and see <b>only candidates</b>.
-           Client data is never sent to HR logins — the backend blocks it server-side.</p>
+        <h3>Add team login</h3>
+        <p class="sub">HR aur Freelancer team WhatsApp number se login karti hai (OTP unke email par jata hai) aur <b>sirf candidates</b> dekhti hai.
+           Team sirf naya candidate <b>add</b> kar sakti hai — edit, delete, download kuch nahi. Client data team ko kabhi nahi jata, backend server-side block karta hai.</p>
         <form id="addUserForm">
           <div class="row">
-            <div><label>HR name</label><input name="name" maxlength="80"></div>
-            <div><label>HR WhatsApp number *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div>
-            <div><label>HR email (OTP will be sent here) *</label><input name="email" type="email" required maxlength="120"></div>
+            <div><label>Name</label><input name="name" maxlength="80"></div>
+            <div><label>Team type *</label><select name="role"><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select></div>
+            <div><label>WhatsApp number *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div>
+            <div><label>Email (OTP will be sent here) *</label><input name="email" type="email" required maxlength="120"></div>
           </div>
-          <p style="margin-top:18px"><button type="submit" class="small">Add HR login</button></p>
+          <p style="margin-top:18px"><button type="submit" class="small">Add login</button></p>
         </form>
       </div>
+      <h4 style="margin:22px 0 10px">HR Team</h4>
       <div class="tablewrap"><table><thead><tr>
-        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th></th>
-      </tr></thead><tbody id="userRows"></tbody></table></div>
+        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
+      </tr></thead><tbody id="userRowsHr"></tbody></table></div>
+      <h4 style="margin:22px 0 10px">Freelancer Team</h4>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Name</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
+      </tr></thead><tbody id="userRowsFreelancer"></tbody></table></div>
       </div>
       <div id="team-loi" class="hidden">
         <div class="panel">
@@ -1271,7 +1277,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
   <div class="kicker">HR World Prime</div>
   <h3 style="margin-top:12px">Team Login</h3>
   <p class="dialog-sub">Enter your registered WhatsApp number. The OTP will come only on your registered email.
-     Owner sees everything; HR team sees only candidates; client accounts get their dashboard in the full system.</p>
+     Owner sees everything; HR + Freelancer team sees only candidates (add only); client accounts get their dashboard in the full system.</p>
   <form id="otpRequestForm">
     <label>WhatsApp number</label>
     <input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="e.g. 8700722831">
@@ -1318,6 +1324,22 @@ let candidates = [], clients = [], institutes = [], users = [], accounts = [], a
 let loginId = "";       // WhatsApp number only
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Added date + time (IST) + kisne add kiya — purani entries me data na ho to — */
+function fmtAddedAt(v) {
+  if (!v) return "";
+  const d = new Date(v);
+  if (isNaN(d)) return "";
+  return d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+    year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+}
+function addedInfo(r, showBy) {
+  const when = fmtAddedAt(r && r.addedAt);
+  if (!when && !(showBy && r && r.addedBy)) return "—";
+  return "Added: " + (when || "—") + (showBy && r.addedBy ? " \u2022 by " + r.addedBy : "");
+}
+function isOwner() { return !!(session && session.role === "owner"); }
+function isTeam() { return !!(session && (session.role === "hr" || session.role === "freelancer")); }
+
 
 if (!BACKEND_URL) $("setupBanner").style.display = "block";
 
@@ -1399,6 +1421,7 @@ function bindCandidateForm(formId, btnId, msgId) {
 
 /* ---------- jobs list (candidate-facing, code-wise profiles) ---------- */
 const JOBS_FALLBACK = [{"code": "HWP001", "profile": "HR", "category": "HR & Admin", "description": "Recruitment, onboarding and HR operations roles.", "status": "Active"}, {"code": "HWP002", "profile": "Sales", "category": "Sales & Business Development", "description": "Sales executive roles across industries.", "status": "Active"}, {"code": "HWP003", "profile": "Tele Sales", "category": "Sales & Business Development", "description": "Phone-based sales and lead conversion roles.", "status": "Active"}, {"code": "HWP004", "profile": "Field Sales", "category": "Sales & Business Development", "description": "On-ground sales and client visit roles.", "status": "Active"}, {"code": "HWP005", "profile": "Inside Sales", "category": "Sales & Business Development", "description": "Office-based sales and follow-up roles.", "status": "Active"}, {"code": "HWP006", "profile": "Business Development Executive (BDE)", "category": "Sales & Business Development", "description": "New business generation and client acquisition.", "status": "Active"}, {"code": "HWP007", "profile": "Business Development Manager", "category": "Sales & Business Development", "description": "Business growth and team handling roles.", "status": "Active"}, {"code": "HWP008", "profile": "Sales Manager", "category": "Sales & Business Development", "description": "Sales team leadership and target ownership.", "status": "Active"}, {"code": "HWP009", "profile": "Marketing Executive", "category": "Marketing", "description": "Marketing campaigns and brand promotion roles.", "status": "Active"}, {"code": "HWP010", "profile": "Digital Marketing Executive", "category": "Marketing", "description": "SEO, ads and online marketing roles.", "status": "Active"}, {"code": "HWP011", "profile": "Social Media Executive", "category": "Marketing", "description": "Social media content and page handling roles.", "status": "Active"}, {"code": "HWP012", "profile": "Content Writer", "category": "Marketing", "description": "Content writing for web and social media.", "status": "Active"}, {"code": "HWP013", "profile": "Graphic Designer", "category": "Marketing", "description": "Design for social media, branding and creatives.", "status": "Active"}, {"code": "HWP014", "profile": "Accounts Executive", "category": "Finance & Accounts", "description": "Day-to-day accounting, Tally and GST work.", "status": "Active"}, {"code": "HWP015", "profile": "Finance Executive", "category": "Finance & Accounts", "description": "Finance operations and reporting roles.", "status": "Active"}, {"code": "HWP016", "profile": "Admin Executive", "category": "HR & Admin", "description": "Office administration and coordination roles.", "status": "Active"}, {"code": "HWP017", "profile": "Operations Executive", "category": "Operations", "description": "Daily operations and process handling roles.", "status": "Active"}, {"code": "HWP018", "profile": "Customer Support Executive", "category": "Customer Support", "description": "Customer queries support via call, chat and email.", "status": "Active"}, {"code": "HWP019", "profile": "Customer Care Executive", "category": "Customer Support", "description": "Customer care and service support roles.", "status": "Active"}, {"code": "HWP020", "profile": "Data Entry Operator", "category": "Operations", "description": "Data entry and back-office computer work.", "status": "Active"}, {"code": "HWP021", "profile": "MIS Executive", "category": "Operations", "description": "MIS reports, Excel and data management roles.", "status": "Active"}, {"code": "HWP022", "profile": "IT / Software Developer", "category": "IT & Technology", "description": "Software development and programming roles.", "status": "Active"}, {"code": "HWP023", "profile": "Web Developer", "category": "IT & Technology", "description": "Website development and maintenance roles.", "status": "Active"}, {"code": "HWP024", "profile": "QA / Testing Executive", "category": "IT & Technology", "description": "Software testing and quality assurance roles.", "status": "Active"}, {"code": "HWP025", "profile": "IT Support Executive", "category": "IT & Technology", "description": "Technical support and troubleshooting roles.", "status": "Active"}, {"code": "HWP026", "profile": "BPO / Voice Process Executive", "category": "Customer Support", "description": "BPO voice process and calling roles.", "status": "Active"}, {"code": "HWP027", "profile": "Banking Executive", "category": "BFSI", "description": "Banking operations and customer service roles.", "status": "Active"}, {"code": "HWP028", "profile": "Loan Sales Executive", "category": "BFSI", "description": "Loan products sales and processing support.", "status": "Active"}, {"code": "HWP029", "profile": "Insurance Sales Executive", "category": "BFSI", "description": "Insurance products sales roles.", "status": "Active"}, {"code": "HWP030", "profile": "Credit / Collections Executive", "category": "BFSI", "description": "Credit processing and payment collection roles.", "status": "Active"}, {"code": "HWP031", "profile": "Real Estate Sales Executive", "category": "Real Estate", "description": "Property sales and site visit roles.", "status": "Active"}, {"code": "HWP032", "profile": "Education Counsellor", "category": "Education", "description": "Student counselling and admission guidance roles.", "status": "Active"}, {"code": "HWP033", "profile": "Teacher / Trainer", "category": "Education", "description": "Teaching and training roles.", "status": "Active"}, {"code": "HWP034", "profile": "Hospitality Executive", "category": "Hospitality", "description": "Hotel and hospitality service roles.", "status": "Active"}, {"code": "HWP035", "profile": "Hotel Reservations Executive", "category": "Hospitality", "description": "Hotel booking and reservations handling.", "status": "Active"}, {"code": "HWP036", "profile": "Front Desk / Receptionist", "category": "Hospitality", "description": "Front desk, reception and guest handling.", "status": "Active"}, {"code": "HWP037", "profile": "Housekeeping Staff", "category": "Hospitality", "description": "Housekeeping and room service support roles.", "status": "Active"}, {"code": "HWP038", "profile": "Cook / Chef", "category": "Hospitality", "description": "Kitchen cooking and food preparation roles.", "status": "Active"}, {"code": "HWP039", "profile": "Waiter / Steward", "category": "Hospitality", "description": "Restaurant service and guest handling roles.", "status": "Active"}, {"code": "HWP040", "profile": "Restaurant / QSR Staff", "category": "Hospitality", "description": "Quick service restaurant crew and service roles.", "status": "Active"}, {"code": "HWP041", "profile": "Store Manager", "category": "Retail", "description": "Store operations and team management roles.", "status": "Active"}, {"code": "HWP042", "profile": "Retail Sales Executive", "category": "Retail", "description": "In-store sales and customer assistance roles.", "status": "Active"}, {"code": "HWP043", "profile": "Cashier", "category": "Retail", "description": "Billing, cash handling and POS roles.", "status": "Active"}, {"code": "HWP044", "profile": "Logistics Executive", "category": "Logistics & Supply Chain", "description": "Logistics coordination and dispatch roles.", "status": "Active"}, {"code": "HWP045", "profile": "Warehouse Executive", "category": "Logistics & Supply Chain", "description": "Warehouse operations and stock handling.", "status": "Active"}, {"code": "HWP046", "profile": "Delivery Executive", "category": "Logistics & Supply Chain", "description": "Delivery and field movement roles.", "status": "Active"}, {"code": "HWP047", "profile": "Driver", "category": "Logistics & Supply Chain", "description": "Driving roles for company and logistics work.", "status": "Active"}, {"code": "HWP048", "profile": "Security Guard", "category": "Operations", "description": "Security and premises safety roles.", "status": "Active"}, {"code": "HWP049", "profile": "Technician", "category": "Engineering & Manufacturing", "description": "Technical repair and maintenance roles.", "status": "Active"}, {"code": "HWP050", "profile": "Engineering Executive", "category": "Engineering & Manufacturing", "description": "Engineering and technical project roles.", "status": "Active"}, {"code": "HWP051", "profile": "Production Executive", "category": "Engineering & Manufacturing", "description": "Production floor and manufacturing roles.", "status": "Active"}, {"code": "HWP052", "profile": "Quality Control Executive", "category": "Engineering & Manufacturing", "description": "Quality checking and inspection roles.", "status": "Active"}, {"code": "HWP053", "profile": "Purchase Executive", "category": "Logistics & Supply Chain", "description": "Purchase and vendor coordination roles.", "status": "Active"}, {"code": "HWP054", "profile": "Inventory / Store Keeper", "category": "Logistics & Supply Chain", "description": "Inventory records and store management roles.", "status": "Active"}, {"code": "HWP055", "profile": "Pharmacy Executive", "category": "Healthcare", "description": "Pharmacy counter and medicine handling roles.", "status": "Active"}, {"code": "HWP056", "profile": "Healthcare / Nurse", "category": "Healthcare", "description": "Nursing and healthcare support roles.", "status": "Active"}, {"code": "HWP057", "profile": "Lab Technician", "category": "Healthcare", "description": "Laboratory testing and sample handling roles.", "status": "Active"}, {"code": "HWP058", "profile": "HR Intern", "category": "Internship & Fresher", "description": "HR internship for freshers and students.", "status": "Active"}, {"code": "HWP059", "profile": "Sales Intern", "category": "Internship & Fresher", "description": "Sales internship for freshers and students.", "status": "Active"}, {"code": "HWP060", "profile": "Marketing Intern", "category": "Internship & Fresher", "description": "Marketing internship for freshers and students.", "status": "Active"}, {"code": "HWP061", "profile": "Fresher / Internship", "category": "Internship & Fresher", "description": "Fresher jobs and internship opportunities.", "status": "Active"}, {"code": "HWP062", "profile": "Recruiter / Talent Acquisition", "category": "HR & Admin", "description": "Candidate sourcing and recruitment roles.", "status": "Active"}, {"code": "HWP063", "profile": "Payroll Executive", "category": "Finance & Accounts", "description": "Payroll processing and salary records roles.", "status": "Active"}, {"code": "HWP064", "profile": "Office Assistant", "category": "HR & Admin", "description": "General office support and documentation work.", "status": "Active"}, {"code": "HWP065", "profile": "Telecaller", "category": "Customer Support", "description": "Calling, enquiry handling and follow-up roles.", "status": "Active"}, {"code": "HWP066", "profile": "Relationship Manager", "category": "BFSI", "description": "Client relationship and account handling roles.", "status": "Active"}];
+JOBS_FALLBACK.forEach(j => { j.addedAt = "2026-12-18T14:56:00+05:30"; j.addedBy = "Don"; });
 let jobList = JOBS_FALLBACK.slice();
 function jobLabel(j) { return j.code + " - " + j.profile; }
 function populateJobSelects() {
@@ -1432,6 +1455,7 @@ function renderJobs() {
       <h3>${esc(j.profile)}</h3>
       <span class="pill">${esc(j.category)}</span>
       <p>${esc(j.description)}</p>
+      ${j.addedAt ? `<p class="sub" style="margin:0 0 10px">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}
       <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
     </article>`).join("")
     : '<p class="sub">Is filter me koi profile nahi mili. Dusra keyword try karo.</p>';
@@ -1482,7 +1506,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const data = await api("verifyOtp", { phone: loginId, otp: new FormData(e.target).get("otp").trim() });
-    session = { token: data.token, email: data.email, role: data.role, phone: data.phone || "" };
+    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", phone: data.phone || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
     enterCrm();
@@ -1519,7 +1543,10 @@ async function enterCrm() {
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
-  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · " : "HR view — candidates only · ") + session.email;
+  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · "
+    : (session.role === "freelancer" ? "Freelancer view" : "HR view") + " — candidates only, add only · ") + session.email;
+  $("exportCandidatesBtn").classList.toggle("hidden", !isOwner);
+  renderJobs();
   if (!isOwner) { clients = []; institutes = []; users = []; accounts = []; accountsSummary = null; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
   $("clientsTab").classList.toggle("hidden", !isOwner);
@@ -1578,7 +1605,7 @@ const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr") return ["candidates"];
+  if (session.role === "hr" || session.role === "freelancer") return ["candidates"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
@@ -1703,28 +1730,29 @@ function downloadCsv(filename, headers, rows) {
 }
 function exportDate() { return new Date().toISOString().slice(0, 10); }
 $("exportCandidatesBtn").onclick = () => {
+  if (!isOwner()) return;
   downloadCsv(`hr-world-prime-candidates-${exportDate()}.csv`,
     ["Candidate","Phone / WhatsApp","Email","Profile","Location","Experience",
-     "Current Salary","Expected Salary","Resume Link","Status","Placed Company","Joining Date","Placed Salary","Service Till Date","Source","Remarks","Created Date","Updated Date"],
+     "Current Salary","Expected Salary","Resume Link","Status","Placed Company","Joining Date","Placed Salary","Service Till Date","Source","Remarks","Created Date","Updated Date","Added At","Added By"],
     filteredCandidates.map(c => [c.name,c.phone,c.email,c.profile,c.location,c.experience,
-      c.currentSalary,c.expectedSalary,c.resumeLink,c.status,c.placedCompany,c.joiningDate,c.placedSalary,c.serviceTillDate,c.source,c.notes,c.createdAt,c.updatedAt]));
+      c.currentSalary,c.expectedSalary,c.resumeLink,c.status,c.placedCompany,c.joiningDate,c.placedSalary,c.serviceTillDate,c.source,c.notes,c.createdAt,c.updatedAt,c.addedAt || "",c.addedBy || ""]));
   showMsg($("crmMsg"), `Exported ${filteredCandidates.length} candidates to CSV.`, true);
 };
 $("exportClientsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   downloadCsv(`hr-world-prime-clients-${exportDate()}.csv`,
     ["Company","Type","Person Name","Owner Name","Industry","Phone / WhatsApp","Email","Requirement",
-     "Location","Mail Sent Date","Status","Remarks","Created Date","Updated Date"],
+     "Location","Mail Sent Date","Status","Remarks","Created Date","Updated Date","Added At","Added By"],
     filteredClients.map(c => [c.company,c.companyType || "Company",c.contactPerson,c.ownerName,c.industry,c.phone,c.email,
-      c.requirement,c.location,c.mailSentDate,c.status,c.notes,c.createdAt,c.updatedAt]));
+      c.requirement,c.location,c.mailSentDate,c.status,c.notes,c.createdAt,c.updatedAt,c.addedAt || "",c.addedBy || ""]));
   showMsg($("crmMsg"), `Exported ${filteredClients.length} clients to CSV.`, true);
 };
 
 $("exportInstitutesBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   downloadCsv(`hr-world-prime-institutes-${exportDate()}.csv`,
-    ["Institute","Courses","Location","Number / WhatsApp","Mail","Placement Person","Status","Remarks","Created Date","Updated Date"],
-    filteredInstitutes.map(i => [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.status,i.notes,i.createdAt,i.updatedAt]));
+    ["Institute","Courses","Location","Number / WhatsApp","Mail","Placement Person","Status","Remarks","Created Date","Updated Date","Added At","Added By"],
+    filteredInstitutes.map(i => [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.status,i.notes,i.createdAt,i.updatedAt,i.addedAt || "",i.addedBy || ""]));
   showMsg($("crmMsg"), `Exported ${filteredInstitutes.length} institutes to CSV.`, true);
 };
 
@@ -1750,8 +1778,8 @@ function renderCandidates() {
   filteredCandidates = rows;
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
-    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Actions</th>"
-    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Actions</th>";
+    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Added</th><th>Actions</th>"
+    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Added</th><th>Actions</th>";
   $("candRows").innerHTML = rows.length ? rows.map(c => placedView ? `<tr>
     <td><b>${esc(c.name)}</b></td>
     <td>${waCell(c.phone, candidateWaMsg(c))}</td>
@@ -1761,14 +1789,16 @@ function renderCandidates() {
     <td>${fmtSalary(c.placedSalary)}</td>
     <td>${fmtPlacedDate(c.serviceTillDate)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
-    <td>${candidateActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button></td></tr>` : `<tr>
+    <td>${esc(addedInfo(c, true))}</td>
+    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>` : `<tr>
     <td><b>${esc(c.name)}</b></td>
     <td>${waCell(c.phone, candidateWaMsg(c))}</td>
     <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${esc(c.profile)}</td><td>${esc(c.location)}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
-    <td>${candidateActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button></td></tr>`).join("")
-    : `<tr><td colspan="${placedView ? 9 : 8}">No candidates yet.</td></tr>`;
+    <td>${esc(addedInfo(c, true))}</td>
+    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="${placedView ? 10 : 9}">No candidates yet.</td></tr>`;
 }
 ["candSearch","candLocation","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
 
@@ -1808,9 +1838,10 @@ function renderClients() {
     <td>${esc(c.mailSentDate || "—")}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
+    <td>${esc(addedInfo(c, true))}</td>
     <td>${clientActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editClient('${c.id}')">Open</button></td></tr>`;
   }).join("")
-    : '<tr><td colspan="13">No clients yet.</td></tr>';
+    : '<tr><td colspan="14">No clients yet.</td></tr>';
 }
 ["clientSearch","clientLocation","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
 
@@ -1834,8 +1865,9 @@ function renderInstitutes() {
     <td>${esc(i.placementPerson || "—")}</td>
     <td><span class="pill">${esc(i.status || "Lead")}</span></td>
     <td>${esc(i.notes || "—")}</td>
+    <td>${esc(addedInfo(i, true))}</td>
     <td>${instituteActions(i)}<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button></td></tr>`).join("")
-    : '<tr><td colspan="9">No institutes yet.</td></tr>';
+    : '<tr><td colspan="10">No institutes yet.</td></tr>';
 }
 ["instSearch","instLocation","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
 
@@ -2631,23 +2663,29 @@ $("saveLoiBtn").onclick=async()=>{
 
 /* team */
 function renderUsers() {
+  const row = (u, label) => `<tr>
+    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>${label} (candidates only, add only)</td>
+    <td>${esc(fmtAddedAt(u.addedAt) || "—")}</td>
+    <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`;
   const hrUsers = users.filter(u => String(u.role || "").toLowerCase() === "hr");
-  $("userRows").innerHTML = hrUsers.length ? hrUsers.map(u => `<tr>
-    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>HR (candidates only)</td>
-    <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`).join("")
-    : '<tr><td colspan="5">No HR logins yet. Add your team above.</td></tr>';
+  const frUsers = users.filter(u => String(u.role || "").toLowerCase() === "freelancer");
+  $("userRowsHr").innerHTML = hrUsers.length ? hrUsers.map(u => row(u, "HR")).join("")
+    : '<tr><td colspan="6">No HR logins yet. Add your team above.</td></tr>';
+  $("userRowsFreelancer").innerHTML = frUsers.length ? frUsers.map(u => row(u, "Freelancer")).join("")
+    : '<tr><td colspan="6">No freelancer logins yet. Add above, Team type me Freelancer choose karke.</td></tr>';
 }
 $("addUserForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!session || session.role !== "owner") return;
-  try { await api("addUser", { data: Object.fromEntries(new FormData(e.target)) });
+  const data = Object.fromEntries(new FormData(e.target));
+  try { await api("addUser", { data });
     e.target.reset(); await refreshAll();
-    showMsg($("crmMsg"), "HR login added. They can now login with their WhatsApp number; OTP will be emailed to them.", true);
+    showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. They can now login with their WhatsApp number; OTP will be emailed to them. Team sirf naya candidate add kar sakti hai.", true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
 async function removeUser(email) {
   if (!session || session.role !== "owner") return;
-  if (!confirm("Remove HR login for " + email + "? Their live sessions end immediately.")) return;
+  if (!confirm("Remove team login for " + email + "? Their live sessions end immediately.")) return;
   try { await api("removeUser", { email }); await refreshAll(); }
   catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
@@ -2690,7 +2728,7 @@ function autoServiceTill() {
 }
 function openEdit(kind, record) {
   if (!session) return;
-  if (session.role !== "owner" && !(kind === "candidate" && session.role === "hr")) return;
+  if (session.role !== "owner" && !(kind === "candidate" && isTeam() && !record)) return; // team: sirf naya candidate add, edit nahi
   editKind = kind; editId = record?.id || "";
   const fields = kind === "candidate" ? CAND_FIELDS : kind === "institute" ? INSTITUTE_FIELDS : CLIENT_FIELDS;
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : kind === "institute" ? INSTITUTE_STATUSES : CLIENT_STATUSES;
@@ -2711,7 +2749,7 @@ function openEdit(kind, record) {
     placedHtml +
     `<label>Status</label><select name="status" onchange="togglePlacedFields(this.value)">${statuses.map(s =>
       `<option ${record?.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>` +
-    (editId ? `<p style="margin-top:14px"><button type="button" class="ghost" onclick="deleteRecord()">Delete this ${kind}</button></p>` : "");
+    (editId && isOwner() ? `<p style="margin-top:14px"><button type="button" class="ghost" onclick="deleteRecord()">Delete this ${kind}</button></p>` : "");
   $("editDialog").showModal();
 }
 function editCandidate(id) { openEdit("candidate", candidates.find(c => c.id === id)); }
@@ -2735,6 +2773,7 @@ $("editForm").addEventListener("submit", async e => {
   } catch (err) { showMsg($("editMsg"), err.message, false); }
 });
 async function deleteRecord() {
+  if (!isOwner()) return;
   if (!confirm("Delete this " + editKind + " permanently?")) return;
   try {
     await api(editKind === "candidate" ? "deleteCandidate"
@@ -2746,7 +2785,7 @@ async function deleteRecord() {
 
 /* restore session */
 if (session && BACKEND_URL) {
-  api("me").then(me => { session.role = me.role; enterCrm(); })
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; enterCrm(); })
     .catch(() => { session = null; sessionStorage.removeItem("hwpSession"); });
 }
 </script>
