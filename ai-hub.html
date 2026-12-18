@@ -586,6 +586,13 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 .check-line{display:flex;gap:10px;align-items:center}.check-line input{width:auto}
 .client-sections{flex-wrap:wrap}.saved-searches{margin:12px 0;color:#DCE6DF}
 .portal-dash .sub{color:#B9C9BF}.portal-dash a{color:#E9D9AE}
+.status-pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid rgba(198,161,91,.55);color:#E9D9AE;background:rgba(198,161,91,.12)}
+.status-pill.ok{color:#9FE8BC;border-color:rgba(120,220,160,.5);background:rgba(60,160,100,.15)}
+.status-pill.bad{color:#FFB4A2;border-color:rgba(255,150,120,.45);background:rgba(180,70,50,.15)}
+.cand-job-meta{color:#B9C9BF;font-size:13.5px;line-height:1.7}
+.portal-dash .jobs-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.portal-dash .job-card{background:linear-gradient(160deg,rgba(23,77,58,.5),rgba(10,31,24,.9));border-color:rgba(198,161,91,.35);color:#DCE6DF}
+.portal-dash .job-card h3{color:#F7F3E8}.portal-dash .job-card p{color:#B9C9BF}
 
 /* ===== HWP screenshot hero (first page only, premium animation) ===== */
 .first-tabs{text-align:left;align-items:stretch;justify-content:flex-start;padding:54px 44px 48px;background:radial-gradient(900px 520px at 85% -10%,rgba(46,139,100,.45),transparent 60%),radial-gradient(700px 460px at 8% 110%,rgba(198,161,91,.28),transparent 62%),linear-gradient(160deg,#123A2B 0%,#0A241B 55%,#05140F 100%)}
@@ -1544,9 +1551,50 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 
   <section id="candidateAccount" class="hidden portal-dash" aria-hidden="true">
     <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
-    <nav class="portal-tabs"><a href="#jobs" data-public-screen="candidate" data-anchor="jobs">Find Jobs</a><a href="#apply" data-public-screen="candidate" data-anchor="apply">My Profile</a></nav>
-    <div class="pd-panel"><h3>Applied Jobs / Application Status</h3><div class="dash-grid" id="myAppsGrid"></div></div>
-    <div class="pd-panel"><h3>Privacy</h3><p class="sub">Your number and resume are shown to an employer only after a verified profile unlock. Applying for a job does not unlock your profile automatically.</p></div>
+    <nav class="portal-tabs" aria-label="Candidate dashboard">
+      <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">My Applications</a>
+      <a href="#candProfilePanel">My Profile</a><a href="#candPrivacyPanel">Privacy</a>
+    </nav>
+    <div class="pd-panel"><h3>Overview</h3><div class="dash-grid">
+      <div class="dash-card"><b id="candSumLive">–</b><br>Live job openings</div>
+      <div class="dash-card"><b id="candSumApps">–</b><br>Applications submitted</div>
+      <div class="dash-card"><b id="candSumStage">–</b><br>Shortlisted / interview stage</div>
+      <div class="dash-card"><b id="candSumProfile">–</b><br>Profile completion</div>
+    </div><p class="sub" id="candDashNote"></p></div>
+    <div class="pd-panel" id="candLiveJobsPanel"><h3>Live Job Openings</h3>
+      <p class="sub">Jobs posted by HR World Prime and approved employers. Select <b>Apply Now</b> to apply directly with your saved profile.</p>
+      <form class="filter-bar" id="candJobFilterForm">
+        <input name="q" placeholder="Job title / company / skill" aria-label="Job keyword">
+        <input name="location" placeholder="City / location" aria-label="Job location">
+        <select name="workMode" aria-label="Work mode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select>
+        <select name="employmentType" aria-label="Employment type"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select>
+        <button type="submit" class="small">Search Jobs</button>
+        <button type="button" class="small ghost" id="candJobClearBtn">Clear All</button>
+      </form>
+      <p class="sub" id="candLiveJobsCount"></p><div class="msg" id="candApplyMsg"></div>
+      <div class="jobs-grid" id="candLiveJobsGrid"></div></div>
+    <div class="pd-panel" id="candAppsPanel"><h3>My Applications / Application Status</h3>
+      <p class="sub">Track every application here: Applied → Under Review → Shortlisted → Interview Scheduled → Selected → Offer Released → Joined.</p>
+      <div class="dash-grid" id="myAppsGrid"></div></div>
+    <div class="pd-panel" id="candProfilePanel"><h3>My Profile</h3>
+      <p class="sub">Keep your profile updated. Employers see only a locked preview; your phone number and resume are shared only after a verified profile unlock.</p>
+      <form id="candProfileForm">
+        <div class="row"><div><label>Full name *</label><input name="name" required maxlength="100"></div>
+        <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel"></div></div>
+        <div class="row"><div><label>Email (login ID)</label><input name="email" type="email" readonly></div>
+        <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div></div>
+        <div class="row"><div><label>Job profile *</label><input name="profile" required maxlength="120" placeholder="e.g. HWP002 - Sales"></div>
+        <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div></div>
+        <div class="row"><div><label>Current salary</label><input name="currentSalary" maxlength="40"></div>
+        <div><label>Expected salary</label><input name="expectedSalary" maxlength="40"></div></div>
+        <label>Resume link (Google Drive / LinkedIn)</label><input name="resumeLink" maxlength="300" placeholder="https://…">
+        <label>Skills, qualification, preferred location, notice period and summary</label>
+        <textarea name="notes" rows="4" maxlength="1500" placeholder="Skills: …&#10;Qualification: …&#10;Preferred location: …&#10;Notice/Joining: …"></textarea>
+        <div class="form-foot"><button type="submit" id="candProfileSaveBtn">Save Profile</button>
+        <span class="privacy" id="candProfileMeta"></span></div>
+        <div class="msg" id="candProfileMsg"></div>
+      </form></div>
+    <div class="pd-panel" id="candPrivacyPanel"><h3>Privacy</h3><p class="sub">Your number and resume are shown to an employer only after a verified profile unlock. Applying for a job does not unlock your profile automatically. For support, WhatsApp <a href="https://wa.me/918700722831">8700722831</a> or email <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>.</p></div>
   </section>
 
   <!-- ===== CRM (after OTP login) ===== -->
@@ -1578,6 +1626,28 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <p class="sub">Verify UTR/screenshot first. On verification, tokens credit, the same-format HWP invoice is saved in the CRM client account and emailed to the client automatically, and a WhatsApp confirmation link is ready to send.</p>
         <div class="msg" id="ownerTokenMsg"></div><div id="ownerTokenActions" style="margin:8px 0"></div>
         <div class="dash-grid" id="ownerTokenGrid"></div>
+      </div>
+      <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
+        <h3>Job Postings — Candidate Portal</h3>
+        <p class="sub">Post a job as HR World Prime and it goes live on the Candidate Portal immediately. Client jobs appear here for approval; approved jobs are shown to candidates for direct apply.</p>
+        <div class="msg" id="ownerJobMsg"></div>
+        <form id="ownerPostJobForm">
+          <div class="row"><div><label>Company</label><input name="company" maxlength="120" placeholder="HR World Prime"></div>
+          <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
+          <div class="row"><div><label>Job location (city) *</label><input name="location" required maxlength="100"></div>
+          <div><label>Salary range</label><input name="salary" maxlength="80" placeholder="₹20,000–₹30,000/month"></div></div>
+          <div class="row"><div><label>Experience</label><input name="experience" maxlength="80" placeholder="1–3 years / Fresher"></div>
+          <div><label>Vacancies</label><input name="vacancies" maxlength="20" inputmode="numeric"></div></div>
+          <div class="row"><div><label>Work mode</label><select name="workMode"><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
+          <div><label>Employment type</label><select name="employmentType"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div></div>
+          <label>Required skills</label><input name="skills" maxlength="300">
+          <label>Job description</label><textarea name="description" rows="3" maxlength="1500"></textarea>
+          <div class="form-foot"><button type="submit">Publish Job — Live for Candidates</button></div>
+        </form>
+        <h4 style="margin:20px 0 8px">Client Jobs Pending Approval</h4>
+        <div class="dash-grid" id="ownerPendingJobsGrid"></div>
+        <h4 style="margin:20px 0 8px">Jobs Posted by HR World Prime</h4>
+        <div class="dash-grid" id="ownerMyJobsGrid"></div>
       </div></div>
 
     <div id="tab-candidates" class="hidden">
@@ -2153,7 +2223,7 @@ function renderJobs() {
   const rows = jobList.filter(j =>
     (!cat || j.category === cat) &&
     (!q || [j.code, j.profile, j.category, j.description].join(" ").toLowerCase().includes(q)));
-  $("jobsCount").textContent = rows.length + " job profiles" + (cat ? " in " + cat : "") + " — Apply dabane par form me job code select ho jayega.";
+  $("jobsCount").textContent = rows.length + " job profiles" + (cat ? " in " + cat : "") + " — select Apply and the job code will be filled in the form.";
   grid.innerHTML = rows.length ? rows.map(j => `
     <article class="job-card">
       <span class="job-code">${esc(j.code)}</span>
@@ -2336,6 +2406,7 @@ async function refreshAll() {
       renderAccounts();
       loadOwnerTokenPayments();
       loadInternalWallet();
+      loadOwnerJobs();
     }
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
@@ -2369,6 +2440,37 @@ async function loadOwnerTokenPayments(){
   }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">Pending token payments will appear after backend redeploy.</p>';}
 }
 
+async function loadOwnerJobs(){
+ var panel=$("ownerJobsPanel"); if(!panel) return;
+ if(!session||session.role!=="owner"){panel.classList.add("hidden");return;}
+ panel.classList.remove("hidden");
+ try{
+  var d=await api("portalAdmin"); var pending=d.pendingJobs||[];
+  $("ownerPendingJobsGrid").innerHTML=pending.length?pending.map(function(j){
+   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"")+' · '+pEsc(j.location)+
+   '<br>'+pEsc(j.salary||"Salary not disclosed")+' · '+pEsc(j.experience||"")+
+   '<br><span class="cand-job-meta">Client: '+pEsc(j.clientEmail||"")+'</span>'+
+   '<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
+   '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Reject / Close</button></div>';}).join("")
+   :'<p class="sub">No client jobs are pending approval.</p>';
+ }catch(e){$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending client jobs will appear after backend redeploy.</p>';}
+ try{
+  var mine=(await api("listMyJobPostings")).jobs||[];
+  $("ownerMyJobsGrid").innerHTML=mine.length?mine.slice().reverse().map(function(j){
+   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' · '+pEsc(j.location)+
+   '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+
+   (j.status==="Open"?'<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
+     '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button>'
+    :'<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button>')+'</div>';}).join("")
+   :'<p class="sub">No jobs posted by HR World Prime yet. Publish the first job above.</p>';
+ }catch(e){$("ownerMyJobsGrid").innerHTML='<p class="sub">Your posted jobs will appear after backend redeploy.</p>';}
+ document.querySelectorAll("[data-owner-job-status]").forEach(function(b){b.onclick=async function(){
+  var p=b.dataset.ownerJobStatus.split("|");
+  try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});
+   showMsg($("ownerJobMsg"),"Job status updated to "+p[1]+".",true);
+   loadOwnerJobs();loadLivePostings();
+  }catch(err){showMsg($("ownerJobMsg"),err.message,false);}};});
+}
 async function loadInternalWallet(){
   var panel=$("internalWalletPanel"); if(!panel) return;
   if(!session||session.role!=="owner"){panel.classList.add("hidden");return;}
@@ -4106,33 +4208,69 @@ if (session && BACKEND_URL) {
 </script>
 <script>
 /* ===== Portal dashboards: client/candidate only. Internal CRM untouched. ===== */
-var portalState={jobs:[],apps:[],unlocks:[],payments:[],wallet:null,candPage:1,candTotal:0,candSize:12,lastCandForm:null};
+var portalState={jobs:[],apps:[],myApps:[],candProfile:null,unlocks:[],payments:[],wallet:null,candPage:1,candTotal:0,candSize:12,lastCandForm:null};
 function pEsc(v){return esc(String(v==null?"":v));}
 function chips(id,data,formId){var box=$(id);if(!box)return;var items=Object.entries(data||{}).filter(function(e){return e[1]&&e[0]!=="page";});
  box.innerHTML=items.map(function(e){return '<button type="button" class="chip" data-chip="'+pEsc(formId)+'|'+pEsc(e[0])+'">'+pEsc(e[0])+': '+pEsc(e[1])+' ×</button>';}).join("");
  box.querySelectorAll("[data-chip]").forEach(function(b){b.onclick=function(){var p=b.dataset.chip.split("|");var f=$(p[0]);
   if(f&&f.elements[p[1]]){f.elements[p[1]].value="";f.requestSubmit();}};});}
 var liveJobsCache=[];
+function appliedJobMap(){var m={};(portalState.myApps||[]).forEach(function(a){
+ if(a.status!=="Withdrawn")m[a.jobId]=a.status;});return m;}
+function liveJobCard(j,applied){
+ var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
+ var pay=[j.salary||"Salary not disclosed",j.experience].filter(Boolean).join(" · ");
+ return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'+
+ '<h3>'+pEsc(j.title)+'</h3><div class="cand-job-meta">📍 '+pEsc(meta)+'<br>💼 '+pEsc(pay)+
+ (j.vacancies?'<br>Vacancies: '+pEsc(j.vacancies):"")+(j.deadline?'<br>Apply by: '+pEsc(j.deadline):"")+
+ '<br>Posted by: '+pEsc(j.postedBy||"HR World Prime")+'</div>'+
+ (j.skills?'<p><b>Skills:</b> '+pEsc(j.skills)+'</p>':"")+
+ (j.description?'<p>'+pEsc(j.description)+'</p>':"")+
+ (applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
+ :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')+'</article>';}
+function bindApplyButtons(box,msgId){
+ box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
+  if(!session||session.role!=="candidate"){alert("Please register or log in as a candidate to apply directly.");showPublicScreen("candidate","apply");return;}
+  b.disabled=true;b.textContent="Applying…";
+  try{var r=await api("applyJob",{jobId:b.dataset.applyPosting});
+   if(msgId&&$(msgId))showMsg($(msgId),r.message||"Application submitted successfully.",true);
+   else alert(r.message||"Application submitted successfully.");
+   await loadCandidatePortal();
+  }catch(e){b.disabled=false;b.textContent="Apply Now";
+   if(msgId&&$(msgId))showMsg($(msgId),e.message,false);else alert(e.message);}};});}
+function filterLiveJobs(q,loc,mode,type){
+ return liveJobsCache.filter(function(j){
+  var hay=[j.title,j.company,j.skills,j.industry,j.department,j.description].join(" ").toLowerCase();
+  return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
+  &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type);});}
 function renderLivePostings(){var box=$("livePostings");if(!box)return;
  var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("liveJobLocation")||{}).value||"").toLowerCase(),
  mode=(($("liveJobMode")||{}).value||""),type=(($("liveJobType")||{}).value||"");
- var jobs=liveJobsCache.filter(function(j){var hay=[j.title,j.company,j.skills,j.industry,j.department].join(" ").toLowerCase();
-  return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
-  &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type);});
- if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length?jobs.length+" live job(s) mile (total "+liveJobsCache.length+").":"";
- box.innerHTML=jobs.length?'<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+jobs.map(function(j){
-  return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span><h3>'+pEsc(j.title)+'</h3><p>'+
-  pEsc(j.location)+' · '+pEsc(j.salary||"Salary not disclosed")+' · '+pEsc(j.experience||"")+'</p><p>'+pEsc(j.description||"")+
-  '</p><button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply</button></article>';}).join("")+'</div>'
-  :(liveJobsCache.length?'<p class="sub">No live job matches this filter.</p>':"");
- box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
-  if(!session||session.role!=="candidate"){alert("Please register or log in as a candidate to apply.");showPublicScreen("candidate","apply");return;}
-  try{await api("applyJob",{jobId:b.dataset.applyPosting});alert("Application submit ho gayi.");}catch(e){alert(e.message);}};});}
-async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=d.jobs||[];renderLivePostings();
+ var jobs=filterLiveJobs(q,loc,mode,type),applied=appliedJobMap();
+ if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length
+  ?jobs.length+" live job opening(s) — posted by HR World Prime and approved employers. Apply directly after candidate login."
+  :"Live job openings posted by HR World Prime and approved employers will appear here. You can also choose a job profile below and register.";
+ box.innerHTML=jobs.length?'<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+
+  jobs.map(function(j){return liveJobCard(j,applied[j.id]);}).join("")+'</div>'
+  :(liveJobsCache.length?'<p class="sub">No live job matches this filter. Please clear the filters and try again.</p>':"");
+ bindApplyButtons(box,null);}
+function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
+ var f=$("candJobFilterForm"),d=f?Object.fromEntries(new FormData(f)):{};
+ var jobs=filterLiveJobs(String(d.q||"").toLowerCase(),String(d.location||"").toLowerCase(),d.workMode||"",d.employmentType||"");
+ var applied=appliedJobMap();
+ if($("candLiveJobsCount"))$("candLiveJobsCount").textContent=liveJobsCache.length
+  ?jobs.length+" live job opening(s) available for direct apply."
+  :"No live job openings are published right now. New jobs posted by HR World Prime and approved employers will appear here automatically.";
+ box.innerHTML=jobs.length?jobs.map(function(j){return liveJobCard(j,applied[j.id]);}).join("")
+  :'<p class="sub">No live job matches your search. Please clear the filters and try again.</p>';
+ bindApplyButtons(box,"candApplyMsg");
+ if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;}
+async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=d.jobs||[];
+ renderLivePostings();renderCandLiveJobs();
  ["liveJobLocation","liveJobMode","liveJobType"].forEach(function(id){var el=$(id);
-  if(el)el.addEventListener("input",renderLivePostings);});
- var js2=$("jobSearch");if(js2)js2.addEventListener("input",renderLivePostings);
- }catch(e){/* backend redeploy pending: profile jobs fallback remains */}}
+  if(el&&!el.dataset.liveBound){el.dataset.liveBound="1";el.addEventListener("input",renderLivePostings);}});
+ var js2=$("jobSearch");if(js2&&!js2.dataset.liveBound){js2.dataset.liveBound="1";js2.addEventListener("input",renderLivePostings);}
+ }catch(e){renderLivePostings();renderCandLiveJobs();}}
 function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState.unlocks;
  var set=function(id,v){if($(id))$(id).textContent=v;};
  set("sumJobs",j.filter(function(x){return x.status==="Open";}).length+" / "+j.length);
@@ -4264,11 +4402,47 @@ async function loadClientPortal(){
   var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
  }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Your company profile will appear here after the portal update.</p>';}
  renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();}
-async function loadCandidatePortal(){try{var d=await api("listMyApplications");
- $("myAppsGrid").innerHTML=d.applications.length?d.applications.map(function(a){return '<div class="dash-card"><b>'+
-  pEsc(a.jobTitle)+'</b><br>'+pEsc(a.company)+' · '+pEsc(a.status)+'</div>';}).join("")
-  :'<p class="sub">You have not applied to any live job yet.</p>';}
- catch(e){$("myAppsGrid").innerHTML='<p class="sub">Your applications will appear here after the portal update.</p>';}}
+function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
+ :["Rejected","Withdrawn"].indexOf(st)>=0?" bad":"";
+ return '<span class="status-pill'+cls+'">'+pEsc(st||"Applied")+'</span>';}
+function profileCompletion(p){if(!p)return 0;
+ var fields=["name","phone","email","location","profile","experience","expectedSalary","resumeLink","notes"];
+ return Math.round(fields.filter(function(k){return String(p[k]||"").trim();}).length/fields.length*100);}
+async function loadCandidatePortal(){
+ var apps=[],profile=null,appsErr=false;
+ try{apps=(await api("listMyApplications")).applications||[];}catch(e){appsErr=true;}
+ portalState.myApps=apps;
+ try{profile=(await api("myCandidateProfile")).profile||null;}catch(e){}
+ portalState.candProfile=profile;
+ await loadLivePostings();
+ var active=apps.filter(function(a){return a.status!=="Withdrawn";});
+ if($("candSumApps"))$("candSumApps").textContent=active.length;
+ if($("candSumStage"))$("candSumStage").textContent=apps.filter(function(a){
+  return ["Shortlisted","Interview Scheduled","Selected","Offer Released"].indexOf(a.status)>=0;}).length;
+ if($("candSumProfile"))$("candSumProfile").textContent=profileCompletion(profile)+"%";
+ if($("candDashNote"))$("candDashNote").textContent=profile&&profile.name
+  ?"Welcome, "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
+  :"Complete your profile below so employers can review your locked preview.";
+ $("myAppsGrid").innerHTML=apps.length?apps.slice().reverse().map(function(a){
+  var canWithdraw=["Withdrawn","Rejected","Hired","Joined"].indexOf(a.status)<0;
+  return '<div class="dash-card"><b>'+pEsc(a.jobTitle)+'</b><br>'+pEsc(a.company||"HR World Prime")+
+  '<br>'+statusPill(a.status)+
+  '<br><span class="cand-job-meta">Applied: '+pEsc(String(a.createdAt||"").slice(0,10))+
+  (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
+  (a.joiningDate?'<br>Joining date: '+pEsc(a.joiningDate):"")+'</span>'+
+  (canWithdraw?'<br><button type="button" class="small ghost" data-withdraw-app="'+pEsc(a.id)+'">Withdraw Application</button>':"")+
+  '</div>';}).join("")
+  :'<p class="sub">'+(appsErr?"Your applications will appear here after the portal update is deployed."
+    :"You have not applied to any live job yet. Choose a live opening above and select Apply Now.")+'</p>';
+ document.querySelectorAll("[data-withdraw-app]").forEach(function(b){b.onclick=async function(){
+  if(!confirm("Withdraw this application?"))return;
+  try{await api("withdrawApplication",{id:b.dataset.withdrawApp});loadCandidatePortal();}
+  catch(e){alert(e.message);}};});
+ var pf=$("candProfileForm");
+ if(pf&&profile){Object.keys(profile).forEach(function(k){if(pf.elements[k])pf.elements[k].value=profile[k]||"";});
+  if($("candProfileMeta"))$("candProfileMeta").textContent=profile.updatedAt
+   ?"Last updated: "+String(profile.updatedAt).slice(0,16).replace("T"," "):"";}
+ renderCandLiveJobs();}
 async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  var data=Object.fromEntries(new FormData(f));data.page=page||1;data.pageSize=portalState.candSize;
  if(!data.resumeAvailable)data.resumeAvailable="";
@@ -4355,6 +4529,24 @@ document.addEventListener("DOMContentLoaded",function(){});
    $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, token payment screenshot. Amount: Rs"+currentTokenPayment.plan.amount+", Tokens: "+currentTokenPayment.plan.tokens+", UTR: "+$("utrInput").value.trim()+", Payment ID: "+currentTokenPayment.paymentId);
    loadClientPortal();
   }catch(err){showMsg($("walletMsg"),err.message,false);}});
+ var cjf=$("candJobFilterForm");
+ if(cjf)cjf.addEventListener("submit",function(e){e.preventDefault();renderCandLiveJobs();});
+ if($("candJobClearBtn"))$("candJobClearBtn").onclick=function(){if(cjf)cjf.reset();renderCandLiveJobs();};
+ var cpf2=$("candProfileForm");
+ if(cpf2)cpf2.addEventListener("submit",async function(e){e.preventDefault();
+  var btn=$("candProfileSaveBtn");if(btn)btn.disabled=true;
+  try{var r=await api("updateMyCandidateProfile",{data:Object.fromEntries(new FormData(cpf2))});
+   portalState.candProfile=r.profile;
+   showMsg($("candProfileMsg"),"Profile saved successfully. Profile completion: "+profileCompletion(r.profile)+"%.",true);
+   loadCandidatePortal();
+  }catch(err){showMsg($("candProfileMsg"),err.message,false);}
+  finally{if(btn)btn.disabled=false;}});
+ var opf=$("ownerPostJobForm");
+ if(opf)opf.addEventListener("submit",async function(e){e.preventDefault();
+  try{var r=await api("postJob",{data:Object.fromEntries(new FormData(opf))});
+   showMsg($("ownerJobMsg"),r.message||"Job published.",true);opf.reset();
+   loadOwnerJobs();loadLivePostings();
+  }catch(err){showMsg($("ownerJobMsg"),err.message,false);}});
  loadLivePostings();
 })();
 </script>

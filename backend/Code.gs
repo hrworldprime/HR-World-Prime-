@@ -312,11 +312,14 @@ function doPost(e) {
       case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Incentives', req.id); return { deleted: true }; }));
       case 'listJobPostings': return json_(listJobPostings_());
-      case 'postJob': return json_(withAuth_(req, ['client'], function (s) { return postJob_(s, req.data || {}); }));
-      case 'listMyJobPostings': return json_(withAuth_(req, ['client'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'postJob': return json_(withAuth_(req, ['client','owner'], function (s) { return postJob_(s, req.data || {}); }));
+      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner'], function (s) { return updateJobPostingStatus_(s, req.id, req.status); }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
       case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
+      case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
+      case 'updateMyCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: updateMyCandidateProfile_(s, req.data || {}) }; }));
+      case 'withdrawApplication': return json_(withAuth_(req, ['candidate'], function (s) { return withdrawApplication_(s, req.id); }));
       case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { return listJobApplications_(s); }));
       case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}); }));
       case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
@@ -927,14 +930,22 @@ function submitCompanyRegistration_(d) {
  * Unlock happens only via owner verifyUnlock (manual payment verification)
  * until Razorpay/UPI credentials + approved price are configured server-side. */
 function listJobPostings_() {
-  return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Open';})
-    .map(function(j){ delete j.clientEmail; return j; }) };
+  // Open jobs posted by the owner (HR World Prime) or approved clients.
+  // Client email is never exposed to candidates/public.
+  var jobs = readAll_('JobPostings', JOB_POSTING_FIELDS)
+    .filter(function(j){return clean_(j.status,30)==='Open';})
+    .map(function(j){
+      j.postedBy = OWNER_EMAILS.indexOf(normEmail_(j.clientEmail)) >= 0 ? 'HR World Prime' : 'Verified Employer';
+      delete j.clientEmail; return j;
+    });
+  jobs.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+  return { jobs: jobs };
 }
 function postJob_(s, d) {
   if (!clean_(d.title,120) || !clean_(d.location,100)) throw new Error('Job title and location are required.');
   var now = new Date().toISOString();
   var j = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
-    company: clean_(d.company,120), title: clean_(d.title,120), department: clean_(d.department,80),
+    company: clean_(d.company,120) || (s.role === 'owner' ? 'HR World Prime' : ''), title: clean_(d.title,120), department: clean_(d.department,80),
     description: clean_(d.description,1500), skills: clean_(d.skills,300), qualification: clean_(d.qualification,160),
     experience: clean_(d.experience,80), salary: clean_(d.salary,80), employmentType: clean_(d.employmentType,40),
     workMode: clean_(d.workMode,30), location: clean_(d.location,100), vacancies: clean_(d.vacancies,20),
@@ -943,9 +954,9 @@ function postJob_(s, d) {
     industry: clean_(d.industry,100), responsibilities: clean_(d.responsibilities,1200), incentives: clean_(d.incentives,300),
     languages: clean_(d.languages,160), noticePreference: clean_(d.noticePreference,80), interviewProcess: clean_(d.interviewProcess,500),
     documents: clean_(d.documents,300), state: clean_(d.state,80),
-    status: clean_(d.saveDraft,10)==='1' ? 'Draft' : 'Pending Review', updatedAt: now };
+    status: clean_(d.saveDraft,10)==='1' ? 'Draft' : (s.role === 'owner' ? 'Open' : 'Pending Review'), updatedAt: now };
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
-  return { job: j, message: 'Job submitted for HWP review. Approved job candidate portal par dikhegi.' };
+  return { job: j, message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal.' : j.status === 'Draft' ? 'Draft saved.' : 'Job submitted for HR World Prime review. It will appear on the Candidate Portal after approval.' };
 }
 function updateJobPostingStatus_(s, id, status) {
   var allowed = s.role === 'owner' ? ['Open','Paused','Closed','Pending Review','Draft'] : ['Paused','Closed','Pending Review','Draft'];
@@ -962,13 +973,76 @@ function updateJobPostingStatus_(s, id, status) {
 }
 function applyJob_(s, jobId) {
   var job = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return j.id===jobId && clean_(j.status,30)==='Open';})[0];
-  if (!job) throw new Error('Job open nahi hai.');
-  var dup = readAll_('Applications', APPLICATION_FIELDS).some(function(a){return a.jobId===jobId && normEmail_(a.candidateEmail)===normEmail_(s.email);});
-  if (dup) return { applied: true, already: true };
+  if (!job) throw new Error('This job is no longer open.');
+  var dup = readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return a.jobId===jobId && normEmail_(a.candidateEmail)===normEmail_(s.email) && clean_(a.status,30)!=='Withdrawn';})[0];
+  if (dup) return { applied: true, already: true, status: dup.status, message: 'You have already applied for this job. Current status: ' + dup.status + '.' };
+  var prof = null;
+  try { prof = myCandidateProfile_(s); } catch (e) {}
   var now = new Date().toISOString();
   appendRow_('Applications', APPLICATION_FIELDS, { id: Utilities.getUuid(), createdAt: now, jobId: jobId,
-    jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email), candidateName: s.name || '', status: 'Applied', updatedAt: now });
-  return { applied: true };
+    jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email),
+    candidateName: (prof && prof.name) || s.name || '', status: 'Applied', updatedAt: now, source: 'Candidate Portal' });
+  return { applied: true, status: 'Applied', message: 'Application submitted successfully for ' + job.title + ' at ' + (job.company || 'HR World Prime') + '.' };
+}
+/* Candidate profile: candidate sirf APNA record dekhe/edit kare (email match).
+   Status, placed details, invoice number aur addedBy candidate change nahi kar sakta. */
+function myCandidateRow_(s) {
+  var rows = readAll_('Candidates', CANDIDATE_FIELDS)
+    .filter(function(c){ return normEmail_(c.email) === normEmail_(s.email); });
+  rows.sort(function(a,b){ return String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')); });
+  return rows[0] || null;
+}
+function myCandidateProfile_(s) {
+  var c = myCandidateRow_(s);
+  if (!c) return { name: s.name || '', phone: phoneForEmail_(s.email) || '', email: normEmail_(s.email),
+    location: '', profile: '', experience: '', currentSalary: '', expectedSalary: '', resumeLink: '', notes: '', status: 'New', updatedAt: '' };
+  return { name: c.name || '', phone: c.phone || '', email: normEmail_(c.email), location: c.location || '',
+    profile: c.profile || '', experience: c.experience || '', currentSalary: c.currentSalary || '',
+    expectedSalary: c.expectedSalary || '', resumeLink: c.resumeLink || '', notes: c.notes || '',
+    status: c.status || 'New', updatedAt: c.updatedAt || c.createdAt || '' };
+}
+function updateMyCandidateProfile_(s, d) {
+  var name = clean_(d.name, 100), profile = clean_(d.profile, 120), phone = normPhone_(d.phone);
+  if (!name || !profile) throw new Error('Full name and job profile are required.');
+  if (!phone) throw new Error('Enter a valid 10-digit phone / WhatsApp number.');
+  var now = new Date().toISOString();
+  var existing = myCandidateRow_(s);
+  if (!existing) {
+    var c = { id: Utilities.getUuid(), createdAt: now, name: name, phone: phone, email: normEmail_(s.email),
+      location: clean_(d.location,80), profile: profile, experience: clean_(d.experience,60),
+      currentSalary: clean_(d.currentSalary,40), expectedSalary: clean_(d.expectedSalary,40),
+      resumeLink: clean_(d.resumeLink,300), notes: clean_(d.notes,1500), status: 'New', updatedAt: now,
+      source: 'Candidate Portal', placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
+      addedAt: now, addedBy: 'Candidate (self)', invoiceNo: '' };
+    appendRow_('Candidates', CANDIDATE_FIELDS, c);
+    return myCandidateProfile_(s);
+  }
+  var sh = sheet_('Candidates'), rows = sh.getDataRange().getValues();
+  var editable = { name: name, phone: phone, location: clean_(d.location,80), profile: profile,
+    experience: clean_(d.experience,60), currentSalary: clean_(d.currentSalary,40),
+    expectedSalary: clean_(d.expectedSalary,40), resumeLink: clean_(d.resumeLink,300),
+    notes: clean_(d.notes,1500), updatedAt: now };
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === existing.id) {
+    Object.keys(editable).forEach(function(f){
+      sh.getRange(i + 1, CANDIDATE_FIELDS.indexOf(f) + 1).setValue(safeCell_(editable[f]));
+    });
+    return myCandidateProfile_(s);
+  }
+  throw new Error('Profile record not found. Please contact HR World Prime on 8700722831.');
+}
+function withdrawApplication_(s, id) {
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
+  var emailIdx = APPLICATION_FIELDS.indexOf('candidateEmail'), statusIdx = APPLICATION_FIELDS.indexOf('status');
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === id) {
+    if (normEmail_(rows[i][emailIdx]) !== normEmail_(s.email)) throw new Error('This application does not belong to your account.');
+    var st = clean_(rows[i][statusIdx], 30);
+    if (['Withdrawn','Rejected','Hired','Joined'].indexOf(st) >= 0)
+      throw new Error('This application can no longer be withdrawn (status: ' + st + ').');
+    sh.getRange(i + 1, statusIdx + 1).setValue('Withdrawn');
+    sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
+    return { withdrawn: true, status: 'Withdrawn' };
+  }
+  throw new Error('Application not found.');
 }
 function listJobApplications_(s) {
   var myJobs = {}; readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
