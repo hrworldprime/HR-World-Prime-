@@ -36,7 +36,8 @@ var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','prof
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
   'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy'];
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
-  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy'];
+  'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy',
+  'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource'];
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
@@ -57,11 +58,11 @@ var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
-var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt'];
-var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt'];
+var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state'];
+var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback'];
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt'];
 var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt'];
-var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Rejected','Withdrawn'];
+var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -286,6 +287,10 @@ function doPost(e) {
       case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
       case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
       case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { return verifyUnlock_(req.id, req.paymentRef); }));
+      case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
+      case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
+      case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
@@ -792,6 +797,19 @@ function submitCompanyRegistration_(d) {
     clean_(d.companyType, 60) ? 'Company type: ' + clean_(d.companyType, 60) : '',
     clean_(d.hiringLocations, 160) ? 'Hiring locations: ' + clean_(d.hiringLocations, 160) : '',
     clean_(d.verification, 160) ? 'Verification detail: ' + clean_(d.verification, 160) : '',
+    clean_(d.brandName,120)?'Brand/trading name: '+clean_(d.brandName,120):'',
+    clean_(d.logoUrl,300)?'Logo URL: '+clean_(d.logoUrl,300):'',
+    clean_(d.description,800)?'Company description: '+clean_(d.description,800):'',
+    clean_(d.recruiterEmail,120)?'Recruiter email: '+clean_(d.recruiterEmail,120):'',
+    clean_(d.recruiterPhone,30)?'Recruiter phone: '+clean_(d.recruiterPhone,30):'',
+    clean_(d.servicesRequired,120)?'Services required: '+clean_(d.servicesRequired,120):'',
+    clean_(d.hiringVolume,80)?'Hiring volume: '+clean_(d.hiringVolume,80):'',
+    clean_(d.hiringUrgency,60)?'Hiring urgency: '+clean_(d.hiringUrgency,60):'',
+    clean_(d.monthlyAnnual,120)?'Monthly/annual hiring: '+clean_(d.monthlyAnnual,120):'',
+    clean_(d.budgetRange,80)?'Budget range: '+clean_(d.budgetRange,80):'',
+    clean_(d.preferredCommunication,60)?'Preferred communication: '+clean_(d.preferredCommunication,60):'',
+    'Verification status: Pending HWP review',
+    clean_(d.termsAccepted,20)?'Terms/privacy acknowledged: Yes':'',
     clean_(d.notes, 800)
   ].filter(function (x) { return x; }).join('\n');
   var c = cleanClient_({
@@ -806,16 +824,36 @@ function submitCompanyRegistration_(d) {
     industry: d.industry,
     ownerName: '',
     mailSentDate: '',
-    companyType: 'Company'
+    companyType: 'Company',
+    website: d.website, servicesRequired: d.servicesRequired,
+    verificationStatus: 'Pending HWP review', syncStatus: 'Synced',
+    registrationSource: 'Client Portal'
   });
   var now = new Date().toISOString();
-  c.id = Utilities.getUuid();
-  c.createdAt = now;
+  // Auto CRM sync (same Clients sheet, owner-only): same email = same
+  // CRM record updated, never a duplicate. Client ID stays stable.
+  var existingRow = readAll_('Clients', CLIENT_FIELDS).filter(function (x) {
+    return normEmail_(x.email) === email; })[0];
   c.updatedAt = now;
-  c.addedAt = now;
-  c.addedBy = 'Company (self)';
-  c.status = 'Lead';
-  appendRow_('Clients', CLIENT_FIELDS, c);
+  c.status = existingRow && existingRow.status ? existingRow.status : 'Lead';
+  if (existingRow) {
+    c.id = existingRow.id; c.createdAt = existingRow.createdAt;
+    c.addedAt = existingRow.addedAt; c.addedBy = existingRow.addedBy || 'Company (self)';
+    c.assignedManager = existingRow.assignedManager || '';
+    c.lastContactDate = existingRow.lastContactDate || '';
+    c.nextFollowUpDate = existingRow.nextFollowUpDate || '';
+    c.verificationStatus = existingRow.verificationStatus || 'Pending HWP review';
+    var shC = sheet_('Clients'), rowsC = shC.getDataRange().getValues();
+    for (var iC = 1; iC < rowsC.length; iC++) if (rowsC[iC][0] === c.id) {
+      shC.getRange(iC + 1, 1, 1, CLIENT_FIELDS.length)
+        .setValues([CLIENT_FIELDS.map(function (f) { return safeCell_(c[f]); })]);
+      break;
+    }
+  } else {
+    c.id = Utilities.getUuid(); c.createdAt = now; c.addedAt = now;
+    c.addedBy = 'Company (self)';
+    appendRow_('Clients', CLIENT_FIELDS, c);
+  }
   if (!existingClient) {
     sheet_('Users').appendRow([email, 'client',
       clean_(clean_(d.contactPerson, 100) + ' (' + clean_(d.company, 120) + ')', 160),
@@ -834,7 +872,7 @@ function submitCompanyRegistration_(d) {
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
-  return { submitted: true, accountCreated: !existingClient };
+  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus };
 }
 
 
@@ -856,12 +894,15 @@ function postJob_(s, d) {
     workMode: clean_(d.workMode,30), location: clean_(d.location,100), vacancies: clean_(d.vacancies,20),
     workingDays: clean_(d.workingDays,80), benefits: clean_(d.benefits,300), joiningTimeline: clean_(d.joiningTimeline,80),
     deadline: clean_(d.deadline,20), screeningQuestions: clean_(d.screeningQuestions,500),
-    status: 'Pending Review', updatedAt: now };
+    industry: clean_(d.industry,100), responsibilities: clean_(d.responsibilities,1200), incentives: clean_(d.incentives,300),
+    languages: clean_(d.languages,160), noticePreference: clean_(d.noticePreference,80), interviewProcess: clean_(d.interviewProcess,500),
+    documents: clean_(d.documents,300), state: clean_(d.state,80),
+    status: clean_(d.saveDraft,10)==='1' ? 'Draft' : 'Pending Review', updatedAt: now };
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
   return { job: j, message: 'Job submitted for HWP review. Approved job candidate portal par dikhegi.' };
 }
 function updateJobPostingStatus_(s, id, status) {
-  var allowed = s.role === 'owner' ? ['Open','Paused','Closed','Pending Review'] : ['Paused','Closed','Pending Review'];
+  var allowed = s.role === 'owner' ? ['Open','Paused','Closed','Pending Review','Draft'] : ['Paused','Closed','Pending Review','Draft'];
   status = clean_(status,30);
   if (allowed.indexOf(status) < 0) throw new Error('Invalid job status.');
   var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
@@ -886,7 +927,7 @@ function applyJob_(s, jobId) {
 function listJobApplications_(s) {
   var myJobs = {}; readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
   return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return myJobs[a.jobId];})
-    .map(function(a){ return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle, candidateName:a.candidateName, status:a.status }; }) };
+    .map(function(a){ return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle, candidateName:a.candidateName, status:a.status, interviewDate:a.interviewDate||'', interviewer:a.interviewer||'', joiningDate:a.joiningDate||'', source:a.source||'Portal', updatedAt:a.updatedAt||'' }; }) };
 }
 function candidatePreview_(c) {
   var notes = String(c.notes || '');
@@ -894,17 +935,87 @@ function candidatePreview_(c) {
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
     profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
     expectedSalary: clean_(c.expectedSalary,40), skills: pick('Skills'), qualification: pick('Qualification'),
-    workMode: pick('Work mode'), notice: pick('Notice/Joining'), locked: true,
+    workMode: pick('Work mode'), notice: pick('Notice/Joining'), languages: pick('Languages'),
+    availability: pick('Availability'), preferredLocation: pick('Preferred location'),
+    industry: pick('Industry'), resumeAvailable: !!clean_(c.resumeLink,10),
+    updatedAt: c.updatedAt || c.addedAt || c.createdAt || '', locked: true,
     phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
 }
+function expYears_(v){ var t=String(v||'').toLowerCase(); if(t.indexOf('fresher')>=0) return 0; var m=t.match(/([0-9]+(\.[0-9]+)?)/); return m?parseFloat(m[1]):null; }
+function salaryNum_(v){ var t=String(v||'').toLowerCase().replace(/,/g,''); var m=t.match(/([0-9]+(\.[0-9]+)?)\s*(k|lakh|lac|l)?/); if(!m) return null; var n=parseFloat(m[1]); if(m[3]==='k') n*=1000; if(m[3]&&m[3]!=='k') n*=100000; return n; }
 function searchCandidatePreviews_(d) {
-  var q = clean_(d.q,80).toLowerCase(), loc = clean_(d.location,80).toLowerCase();
+  function lc(v,n){ return clean_(v,n||120).toLowerCase(); }
+  var q=lc(d.q,100), loc=lc(d.location,80), state=lc(d.state,80), pref=lc(d.preferredLocation,80),
+      profile=lc(d.profile,80), qual=lc(d.qualification,80), notice=lc(d.notice,40), mode=lc(d.workMode,40),
+      lang=lc(d.language,40), industry=lc(d.industry,80), band=clean_(d.experienceBand,20),
+      skillMode=clean_(d.skillMode,10)==='OR'?'OR':'AND',
+      skills=lc(d.skills,200).split(',').map(function(x){return x.trim();}).filter(Boolean),
+      salMax=parseFloat(d.salaryMax)||0, recentDays=parseInt(d.recentDays,10)||0,
+      resumeOnly=clean_(d.resumeAvailable,10)==='1';
   var rows = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
-    if (clean_(c.status,30) === 'Placed' || clean_(c.status,30) === 'Rejected') return false;
-    var hay = [c.profile,c.location,c.experience,c.notes].join(' ').toLowerCase();
-    return (!q || hay.indexOf(q) >= 0) && (!loc || String(c.location||'').toLowerCase().indexOf(loc) >= 0);
-  }).slice(0,50).map(candidatePreview_);
-  return { candidates: rows };
+    if (['Placed','Rejected'].indexOf(clean_(c.status,30))>=0) return false;
+    var pv=candidatePreview_(c);
+    var hay=[c.profile,c.location,c.experience,c.notes,pv.skills,pv.qualification].join(' ').toLowerCase();
+    if(q && hay.indexOf(q)<0) return false;
+    if(profile && String(c.profile||'').toLowerCase().indexOf(profile)<0) return false;
+    if(loc && String(c.location||'').toLowerCase().indexOf(loc)<0) return false;
+    if(state && hay.indexOf(state)<0) return false;
+    if(pref && (pv.preferredLocation+' '+c.location).toLowerCase().indexOf(pref)<0) return false;
+    if(qual && (pv.qualification+' '+c.notes).toLowerCase().indexOf(qual)<0) return false;
+    if(notice && (pv.notice+' '+pv.availability).toLowerCase().indexOf(notice)<0) return false;
+    if(mode && pv.workMode.toLowerCase().indexOf(mode)<0) return false;
+    if(lang && (pv.languages+' '+c.notes).toLowerCase().indexOf(lang)<0) return false;
+    if(industry && hay.indexOf(industry)<0) return false;
+    if(resumeOnly && !pv.resumeAvailable) return false;
+    if(skills.length){ var hits=skills.filter(function(k){return hay.indexOf(k)>=0;}).length;
+      if(skillMode==='AND' ? hits<skills.length : hits===0) return false; }
+    if(band){ var y=expYears_(c.experience); if(y===null) return false;
+      var r={'Fresher':[0,0],'0-1':[0,1],'1-3':[1,3],'3-5':[3,5],'5-10':[5,10],'10+':[10,999]}[band];
+      if(r && (y<r[0] || y>r[1])) return false; }
+    if(salMax){ var sn=salaryNum_(c.expectedSalary); if(sn===null || sn>salMax) return false; }
+    if(recentDays){ var t=Date.parse(pv.updatedAt); if(!t || Date.now()-t>recentDays*86400000) return false; }
+    return true;
+  }).map(candidatePreview_);
+  var sort=clean_(d.sort,30);
+  if(sort==='salaryLow') rows.sort(function(a,b){return (salaryNum_(a.expectedSalary)||9e9)-(salaryNum_(b.expectedSalary)||9e9);});
+  else if(sort==='expHigh') rows.sort(function(a,b){return (expYears_(b.experience)||0)-(expYears_(a.experience)||0);});
+  else if(sort==='recent') rows.sort(function(a,b){return String(b.updatedAt).localeCompare(String(a.updatedAt));});
+  var total=rows.length, page=Math.max(1,parseInt(d.page,10)||1), size=Math.min(50,Math.max(6,parseInt(d.pageSize,10)||12));
+  return { candidates: rows.slice((page-1)*size,page*size), total: total, page: page, pageSize: size };
+}
+function myClientProfile_(s){
+  var c=readAll_('Clients',CLIENT_FIELDS).filter(function(x){return normEmail_(x.email)===normEmail_(s.email);})[0]||{};
+  return { profile:{ clientId:c.id||'', company:c.company||'', contactPerson:c.contactPerson||'', phone:c.phone||'', email:c.email||s.email,
+    location:c.location||'', requirement:c.requirement||'', industry:c.industry||'', status:c.status||'Lead',
+    website:c.website||'', servicesRequired:c.servicesRequired||'', syncStatus:c.syncStatus||'Synced',
+    verificationStatus:c.verificationStatus||'Pending HWP review' } };
+}
+function updateMyClientProfile_(s,d){
+  var sh=sheet_('Clients'), rows=sh.getDataRange().getValues(), now=new Date().toISOString();
+  var allowed={company:120,contactPerson:100,location:100,requirement:200,industry:100,website:200,servicesRequired:120};
+  for(var i=1;i<rows.length;i++) if(normEmail_(rows[i][CLIENT_FIELDS.indexOf('email')])===normEmail_(s.email)){
+    Object.keys(allowed).forEach(function(k){ if(d[k]!=null && clean_(d[k],allowed[k]))
+      sh.getRange(i+1,CLIENT_FIELDS.indexOf(k)+1).setValue(clean_(d[k],allowed[k])); });
+    sh.getRange(i+1,CLIENT_FIELDS.indexOf('syncStatus')+1).setValue('Synced');
+    sh.getRange(i+1,CLIENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    return { updated:true, syncStatus:'Synced' };
+  }
+  throw new Error('Company profile nahi mili. Pehle company register karo.');
+}
+function updateApplicationStatus_(s,d){
+  var status=clean_(d.status,40);
+  if(APPLICATION_STATUSES.indexOf(status)<0 && status!=='Joined') throw new Error('Invalid application status.');
+  var myJobs={}; readAll_('JobPostings',JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
+  var sh=sheet_('Applications'), rows=sh.getDataRange().getValues();
+  for(var i=1;i<rows.length;i++) if(rows[i][0]===clean_(d.id,80)){
+    if(!myJobs[rows[i][2]]) throw new Error('Ye application aapki job ki nahi hai.');
+    sh.getRange(i+1,APPLICATION_FIELDS.indexOf('status')+1).setValue(status);
+    sh.getRange(i+1,APPLICATION_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    if(d.interviewDate) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('interviewDate')+1).setValue(clean_(d.interviewDate,30));
+    if(d.feedback) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('feedback')+1).setValue(clean_(d.feedback,500));
+    return { updated:true, status:status };
+  }
+  throw new Error('Application nahi mili.');
 }
 function requestUnlock_(s, candidateId) {
   candidateId = clean_(candidateId,80);
@@ -934,6 +1045,14 @@ function verifyUnlock_(id, paymentRef) {
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('paymentRef')+1).setValue(clean_(paymentRef,120));
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('unlockedAt')+1).setValue(now);
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    var psh = sheet_('PortalPayments'), prows = psh.getDataRange().getValues();
+    for (var p = 1; p < prows.length; p++)
+      if (normEmail_(prows[p][2]) === normEmail_(rows[i][2]) && prows[p][3] === rows[i][3] &&
+          clean_(prows[p][6], 30) === 'Pending') {
+        psh.getRange(p + 1, PORTAL_PAYMENT_FIELDS.indexOf('status') + 1).setValue('Successful');
+        psh.getRange(p + 1, PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef') + 1).setValue(clean_(paymentRef, 120));
+        psh.getRange(p + 1, PORTAL_PAYMENT_FIELDS.indexOf('updatedAt') + 1).setValue(now);
+      }
     return { unlocked: true };
   }
   throw new Error('Unlock request nahi mili.');
@@ -1190,7 +1309,11 @@ function cleanClient_(d) {
     notes: clean_(d.notes, 1000), industry: clean_(d.industry, 100),
     ownerName: clean_(d.ownerName, 100), mailSentDate: clean_(d.mailSentDate, 20),
     companyType: CLIENT_TYPES.indexOf(clean_(d.companyType, 40)) >= 0
-      ? clean_(d.companyType, 40) : 'Company'
+      ? clean_(d.companyType, 40) : 'Company',
+    website: clean_(d.website, 200), servicesRequired: clean_(d.servicesRequired, 120),
+    verificationStatus: clean_(d.verificationStatus, 60), syncStatus: clean_(d.syncStatus, 40),
+    assignedManager: clean_(d.assignedManager, 100), lastContactDate: clean_(d.lastContactDate, 20),
+    nextFollowUpDate: clean_(d.nextFollowUpDate, 20), registrationSource: clean_(d.registrationSource, 60)
   };
 }
 

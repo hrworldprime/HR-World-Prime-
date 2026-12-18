@@ -1065,7 +1065,10 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <div class="jobs-tools">
         <div><label>Search job profile</label><input id="jobSearch" placeholder="e.g. Sales, HR, Accounts, HWP002"></div>
         <div><label>Category filter</label><select id="jobCategory"><option value="">All categories</option></select></div>
-      </div>
+        <div><label>Live job location</label><input id="liveJobLocation" placeholder="City"></div>
+        <div><label>Work mode</label><select id="liveJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
+        <div><label>Employment type</label><select id="liveJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div>
+      </div><p class="jobs-count" id="liveJobsCount"></p>
       <div id="livePostings"></div><p class="jobs-count" id="jobsCount"></p>
       <div class="jobs-grid" id="jobsGrid"></div>
     </section>
@@ -1374,8 +1377,20 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       </div><p class="sub" id="clientDashNote"></p></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
-      <p class="sub">Profile update, verification documents ya requirement change ke liye
-      <a href="https://wa.me/918700722831">WhatsApp 8700722831</a> par bhejo. Internal HWP notes client ko nahi dikhte.</p></div>
+      <form id="clientProfileForm"><h4>Update company profile (CRM auto-sync)</h4>
+      <div class="row"><div><label>Company</label><input name="company" maxlength="120"></div>
+      <div><label>Contact person</label><input name="contactPerson" maxlength="100"></div></div>
+      <div class="row"><div><label>Location</label><input name="location" maxlength="100"></div>
+      <div><label>Industry</label><input name="industry" maxlength="100"></div></div>
+      <div class="row"><div><label>Requirement</label><input name="requirement" maxlength="200"></div>
+      <div><label>Website</label><input name="website" maxlength="200"></div></div>
+      <label>Services required</label><select name="servicesRequired"><option value="">Select</option>
+      <option>Recruitment</option><option>Bulk Hiring</option><option>HR Outsourcing</option>
+      <option>Payroll</option><option>HR Documentation</option><option>Other</option></select>
+      <div class="form-foot"><button type="submit" class="small">Save &amp; Sync to CRM</button></div>
+      <div class="msg" id="clientProfileMsg"></div></form>
+      <p class="sub">Verification documents ke liye <a href="https://wa.me/918700722831">WhatsApp 8700722831</a>.
+      Internal HWP notes client ko nahi dikhte.</p></div>
     <div class="pd-panel" id="postJobPanel"><h3>Post a Job</h3>
       <form id="postJobForm">
       <div class="row"><div><label>Company *</label><input name="company" required maxlength="120"></div>
@@ -2006,8 +2021,8 @@ $("companyForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("companySubmitBtn"); btn.disabled = true;
   try {
-    await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("companyFormMsg"), "Thank you! Your company account is created with HR World Prime. You can login later with OTP on your registered email; the client dashboard and candidate unlock are coming in the full system. Our team will connect with you shortly. For urgent hiring, WhatsApp or call 8700722831.", true);
+    const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
+    showMsg($("companyFormMsg"), "Thank you! Your company account is created and synced to HR World Prime CRM" + (res.clientId ? " (Client ID: " + res.clientId + ")" : "") + ". Login with OTP on your registered email/phone to open the Client Portal. Verification status: Pending HWP review. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
@@ -3650,7 +3665,10 @@ const INSTITUTE_FIELDS = [["institute","Institute"],["courses","Courses (BA; MBA
   ["phone","Number / WhatsApp"],["email","Mail"],["placementPerson","Placement Person"],["notes","Remarks"]];
 const CLIENT_FIELDS = [["company","Company"],["companyType","Type"],["contactPerson","Person Name"],["ownerName","Owner Name"],
   ["industry","Industry"],["phone","Phone / WhatsApp"],["email","Email"],
-  ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],["notes","Remarks"]];
+  ["location","Location"],["requirement","Requirement"],["mailSentDate","Mail Sent Date"],
+  ["website","Website"],["servicesRequired","Services Required"],["verificationStatus","Verification Status"],
+  ["syncStatus","Sync Status"],["assignedManager","Assigned Manager"],["lastContactDate","Last Contact Date"],
+  ["nextFollowUpDate","Next Follow-up Date"],["registrationSource","Registration Source"],["notes","Remarks / Internal Notes"]];
 function togglePlacedFields(status) {
   const el = $("placedFields");
   if (el) el.classList.toggle("hidden", status !== "Placed");
@@ -3803,14 +3821,26 @@ function chips(id,data,formId){var box=$(id);if(!box)return;var items=Object.ent
  box.innerHTML=items.map(function(e){return '<button type="button" class="chip" data-chip="'+pEsc(formId)+'|'+pEsc(e[0])+'">'+pEsc(e[0])+': '+pEsc(e[1])+' ×</button>';}).join("");
  box.querySelectorAll("[data-chip]").forEach(function(b){b.onclick=function(){var p=b.dataset.chip.split("|");var f=$(p[0]);
   if(f&&f.elements[p[1]]){f.elements[p[1]].value="";f.requestSubmit();}};});}
-async function loadLivePostings(){try{var d=await api("listJobPostings");var box=$("livePostings");if(!box)return;
- box.innerHTML=d.jobs.length?'<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+d.jobs.map(function(j){
+var liveJobsCache=[];
+function renderLivePostings(){var box=$("livePostings");if(!box)return;
+ var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("liveJobLocation")||{}).value||"").toLowerCase(),
+ mode=(($("liveJobMode")||{}).value||""),type=(($("liveJobType")||{}).value||"");
+ var jobs=liveJobsCache.filter(function(j){var hay=[j.title,j.company,j.skills,j.industry,j.department].join(" ").toLowerCase();
+  return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
+  &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type);});
+ if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length?jobs.length+" live job(s) mile (total "+liveJobsCache.length+").":"";
+ box.innerHTML=jobs.length?'<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+jobs.map(function(j){
   return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span><h3>'+pEsc(j.title)+'</h3><p>'+
   pEsc(j.location)+' · '+pEsc(j.salary||"Salary not disclosed")+' · '+pEsc(j.experience||"")+'</p><p>'+pEsc(j.description||"")+
-  '</p><button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply</button></article>';}).join("")+'</div>':"";
+  '</p><button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply</button></article>';}).join("")+'</div>'
+  :(liveJobsCache.length?'<p class="sub">Is filter me live job nahi mili.</p>':"");
  box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
   if(!session||session.role!=="candidate"){alert("Apply karne ke liye pehle Candidate register/login karo.");showPublicScreen("candidate","apply");return;}
-  try{await api("applyJob",{jobId:b.dataset.applyPosting});alert("Application submit ho gayi.");}catch(e){alert(e.message);}};});
+  try{await api("applyJob",{jobId:b.dataset.applyPosting});alert("Application submit ho gayi.");}catch(e){alert(e.message);}};});}
+async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=d.jobs||[];renderLivePostings();
+ ["liveJobLocation","liveJobMode","liveJobType"].forEach(function(id){var el=$(id);
+  if(el)el.addEventListener("input",renderLivePostings);});
+ var js2=$("jobSearch");if(js2)js2.addEventListener("input",renderLivePostings);
  }catch(e){/* backend redeploy pending: profile jobs fallback remains */}}
 function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState.unlocks;
  var set=function(id,v){if($(id))$(id).textContent=v;};
@@ -3819,7 +3849,7 @@ function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState
  set("sumShort",a.filter(function(x){return ["Shortlisted","Interview Scheduled"].indexOf(x.status)>=0;}).length);
  set("sumUnlock",u.filter(function(x){return x.unlockStatus==="Unlocked";}).length);
  set("sumHired",a.filter(function(x){return ["Hired","Joined"].indexOf(x.status)>=0;}).length);}
-function renderJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
+function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
  var rows=portalState.jobs.filter(function(j){var hay=[j.id,j.title,j.location,j.department,j.industry,j.skills].join(" ").toLowerCase();
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.location||String(j.location||"").toLowerCase().indexOf(d.location.toLowerCase())>=0)
   &&(!d.status||j.status===d.status)&&(!d.workMode||j.workMode===d.workMode);});
@@ -3878,10 +3908,11 @@ async function loadClientPortal(){
  try{portalState.apps=(await api("listJobApplications")).applications||[];}catch(e){portalState.apps=[];}
  try{portalState.payments=(await api("listMyPayments")).payments||[];}catch(e){portalState.payments=[];}
  try{var pr=(await api("myClientProfile")).profile||{};
-  $("companyProfileGrid").innerHTML=["company","contactPerson","phone","email","location","industry","requirement","status","verificationStatus"]
+  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus"]
    .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
+  var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
  }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Company profile backend redeploy ke baad yahan dikhegi.</p>';}
- renderSummary();renderJobs();renderApps();renderUnlocks();renderPayments();renderSaved();renderSavedSearches();}
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderSaved();renderSavedSearches();}
 async function loadCandidatePortal(){try{var d=await api("listMyApplications");
  $("myAppsGrid").innerHTML=d.applications.length?d.applications.map(function(a){return '<div class="dash-card"><b>'+
   pEsc(a.jobTitle)+'</b><br>'+pEsc(a.company)+' · '+pEsc(a.status)+'</div>';}).join("")
@@ -3934,6 +3965,11 @@ document.addEventListener("DOMContentLoaded",function(){});
   try{var d=await api("postJob",{data:data});
    showMsg($("postJobMsg"),data.saveDraft?"Draft save ho gaya. Manage Jobs se review ke liye submit karo.":d.message,true);
    pf.reset();loadClientPortal();}catch(err){showMsg($("postJobMsg"),err.message,false);}});
+ var cpf=$("clientProfileForm");
+ if(cpf)cpf.addEventListener("submit",async function(e){e.preventDefault();
+  try{await api("updateMyClientProfile",{data:Object.fromEntries(new FormData(cpf))});
+   showMsg($("clientProfileMsg"),"Profile save ho gayi aur CRM me sync ho gayi.",true);loadClientPortal();}
+  catch(err){showMsg($("clientProfileMsg"),err.message+" (backend redeploy pending ho sakta hai)",false);}});
  var cf=$("candSearchForm");
  if(cf)cf.addEventListener("submit",function(e){e.preventDefault();runCandSearch(1);});
  if($("candClearBtn"))$("candClearBtn").onclick=function(){cf.reset();chips("candChips",{},"candSearchForm");
@@ -3944,7 +3980,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  if($("candPrevBtn"))$("candPrevBtn").onclick=function(){if(portalState.candPage>1)runCandSearch(portalState.candPage-1);};
  if($("candNextBtn"))$("candNextBtn").onclick=function(){
   if(portalState.candPage*portalState.candSize<portalState.candTotal)runCandSearch(portalState.candPage+1);};
- [["jobFilterForm",renderJobs],["appFilterForm",renderApps],["unlockFilterForm",renderUnlocks],["payFilterForm",renderPayments]]
+ [["jobFilterForm",renderMyJobs],["appFilterForm",renderApps],["unlockFilterForm",renderUnlocks],["payFilterForm",renderPayments]]
  .forEach(function(pair){var f=$(pair[0]);if(f)f.addEventListener("submit",function(e){e.preventDefault();pair[1]();});});
  document.querySelectorAll("[data-clear]").forEach(function(b){b.onclick=function(){var f=$(b.dataset.clear);
   if(f){f.reset();f.requestSubmit();}};});
