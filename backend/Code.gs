@@ -313,9 +313,9 @@ function doPost(e) {
       case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Incentives', req.id); return { deleted: true }; }));
       case 'listJobPostings': return json_(listJobPostings_());
-      case 'postJob': return json_(withAuth_(req, ['client','owner'], function (s) { return postJob_(s, req.data || {}); }));
-      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
-      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner'], function (s) { return updateJobPostingStatus_(s, req.id, req.status); }));
+      case 'postJob': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return postJob_(s, req.data || {}); }));
+      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return updateJobPostingStatus_(s, req.id, req.status); }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
       case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
@@ -965,20 +965,49 @@ function listJobPostings_() {
   try { ensureFirstJobPosting_(); } catch (e) { /* listing still works */ }
   // Open jobs posted by the owner (HR World Prime) or approved clients.
   // Client email is never exposed to candidates/public.
+  var teamEmails = {};
+  try { readAll_('Users', USER_FIELDS).forEach(function(u){
+    var r = storedRole_(u.role);
+    if (r === 'hr' || r === 'freelancer') teamEmails[normEmail_(u.email)] = 1;
+  }); } catch (e) {}
   var jobs = readAll_('JobPostings', JOB_POSTING_FIELDS)
     .filter(function(j){return clean_(j.status,30)==='Open';})
     .map(function(j){
-      j.postedBy = OWNER_EMAILS.indexOf(normEmail_(j.clientEmail)) >= 0 ? 'HR World Prime' : 'Verified Employer';
+      var em = normEmail_(j.clientEmail);
+      j.postedBy = (OWNER_EMAILS.indexOf(em) >= 0 || teamEmails[em]) ? 'HR World Prime' : 'Verified Employer';
       delete j.clientEmail; return j;
     });
   jobs.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
   return { jobs: jobs };
 }
+function clientHasVerifiedPayment_(email) {
+  // Client job candidate ko tabhi dikhegi jab payment verified ho
+  // (token-plan UPI payment owner-verify = PortalPayments Successful, amount > 0).
+  return readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).some(function(x){
+    return normEmail_(x.clientEmail) === normEmail_(email) &&
+      clean_(x.status,30) === 'Successful' && Number(x.amount) > 0;
+  });
+}
+function activateClientJobsAfterPayment_(email) {
+  // Payment verify hote hi client ki Pending Payment jobs live (Open) ho jati hain.
+  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues(), n = 0;
+  var stCol = JOB_POSTING_FIELDS.indexOf('status') + 1;
+  var upCol = JOB_POSTING_FIELDS.indexOf('updatedAt') + 1;
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][2]) === normEmail_(email) &&
+        clean_(rows[i][stCol-1],30) === 'Pending Payment') {
+      sh.getRange(i+1, stCol).setValue('Open');
+      sh.getRange(i+1, upCol).setValue(new Date().toISOString());
+      n++;
+    }
+  }
+  return n;
+}
 function postJob_(s, d) {
   if (!clean_(d.title,120) || !clean_(d.location,100)) throw new Error('Job title and location are required.');
   var now = new Date().toISOString();
   var j = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
-    company: clean_(d.company,120) || (s.role === 'owner' ? 'HR World Prime' : ''), title: clean_(d.title,120), department: clean_(d.department,80),
+    company: clean_(d.company,120) || (s.role === 'client' ? '' : 'HR World Prime'), title: clean_(d.title,120), department: clean_(d.department,80),
     description: clean_(d.description,1500), skills: clean_(d.skills,300), qualification: clean_(d.qualification,160),
     experience: clean_(d.experience,80), salary: clean_(d.salary,80), employmentType: clean_(d.employmentType,40),
     workMode: clean_(d.workMode,30), location: clean_(d.location,100), vacancies: clean_(d.vacancies,20),
@@ -987,17 +1016,27 @@ function postJob_(s, d) {
     industry: clean_(d.industry,100), responsibilities: clean_(d.responsibilities,1200), incentives: clean_(d.incentives,300),
     languages: clean_(d.languages,160), noticePreference: clean_(d.noticePreference,80), interviewProcess: clean_(d.interviewProcess,500),
     documents: clean_(d.documents,300), state: clean_(d.state,80),
-    status: clean_(d.saveDraft,10)==='1' ? 'Draft' : (s.role === 'owner' ? 'Open' : 'Pending Review'), updatedAt: now };
+    status: clean_(d.saveDraft,10)==='1' ? 'Draft'
+      : (s.role === 'client'
+          ? (clientHasVerifiedPayment_(s.email) ? 'Open' : 'Pending Payment')
+          : 'Open'), // owner + HR team + freelancer jobs seedha live; client job payment ke baad live
+    updatedAt: now };
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
-  return { job: j, message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal.' : j.status === 'Draft' ? 'Draft saved.' : 'Job submitted for HR World Prime review. It will appear on the Candidate Portal after approval.' };
+  return { job: j, message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal. Share it on WhatsApp or copy the job link.'
+    : j.status === 'Draft' ? 'Draft saved.'
+    : 'Job saved as Pending Payment. It is NOT visible to candidates yet. Buy a token plan and complete UPI payment; after HR World Prime verifies your payment, this job will go live on the Candidate Portal automatically.' };
 }
 function updateJobPostingStatus_(s, id, status) {
-  var allowed = s.role === 'owner' ? ['Open','Paused','Closed','Pending Review','Draft'] : ['Paused','Closed','Pending Review','Draft'];
+  var allowed = (s.role === 'owner' || s.role === 'hr' || s.role === 'freelancer')
+    ? ['Open','Paused','Closed','Pending Review','Draft','Pending Payment']
+    : ['Paused','Closed','Pending Review','Draft','Pending Payment']; // client Open nahi kar sakta bina payment
   status = clean_(status,30);
   if (allowed.indexOf(status) < 0) throw new Error('Invalid job status.');
   var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
   for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
     if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email)) throw new Error('Ye job aapki nahi hai.');
+    if (s.role === 'client' && (status === 'Pending Review' || status === 'Pending Payment'))
+      status = clientHasVerifiedPayment_(s.email) ? 'Open' : 'Pending Payment';
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
     return { updated: true, status: status };
@@ -1243,14 +1282,17 @@ function verifyTokenPayment_(id,paymentRef){
       appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
     }
     creditInternalWalletFromClientPayment_(payment);
+    var activatedJobs = activateClientJobsAfterPayment_(email);
     var confirmation=createPaymentConfirmation_(payment,tokenBalance_(email));
     return {verified:true,already:status==='Successful',balance:tokenBalance_(email),
       invoice:confirmation.invoice,confirmationStatus:confirmation.confirmationStatus,
       emailSent:confirmation.emailSent,whatsappLink:confirmation.whatsappLink,
       whatsappMessage:confirmation.whatsappMessage,
-      message:confirmation.emailSent
+      activatedJobs: activatedJobs,
+      message:(confirmation.emailSent
         ? 'Payment verified. Invoice '+confirmation.invoice.invoiceNo+' saved in CRM client account and emailed to client. WhatsApp confirmation is ready to send.'
-        : 'Payment verified and invoice '+confirmation.invoice.invoiceNo+' saved in CRM client account. Email could not be sent; WhatsApp confirmation is ready to send.'};
+        : 'Payment verified and invoice '+confirmation.invoice.invoiceNo+' saved in CRM client account. Email could not be sent; WhatsApp confirmation is ready to send.')
+        + (activatedJobs ? ' ' + activatedJobs + ' client job(s) are now live on the Candidate Portal.' : '')};
   }
   throw new Error('Token payment nahi mili.');
 }
@@ -1505,7 +1547,7 @@ function creditInternalWalletFromClientPayment_(payment){
     'System (verified client payment)');
 }
 function portalAdmin_() {
-  return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Pending Review';}),
+  return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){var st=clean_(j.status,30);return st==='Pending Review'||st==='Pending Payment';}),
     pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}),
     pendingTokenPayments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending' && Number(x.tokens)>0;}) };
 }

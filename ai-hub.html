@@ -1404,6 +1404,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <p class="sub">For verification documents, contact <a href="https://wa.me/918700722831">WhatsApp 8700722831</a>.
       Internal HWP notes are not visible to clients.</p></div>
     <div class="pd-panel" id="postJobPanel"><h3>Post a Job</h3>
+      <p class="sub">Your job becomes visible to candidates only after your payment is verified. Without payment, the job stays hidden (Pending Payment). Buy a token plan below and complete UPI payment to make your job live.</p>
       <form id="postJobForm">
       <div class="row"><div><label>Company *</label><input name="company" required maxlength="120"></div>
       <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
@@ -1430,7 +1431,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <div><label>Required documents</label><input name="documents" maxlength="300"></div></div>
       <label>Interview process</label><input name="interviewProcess" maxlength="500">
       <label>Screening questions</label><textarea name="screeningQuestions" rows="2" maxlength="500"></textarea>
-      <div class="form-foot"><button type="submit">Submit Job for Review</button>
+      <div class="form-foot"><button type="submit">Post Job</button>
       <button type="submit" class="ghost" id="saveDraftBtn">Save Draft</button></div>
       <div class="msg" id="postJobMsg"></div></form></div>
     <div class="pd-panel" id="myJobsPanel"><h3>Manage Jobs</h3>
@@ -1438,7 +1439,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <input name="q" placeholder="Job title / keyword / ID" aria-label="Job keyword">
         <input name="location" placeholder="City / location" aria-label="Job location">
         <select name="status" aria-label="Job status"><option value="">All status</option><option>Draft</option>
-        <option>Pending Review</option><option>Open</option><option>Paused</option><option>Closed</option></select>
+        <option>Pending Payment</option><option>Pending Review</option><option>Open</option><option>Paused</option><option>Closed</option></select>
         <select name="workMode" aria-label="Work mode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select>
         <select name="sort" aria-label="Sort jobs"><option value="new">Newest</option><option value="old">Oldest</option>
         <option value="deadline">Deadline</option><option value="status">Status</option></select>
@@ -1609,6 +1610,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div class="tabs">
       <button data-tab="dashboard" id="dashboardTab" class="active">Dashboard</button>
       <button data-tab="candidates">Candidates</button>
+      <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
@@ -1627,9 +1629,12 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <div class="msg" id="ownerTokenMsg"></div><div id="ownerTokenActions" style="margin:8px 0"></div>
         <div class="dash-grid" id="ownerTokenGrid"></div>
       </div>
+</div>
+
+    <div id="tab-jobs" class="hidden">
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
-        <h3>Job Postings — Candidate Portal</h3>
-        <p class="sub">Post a job as HR World Prime and it goes live on the Candidate Portal immediately. Client jobs appear here for approval; approved jobs are shown to candidates for direct apply.</p>
+        <h3 id="ownerJobsTitle">Job Postings — Candidate Portal</h3>
+        <p class="sub" id="ownerJobsSub">Post a job as HR World Prime and it goes live on the Candidate Portal immediately. Client jobs appear here for approval; approved jobs are shown to candidates for direct apply.</p>
         <div class="msg" id="ownerJobMsg"></div>
         <form id="ownerPostJobForm">
           <div class="row"><div><label>Company</label><input name="company" maxlength="120" placeholder="HR World Prime"></div>
@@ -1642,13 +1647,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <div><label>Employment type</label><select name="employmentType"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div></div>
           <label>Required skills</label><input name="skills" maxlength="300">
           <label>Job description</label><textarea name="description" rows="3" maxlength="1500"></textarea>
-          <div class="form-foot"><button type="submit">Publish Job — Live for Candidates</button></div>
+          <div class="form-foot"><button type="submit" id="ownerPostJobBtn">Publish Job — Live for Candidates</button></div>
         </form>
-        <h4 style="margin:20px 0 8px">Client Jobs Pending Approval</h4>
-        <div class="dash-grid" id="ownerPendingJobsGrid"></div>
-        <h4 style="margin:20px 0 8px">Jobs Posted by HR World Prime</h4>
+        <div id="ownerPendingJobsWrap"><h4 style="margin:20px 0 8px">Client Jobs Pending Payment (Hidden from Candidates)</h4>
+        <div class="dash-grid" id="ownerPendingJobsGrid"></div></div>
+        <h4 style="margin:20px 0 8px" id="ownerMyJobsTitle">Jobs Posted by HR World Prime</h4>
         <div class="dash-grid" id="ownerMyJobsGrid"></div>
-      </div></div>
+      </div>
+    </div>
 
     <div id="tab-candidates" class="hidden">
       <div class="toolbar"><h3>Candidates</h3>
@@ -2340,6 +2346,7 @@ async function enterCrm() {
   if (!isOwner) { clients = []; users = []; accounts = []; accountsSummary = null;
     if (session.role !== "hr") institutes = []; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
+  $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   $("accountsTab").classList.toggle("hidden", !isOwner);
@@ -2391,6 +2398,7 @@ async function refreshAll() {
     }
     loadReport();
     loadAttendance();
+    loadOwnerJobs();
     loadTeamDashboard();
     if (session.role !== "owner") loadIncentives();
     if (session.role === "owner") {
@@ -2406,7 +2414,6 @@ async function refreshAll() {
       renderAccounts();
       loadOwnerTokenPayments();
       loadInternalWallet();
-      loadOwnerJobs();
     }
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
@@ -2442,27 +2449,39 @@ async function loadOwnerTokenPayments(){
 
 async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
- if(!session||session.role!=="owner"){panel.classList.add("hidden");return;}
+ if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
  panel.classList.remove("hidden");
- try{
-  var d=await api("portalAdmin"); var pending=d.pendingJobs||[];
-  $("ownerPendingJobsGrid").innerHTML=pending.length?pending.map(function(j){
-   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"")+' · '+pEsc(j.location)+
-   '<br>'+pEsc(j.salary||"Salary not disclosed")+' · '+pEsc(j.experience||"")+
-   '<br><span class="cand-job-meta">Client: '+pEsc(j.clientEmail||"")+'</span>'+
-   '<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
-   '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Reject / Close</button></div>';}).join("")
-   :'<p class="sub">No client jobs are pending approval.</p>';
- }catch(e){$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending client jobs will appear after backend redeploy.</p>';}
+ var isOwn=session.role==="owner";
+ if($("ownerJobsSub"))$("ownerJobsSub").textContent=isOwn
+  ?"Owner, HR team and freelancer jobs go live on the Candidate Portal immediately. Client jobs stay hidden until their payment is verified, then go live automatically; unpaid client jobs are listed below. Share any live job on WhatsApp or copy its link."
+  :"Post a job for HR World Prime — it goes live on the Candidate Portal immediately. Share your live jobs on WhatsApp or copy the job link.";
+ if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent="Publish Job — Live for Candidates";
+ if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
+ if($("ownerPendingJobsWrap"))$("ownerPendingJobsWrap").classList.toggle("hidden",!isOwn);
+ if(isOwn){
+  try{
+   var d=await api("portalAdmin"); var pending=d.pendingJobs||[];
+   $("ownerPendingJobsGrid").innerHTML=pending.length?pending.map(function(j){
+    return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"")+' \u00b7 '+pEsc(j.location)+
+    '<br>'+pEsc(j.salary||"Salary not disclosed")+' \u00b7 '+pEsc(j.experience||"")+
+    '<br><span class="cand-job-meta">Posted by: '+pEsc(j.clientEmail||"")+' \u00b7 Status: '+pEsc(j.status||"")+' (not visible to candidates)</span>'+
+    '<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
+    '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Reject / Close</button> '+
+    shareJobButtons(j)+'</div>';}).join("")
+    :'<p class="sub">No client jobs are pending payment.</p>';
+  }catch(e){$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending jobs will appear after backend redeploy.</p>';}
+ }
  try{
   var mine=(await api("listMyJobPostings")).jobs||[];
   $("ownerMyJobsGrid").innerHTML=mine.length?mine.slice().reverse().map(function(j){
-   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' · '+pEsc(j.location)+
-   '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+
-   (j.status==="Open"?'<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
-     '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button>'
-    :'<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button>')+'</div>';}).join("")
-   :'<p class="sub">No jobs posted by HR World Prime yet. Publish the first job above.</p>';
+   var acts="";
+   if(j.status==="Open")acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
+     '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button> ';
+   else if(isOwn)acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button> ';
+   else if(j.status==="Draft"||j.status==="Paused"||j.status==="Pending Review"||j.status==="Pending Payment")acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> ';
+   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' \u00b7 '+pEsc(j.location)+
+   '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+acts+shareJobButtons(j)+'</div>';}).join("")
+   :'<p class="sub">No jobs posted yet. Post the first job above.</p>';
  }catch(e){$("ownerMyJobsGrid").innerHTML='<p class="sub">Your posted jobs will appear after backend redeploy.</p>';}
  document.querySelectorAll("[data-owner-job-status]").forEach(function(b){b.onclick=async function(){
   var p=b.dataset.ownerJobStatus.split("|");
@@ -2517,12 +2536,12 @@ function renderStats(d) {
      <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","team","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr") return ["candidates","institutes","report","attendance","incentives","teamdash"];
-  if (session.role === "freelancer") return ["candidates","report","attendance","incentives","teamdash"];
+  if (session.role === "hr") return ["candidates","jobs","institutes","report","attendance","incentives","teamdash"];
+  if (session.role === "freelancer") return ["candidates","jobs","report","attendance","incentives","teamdash"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
@@ -4235,6 +4254,24 @@ var FIRST_JOB={id:"hwp-hr-intern-2026",company:"HR World Prime",title:"HR Intern
  interviewProcess:"Profile screening, telephonic discussion, final selection by HR World Prime",
  documents:"Updated resume",postedBy:"HR World Prime",status:"Open"};
 function withFirstJob(jobs){jobs=jobs||[];return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[FIRST_JOB].concat(jobs);}
+function jobShareUrl(j){return location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"");}
+function jobShareText(j){return "Hiring: "+(j.title||"Job")+" at "+(j.company||"HR World Prime")+
+ (j.location?" | Location: "+j.location:"")+(j.salary?" | Salary: "+j.salary:"")+
+ (j.experience?" | Experience: "+j.experience:"")+"\nApply here: "+jobShareUrl(j)+"\n- HR World Prime";}
+function shareJobButtons(j){
+ return '<a class="small ghost" href="https://wa.me/?text='+encodeURIComponent(jobShareText(j))+'" target="_blank" rel="noopener">Share on WhatsApp</a> '+
+ '<button type="button" class="small ghost" data-copy-job-link="'+pEsc(j.id)+'" data-job-title="'+pEsc(j.title||"")+
+ '" data-job-company="'+pEsc(j.company||"HR World Prime")+'" data-job-location="'+pEsc(j.location||"")+
+ '" data-job-salary="'+pEsc(j.salary||"")+'" data-job-experience="'+pEsc(j.experience||"")+'">Copy Job Link</button>';}
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-copy-job-link]"); if(!b)return;
+ var j={id:b.dataset.copyJobLink,title:b.dataset.jobTitle,company:b.dataset.jobCompany,
+  location:b.dataset.jobLocation,salary:b.dataset.jobSalary,experience:b.dataset.jobExperience};
+ var text=jobShareText(j);
+ function done(){var old=b.textContent;b.textContent="Copied \u2713";setTimeout(function(){b.textContent=old;},1800);}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){prompt("Copy job link:",text);});
+ else prompt("Copy job link:",text);
+});
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary||"Salary not disclosed",j.experience].filter(Boolean).join(" · ");
@@ -4251,7 +4288,8 @@ function liveJobCard(j,applied){
  row("Benefits",j.benefits)+row("Incentives",j.incentives)+
  row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+
  (applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
- :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')+'</article>';}
+ :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')+
+ ' <span class="job-share">'+shareJobButtons(j)+'</span></article>';}
 function bindApplyButtons(box,msgId){
  box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
   if(!session||session.role!=="candidate"){alert("Please register or log in as a candidate to apply directly.");showPublicScreen("candidate","apply");return;}
@@ -4263,6 +4301,8 @@ function bindApplyButtons(box,msgId){
   }catch(e){b.disabled=false;b.textContent="Apply Now";
    if(msgId&&$(msgId))showMsg($(msgId),e.message,false);else alert(e.message);}};});}
 function filterLiveJobs(q,loc,mode,type){
+ var onlyJob=new URLSearchParams(location.search).get("job");
+ if(onlyJob&&liveJobsCache.some(function(j){return j.id===onlyJob;}))return liveJobsCache.filter(function(j){return j.id===onlyJob;});
  return liveJobsCache.filter(function(j){
   var hay=[j.title,j.company,j.skills,j.industry,j.department,j.description].join(" ").toLowerCase();
   return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
@@ -4315,7 +4355,8 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
   pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.status)+'<br>'+pEsc(j.salary||"")+' · Vacancies: '+pEsc(j.vacancies||"-")+
   '<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
-  (j.status==="Draft"?'<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Review</button>':"")+'</div>';}).join("")
+  (j.status==="Draft"?'<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Pending Payment">Publish Job</button> ':"")+
+  (j.status==="Pending Payment"?'<br><span class="cand-job-meta">Hidden from candidates — complete payment to make this job live.</span><br>':"")+shareJobButtons(j)+'</div>';}).join("")
   :'<p class="sub">No job matches this filter. Clear all filters and try again.</p>';
  document.querySelectorAll("[data-job-status]").forEach(function(b){b.onclick=async function(){var p=b.dataset.jobStatus.split("|");
   try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});loadClientPortal();}catch(e){alert(e.message);}};});}
@@ -4568,7 +4609,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  var opf=$("ownerPostJobForm");
  if(opf)opf.addEventListener("submit",async function(e){e.preventDefault();
   try{var r=await api("postJob",{data:Object.fromEntries(new FormData(opf))});
-   showMsg($("ownerJobMsg"),r.message||"Job published.",true);opf.reset();
+   showMsg($("ownerJobMsg"),r.message||"Job submitted.",true);opf.reset();
    loadOwnerJobs();loadLivePostings();
   }catch(err){showMsg($("ownerJobMsg"),err.message,false);}});
  loadLivePostings();
