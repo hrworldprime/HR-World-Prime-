@@ -3843,8 +3843,8 @@ function incentiveTotals(rows) {
   return t;
 }
 function incentiveRowsHtml(rows, ownerView) {
-  if (!rows.length) return `<tr><td colspan="${ownerView ? 8 : 7}">Abhi koi incentive entry nahi hai.</td></tr>`;
-  return rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => `<tr>
+  if (!rows.length) return `<tr><td colspan="${ownerView ? 8 : 3}">Abhi koi incentive entry nahi hai.</td></tr>`;
+  return rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => ownerView ? `<tr>
     <td>${esc(r.date || "—")}</td>
     <td><span class="pill">${esc(INCENTIVE_LABELS[r.type] || r.type)}</span></td>
     <td>${esc(r.candidateOrCompany || "—")}</td>
@@ -3852,8 +3852,12 @@ function incentiveRowsHtml(rows, ownerView) {
     <td><b>${inr(r.amount)}</b></td>
     <td><span class="pill">${esc(r.status || "Pending")}</span></td>
     <td>${esc(r.notes || "—")}</td>
-    ${ownerView ? `<td><button class="small ghost" onclick="editIncentive('${esc(r.id)}')">Edit</button>
-      <button class="small ghost" onclick="deleteIncentive('${esc(r.id)}')">Delete</button></td>` : ""}
+    <td><button class="small ghost" onclick="editIncentive('${esc(r.id)}')">Edit</button>
+      <button class="small ghost" onclick="deleteIncentive('${esc(r.id)}')">Delete</button></td>
+  </tr>` : `<tr>
+    <td>${esc(r.date || "—")}</td>
+    <td>${esc(r.candidateOrCompany || "—")}</td>
+    <td>${esc(r.invoiceNo || "—")}</td>
   </tr>`).join("");
 }
 function incentivePanelHtml(title, rows, ownerView) {
@@ -3866,7 +3870,7 @@ function incentivePanelHtml(title, rows, ownerView) {
       <div class="stat"><b>${inr(t.paid)}</b><span>Paid</span></div>
       <div class="stat"><b>${t.count}</b><span>Entries</span></div>
     </div>
-    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Candidate / Company</th><th>Invoice No.</th><th>Amount</th><th>Status</th><th>Notes</th>${ownerView ? "<th></th>" : ""}</tr></thead>
+    <div class="tablewrap"><table><thead><tr>${ownerView ? "<th>Date</th><th>Type</th><th>Candidate / Company</th><th>Invoice No.</th><th>Amount</th><th>Status</th><th>Notes</th><th></th>" : "<th>Date</th><th>Candidate / Company</th><th>Invoice No.</th>"}</tr></thead>
     <tbody>${incentiveRowsHtml(rows, ownerView)}</tbody></table></div></div>`;
 }
 function renderIncentives() {
