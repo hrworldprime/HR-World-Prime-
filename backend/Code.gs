@@ -46,6 +46,9 @@ var JOB_FIELDS = ['code','profile','category','description','status','addedAt','
 var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail','actorEmpCode'];
 var ACTIVITY_TYPES = ['login','candidate_add','institute_add','whatsapp_click','call_click','check_in','check_out'];
 var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status','actorEmpCode'];
+var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy'];
+var INCENTIVE_TYPES = { candidate_joining: 200, company_hiring: 500 }; // default amount Rs
+var INCENTIVE_STATUSES = ['Pending','Paid'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -65,10 +68,11 @@ function setup() {
   ensureSheet_(ss, 'Jobs', JOB_FIELDS);           // public job profile list (HWP001...) shown to candidates
   ensureSheet_(ss, 'Activity', ACTIVITY_FIELDS);  // team login/add/connect log (notifications + reports)
   ensureSheet_(ss, 'Attendance', ATTENDANCE_FIELDS); // team check-in/out; Sat-Sun weekly off
+  ensureSheet_(ss, 'Incentives', INCENTIVE_FIELDS);  // team incentives; owner fills, team sirf apna dekhti hai
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
-  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Activity, Attendance, Otps, Sessions.';
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Activity, Attendance, Incentives, Otps, Sessions.';
 }
 
 /* ---------------- Google Form -> CRM sync ----------------
@@ -154,7 +158,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -253,6 +257,14 @@ function doPost(e) {
                                 return attendanceMark_(s, 'checkOut'); }));
       case 'attendanceList':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return attendanceList_(s, clean_(req.month, 10)); }));
+      // Incentives: details sirf owner fill karti hai; team ko sirf apna incentive
+      // DIKHTA hai (add/edit/delete bilkul nahi) — backend enforce karta hai.
+      case 'listIncentives':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return listIncentives_(s); }));
+      case 'saveIncentive':   return json_(withAuth_(req, ['owner'], function (s) {
+                                return { incentive: saveIncentive_(s, req.data || {}) }; }));
+      case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function () {
+                                deleteRow_('Incentives', req.id); return { deleted: true }; }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -599,6 +611,69 @@ function attendanceList_(session, monthStr) {
   });
   list.sort(function (x, y) { return (x.role + x.name).localeCompare(y.role + y.name); });
   return { month: month, today: today, members: list };
+}
+
+/* ---------------- incentives (candidate joining Rs 200 / company hiring Rs 500) ----------------
+ * Details sirf owner Nidhi fill karti hai. Team (HR + Freelancer) ko sirf apna
+ * incentive dikhta hai — kitna banna hai, pending, paid. One user one visibility:
+ * team ki list empCode/email match se filter hoti hai, dusre ka kabhi nahi jata. */
+function listIncentives_(session) {
+  var rows = readAll_('Incentives', INCENTIVE_FIELDS);
+  if (session.role === 'owner') return { incentives: rows };
+  var myEmail = normEmail_(session.email);
+  var myCode = clean_(session.empCode, 30).toLowerCase();
+  return { incentives: rows.filter(function (r) {
+    if (normEmail_(r.memberEmail) === myEmail) return true;
+    return !!(myCode && clean_(r.empCode, 30).toLowerCase() === myCode);
+  }) };
+}
+function saveIncentive_(session, d) {
+  var type = INCENTIVE_TYPES.hasOwnProperty(clean_(d.type, 30)) ? clean_(d.type, 30) : '';
+  if (!type) throw new Error('Incentive type choose karo: Candidate joining ya Company hiring.');
+  var memberEmail = normEmail_(d.memberEmail);
+  var empCode = clean_(d.empCode, 30);
+  // Member Users list se hona chahiye (HR/freelancer); naam/code wahi se pakka hota hai.
+  var member = null;
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    var role = storedRole_(u.role);
+    if (role !== 'hr' && role !== 'freelancer') return;
+    if ((memberEmail && normEmail_(u.email) === memberEmail) ||
+        (empCode && clean_(u.empCode, 30).toLowerCase() === empCode.toLowerCase()))
+      member = { email: normEmail_(u.email), name: clean_(u.name, 80), empCode: clean_(u.empCode, 30), role: role };
+  });
+  if (!member) throw new Error('Team member choose karo (HR/Freelancer list se).');
+  var amount = Number(String(d.amount == null || d.amount === '' ? INCENTIVE_TYPES[type] : d.amount).replace(/[,₹\s]/g, ''));
+  if (!isFinite(amount) || amount <= 0) throw new Error('Amount sahi daalo (Rs me).');
+  var date = clean_(d.date, 20);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = istParts_(new Date()).date;
+  var obj = {
+    empCode: member.empCode, memberName: member.name || member.email, memberEmail: member.email,
+    type: type, candidateOrCompany: clean_(d.candidateOrCompany, 160),
+    amount: Math.round(amount * 100) / 100, date: date,
+    status: INCENTIVE_STATUSES.indexOf(clean_(d.status, 20)) >= 0 ? clean_(d.status, 20) : 'Pending',
+    notes: clean_(d.notes, 500)
+  };
+  var sh = sheet_('Incentives');
+  var now = new Date().toISOString();
+  if (d.id) {
+    var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (rows[i][0] === d.id) {
+        obj.id = d.id;
+        obj.createdAt = rows[i][1];
+        obj.addedBy = rows[i][INCENTIVE_FIELDS.indexOf('addedBy')] || actorLabel_(session);
+        sh.getRange(i + 1, 1, 1, INCENTIVE_FIELDS.length)
+          .setValues([INCENTIVE_FIELDS.map(function (f) { return safeCell_(obj[f]); })]);
+        return obj;
+      }
+    }
+    throw new Error('Incentive entry nahi mili. Refresh karke try karo.');
+  }
+  obj.id = Utilities.getUuid();
+  obj.createdAt = now;
+  obj.addedBy = actorLabel_(session);
+  appendRow_('Incentives', INCENTIVE_FIELDS, obj);
+  return obj;
 }
 
 /* ---------------- public jobs list (candidate-facing) ----------------

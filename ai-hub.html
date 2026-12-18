@@ -975,6 +975,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
       <button data-tab="report" id="reportTab" class="hidden">My Report</button>
       <button data-tab="attendance" id="attendanceTab" class="hidden">Attendance</button>
+      <button data-tab="incentives" id="incentivesTab" class="hidden">My Incentives</button>
     </div>
     <div class="msg" id="crmMsg"></div>
 
@@ -1183,6 +1184,35 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <div class="msg" id="attendanceMsg"></div>
       </div>
       <div id="attendanceBody"><p class="sub">Attendance load ho rahi hai…</p></div>
+    </div>
+
+    <div id="tab-incentives" class="hidden">
+      <div class="toolbar"><h3 id="incentivesTitle">My Incentives</h3>
+        <span><button class="small ghost" id="incentivesRefreshBtn">Refresh</button></span></div>
+      <p class="sub">Performance incentives: <b>Candidate joining par ₹200</b>, <b>Company hiring start kare to ₹500</b>. <span id="incentivesWho"></span></p>
+      <div id="incentiveFormPanel" class="panel hidden" style="margin-bottom:18px">
+        <h3 id="incentiveFormTitle">Add incentive</h3>
+        <p class="sub">Details sirf owner fill karti hai. Team ko sirf apna incentive dikhta hai — add/edit/delete team nahi kar sakti.</p>
+        <form id="incentiveForm">
+          <input type="hidden" name="id">
+          <div class="row">
+            <div><label>Team member *</label><select name="memberEmail" id="incentiveMember" required></select></div>
+            <div><label>Type *</label><select name="type" id="incentiveType">
+              <option value="candidate_joining">Candidate joining — ₹200</option>
+              <option value="company_hiring">Company hiring start — ₹500</option></select></div>
+            <div><label>Candidate / Company name</label><input name="candidateOrCompany" maxlength="160" placeholder="e.g. Raj Singh / Pizza Wings"></div>
+            <div><label>Amount (₹)</label><input name="amount" id="incentiveAmount" type="number" min="1" step="1" value="200"></div>
+            <div><label>Date</label><input name="date" id="incentiveDate" type="date"></div>
+            <div><label>Status</label><select name="status"><option>Pending</option><option>Paid</option></select></div>
+            <div><label>Notes</label><input name="notes" maxlength="500"></div>
+          </div>
+          <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="small" id="incentiveSaveBtn">Add incentive</button>
+            <button type="button" class="small ghost hidden" id="incentiveCancelBtn">Cancel edit</button></p>
+          <div class="msg" id="incentiveMsg"></div>
+        </form>
+      </div>
+      <div id="incentivesBody"><p class="sub">Incentives load ho rahe hain…</p></div>
     </div>
 
     <div id="tab-team" class="hidden">
@@ -1607,6 +1637,14 @@ async function enterCrm() {
   $("attendanceTitle").textContent = isOwner ? "Team Attendance" : "My Attendance";
   $("attendanceWho").textContent = isOwner ? "Sabki attendance dikh rahi hai." : "Sirf aapki apni attendance dikhti hai.";
   $("attendanceActions").classList.toggle("hidden", isOwner);
+  $("incentivesTab").classList.remove("hidden");
+  $("incentivesTab").textContent = isOwner ? "Team Incentives" : "My Incentives";
+  $("incentivesTitle").textContent = isOwner ? "Team Incentives" : "My Incentives";
+  $("incentivesWho").textContent = isOwner
+    ? "Sabka incentive dikh raha hai, details aap hi fill karti hain."
+    : "Sirf aapka apna incentive dikhta hai — kitna banna hai, pending aur paid. Ye sirf dekh sakte ho, edit/change nahi hota.";
+  $("incentiveFormPanel").classList.toggle("hidden", !isOwner);
+  if (!$("incentiveDate").value) $("incentiveDate").value = todayIst();
   if (!$("attendanceMonth").value) $("attendanceMonth").value = todayIst().slice(0, 7);
   $("reportTitle").textContent = isOwner ? "Team Reports" : "My Report";
   if (!$("reportDate").value) $("reportDate").value = todayIst();
@@ -1636,6 +1674,7 @@ async function refreshAll() {
     }
     loadReport();
     loadAttendance();
+    if (session.role !== "owner") loadIncentives();
     if (session.role === "owner") {
       clients = (await api("listClients")).clients;
       renderClients();
@@ -1643,6 +1682,7 @@ async function refreshAll() {
       renderInstitutes();
       users = (await api("listUsers")).users;
       renderUsers();
+      loadIncentives();
       accounts = (await api("listAccounts")).accounts;
       accountsSummary = await api("accountsSummary");
       renderAccounts();
@@ -1664,12 +1704,12 @@ function renderStats(d) {
      <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team","report","attendance"];
+const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team","report","attendance","incentives"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr") return ["candidates","institutes","report","attendance"];
-  if (session.role === "freelancer") return ["candidates","report","attendance"];
+  if (session.role === "hr") return ["candidates","institutes","report","attendance","incentives"];
+  if (session.role === "freelancer") return ["candidates","report","attendance","incentives"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
@@ -2867,6 +2907,136 @@ $("checkInBtn").onclick = () => markAttendance("attendanceCheckIn", "Check-in");
 $("checkOutBtn").onclick = () => markAttendance("attendanceCheckOut", "Check-out");
 $("attendanceRefreshBtn").onclick = loadAttendance;
 $("attendanceMonth").addEventListener("change", loadAttendance);
+
+/* incentives (owner fill karti hai; team ko sirf apna dikhta hai, read-only) */
+let incentives = [];
+const INCENTIVE_LABELS = { candidate_joining: "Candidate joining", company_hiring: "Company hiring start" };
+const INCENTIVE_AMOUNTS = { candidate_joining: 200, company_hiring: 500 };
+async function loadIncentives() {
+  if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
+  try {
+    incentives = (await api("listIncentives")).incentives || [];
+    renderIncentives();
+  } catch (err) {
+    $("incentivesBody").innerHTML = `<p class="sub">Incentives load nahi hue: ${esc(err.message)}</p>`;
+  }
+}
+function incentiveTotals(rows) {
+  const t = { total: 0, pending: 0, paid: 0, count: rows.length };
+  rows.forEach(r => {
+    const amt = Number(r.amount) || 0;
+    t.total += amt;
+    if (r.status === "Paid") t.paid += amt; else t.pending += amt;
+  });
+  return t;
+}
+function incentiveRowsHtml(rows, ownerView) {
+  if (!rows.length) return `<tr><td colspan="${ownerView ? 7 : 6}">Abhi koi incentive entry nahi hai.</td></tr>`;
+  return rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => `<tr>
+    <td>${esc(r.date || "—")}</td>
+    <td><span class="pill">${esc(INCENTIVE_LABELS[r.type] || r.type)}</span></td>
+    <td>${esc(r.candidateOrCompany || "—")}</td>
+    <td><b>${inr(r.amount)}</b></td>
+    <td><span class="pill">${esc(r.status || "Pending")}</span></td>
+    <td>${esc(r.notes || "—")}</td>
+    ${ownerView ? `<td><button class="small ghost" onclick="editIncentive('${esc(r.id)}')">Edit</button>
+      <button class="small ghost" onclick="deleteIncentive('${esc(r.id)}')">Delete</button></td>` : ""}
+  </tr>`).join("");
+}
+function incentivePanelHtml(title, rows, ownerView) {
+  const t = incentiveTotals(rows);
+  return `<div class="panel" style="margin-bottom:18px">
+    <h3>${title}</h3>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><b>${inr(t.total)}</b><span>Total incentive banna hai</span></div>
+      <div class="stat"><b>${inr(t.pending)}</b><span>Pending</span></div>
+      <div class="stat"><b>${inr(t.paid)}</b><span>Paid</span></div>
+      <div class="stat"><b>${t.count}</b><span>Entries</span></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Candidate / Company</th><th>Amount</th><th>Status</th><th>Notes</th>${ownerView ? "<th></th>" : ""}</tr></thead>
+    <tbody>${incentiveRowsHtml(rows, ownerView)}</tbody></table></div></div>`;
+}
+function renderIncentives() {
+  if (!isOwner()) {
+    const who = (session.empCode ? session.empCode + " · " : "") + session.email;
+    $("incentivesBody").innerHTML =
+      incentivePanelHtml(`Mera incentive <span class="pill">${esc(who)}</span>`, incentives, false) +
+      '<p class="sub">Ye sirf aapka apna incentive hai. Details owner fill karti hain — kuch galat lage to owner ko batao.</p>';
+    return;
+  }
+  // Owner: member dropdown (Users se naam + emp code) + HR/Freelancer sections
+  const team = users.filter(u => ["hr","freelancer"].includes(String(u.role || "").toLowerCase()));
+  const sel = $("incentiveMember");
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— Team member choose karo —</option>' + team.map(u =>
+    `<option value="${esc(u.email)}">${esc(u.name || u.email)}${u.empCode ? " (" + esc(u.empCode) + ")" : ""} — ${String(u.role).toLowerCase() === "hr" ? "HR Team" : "Freelancer Team"}</option>`).join("");
+  if (current) sel.value = current;
+  const section = (label, role) => {
+    const members = team.filter(u => String(u.role || "").toLowerCase() === role);
+    if (!members.length) return `<h4 style="margin:6px 0 12px">${label}</h4><p class="sub">${label} me abhi koi member nahi hai.</p>`;
+    return `<h4 style="margin:6px 0 12px">${label}</h4>` + members.map(u => {
+      const rows = incentives.filter(r =>
+        String(r.memberEmail || "").toLowerCase() === String(u.email).toLowerCase() ||
+        (u.empCode && String(r.empCode || "").toLowerCase() === String(u.empCode).toLowerCase()));
+      return incentivePanelHtml(
+        `${esc(u.name || u.email)}${u.empCode ? " (" + esc(u.empCode) + ")" : ""} <span class="pill">${label}</span>`, rows, true);
+    }).join("");
+  };
+  const all = incentiveTotals(incentives);
+  $("incentivesBody").innerHTML =
+    `<p class="sub">Poori team ka total incentive: <b>${inr(all.total)}</b> · Pending: <b>${inr(all.pending)}</b> · Paid: <b>${inr(all.paid)}</b></p>` +
+    section("HR Team", "hr") + section("Freelancer Team", "freelancer");
+}
+function resetIncentiveForm() {
+  const f = $("incentiveForm");
+  f.reset();
+  f.elements.id.value = "";
+  $("incentiveAmount").value = INCENTIVE_AMOUNTS[$("incentiveType").value] || 200;
+  $("incentiveDate").value = todayIst();
+  $("incentiveFormTitle").textContent = "Add incentive";
+  $("incentiveSaveBtn").textContent = "Add incentive";
+  $("incentiveCancelBtn").classList.add("hidden");
+}
+$("incentiveType").addEventListener("change", () => {
+  $("incentiveAmount").value = INCENTIVE_AMOUNTS[$("incentiveType").value] || 200;
+});
+$("incentiveCancelBtn").onclick = resetIncentiveForm;
+$("incentiveForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!isOwner()) return;
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    await api("saveIncentive", { data });
+    resetIncentiveForm();
+    await loadIncentives();
+    showMsg($("incentiveMsg"), "Incentive save ho gaya. Team member ko apne My Incentives tab me dikhega.", true);
+  } catch (err) { showMsg($("incentiveMsg"), err.message, false); }
+});
+function editIncentive(id) {
+  if (!isOwner()) return;
+  const r = incentives.find(x => x.id === id);
+  if (!r) return;
+  const f = $("incentiveForm");
+  f.elements.id.value = r.id;
+  $("incentiveMember").value = r.memberEmail || "";
+  $("incentiveType").value = r.type || "candidate_joining";
+  f.elements.candidateOrCompany.value = r.candidateOrCompany || "";
+  $("incentiveAmount").value = r.amount || INCENTIVE_AMOUNTS[r.type] || 200;
+  $("incentiveDate").value = String(r.date || "").slice(0, 10) || todayIst();
+  f.elements.status.value = r.status || "Pending";
+  f.elements.notes.value = r.notes || "";
+  $("incentiveFormTitle").textContent = "Edit incentive — " + (r.memberName || "");
+  $("incentiveSaveBtn").textContent = "Save changes";
+  $("incentiveCancelBtn").classList.remove("hidden");
+  $("incentiveFormPanel").scrollIntoView({ behavior: "smooth" });
+}
+async function deleteIncentive(id) {
+  if (!isOwner()) return;
+  if (!confirm("Ye incentive entry delete kar dein?")) return;
+  try { await api("deleteIncentive", { id }); await loadIncentives(); }
+  catch (err) { showMsg($("incentiveMsg"), err.message, false); }
+}
+$("incentivesRefreshBtn").onclick = loadIncentives;
 
 /* team */
 function renderUsers() {
