@@ -64,7 +64,10 @@ var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state'];
 var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback'];
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
-var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens'];
+var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote'];
+var UPI_ID = '8700722831@nyes';
+var UPI_PAYEE_NAME = 'HR World Prime';
+function upiLink_(amount, note) { return 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent(UPI_PAYEE_NAME) + '&am=' + Number(amount).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(note || 'HR World Prime token plan'); }
 /* Token wallet (additive): plans approved 2026-12-18. 1 resume unlock = 100 tokens.
    Login par 1 token free; 48 hours baad next login par phir 1 free (client only). */
 var TOKEN_PLANS = [{amount:299,tokens:69},{amount:499,tokens:129},{amount:999,tokens:299},{amount:1999,tokens:699}];
@@ -314,6 +317,7 @@ function doPost(e) {
       case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { return verifyUnlock_(req.id, req.paymentRef); }));
       case 'myTokenWallet': return json_(withAuth_(req, ['client'], function (s) { return myTokenWallet_(s); }));
       case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
+      case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { return submitTokenPaymentProof_(s, req.id, req.utr); }));
       case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyTokenPayment_(req.id, req.paymentRef); }));
       case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
@@ -1066,7 +1070,7 @@ function grantLoginToken_(email){
 function myTokenWallet_(s){
   var rows=tokenLedgerRows_(s.email), free=rows.filter(function(x){return x.type==='login_free';});
   var last=free.length?Date.parse(free[free.length-1].createdAt):0;
-  return {balance:tokenBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,
+  return {balance:tokenBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,upiId:UPI_ID,
     nextFreeAt:last?new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString():'',
     ledger:rows.slice(-50).reverse()};
 }
@@ -1077,8 +1081,27 @@ function requestTokenPlan_(s,amount){
   var now=new Date().toISOString(), id=Utilities.getUuid();
   appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:id,createdAt:now,clientEmail:normEmail_(s.email),candidateId:'',
     product:'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
-    gateway:'Manual (gateway pending)',gatewayRef:'',updatedAt:now,tokens:plan.tokens});
-  return {paymentId:id,plan:plan,message:'Token plan request save ho gayi: Rs'+plan.amount+' = '+plan.tokens+' tokens. Payment gateway abhi live nahi hai — WhatsApp 8700722831 par payment karke screenshot bhejo, HWP verify karke tokens wallet me add karegi.'};
+    gateway:'UPI ('+UPI_ID+') - manual verify',gatewayRef:'',updatedAt:now,tokens:plan.tokens,utr:'',proofNote:''});
+  return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP token plan Rs'+plan.amount+' '+id.slice(0,8)),
+    message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. Tokens are credited only after HR World Prime verifies the payment. No auto unlock before verification.'};
+}
+function submitTokenPaymentProof_(s,id,utr){
+  utr=clean_(utr,40).replace(/[^A-Za-z0-9]/g,'');
+  if(utr.length<6) throw new Error('Please enter a valid UTR / transaction reference.');
+  var sh=sheet_('PortalPayments'),rows=sh.getDataRange().getValues(),now=new Date().toISOString(),found=-1;
+  for(var i=1;i<rows.length;i++){
+    var rowUtr=clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('utr')],40);
+    if(rowUtr && rowUtr===utr && rows[i][0]!==id) throw new Error('This UTR is already submitted for another payment.');
+    if(rows[i][0]===id) found=i;
+  }
+  if(found<0) throw new Error('Token payment request not found.');
+  if(normEmail_(rows[found][PORTAL_PAYMENT_FIELDS.indexOf('clientEmail')])!==normEmail_(s.email)) throw new Error('This payment request does not belong to your account.');
+  if(clean_(rows[found][PORTAL_PAYMENT_FIELDS.indexOf('status')],30)==='Successful') return {submitted:true,already:true,message:'Payment already verified and tokens credited.'};
+  sh.getRange(found+1,PORTAL_PAYMENT_FIELDS.indexOf('utr')+1).setValue(utr);
+  sh.getRange(found+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(utr);
+  sh.getRange(found+1,PORTAL_PAYMENT_FIELDS.indexOf('proofNote')+1).setValue('UTR submitted; screenshot via WhatsApp 8700722831');
+  sh.getRange(found+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
+  return {submitted:true,status:'Pending',message:'UTR submitted. Please also send the payment screenshot on WhatsApp 8700722831. Tokens will be credited after owner verification. No auto unlock before verification.'};
 }
 function verifyTokenPayment_(id,paymentRef){
   var sh=sheet_('PortalPayments'),rows=sh.getDataRange().getValues(),now=new Date().toISOString();
@@ -1088,10 +1111,12 @@ function verifyTokenPayment_(id,paymentRef){
     var email=rows[i][PORTAL_PAYMENT_FIELDS.indexOf('clientEmail')];
     if(status==='Successful') return {verified:true,already:true,balance:tokenBalance_(email)};
     if(!tokens) throw new Error('Ye token plan payment nahi hai.');
+    paymentRef=clean_(paymentRef,120) || clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('utr')],40);
+    if(!paymentRef) throw new Error('UTR / payment reference required before token credit.');
     sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('status')+1).setValue('Successful');
     sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(clean_(paymentRef,120));
     sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
-    appendTokenLedger_(email,'plan_purchase',tokens,id,'Token plan payment verified');
+    appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
     return {verified:true,balance:tokenBalance_(email)};
   }
   throw new Error('Token payment nahi mili.');

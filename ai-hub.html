@@ -796,13 +796,15 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
             <h3>Get Tokens. Unlock Resumes. 🔓</h3>
             <p><b>1 resume unlock = 100 tokens.</b> <b>1 free token</b> on login, and 1 more on your next
                login after 48 hours. Token plans: <b>₹299 = 69 tokens · ₹499 = 129 tokens ·
-               ₹999 = 299 tokens · ₹1,999 = 699 tokens</b>. Until the payment gateway (UPI / Razorpay)
-               is live, tokens are added to your wallet after WhatsApp payment verification.</p>
+               ₹999 = 299 tokens · ₹1,999 = 699 tokens</b>. <b>Payment accepted by all modes:</b>
+               UPI and QR are live now; cards and netbanking will be available when the payment gateway is live.
+               Pay via UPI to <b>8700722831@nyes</b>, submit your UTR and screenshot, and tokens are credited
+               only after manual verification. No auto unlock before verification.</p>
             <div class="locked-grid" id="publicTokenPlans">
-              <article class="locked-card"><h3>₹299</h3><div class="cand-meta"><b>69 tokens</b></div></article>
-              <article class="locked-card"><h3>₹499</h3><div class="cand-meta"><b>129 tokens</b> · 1 resume unlock + 29 remaining</div></article>
-              <article class="locked-card"><h3>₹999</h3><div class="cand-meta"><b>299 tokens</b></div></article>
-              <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div></article>
+              <article class="locked-card"><h3>₹299</h3><div class="cand-meta"><b>69 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=299.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs299">Pay ₹299 via UPI</a></p><img alt="UPI QR for ₹299 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D299.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs299"></article>
+              <article class="locked-card"><h3>₹499</h3><div class="cand-meta"><b>129 tokens</b> · 1 resume unlock + 29 remaining</div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=499.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs499">Pay ₹499 via UPI</a></p><img alt="UPI QR for ₹499 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D499.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs499"></article>
+              <article class="locked-card"><h3>₹999</h3><div class="cand-meta"><b>299 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs999">Pay ₹999 via UPI</a></p><img alt="UPI QR for ₹999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs999"></article>
+              <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=1999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs1999">Pay ₹1,999 via UPI</a></p><img alt="UPI QR for ₹1,999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D1999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs1999"></article>
             </div>
             <div class="locked-grid" data-locked-candidates data-limit="3"></div>
             <p class="locked-note">Sample preview only — real candidate numbers and resumes are never shown publicly.
@@ -1497,14 +1499,27 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       </div>
       <h4>Token Plans</h4>
       <div class="dash-grid" id="tokenPlansGrid">
-        <div class="dash-card"><b>₹299</b><br>69 tokens<br><button class="small" data-token-plan="299">Buy 69 Tokens</button></div>
-        <div class="dash-card"><b>₹499</b><br>129 tokens<br><button class="small" data-token-plan="499">Buy 129 Tokens</button></div>
-        <div class="dash-card"><b>₹999</b><br>299 tokens<br><button class="small" data-token-plan="999">Buy 299 Tokens</button></div>
-        <div class="dash-card"><b>₹1,999</b><br>699 tokens<br><button class="small" data-token-plan="1999">Buy 699 Tokens</button></div>
+        <div class="dash-card"><b>₹299</b><br>69 tokens<br><button class="small" data-token-plan="299">Pay ₹299 via UPI</button></div>
+        <div class="dash-card"><b>₹499</b><br>129 tokens<br><button class="small" data-token-plan="499">Pay ₹499 via UPI</button></div>
+        <div class="dash-card"><b>₹999</b><br>299 tokens<br><button class="small" data-token-plan="999">Pay ₹999 via UPI</button></div>
+        <div class="dash-card"><b>₹1,999</b><br>699 tokens<br><button class="small" data-token-plan="1999">Pay ₹1,999 via UPI</button></div>
       </div>
       <div class="msg" id="walletMsg"></div>
-      <p class="sub">The payment gateway is not live yet — select a plan, complete payment via WhatsApp 8700722831
-      and share the screenshot. Tokens are added after HWP verifies your payment. Pending payments do not add tokens.</p>
+      <div id="upiPayBox" class="hidden" style="border:1px solid #c9a227;border-radius:14px;padding:16px;margin:14px 0">
+        <h4 id="upiPayTitle">Pay via UPI</h4>
+        <p class="sub">UPI ID: <b>8700722831@nyes</b> · HR World Prime</p>
+        <img id="upiQrImg" alt="UPI payment QR code" width="190" height="190" style="background:#fff;padding:8px;border-radius:12px">
+        <p><a class="btn ref-btn ref-btn-gold" id="upiPayLink" href="#">Open UPI App &amp; Pay</a></p>
+        <form id="utrForm">
+          <label>UTR / Transaction Reference *</label>
+          <input id="utrInput" required minlength="6" maxlength="40" placeholder="Enter UTR after payment" style="width:100%;margin:8px 0">
+          <button class="small" type="submit">Submit UTR for Verification</button>
+          <a class="small ghost" id="screenshotWaLink" href="https://wa.me/918700722831" target="_blank" rel="noopener">Send Screenshot on WhatsApp</a>
+        </form>
+        <p class="sub">Tokens are credited only after the owner verifies your UTR and screenshot. Pending payment does not add tokens and does not unlock any resume.</p>
+      </div>
+      <p class="sub"><b>Payment accepted by all modes:</b> UPI and QR are live now with manual verification.
+      Cards and netbanking will be available when the payment gateway is live.</p>
       <h4>Token Ledger</h4><div class="dash-grid" id="tokenLedgerGrid"></div></div>
     <div class="pd-panel" id="paymentsPanel"><h3>Payments &amp; Transactions / Invoices</h3>
       <form class="filter-bar" id="payFilterForm"><input name="q" placeholder="Transaction / candidate / product">
@@ -1514,7 +1529,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button class="small ghost" type="button" data-clear="payFilterForm">Clear</button></form>
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
       <p class="sub">Token plans: ₹299=69, ₹499=129, ₹999=299, ₹1,999=699 tokens. 1 resume unlock = 100 tokens.
-      Manual verification applies until the payment gateway is live. Pending or failed payments do not unlock tokens or profiles.</p></div>
+      Payment accepted by all modes: UPI/QR live now (8700722831@nyes, manual verification); cards/netbanking when the gateway is live.
+      Pending or failed payments do not credit tokens or unlock profiles.</p></div>
     <div class="pd-panel" id="clientSupportPanel"><h3>Team Members / Notifications / Support / Account Settings</h3>
       <div class="dash-grid">
         <div class="dash-card"><b>Team Members</b><br>Multiple recruiter accounts are added after HWP approval.</div>
@@ -1555,7 +1571,13 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     </div>
     <div class="msg" id="crmMsg"></div>
 
-    <div id="tab-dashboard"><div class="stats" id="stats"></div></div>
+    <div id="tab-dashboard"><div class="stats" id="stats"></div>
+      <div id="ownerTokenPayments" class="hidden" style="margin-top:20px">
+        <h3>Token UPI Payments — Owner Verification</h3>
+        <p class="sub">Verify UTR/screenshot first. Tokens credit only after you click Verify &amp; Credit Tokens.</p>
+        <div class="msg" id="ownerTokenMsg"></div>
+        <div class="dash-grid" id="ownerTokenGrid"></div>
+      </div></div>
 
     <div id="tab-candidates" class="hidden">
       <div class="toolbar"><h3>Candidates</h3>
@@ -2292,8 +2314,34 @@ async function refreshAll() {
       accounts = (await api("listAccounts")).accounts;
       accountsSummary = await api("accountsSummary");
       renderAccounts();
+      loadOwnerTokenPayments();
     }
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
+}
+
+async function loadOwnerTokenPayments(){
+  var box=$("ownerTokenPayments"); if(!box) return;
+  if(!session||session.role!=="owner"){box.classList.add("hidden");return;}
+  box.classList.remove("hidden");
+  try{
+    var d=await api("portalAdmin"); var rows=d.pendingTokenPayments||[];
+    $("ownerTokenGrid").innerHTML=rows.length?rows.map(function(x){
+      return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>'+pEsc(x.clientEmail)+
+      '<br>Amount: \u20B9'+pEsc(x.amount)+' · Tokens: '+pEsc(x.tokens)+
+      '<br>UTR: '+pEsc(x.utr||x.gatewayRef||"Not submitted yet")+
+      '<br>Status: '+pEsc(x.status)+' · '+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
+      '<br><button class="small" data-verify-token="'+pEsc(x.id)+'" data-utr="'+pEsc(x.utr||x.gatewayRef||"")+'">Verify &amp; Credit Tokens</button></div>';
+    }).join(""):'<p class="sub">No pending token UPI payments.</p>';
+    document.querySelectorAll("[data-verify-token]").forEach(function(b){b.onclick=async function(){
+      var ref=prompt("Confirm UTR / payment reference before crediting tokens:",b.dataset.utr||"");
+      if(ref===null)return;
+      if(!confirm("Payment verified? Tokens will be credited now."))return;
+      try{var r=await api("verifyTokenPayment",{id:b.dataset.verifyToken,paymentRef:ref.trim()});
+        showMsg($("ownerTokenMsg"),"Verified. Client wallet balance: "+r.balance+" tokens.",true);
+        loadOwnerTokenPayments();
+      }catch(e){showMsg($("ownerTokenMsg"),e.message,false);}
+    };});
+  }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">Pending token payments will appear after backend redeploy.</p>';}
 }
 function renderStats(d) {
   let html = `<div class="stat"><b>${d.totalCandidates}</b><span>Total candidates</span></div>
@@ -4090,7 +4138,7 @@ function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(ne
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||x.status===d.status);});
  if($("payFilterCount"))$("payFilterCount").textContent=rows.length+" payment record(s). Invoice/receipt gateway live hone par yahin milega.";
  $("myPaymentsGrid").innerHTML=rows.length?rows.map(function(x){return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>Status: '+
-  pEsc(x.status)+'<br>Amount: '+pEsc(x.amount||"Price approval pending")+'<br>'+pEsc(String(x.createdAt||"").slice(0,10))+'</div>';}).join("")
+  pEsc(x.status)+'<br>Amount: '+pEsc(x.amount||"")+(x.utr?'<br>UTR: '+pEsc(x.utr):"")+'<br>'+pEsc(String(x.createdAt||"").slice(0,10))+'</div>';}).join("")
   :'<p class="sub">No payment records found.</p>';}
 function savedCands(){try{return JSON.parse(localStorage.getItem("hwpSavedCandidates")||"[]");}catch(e){return[];}}
 function renderSaved(){var s=savedCands();var box=$("savedCandGrid");if(!box)return;
@@ -4181,11 +4229,25 @@ document.addEventListener("DOMContentLoaded",function(){});
  .forEach(function(pair){var f=$(pair[0]);if(f)f.addEventListener("submit",function(e){e.preventDefault();pair[1]();});});
  document.querySelectorAll("[data-clear]").forEach(function(b){b.onclick=function(){var f=$(b.dataset.clear);
   if(f){f.reset();f.requestSubmit();}};});
+ var currentTokenPayment=null;
  document.querySelectorAll("[data-token-plan]").forEach(function(b){b.onclick=async function(){
   try{var r=await api("requestTokenPlan",{amount:Number(b.dataset.tokenPlan)});
-   showMsg($("walletMsg"),r.message,true);loadClientPortal();
-   window.open("https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, mujhe token plan Rs"+b.dataset.tokenPlan+" lena hai. Payment details bhej dijiye."),"_blank");
-  }catch(e){showMsg($("walletMsg"),e.message+" — backend redeploy pending ho sakta hai.",false);}};});
+   currentTokenPayment=r;showMsg($("walletMsg"),r.message,true);
+   var box=$("upiPayBox");box.classList.remove("hidden");
+   $("upiPayTitle").textContent="Pay \u20B9"+r.plan.amount+" via UPI — "+r.plan.tokens+" tokens";
+   $("upiPayLink").href=r.upiLink;
+   $("upiQrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data="+encodeURIComponent(r.upiLink);
+   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, I paid Rs"+r.plan.amount+" for "+r.plan.tokens+" tokens via UPI 8700722831@nyes. Payment ID: "+r.paymentId+". I am sending the payment screenshot. UTR: ");
+   box.scrollIntoView({behavior:"smooth",block:"center"});loadClientPortal();
+  }catch(e){showMsg($("walletMsg"),e.message,false);}};});
+ var utrForm=$("utrForm");
+ if(utrForm)utrForm.addEventListener("submit",async function(e){e.preventDefault();
+  if(!currentTokenPayment){showMsg($("walletMsg"),"Please select a token plan first.",false);return;}
+  try{var r=await api("submitTokenPaymentProof",{id:currentTokenPayment.paymentId,utr:$("utrInput").value.trim()});
+   showMsg($("walletMsg"),r.message,true);
+   $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, token payment screenshot. Amount: Rs"+currentTokenPayment.plan.amount+", Tokens: "+currentTokenPayment.plan.tokens+", UTR: "+$("utrInput").value.trim()+", Payment ID: "+currentTokenPayment.paymentId);
+   loadClientPortal();
+  }catch(err){showMsg($("walletMsg"),err.message,false);}});
  loadLivePostings();
 })();
 </script>
