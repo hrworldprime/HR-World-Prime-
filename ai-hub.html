@@ -666,6 +666,37 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 @media(max-width:900px){.hwp-hero{grid-template-columns:1fr}.hwp-orbit{min-height:460px;order:2}.hwp-smarter{text-align:center}.first-tabs{padding:40px 22px 40px}}
 @media(max-width:560px){.hwp-actions{display:grid;grid-template-columns:1fr 1fr}.hwp-btn-gold,.hwp-btn-outline{justify-content:center;padding:16px 10px;font-size:14.5px;text-align:center}.hwp-float{min-width:0;padding:13px 15px}.hwp-float b{font-size:14px}.hwp-float span{font-size:12px;margin-left:28px}.hwp-orbit{min-height:400px}}
 @media(prefers-reduced-motion:reduce){.hwp-ring,.hwp-float,.hwp-btn-gold::after,.hwp-core .hwp-mark{animation:none}}
+
+/* ===== Animation clarity fix: words always visible, movement smooth =====
+   Entrance/scroll animation sirf halki movement hai — opacity kabhi 0 nahi,
+   taaki koi word hide/fade na ho. Gradient words bright gold range me hi
+   rehte hain, dark edge par jaakar gayab nahi hote. */
+@keyframes rise{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}
+.reveal,.ds-reveal{opacity:1;transform:translateY(8px);transition:transform .65s cubic-bezier(.22,.61,.36,1)}
+.reveal.in,.ds-reveal.in{opacity:1;transform:none}
+.first-tabs h1 em,.hwp-core .hwp-mark,#choiceScreen .old-card.hwp .hwp-big i{
+  color:#E3CD96;
+  background:linear-gradient(100deg,#D9BE7E 0%,#FFF0BE 50%,#E3CD96 100%);
+  background-size:160% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:hwpGoldSoft 5s ease-in-out infinite alternate}
+@keyframes hwpGoldSoft{from{background-position:0% center}to{background-position:100% center}}
+#choiceScreen .old-card.hwp .hwp-big i{animation:hwpLetterSoft 3.4s ease-in-out infinite,hwpGoldSoft 5s ease-in-out infinite alternate}
+#choiceScreen .old-card.hwp .hwp-big i:nth-child(2){animation-delay:.3s,.3s}
+#choiceScreen .old-card.hwp .hwp-big i:nth-child(3){animation-delay:.6s,.6s}
+@keyframes hwpLetterSoft{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}
+#choiceScreen .old-card.hwp .hwp-line{opacity:1;animation:hwpLineSoft 4s ease-in-out infinite}
+@keyframes hwpLineSoft{0%,100%{opacity:1;transform:translateY(1px)}50%{opacity:1;transform:translateY(-1px)}}
+.hwp-float.career{animation:hwpFloatSoft 6s ease-in-out infinite}
+.hwp-float.talent{animation:hwpFloatSoft 7s .8s ease-in-out infinite}
+@keyframes hwpFloatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hwp-core .hwp-tag,.hwp-lead,.hwp-feat span,.first-tabs .ft-sub,.ft-tab .ft-desc{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .first-tabs h1 em,.hwp-core .hwp-mark,#choiceScreen .old-card.hwp .hwp-big i,
+  #choiceScreen .old-card.hwp .hwp-line,.hwp-float.career,.hwp-float.talent{animation:none}
+  .reveal,.ds-reveal{opacity:1;transform:none;transition:none}
+}
 </style>
 </head>
 <body>
