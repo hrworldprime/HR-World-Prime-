@@ -502,7 +502,13 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .portal-nav a:hover{color:var(--ds-light-gold);border-color:var(--ds-light-gold)}
 
 /* ===== First screen: ONLY two tabs (Looking for Job / Looking for Staff) ===== */
-body.ref-first .main-nav,body.ref-first .header-phone,body.ref-first footer,body.ref-first #setupBanner{display:none!important}
+body.ref-first .main-nav,body.ref-first .header-phone,body.ref-first #setupBanner{display:none!important}
+/* ===== Professional website footer / copyright (visible on portal first screen too) ===== */
+.portal-copyright{position:relative;z-index:2;margin-top:34px;padding-top:20px;border-top:1px solid rgba(227,205,150,.18);text-align:center;color:#93A89A;font-size:13px;letter-spacing:.02em;line-height:1.7}
+.portal-copyright b{color:#E9D9AE;font-weight:700}
+.footer-bottom-in{align-items:center}
+.footer-copyright{color:#B9C9BF}
+.footer-copyright b{color:#E9D9AE;font-weight:700}
 body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 #choiceScreen>*:not(.first-tabs):not(.portal-details):not(.end-details){display:none!important}
 .portal-details,.end-details{min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:center;padding:70px 0}
@@ -736,6 +742,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
             <span class="ft-cta">Open Client Portal →</span>
           </button>
         </div>
+        <p class="portal-copyright">© <span data-copyright-year>2026</span> <b>HR World Prime — AI Hub</b>. All Rights Reserved.</p>
       </div>
 
       <div class="portal-details" id="portalDetails">
@@ -753,7 +760,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <a class="btn" href="https://wa.me/918700722831">WhatsApp 8700722831</a>
           <a class="btn ghost" href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
         </div>
-        <p class="pd-sub" style="margin-top:34px;font-size:14px">© HR World Prime · AI Hub</p>
+        <p class="pd-sub" style="margin-top:34px;font-size:14px">© <span data-copyright-year>2026</span> HR World Prime — AI Hub. All Rights Reserved.</p>
       </div>
 
       <div class="ref-hero">
@@ -2053,7 +2060,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     </div>
   </div>
   <div class="footer-bottom"><div class="footer-bottom-in">
-    <span>© HR World Prime. All rights reserved.</span>
+    <span class="footer-copyright">© <span data-copyright-year>2026</span> <b>HR World Prime — AI Hub</b>. All Rights Reserved.</span>
     <span>WhatsApp <a href="https://wa.me/918700722831">8700722831</a> ·
     <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></span>
   </div></div>
@@ -4638,5 +4645,6 @@ document.addEventListener("DOMContentLoaded",function(){});
  loadLivePostings();
 })();
 </script>
+<script>document.querySelectorAll('[data-copyright-year]').forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 </body>
 </html>
