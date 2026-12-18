@@ -96,6 +96,7 @@ function setup() {
   ensureSheet_(ss, 'Attendance', ATTENDANCE_FIELDS); // team check-in/out; Sat-Sun weekly off
   ensureSheet_(ss, 'Incentives', INCENTIVE_FIELDS);  // team incentives; owner fills, team sirf apna dekhti hai
   ensureSheet_(ss, 'JobPostings', JOB_POSTING_FIELDS);
+  try { ensureFirstJobPosting_(); } catch (e) { /* seeded on first listing too */ }
   ensureSheet_(ss, 'Applications', APPLICATION_FIELDS);
   ensureSheet_(ss, 'Unlocks', UNLOCK_FIELDS);
   ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
@@ -929,7 +930,39 @@ function submitCompanyRegistration_(d) {
  * Payment gateway is NOT live: requestUnlock creates pending records only.
  * Unlock happens only via owner verifyUnlock (manual payment verification)
  * until Razorpay/UPI credentials + approved price are configured server-side. */
+
+/* First published opening (owner-approved 2026-12-18): HR Internship.
+   Seeded once into JobPostings so it is a real backend record candidates
+   can apply to; setup()/listJobPostings_() both ensure it, never duplicate. */
+var FIRST_JOB_ID = 'hwp-hr-intern-2026';
+function firstJobPosting_() {
+  var now = '2026-12-18T18:11:43.000Z';
+  return { id: FIRST_JOB_ID, createdAt: now, clientEmail: OWNER_OTP_EMAIL,
+    company: 'HR World Prime', title: 'HR Intern', department: 'Human Resources',
+    description: 'HR World Prime is hiring HR Interns for its HR department. This is a remote, Pan India opportunity for freshers who want to start their career in Human Resources and recruitment. You will learn and support end-to-end hiring work with the HR World Prime team.',
+    skills: 'Communication, Candidate Sourcing, Screening, Interview Coordination, MS Excel / Google Sheets, WhatsApp & Email Communication',
+    qualification: 'Freshers can apply. Graduate / pursuing graduation preferred.',
+    experience: 'Fresher (0 years) — only freshers can apply',
+    salary: 'Performance-based incentives',
+    employmentType: 'Internship', workMode: 'Remote', location: 'Remote / Pan India',
+    vacancies: '', workingDays: 'Monday to Friday (5 days working) · 9:00 AM - 5:00 PM',
+    benefits: 'Remote work, practical HR & recruitment training, performance-based incentives: Rs 500 on company hiring and Rs 200 on candidate placement (after 15 days, as per LOI terms)',
+    joiningTimeline: 'Immediate joining preferred', deadline: '',
+    screeningQuestions: 'Are you a fresher? Do you have a laptop and stable internet for remote work? Are you available Monday to Friday, 9:00 AM - 5:00 PM?',
+    industry: 'Human Resources / Recruitment',
+    responsibilities: 'Source candidates from job portals and social media; screen profiles and call candidates; coordinate interviews between candidates and companies; maintain candidate data in the CRM; support campus placement and institute outreach; follow up with candidates and clients on calls, WhatsApp and email; assist in day-to-day HR operations.',
+    incentives: 'Rs 500 on company hiring, Rs 200 on candidate placement',
+    languages: 'Hindi and English', noticePreference: 'Immediate joiner preferred',
+    interviewProcess: 'Profile screening, telephonic discussion, final selection by HR World Prime',
+    documents: 'Updated resume', state: 'Pan India', status: 'Open', updatedAt: now };
+}
+function ensureFirstJobPosting_() {
+  var exists = readAll_('JobPostings', JOB_POSTING_FIELDS).some(function (j) { return j.id === FIRST_JOB_ID; });
+  if (!exists) appendRow_('JobPostings', JOB_POSTING_FIELDS, firstJobPosting_());
+}
+
 function listJobPostings_() {
+  try { ensureFirstJobPosting_(); } catch (e) { /* listing still works */ }
   // Open jobs posted by the owner (HR World Prime) or approved clients.
   // Client email is never exposed to candidates/public.
   var jobs = readAll_('JobPostings', JOB_POSTING_FIELDS)

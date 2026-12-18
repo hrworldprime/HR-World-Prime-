@@ -4217,15 +4217,39 @@ function chips(id,data,formId){var box=$(id);if(!box)return;var items=Object.ent
 var liveJobsCache=[];
 function appliedJobMap(){var m={};(portalState.myApps||[]).forEach(function(a){
  if(a.status!=="Withdrawn")m[a.jobId]=a.status;});return m;}
+
+/* First published opening: shown immediately on the Candidate Portal.
+   Same record is seeded in the backend JobPostings sheet (same id),
+   so direct apply works once the backend redeploy is live. */
+var FIRST_JOB={id:"hwp-hr-intern-2026",company:"HR World Prime",title:"HR Intern",department:"Human Resources",
+ description:"HR World Prime is hiring HR Interns for its HR department. This is a remote, Pan India opportunity for freshers who want to start their career in Human Resources and recruitment. You will learn and support end-to-end hiring work with the HR World Prime team.",
+ skills:"Communication, Candidate Sourcing, Screening, Interview Coordination, MS Excel / Google Sheets, WhatsApp & Email Communication",
+ qualification:"Freshers can apply. Graduate / pursuing graduation preferred.",
+ experience:"Fresher (0 years) — only freshers can apply",salary:"Performance-based incentives",
+ employmentType:"Internship",workMode:"Remote",location:"Remote / Pan India",vacancies:"",
+ workingDays:"Monday to Friday (5 days working) · 9:00 AM - 5:00 PM",
+ benefits:"Remote work, practical HR & recruitment training, performance-based incentives: Rs 500 on company hiring and Rs 200 on candidate placement (after 15 days, as per LOI terms)",
+ joiningTimeline:"Immediate joining preferred",deadline:"",industry:"Human Resources / Recruitment",
+ responsibilities:"Source candidates from job portals and social media; screen profiles and call candidates; coordinate interviews between candidates and companies; maintain candidate data in the CRM; support campus placement and institute outreach; follow up with candidates and clients on calls, WhatsApp and email; assist in day-to-day HR operations.",
+ incentives:"Rs 500 on company hiring, Rs 200 on candidate placement",languages:"Hindi and English",
+ interviewProcess:"Profile screening, telephonic discussion, final selection by HR World Prime",
+ documents:"Updated resume",postedBy:"HR World Prime",status:"Open"};
+function withFirstJob(jobs){jobs=jobs||[];return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[FIRST_JOB].concat(jobs);}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary||"Salary not disclosed",j.experience].filter(Boolean).join(" · ");
+ function row(label,val){return val?'<div class="cand-job-row"><b>'+label+':</b> '+pEsc(val)+'</div>':"";}
  return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'+
  '<h3>'+pEsc(j.title)+'</h3><div class="cand-job-meta">📍 '+pEsc(meta)+'<br>💼 '+pEsc(pay)+
+ (j.workingDays?'<br>🕘 '+pEsc(j.workingDays):"")+
  (j.vacancies?'<br>Vacancies: '+pEsc(j.vacancies):"")+(j.deadline?'<br>Apply by: '+pEsc(j.deadline):"")+
  '<br>Posted by: '+pEsc(j.postedBy||"HR World Prime")+'</div>'+
- (j.skills?'<p><b>Skills:</b> '+pEsc(j.skills)+'</p>':"")+
- (j.description?'<p>'+pEsc(j.description)+'</p>':"")+
+ row("Department",j.department)+row("Industry",j.industry)+row("Qualification",j.qualification)+
+ row("Skills",j.skills)+row("Languages",j.languages)+row("Joining",j.joiningTimeline)+
+ (j.description?'<p><b>Job Description</b><br>'+pEsc(j.description)+'</p>':"")+
+ (j.responsibilities?'<p><b>Key Responsibilities</b><br>'+pEsc(j.responsibilities)+'</p>':"")+
+ row("Benefits",j.benefits)+row("Incentives",j.incentives)+
+ row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+
  (applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
  :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')+'</article>';}
 function bindApplyButtons(box,msgId){
@@ -4265,12 +4289,12 @@ function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
   :'<p class="sub">No live job matches your search. Please clear the filters and try again.</p>';
  bindApplyButtons(box,"candApplyMsg");
  if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;}
-async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=d.jobs||[];
+async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=withFirstJob(d.jobs||[]);
  renderLivePostings();renderCandLiveJobs();
  ["liveJobLocation","liveJobMode","liveJobType"].forEach(function(id){var el=$(id);
   if(el&&!el.dataset.liveBound){el.dataset.liveBound="1";el.addEventListener("input",renderLivePostings);}});
  var js2=$("jobSearch");if(js2&&!js2.dataset.liveBound){js2.dataset.liveBound="1";js2.addEventListener("input",renderLivePostings);}
- }catch(e){renderLivePostings();renderCandLiveJobs();}}
+ }catch(e){liveJobsCache=withFirstJob(liveJobsCache);renderLivePostings();renderCandLiveJobs();}}
 function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState.unlocks;
  var set=function(id,v){if($(id))$(id).textContent=v;};
  set("sumJobs",j.filter(function(x){return x.status==="Open";}).length+" / "+j.length);
