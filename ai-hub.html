@@ -3727,7 +3727,7 @@ function memberReportHtml(m) {
     : '<tr><td colspan="3">Is date par koi activity nahi hai.</td></tr>';
   return `<div class="panel" style="margin-bottom:18px">
     <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
-    <p class="sub">${esc(m.email)}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
+    <p class="sub">${esc(m.email)}${m.joiningDate ? " · Date of Joining: " + esc(String(m.joiningDate).slice(0,10)) : ""}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
     <div class="stats" style="margin-bottom:14px">${stats}</div>
     <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Kaam</th><th>Detail</th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>`;

@@ -547,7 +547,8 @@ function teamReport_(session, dateStr) {
     var role = storedRole_(u.role);
     if (role !== 'hr' && role !== 'freelancer') return;
     members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
-      email: normEmail_(u.email), loginTimes: [], firstLogin: '', lastActivity: '',
+      email: normEmail_(u.email), joiningDate: String(u.joiningDate || '').slice(0, 10),
+      loginTimes: [], firstLogin: '', lastActivity: '',
       candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', lateMinutes: 0, earlyOutMinutes: 0, activities: [] };
   });
   if (session.role !== 'owner') {
