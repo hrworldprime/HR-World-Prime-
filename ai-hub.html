@@ -456,6 +456,10 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .portal-unlock p{color:#DCE6DF;line-height:1.7;margin:0 0 14px;max-width:760px}
 #choiceScreen .portal-badge{display:inline-block;border:1px solid rgba(227,205,150,.7);color:var(--ds-light-gold);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 @media(max-width:760px){#choiceScreen .portal-grid{grid-template-columns:1fr}#choiceScreen .portal-search button{flex:1}}
+
+#choiceScreen .portal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 4px}
+#choiceScreen .portal-nav a{color:#DCE6DF;text-decoration:none;border:1px solid rgba(198,161,91,.35);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:rgba(16,55,41,.45)}
+#choiceScreen .portal-nav a:hover{color:var(--ds-light-gold);border-color:var(--ds-light-gold)}
 </style>
 </head>
 <body>
@@ -501,6 +505,16 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
           <a class="btn ref-btn ref-btn-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Register your profile ↗</a>
         </div>
         <div class="portal" id="portalFront">
+        <nav class="portal-nav" aria-label="Portal">
+          <a href="#portalFront" data-public-screen="choice" data-anchor="portalFront">🏠 Home</a>
+          <a href="#jobs" data-public-screen="candidate" data-anchor="jobs">💼 Jobs / Categories</a>
+          <a href="#portalCandidate" data-public-screen="choice" data-anchor="portalCandidate">👤 Candidate Register / Login</a>
+          <a href="#portalClient" data-public-screen="choice" data-anchor="portalClient">🏢 Client Register / Login</a>
+          <a href="#portalHow" data-public-screen="choice" data-anchor="portalHow">⚙️ How It Works</a>
+          <a href="#portalUnlock" data-public-screen="choice" data-anchor="portalUnlock">🔓 Unlock / Payment</a>
+          <a href="#landingReady" data-public-screen="choice" data-anchor="landingReady">📞 Contact</a>
+        </nav>
+
           <form class="portal-search" id="portalSearchForm" role="search">
             <input id="portalSearchInput" placeholder="Job dhundho — Sales, HR, Tele Sales, Accounts, Tech…" aria-label="Search jobs">
             <input id="portalLocationInput" placeholder="Location — Delhi, Noida, Gurugram…" aria-label="Location" style="flex:0 1 240px">
@@ -516,8 +530,8 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
             <button type="button" data-portal-cat="Tech">Tech / AI</button>
             <button type="button" data-portal-cat="Fresher">Fresher</button>
           </div>
-          <div class="portal-grid">
-            <div class="portal-card">
+          <div class="portal-grid" id="portalHow">
+            <div class="portal-card" id="portalCandidate">
               <h3>👤 Candidate — Job chahiye?</h3>
               <p>Free registration. Ek profile, saari relevant openings ke liye.</p>
               <ol class="portal-steps">
@@ -529,7 +543,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
               <a class="btn ref-btn ref-btn-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Register Free ↗</a>
               <a class="btn ref-btn ref-btn-outline" href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs Dekho</a>
             </div>
-            <div class="portal-card">
+            <div class="portal-card" id="portalClient">
               <h3>🏢 Company — Staff chahiye?</h3>
               <p>Company register karo, requirement batao, screened candidate pao.</p>
               <ol class="portal-steps">
@@ -542,7 +556,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
               <button type="button" class="btn ref-btn ref-btn-outline" id="portalClientLogin">Client Login (OTP)</button>
             </div>
           </div>
-          <div class="portal-unlock">
+          <div class="portal-unlock" id="portalUnlock">
             <span class="portal-badge">Candidate Unlock · Coming Soon</span>
             <h3>Ek payment, ek candidate unlock 🔓</h3>
             <p>Client ke liye direct hiring option aa raha hai — candidate profile dekho, payment karke
