@@ -1688,6 +1688,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
+      <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
       <button data-tab="report" id="reportTab" class="hidden">My Report</button>
       <button data-tab="attendance" id="attendanceTab" class="hidden">Attendance</button>
@@ -1773,6 +1774,12 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <div class="tablewrap"><table><thead><tr>
         <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="instRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-reports" class="hidden">
+      <div class="toolbar"><h3>Reports</h3></div>
+      <p class="sub">Owner only — internal reports. Team ko ye tab nahi dikhta.</p>
+      <div class="stats" id="reportsStats" style="margin-bottom:20px"></div>
     </div>
 
     <div id="tab-accounts" class="hidden">
@@ -2424,6 +2431,7 @@ async function enterCrm() {
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   $("accountsTab").classList.toggle("hidden", !isOwner);
+  $("reportsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
   $("reportTab").classList.remove("hidden");
   $("reportTab").textContent = isOwner ? "Team Reports" : "My Report";
@@ -2607,7 +2615,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","team","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","reports","team","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -2910,10 +2918,11 @@ function renderAccounts() {
   if (!session || session.role !== "owner") return;
   const sm = accountsSummary || {};
   $("accountStats").innerHTML =
+    `<div class="stat"><b class="${(sm.monthNet || 0) < 0 ? "neg" : "pos"}">${inr(sm.monthNet)}</b><span>This month net</span></div>`;
+  $("reportsStats").innerHTML =
     `<div class="stat"><b class="pos">${inr(sm.totalIncome)}</b><span>Total received</span></div>
      <div class="stat"><b class="neg">${inr(sm.totalExpense)}</b><span>Total paid / expenses</span></div>
-     <div class="stat"><b class="${(sm.netProfit || 0) < 0 ? "neg" : "pos"}">${inr(sm.netProfit)}</b><span>Net P&amp;L</span></div>
-     <div class="stat"><b class="${(sm.monthNet || 0) < 0 ? "neg" : "pos"}">${inr(sm.monthNet)}</b><span>This month net</span></div>`;
+     <div class="stat"><b class="${(sm.netProfit || 0) < 0 ? "neg" : "pos"}">${inr(sm.netProfit)}</b><span>Net P&amp;L</span></div>`;
   renderPL();
   renderBalanceSheet();
   const cats = [...new Set(accounts.map(a => a.category).filter(Boolean))].sort();
