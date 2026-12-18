@@ -533,6 +533,40 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 .end-details .end-contact .btn{border-radius:12px;padding:16px 30px;font-weight:800;box-shadow:0 18px 42px rgba(0,0,0,.38)}
 @media(prefers-reduced-motion:reduce){.ft-tab,.pd-card{transition:none}}
 
+/* ===== Attractive premium first screen (scoped .first-tabs only) ===== */
+.first-tabs{overflow:hidden;border-radius:32px;margin:18px 0 34px;padding:64px 34px 58px;background:
+ radial-gradient(720px 420px at 12% 0%,rgba(227,205,150,.28),transparent 60%),
+ radial-gradient(820px 520px at 92% 105%,rgba(46,139,100,.42),transparent 62%),
+ linear-gradient(155deg,#16402F 0%,#0B241B 52%,#061711 100%);
+ border:1px solid rgba(227,205,150,.38);
+ box-shadow:0 38px 100px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 90px rgba(198,161,91,.07)}
+.first-tabs::before{inset:-30% -8%;background:
+ radial-gradient(circle at 18% 22%,rgba(255,240,190,.24),transparent 24%),
+ radial-gradient(circle at 84% 18%,rgba(94,211,160,.18),transparent 26%),
+ radial-gradient(circle at 50% 110%,rgba(198,161,91,.24),transparent 34%);
+ filter:blur(2px);animation:ftGlow 7s ease-in-out infinite alternate}
+.first-tabs::after{content:"";position:absolute;width:560px;height:560px;border-radius:50%;border:1px solid rgba(227,205,150,.16);box-shadow:0 0 0 54px rgba(227,205,150,.025),0 0 0 118px rgba(227,205,150,.018);top:-330px;right:-170px;pointer-events:none}
+@keyframes ftGlow{from{transform:translate3d(-14px,0,0) scale(1)}to{transform:translate3d(18px,16px,0) scale(1.05)}}
+.first-tabs h1{position:relative;font-size:clamp(46px,8vw,88px);margin-bottom:16px}
+.first-tabs h1::after{content:"";display:block;width:118px;height:4px;border-radius:99px;margin:26px auto 30px;background:linear-gradient(90deg,transparent,#E3CD96,#FFF3C4,#C6A15B,transparent);box-shadow:0 0 24px rgba(227,205,150,.75)}
+.first-tabs h1 em{background:linear-gradient(100deg,#C6A15B,#FFF0BE 48%,#E3CD96 72%,#B98F3E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 8px 24px rgba(198,161,91,.28))}
+.ft-grid{position:relative;gap:24px;width:min(940px,100%)}
+.ft-tab{position:relative;overflow:hidden;padding:46px 40px 40px;border-radius:26px;animation:rise .8s ease both}
+.ft-tab.staff{animation-delay:.14s}
+.ft-tab::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#C6A15B,#FFF0BE,#C6A15B)}
+.ft-tab.staff::before{background:linear-gradient(90deg,#2E8B64,#8FE3B8,#2E8B64)}
+.ft-tab::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-110px;top:-120px;background:radial-gradient(circle,rgba(255,240,190,.24),transparent 68%);pointer-events:none;transition:transform .35s ease}
+.ft-tab:hover{transform:translateY(-8px) scale(1.012)}
+.ft-tab:hover::after{transform:scale(1.35)}
+.ft-tab .ft-ico{font-size:42px;width:84px;height:84px;border-radius:24px;box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.3)}
+.ft-tab.staff .ft-ico{background:linear-gradient(150deg,rgba(94,211,160,.34),rgba(23,77,58,.18));border-color:rgba(143,227,184,.5)}
+.ft-tab .ft-label{font-size:clamp(30px,4.4vw,42px)}
+.ft-tab .ft-desc{font-size:16.5px;max-width:360px}
+.ft-tab .ft-cta{font-size:16px;padding:16px 30px;border-radius:12px}
+.ft-tab .ft-cta::after{content:"";display:inline-block}
+@media(max-width:700px){.first-tabs{padding:46px 20px 40px;border-radius:24px}.ft-tab{padding:34px 28px 32px}}
+@media(prefers-reduced-motion:reduce){.first-tabs::before,.ft-tab{animation:none}.ft-tab::after{transition:none}}
+
 </style>
 </head>
 <body>
