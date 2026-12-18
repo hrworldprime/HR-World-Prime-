@@ -433,6 +433,29 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 @media(prefers-reduced-motion:reduce){#choiceScreen .old-hero-cards,#choiceScreen .old-card.hwp,#choiceScreen .old-card.hwp .hwp-big,#choiceScreen .old-card.hwp .hwp-big i,#choiceScreen .old-card.hwp .hwp-line,#choiceScreen .old-card.hwp::before,#choiceScreen .old-card.hwp::after{animation:none}}
 
 @media(prefers-reduced-motion:reduce){#choiceScreen .ref-hero h1,#choiceScreen .ref-lead,#choiceScreen .ref-actions,#choiceScreen .ref-eyebrow,#choiceScreen .ref-choice-head{animation:none}}
+
+/* ===== Portal front (scoped #choiceScreen .portal) ===== */
+#choiceScreen .portal{margin-top:38px;animation:rise .8s .28s ease both}
+#choiceScreen .portal-search{display:flex;gap:10px;background:rgba(255,255,255,.96);border-radius:16px;padding:10px;box-shadow:0 18px 45px rgba(0,0,0,.35);flex-wrap:wrap}
+#choiceScreen .portal-search input{flex:1 1 220px;border:none;background:transparent;color:#14231B;font-size:16px;padding:12px 14px;outline:none;box-shadow:none}
+#choiceScreen .portal-search input::placeholder{color:#68716B}
+#choiceScreen .portal-search button{flex:0 0 auto;border-radius:12px;padding:14px 26px;font-weight:700}
+#choiceScreen .portal-cats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#choiceScreen .portal-cats button{background:rgba(23,77,58,.55);border:1px solid rgba(198,161,91,.45);color:#F7F3E8;border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:600;cursor:pointer}
+#choiceScreen .portal-cats button:hover{border-color:var(--ds-light-gold);color:var(--ds-light-gold);transform:translateY(-2px)}
+#choiceScreen .portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}
+#choiceScreen .portal-card{border:1px solid rgba(198,161,91,.32);border-radius:16px;padding:28px;background:linear-gradient(160deg,rgba(23,77,58,.5),rgba(10,31,24,.78))}
+#choiceScreen .portal-card h3{margin:0 0 6px;font-size:23px;color:#F7F3E8}
+#choiceScreen .portal-card p{color:#B9C9BF;line-height:1.65;margin:0 0 16px}
+#choiceScreen .portal-steps{margin:0 0 20px;padding:0;list-style:none;counter-reset:ps}
+#choiceScreen .portal-steps li{counter-increment:ps;color:#DCE6DF;line-height:1.55;padding:9px 0 9px 44px;position:relative;border-top:1px solid rgba(198,161,91,.16)}
+#choiceScreen .portal-steps li::before{content:counter(ps);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#E3CD96,#C6A15B);color:#14231B;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+#choiceScreen .portal-card .btn{margin-right:10px;margin-bottom:8px}
+#choiceScreen .portal-unlock{margin-top:16px;border:1px solid rgba(227,205,150,.55);border-radius:16px;padding:28px;background:linear-gradient(140deg,rgba(198,161,91,.18),rgba(16,55,41,.75))}
+#choiceScreen .portal-unlock h3{margin:0 0 8px;font-size:24px;color:#F7F3E8}
+#choiceScreen .portal-unlock p{color:#DCE6DF;line-height:1.7;margin:0 0 14px;max-width:760px}
+#choiceScreen .portal-badge{display:inline-block;border:1px solid rgba(227,205,150,.7);color:var(--ds-light-gold);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+@media(max-width:760px){#choiceScreen .portal-grid{grid-template-columns:1fr}#choiceScreen .portal-search button{flex:1}}
 </style>
 </head>
 <body>
@@ -477,6 +500,59 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
         <div class="ref-actions">
           <a class="btn ref-btn ref-btn-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Register your profile ↗</a>
         </div>
+        <div class="portal" id="portalFront">
+          <form class="portal-search" id="portalSearchForm" role="search">
+            <input id="portalSearchInput" placeholder="Job dhundho — Sales, HR, Tele Sales, Accounts, Tech…" aria-label="Search jobs">
+            <input id="portalLocationInput" placeholder="Location — Delhi, Noida, Gurugram…" aria-label="Location" style="flex:0 1 240px">
+            <button type="submit">Search Jobs</button>
+          </form>
+          <div class="portal-cats" aria-label="Job categories">
+            <button type="button" data-portal-cat="Sales">Sales</button>
+            <button type="button" data-portal-cat="Tele Sales">Tele Sales</button>
+            <button type="button" data-portal-cat="HR">HR</button>
+            <button type="button" data-portal-cat="Accounts">Accounts</button>
+            <button type="button" data-portal-cat="Operations">Operations</button>
+            <button type="button" data-portal-cat="Backend">Backend / MIS</button>
+            <button type="button" data-portal-cat="Tech">Tech / AI</button>
+            <button type="button" data-portal-cat="Fresher">Fresher</button>
+          </div>
+          <div class="portal-grid">
+            <div class="portal-card">
+              <h3>👤 Candidate — Job chahiye?</h3>
+              <p>Free registration. Ek profile, saari relevant openings ke liye.</p>
+              <ol class="portal-steps">
+                <li>Register karo — naam, WhatsApp number, profile, location</li>
+                <li>Job profile choose karo (HWP code ke saath) aur Apply karo</li>
+                <li>HWP team profile review karke relevant job ke liye connect karegi</li>
+                <li>Interview coordination aur joining tak support</li>
+              </ol>
+              <a class="btn ref-btn ref-btn-gold" href="#landingApply" data-public-screen="choice" data-anchor="landingApply">Register Free ↗</a>
+              <a class="btn ref-btn ref-btn-outline" href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs Dekho</a>
+            </div>
+            <div class="portal-card">
+              <h3>🏢 Company — Staff chahiye?</h3>
+              <p>Company register karo, requirement batao, screened candidate pao.</p>
+              <ol class="portal-steps">
+                <li>Company register karo — phone + email se account banta hai</li>
+                <li>Hiring requirement share karo — profile, location, salary budget</li>
+                <li>OTP login se apna client account access karo</li>
+                <li>Screened profiles, interview coordination, joining follow-up</li>
+              </ol>
+              <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="companyScreen">Register Company ↗</a>
+              <button type="button" class="btn ref-btn ref-btn-outline" id="portalClientLogin">Client Login (OTP)</button>
+            </div>
+          </div>
+          <div class="portal-unlock">
+            <span class="portal-badge">Candidate Unlock · Coming Soon</span>
+            <h3>Ek payment, ek candidate unlock 🔓</h3>
+            <p>Client ke liye direct hiring option aa raha hai — candidate profile dekho, payment karke
+               usi ek candidate ka number aur resume unlock karo. Payment gateway (UPI / Razorpay)
+               setup hote hi ye live hoga. Abhi ke liye candidate chahiye to WhatsApp par connect karo,
+               hum manually profile share kar denge.</p>
+            <a class="btn ref-btn ref-btn-gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock%20ke%20baare%20mein%20jaankari%20chahiye.">Unlock ke liye WhatsApp karo</a>
+          </div>
+        </div>
+
 
         <div class="old-hero-cards">
           <div class="old-card"><div class="old-ico">✳</div><b>Open registration</b><span>All industries &amp; experience levels</span></div>
@@ -3207,6 +3283,27 @@ if (session && BACKEND_URL) {
   els.forEach(function(e){io.observe(e)});
 })();
 (function(){var h=document.querySelector('header');if(!h)return;var f=function(){h.classList.toggle('scrolled',window.scrollY>8)};addEventListener('scroll',f,{passive:true});f();})();
+</script>
+<script>
+(function(){
+  function goJobs(q){
+    var js=document.getElementById('jobSearch');
+    if(js){js.value=q||'';js.dispatchEvent(new Event('input',{bubbles:true}));}
+    var link=document.querySelector('a[data-public-screen="candidate"][data-anchor="jobs"]');
+    if(link)link.click();
+  }
+  var f=document.getElementById('portalSearchForm');
+  if(f)f.addEventListener('submit',function(e){e.preventDefault();
+    var q=document.getElementById('portalSearchInput').value.trim();
+    goJobs(q);});
+  document.querySelectorAll('[data-portal-cat]').forEach(function(b){
+    b.addEventListener('click',function(){goJobs(b.getAttribute('data-portal-cat'));});
+  });
+  var cl=document.getElementById('portalClientLogin');
+  if(cl)cl.addEventListener('click',function(){
+    var lb=document.getElementById('loginBtn'); if(lb)lb.click();
+  });
+})();
 </script>
 </body>
 </html>
