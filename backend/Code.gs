@@ -24,7 +24,7 @@
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
 var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
-var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate','internshipMonths','internshipEndDate']; // joiningDate + internship duration additive
+var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate','internshipMonths','internshipEndDate','empStatus','leaveDate','fnfStatus','fnfPaidDate']; // empStatus Active/Left + FNF additive; Left = Emp Code inactive, login band, code dobara assign nahi
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -276,6 +276,12 @@ function doPost(e) {
                                 return setEmpCode_(req.email, req.empCode); }));
       case 'setJoiningDate':  return json_(withAuth_(req, ['owner'], function () {
                                 return setJoiningDate_(req.email, req.joiningDate); }));
+      // Emp Active/Left + FNF: sirf owner. Left par Emp Code inactive (login band),
+      // data delete nahi hota, code dobara kisi aur ko assign nahi hota.
+      case 'setEmpStatus':    return json_(withAuth_(req, ['owner'], function () {
+                                return setEmpStatus_(req.email, req.empStatus, req.leaveDate); }));
+      case 'markFnfPaid':     return json_(withAuth_(req, ['owner'], function (s) {
+                                return markFnfPaid_(s, req.email); }));
       // Team dashboard Emp Code wise: team ko sirf apna, owner ko sabka.
       case 'teamDashboard':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return teamDashboard_(s); }));
@@ -360,6 +366,9 @@ function storedRole_(value) {
   var role = clean_(value, 20).toLowerCase();
   return (role === 'hr' || role === 'freelancer' || role === 'client' || role === 'candidate') ? role : null; // fail closed on unknown roles
 }
+function empStatusOf_(u) {
+  return clean_(u && u.empStatus, 20).toLowerCase() === 'left' ? 'Left' : 'Active'; // blank = Active (purane members)
+}
 function identityForEmail_(email) {
   email = normEmail_(email);
   if (OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', name: 'Nidhi', phone: OWNER_PHONE, empCode: '' };
@@ -367,7 +376,7 @@ function identityForEmail_(email) {
   for (var i = 0; i < users.length; i++) {
     if (normEmail_(users[i].email) === email) {
       var role = storedRole_(users[i].role);
-      return role ? { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30) } : null;
+      return role ? { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30), empStatus: empStatusOf_(users[i]) } : null;
     }
   }
   return null; // not registered — no OTP is sent
@@ -380,7 +389,7 @@ function identityForPhone_(phone) {
   for (var i = 0; i < users.length; i++) {
     if (normPhone_(users[i].phone) === phone) {
       var role = storedRole_(users[i].role);
-      return role ? { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone, empCode: clean_(users[i].empCode, 30) } : null;
+      return role ? { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone, empCode: clean_(users[i].empCode, 30), empStatus: empStatusOf_(users[i]) } : null;
     }
   }
   return null;
@@ -394,21 +403,27 @@ function identityForEmpCode_(empCode) {
       var role = storedRole_(users[i].role);
       if (role !== 'hr' && role !== 'freelancer') return null; // Emp Code login sirf team ke liye
       return { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80),
-               phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30) };
+               phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30), empStatus: empStatusOf_(users[i]) };
     }
   }
   return null;
 }
 function resolveIdentity_(identifier) {
   identifier = clean_(identifier, 120);
+  var found = null;
   if (identifier.indexOf('@') >= 0) {
     if (!isEmail_(normEmail_(identifier))) throw new Error('Enter a valid email');
-    return identityForEmail_(identifier);
+    found = identityForEmail_(identifier);
+    if (found && found.empStatus === 'Left')
+      throw new Error('Ye Employee Code inactive hai. Login band hai — owner se sampark karo.');
+    return found;
   }
   if (normPhone_(identifier)) {
     var byPhone = identityForPhone_(identifier);
     // Owner number pehle jaisa; team jiska Emp Code hai wo code se hi login karegi.
     // Jinka code abhi khaali hai (jaise Lakshi) unka number login tab tak chalega.
+    if (byPhone && byPhone.empStatus === 'Left')
+      throw new Error('Ye Employee Code inactive hai. Login band hai — owner se sampark karo.');
     if (byPhone && byPhone.role !== 'owner' && byPhone.empCode)
       throw new Error('Team login Employee Code se hoga. Apna Emp Code daalo (jaise HWP0065).');
     return byPhone;
@@ -416,6 +431,8 @@ function resolveIdentity_(identifier) {
   // Number/email nahi hai to Employee Code samjho (team login)
   var byCode = identityForEmpCode_(identifier);
   if (!byCode) throw new Error('Galat Employee Code. Apna sahi Emp Code daalo, ya owner se confirm karo.');
+  if (byCode.empStatus === 'Left')
+    throw new Error('Ye Employee Code inactive hai. Is code se login nahi hoga — owner se sampark karo.');
   return byCode;
 }
 function phoneForEmail_(email) {
@@ -479,6 +496,7 @@ function sessionFor_(token) {
       if (now > Number(rows[i][3])) return null;           // expired
       var identity = identityForEmail_(rows[i][1]);
       if (!identity) return null;                          // user removed since login
+      if (identity.empStatus === 'Left') return null;      // Left member ka purana session bhi band
       return { email: identity.email, role: identity.role, name: identity.name || '', empCode: identity.empCode || '' }; // role from CURRENT record, never trusted from session row
     }
   }
@@ -1647,8 +1665,8 @@ function addUser_(d) {
   var joiningDate = /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '';
   var internshipMonths = Number(d.internshipMonths) > 0 ? Number(d.internshipMonths) : '';
   var internshipEndDate = /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.internshipEndDate, 20)) ? clean_(d.internshipEndDate, 20) : '';
-  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80), joiningDate, internshipMonths, internshipEndDate]);
-  return { added: true, email: email, phone: phone, role: role, empCode: empCode, joiningDate: joiningDate, internshipMonths: internshipMonths, internshipEndDate: internshipEndDate };
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80), joiningDate, internshipMonths, internshipEndDate, 'Active', '', '', '']); // details ke baad Emp Active
+  return { added: true, email: email, phone: phone, role: role, empCode: empCode, joiningDate: joiningDate, internshipMonths: internshipMonths, internshipEndDate: internshipEndDate, empStatus: 'Active' };
 }
 function empCodeTaken_(empCode, exceptEmail) {
   var code = clean_(empCode, 30).toLowerCase();
@@ -1661,6 +1679,10 @@ function empCodeTaken_(empCode, exceptEmail) {
 function setEmpCode_(email, empCode) {
   email = normEmail_(email);
   empCode = clean_(empCode, 30);
+  var existing = null;
+  readAll_('Users', USER_FIELDS).forEach(function (u) { if (normEmail_(u.email) === email) existing = u; });
+  if (existing && empStatusOf_(existing) === 'Left')
+    throw new Error('Left member ka Emp Code inactive hai aur change nahi hoga. Code dobara assign nahi hota.');
   if (empCode && empCodeTaken_(empCode, email))
     throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
   var sh = sheet_('Users');
@@ -1691,6 +1713,70 @@ function setJoiningDate_(email, joiningDate) {
   throw new Error('Team member nahi mila.');
 }
 
+/* Emp Active/Left + FNF (Full and Final).
+   Left: Emp Code inactive, login band (resolveIdentity_/sessionFor_ check), data delete nahi.
+   Code dobara assign nahi: empCodeTaken_ Left rows bhi check karta hai, Left ka code change/delete blocked hai.
+   FNF payable = Due (replacement complete total) - Paid. markFnfPaid due entries ko Paid karta hai. */
+function setEmpStatus_(email, empStatus, leaveDate) {
+  email = normEmail_(email);
+  var status = clean_(empStatus, 20).toLowerCase() === 'left' ? 'Left' : 'Active';
+  leaveDate = clean_(leaveDate, 20);
+  if (status === 'Left' && leaveDate && !/^\d{4}-\d{2}-\d{2}$/.test(leaveDate))
+    throw new Error('Leave date YYYY-MM-DD format me daalo.');
+  if (status === 'Left' && !leaveDate) leaveDate = istParts_(new Date()).date;
+  var sh = sheet_('Users');
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][0]) !== email) continue;
+    var role = storedRole_(rows[i][1]);
+    if (role !== 'hr' && role !== 'freelancer') throw new Error('Sirf HR/Freelancer team member ka status change hoga.');
+    sh.getRange(i + 1, USER_FIELDS.indexOf('empStatus') + 1).setValue(status);
+    sh.getRange(i + 1, USER_FIELDS.indexOf('leaveDate') + 1).setValue(status === 'Left' ? leaveDate : '');
+    if (status === 'Left') {
+      sh.getRange(i + 1, USER_FIELDS.indexOf('fnfStatus') + 1).setValue('Pending');
+      sh.getRange(i + 1, USER_FIELDS.indexOf('fnfPaidDate') + 1).setValue('');
+      // Live sessions turant band karo
+      var ss = sheet_('Sessions'); var srows = ss.getDataRange().getValues();
+      for (var j = srows.length - 1; j >= 1; j--) if (normEmail_(srows[j][1]) === email) ss.deleteRow(j + 1);
+    } else {
+      sh.getRange(i + 1, USER_FIELDS.indexOf('fnfStatus') + 1).setValue('');
+      sh.getRange(i + 1, USER_FIELDS.indexOf('fnfPaidDate') + 1).setValue('');
+    }
+    return { email: email, empStatus: status, leaveDate: status === 'Left' ? leaveDate : '' };
+  }
+  throw new Error('Team member nahi mila.');
+}
+function markFnfPaid_(session, email) {
+  email = normEmail_(email);
+  var member = null;
+  readAll_('Users', USER_FIELDS).forEach(function (u) { if (normEmail_(u.email) === email) member = u; });
+  if (!member) throw new Error('Team member nahi mila.');
+  if (empStatusOf_(member) !== 'Left') throw new Error('FNF sirf Left member ka hoga. Pehle Teams tab se Left mark karo.');
+  var today = istParts_(new Date()).date;
+  var code = clean_(member.empCode, 30).toLowerCase();
+  var sh = sheet_('Incentives');
+  var rows = sh.getDataRange().getValues();
+  var paidNow = 0, entries = 0;
+  for (var i = 1; i < rows.length; i++) {
+    var mine = normEmail_(rows[i][INCENTIVE_FIELDS.indexOf('memberEmail')]) === email ||
+      (code && clean_(rows[i][INCENTIVE_FIELDS.indexOf('empCode')], 30).toLowerCase() === code);
+    if (!mine) continue;
+    if (clean_(rows[i][INCENTIVE_FIELDS.indexOf('status')], 20) === 'Paid') continue;
+    var till = String(rows[i][INCENTIVE_FIELDS.indexOf('replacementTill')] || '').slice(0, 10);
+    if (till && till >= today) continue; // Replacement Active abhi due nahi, FNF me nahi jayega
+    sh.getRange(i + 1, INCENTIVE_FIELDS.indexOf('status') + 1).setValue('Paid');
+    paidNow += Number(rows[i][INCENTIVE_FIELDS.indexOf('amount')]) || 0;
+    entries++;
+  }
+  var ush = sheet_('Users'); var urows = ush.getDataRange().getValues();
+  for (var k = 1; k < urows.length; k++) {
+    if (normEmail_(urows[k][0]) !== email) continue;
+    ush.getRange(k + 1, USER_FIELDS.indexOf('fnfStatus') + 1).setValue('Paid');
+    ush.getRange(k + 1, USER_FIELDS.indexOf('fnfPaidDate') + 1).setValue(today);
+    break;
+  }
+  return { email: email, fnfStatus: 'Paid', fnfPaidDate: today, paidNow: paidNow, entriesPaid: entries };
+}
 function normNameKey_(v) {
   return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -1735,6 +1821,8 @@ function teamDashboard_(session) {
     members.push({ name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), phone: normPhone_(u.phone), position: clean_(u.position, 80),
       joiningDate: String(u.joiningDate || '').slice(0, 10),
+      empStatus: empStatusOf_(u), leaveDate: String(u.leaveDate || '').slice(0, 10),
+      fnfStatus: clean_(u.fnfStatus, 20), fnfPaidDate: String(u.fnfPaidDate || '').slice(0, 10),
       internshipMonths: Number(u.internshipMonths) || '', internshipEndDate: String(u.internshipEndDate || '').slice(0, 10),
       addedAt: u.addedAt || '' });
   });
@@ -1927,6 +2015,10 @@ function updateTeamTask_(session, d) {
 }
 function deleteUser_(email) {
   email = normEmail_(email);
+  var target = null;
+  readAll_('Users', USER_FIELDS).forEach(function (u) { if (normEmail_(u.email) === email) target = u; });
+  if (target && clean_(target.empCode, 30))
+    throw new Error('Emp Code wala member delete nahi hoga — code dobara assign nahi hota. Teams tab se Left mark karo, login band ho jayega aur data safe rahega.');
   var sh = sheet_('Users');
   var rows = sh.getDataRange().getValues();
   for (var i = rows.length - 1; i >= 1; i--) if (normEmail_(rows[i][0]) === email) sh.deleteRow(i + 1);

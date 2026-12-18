@@ -1797,7 +1797,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div id="tab-teams" class="hidden">
       <div class="toolbar"><h3>Teams</h3>
         <span><button class="small ghost" id="teamsRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — poori team ka overview ek jagah: HR Team aur Freelancer Team alag sections me, har member ki joining, internship, aaj ki attendance aur report summary ke saath. Team ko ye tab bilkul nahi dikhta. Naya login add/edit karna ho to Internal Team tab se karo.</p>
+      <p class="sub">Owner only — poori team ka overview ek jagah: HR Team aur Freelancer Team alag sections me, har member ki joining, internship, aaj ki attendance aur report summary ke saath. Jo Emp aayega details ke baad <b>Active</b> hoga; jo leave kar de use yahan se <b>Left</b> mark karo — uska Emp Code inactive ho jayega, login band, code dobara kisi aur ko assign nahi hoga, aur neeche uska <b>FNF (Full and Final)</b> incentives hisaab dikhega. Team ko ye tab bilkul nahi dikhta.</p>
+      <div class="msg" id="teamsMsg"></div>
       <div class="stats" id="teamsStats" style="margin-bottom:20px"></div>
       <div id="teamsBody"><p class="sub">Teams load ho raha hai…</p></div>
     </div>
@@ -4165,12 +4166,58 @@ async function editJoiningDate(email, current) {
 }
 
 /* Teams tab — owner only poora team overview (team ko tab hi nahi dikhta) */
+let teamsIncentives = [];
 async function loadTeams() {
   if (!session || session.role !== "owner") return;
   let report = { members: [] }, attendance = { members: [], today: todayIst() };
   try { report = await api("teamReport", { date: todayIst() }); } catch (e) {}
   try { attendance = await api("attendanceList", { month: todayIst().slice(0, 7) }); } catch (e) {}
+  try { teamsIncentives = (await api("listIncentives")).incentives || []; } catch (e) { teamsIncentives = incentives || []; }
   renderTeams(report, attendance);
+}
+function empStatusOf(u) { return String((u && u.empStatus) || "").toLowerCase() === "left" ? "Left" : "Active"; }
+async function setEmpStatusUi(email, status) {
+  if (!session || session.role !== "owner") return;
+  let leaveDate = "";
+  if (status === "Left") {
+    leaveDate = prompt("Leave date (YYYY-MM-DD):", todayIst());
+    if (leaveDate === null) return;
+    if (!confirm("Is member ko Left mark karein? Emp Code inactive ho jayega, login band ho jayega, code dobara assign nahi hoga. Data delete nahi hoga, FNF hisaab neeche dikhega.")) return;
+  } else if (!confirm("Is member ko wapas Active karein? Emp Code se login phir chalega.")) return;
+  try {
+    await api("setEmpStatus", { email, empStatus: status, leaveDate: (leaveDate || "").trim() });
+    await refreshAll(); await loadTeams();
+    showMsg($("teamsMsg"), status === "Left" ? "Member Left mark ho gaya. Emp Code inactive, login band. FNF hisaab neeche hai." : "Member wapas Active ho gaya.", true);
+  } catch (err) { showMsg($("teamsMsg"), err.message, false); }
+}
+async function markFnfPaidUi(email, payable) {
+  if (!session || session.role !== "owner") return;
+  if (!confirm("FNF Paid mark karein? Due amount " + inr(payable) + " Paid ho jayega. Replacement Active wala amount abhi due nahi hai, wo baad me due hoga.")) return;
+  try {
+    const r = await api("markFnfPaid", { email });
+    await refreshAll(); await loadTeams();
+    showMsg($("teamsMsg"), "FNF Paid mark ho gaya: " + inr(r.paidNow || payable) + " (" + (r.entriesPaid || 0) + " entries), date " + (r.fnfPaidDate || todayIst()) + ".", true);
+  } catch (err) { showMsg($("teamsMsg"), err.message, false); }
+}
+function fnfHtml(u) {
+  const rows = (teamsIncentives || []).filter(r =>
+    String(r.memberEmail || "").toLowerCase() === String(u.email).toLowerCase() ||
+    (u.empCode && String(r.empCode || "").toLowerCase() === String(u.empCode).toLowerCase()));
+  const t = incentiveTotals(rows);
+  const dueTotal = t.due + t.paid;              // replacement complete total
+  const payable = Math.max(dueTotal - t.paid, 0); // FNF payable = Due - Paid
+  const fnfPaid = payable === 0 && String(u.fnfStatus || "") === "Paid";
+  return `<div class="panel" style="margin-bottom:18px">
+    <h3>${esc(u.name || u.email)}${u.empCode ? " (" + esc(u.empCode) + ")" : ""} <span class="pill">Left${u.leaveDate ? " · " + esc(String(u.leaveDate).slice(0,10)) : ""}</span> <span class="pill">${fnfPaid ? "FNF Paid" + (u.fnfPaidDate ? " · " + esc(String(u.fnfPaidDate).slice(0,10)) : "") : "FNF Pending"}</span></h3>
+    <div class="stats" style="margin-bottom:12px">
+      <div class="stat"><b>${inr(t.total)}</b><span>Total Incentives Till Today</span></div>
+      <div class="stat"><b>${inr(dueTotal)}</b><span>Due (replacement complete)</span></div>
+      <div class="stat"><b>${inr(t.replacementActive)}</b><span>Replacement Active</span></div>
+      <div class="stat"><b>${inr(t.paid)}</b><span>Paid</span></div>
+      <div class="stat"><b>${inr(payable)}</b><span>FNF Payable (Due - Paid)</span></div>
+    </div>
+    ${payable > 0 ? `<button class="small" onclick="markFnfPaidUi('${esc(u.email)}', ${payable})">FNF Paid mark karo</button>` : (t.replacementActive > 0 ? '<p class="sub">Abhi FNF payable kuch nahi hai. Replacement Active amount replacement complete hone par Due hoga, tab FNF me aayega.</p>' : '<p class="sub">FNF payable kuch bacha nahi hai.</p>')}
+  </div>`;
 }
 function renderTeams(report, attendance) {
   if (!session || session.role !== "owner") return;
@@ -4188,8 +4235,10 @@ function renderTeams(report, attendance) {
     const att = (byEmail[String(u.email || "").toLowerCase()] || {}).att;
     return att && (att.days.find(d => d.date === today) || {}).status === "Present";
   }).length;
+  const activeCount = team.filter(u => empStatusOf(u) === "Active").length;
   $("teamsStats").innerHTML = [
-    [team.length, "Total team members"], [hr.length, "HR Team"], [fr.length, "Freelancer Team"],
+    [team.length, "Total team members"], [activeCount, "Active"], [team.length - activeCount, "Left"],
+    [hr.length, "HR Team"], [fr.length, "Freelancer Team"],
     [presentToday + " / " + team.length, "Aaj present (" + today + ")"]
   ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
   const row = u => {
@@ -4212,19 +4261,27 @@ function renderTeams(report, attendance) {
         "<br>WhatsApp: " + (rep.whatsappClicks ?? 0) + " · Call: " + (rep.callClicks ?? 0) +
         "<br>Last activity: " + esc(rep.lastActivity || "—")
       : "Aaj koi activity nahi";
-    return `<tr><td><b>${esc(u.name || "—")}</b></td><td>${esc(u.empCode || "—")}</td><td>${esc(u.position || "—")}</td>
+    const st = empStatusOf(u);
+    const stCell = `<span class="pill">${st}</span>` + (st === "Left" && u.leaveDate ? "<br>Leave: " + esc(String(u.leaveDate).slice(0,10)) + "<br>Emp Code inactive" : "");
+    const actCell = st === "Left"
+      ? `<button class="small ghost" onclick="setEmpStatusUi('${esc(u.email)}','Active')">Wapas Active karo</button>`
+      : `<button class="small ghost" onclick="setEmpStatusUi('${esc(u.email)}','Left')">Left mark karo</button>`;
+    return `<tr><td><b>${esc(u.name || "—")}</b></td><td>${esc(u.empCode || "—")}</td><td>${esc(u.position || "—")}</td><td>${stCell}</td>
       <td>${u.phone ? waCell(u.phone, "Hello " + (u.name || "") + ", HR World Prime team se baat karni hai.") : "—"}</td>
       <td>${mailCell(u.email, "HR World Prime", "")}</td>
       <td>${esc(doj || "—")}${doj ? "<br>(" + esc(tenureText(doj)) + ")" : ""}</td>
-      <td>${intern}</td><td>${attText}</td><td>${repText}</td></tr>`;
+      <td>${intern}</td><td>${attText}</td><td>${repText}</td><td>${actCell}</td></tr>`;
   };
   const section = (title, list) => `<h4 style="margin:22px 0 10px">${title} (${list.length})</h4>` +
     (list.length ? `<div class="tablewrap"><table><thead><tr>
-      <th>Name</th><th>Emp Code</th><th>Position</th><th>Number / WhatsApp</th><th>Email</th>
-      <th>Date of Joining</th><th>Internship</th><th>Aaj ki Attendance</th><th>Aaj ki Report</th>
+      <th>Name</th><th>Emp Code</th><th>Position</th><th>Status</th><th>Number / WhatsApp</th><th>Email</th>
+      <th>Date of Joining</th><th>Internship</th><th>Aaj ki Attendance</th><th>Aaj ki Report</th><th>Action</th>
       </tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>`
       : `<p class="sub">${title} me abhi koi member nahi hai.</p>`);
-  $("teamsBody").innerHTML = section("HR Team", hr) + section("Freelancer Team", fr);
+  const left = team.filter(u => empStatusOf(u) === "Left");
+  $("teamsBody").innerHTML = section("HR Team", hr) + section("Freelancer Team", fr) +
+    `<h4 style="margin:26px 0 10px">FNF (Full and Final) — Left members (${left.length})</h4>` +
+    (left.length ? left.map(fnfHtml).join("") : '<p class="sub">Abhi koi Left member nahi hai. Jo leave karega uska FNF hisaab yahan dikhega.</p>');
 }
 $("teamsRefreshBtn").onclick = loadTeams;
 
