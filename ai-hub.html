@@ -135,6 +135,20 @@ h1{font-size:clamp(40px,5.6vw,64px);line-height:1.1;font-weight:700;margin:20px 
 .step h3{font-size:17px;margin-bottom:8px}
 .step p{color:var(--muted);font-size:14px;line-height:1.7;margin:0}
 
+
+/* ---------- jobs (candidate-facing) ---------- */
+.jobs-tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:6px 0 8px}
+.jobs-count{color:var(--muted);font-size:14px;margin:0 0 16px}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:8px;transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+.job-card:hover{transform:translateY(-3px);border-color:rgba(198,161,91,.65);box-shadow:var(--shadow-md)}
+.job-code{font-family:var(--font-head);font-weight:700;letter-spacing:.08em;color:var(--accent-ink);font-size:13px}
+.job-card h3{font-size:18px;margin:0}
+.job-card p{color:var(--muted);font-size:14px;line-height:1.65;margin:0;flex:1}
+.job-card .pill{align-self:flex-start}
+.job-card button{align-self:flex-start;margin-top:6px}
+@media(max-width:640px){.jobs-tools{grid-template-columns:1fr}}
+
 /* ---------- candidate form ---------- */
 .apply-wrap{display:grid;grid-template-columns:.82fr 1.18fr;gap:24px;align-items:start}
 .apply-aside{background:var(--secondary);border:1px solid var(--border);border-radius:var(--r-lg);padding:36px 32px;color:#DCE6DF;box-shadow:var(--shadow-md);position:sticky;top:100px}
@@ -426,6 +440,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
     <div class="brand"><span class="ref-only ref-h" aria-hidden="true">H</span><span>HR WORLD <span>PRIME</span><small>AI Hub</small><span class="ref-only ref-brand-sub">AI HUB · TALENT PORTAL</span></span><span class="brand-tagline">One Professional Partner. All Solutions.</span></div>
     <nav class="main-nav" aria-label="Main">
       <a href="#apply" data-public-screen="candidate" data-anchor="apply">For Candidates</a>
+      <a href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs</a>
       <a href="#company" data-public-screen="company" data-anchor="company">For Companies</a>
       <a href="#services" data-public-screen="candidate" data-anchor="services">Services</a>
       <a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact</a>
@@ -556,7 +571,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
               <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
             </div>
             <div class="row">
-              <div><label>Profile / role applying for *</label><input name="profile" required maxlength="100" placeholder="e.g. Sales Executive"></div>
+              <div><label>Job code / profile applying for *</label><select name="profile" class="job-select" required><option value="">Select job profile</option></select></div>
               <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div>
             </div>
             <div class="row">
@@ -689,6 +704,22 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       </div>
     </section>
 
+    
+    <section class="block" id="jobs">
+      <div class="section-head reveal">
+        <div class="kicker">Jobs at HR World Prime</div>
+        <h2>Choose your <em>job profile.</em></h2>
+        <p class="sub">Har profile ka apna job code hai — HWP001 se shuru. Apni profile search/filter karke
+           <b>Apply</b> dabao, form me job code auto-select ho jayega.</p>
+      </div>
+      <div class="jobs-tools">
+        <div><label>Search job profile</label><input id="jobSearch" placeholder="e.g. Sales, HR, Accounts, HWP002"></div>
+        <div><label>Category filter</label><select id="jobCategory"><option value="">All categories</option></select></div>
+      </div>
+      <p class="jobs-count" id="jobsCount"></p>
+      <div class="jobs-grid" id="jobsGrid"></div>
+    </section>
+
     <section class="block" id="apply">
       <div class="section-head reveal">
         <div class="kicker">Candidate intake</div>
@@ -724,7 +755,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
               <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
             </div>
             <div class="row">
-              <div><label>Profile / role applying for *</label><input name="profile" required maxlength="100" placeholder="e.g. Sales Executive"></div>
+              <div><label>Job code / profile applying for *</label><select name="profile" class="job-select" required><option value="">Select job profile</option></select></div>
               <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div>
             </div>
             <div class="row">
@@ -1330,7 +1361,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
   const hash = location.hash.replace("#", "");
   if (hash === "company" || hash === "requestStaff" || hash === "companyServices") {
     showPublicScreen("company", hash === "company" ? "companyScreen" : hash);
-  } else if (["apply", "services", "how", "contact"].includes(hash)) {
+  } else if (["apply", "jobs", "services", "how", "contact"].includes(hash)) {
     showPublicScreen("candidate", hash);
   } else {
     showPublicScreen("choice");
@@ -1365,6 +1396,65 @@ function bindCandidateForm(formId, btnId, msgId) {
     } finally { btn.disabled = false; }
   });
 }
+
+/* ---------- jobs list (candidate-facing, code-wise profiles) ---------- */
+const JOBS_FALLBACK = [{"code": "HWP001", "profile": "HR", "category": "HR & Admin", "description": "Recruitment, onboarding and HR operations roles.", "status": "Active"}, {"code": "HWP002", "profile": "Sales", "category": "Sales & Business Development", "description": "Sales executive roles across industries.", "status": "Active"}, {"code": "HWP003", "profile": "Tele Sales", "category": "Sales & Business Development", "description": "Phone-based sales and lead conversion roles.", "status": "Active"}, {"code": "HWP004", "profile": "Field Sales", "category": "Sales & Business Development", "description": "On-ground sales and client visit roles.", "status": "Active"}, {"code": "HWP005", "profile": "Inside Sales", "category": "Sales & Business Development", "description": "Office-based sales and follow-up roles.", "status": "Active"}, {"code": "HWP006", "profile": "Business Development Executive (BDE)", "category": "Sales & Business Development", "description": "New business generation and client acquisition.", "status": "Active"}, {"code": "HWP007", "profile": "Business Development Manager", "category": "Sales & Business Development", "description": "Business growth and team handling roles.", "status": "Active"}, {"code": "HWP008", "profile": "Sales Manager", "category": "Sales & Business Development", "description": "Sales team leadership and target ownership.", "status": "Active"}, {"code": "HWP009", "profile": "Marketing Executive", "category": "Marketing", "description": "Marketing campaigns and brand promotion roles.", "status": "Active"}, {"code": "HWP010", "profile": "Digital Marketing Executive", "category": "Marketing", "description": "SEO, ads and online marketing roles.", "status": "Active"}, {"code": "HWP011", "profile": "Social Media Executive", "category": "Marketing", "description": "Social media content and page handling roles.", "status": "Active"}, {"code": "HWP012", "profile": "Content Writer", "category": "Marketing", "description": "Content writing for web and social media.", "status": "Active"}, {"code": "HWP013", "profile": "Graphic Designer", "category": "Marketing", "description": "Design for social media, branding and creatives.", "status": "Active"}, {"code": "HWP014", "profile": "Accounts Executive", "category": "Finance & Accounts", "description": "Day-to-day accounting, Tally and GST work.", "status": "Active"}, {"code": "HWP015", "profile": "Finance Executive", "category": "Finance & Accounts", "description": "Finance operations and reporting roles.", "status": "Active"}, {"code": "HWP016", "profile": "Admin Executive", "category": "HR & Admin", "description": "Office administration and coordination roles.", "status": "Active"}, {"code": "HWP017", "profile": "Operations Executive", "category": "Operations", "description": "Daily operations and process handling roles.", "status": "Active"}, {"code": "HWP018", "profile": "Customer Support Executive", "category": "Customer Support", "description": "Customer queries support via call, chat and email.", "status": "Active"}, {"code": "HWP019", "profile": "Customer Care Executive", "category": "Customer Support", "description": "Customer care and service support roles.", "status": "Active"}, {"code": "HWP020", "profile": "Data Entry Operator", "category": "Operations", "description": "Data entry and back-office computer work.", "status": "Active"}, {"code": "HWP021", "profile": "MIS Executive", "category": "Operations", "description": "MIS reports, Excel and data management roles.", "status": "Active"}, {"code": "HWP022", "profile": "IT / Software Developer", "category": "IT & Technology", "description": "Software development and programming roles.", "status": "Active"}, {"code": "HWP023", "profile": "Web Developer", "category": "IT & Technology", "description": "Website development and maintenance roles.", "status": "Active"}, {"code": "HWP024", "profile": "QA / Testing Executive", "category": "IT & Technology", "description": "Software testing and quality assurance roles.", "status": "Active"}, {"code": "HWP025", "profile": "IT Support Executive", "category": "IT & Technology", "description": "Technical support and troubleshooting roles.", "status": "Active"}, {"code": "HWP026", "profile": "BPO / Voice Process Executive", "category": "Customer Support", "description": "BPO voice process and calling roles.", "status": "Active"}, {"code": "HWP027", "profile": "Banking Executive", "category": "BFSI", "description": "Banking operations and customer service roles.", "status": "Active"}, {"code": "HWP028", "profile": "Loan Sales Executive", "category": "BFSI", "description": "Loan products sales and processing support.", "status": "Active"}, {"code": "HWP029", "profile": "Insurance Sales Executive", "category": "BFSI", "description": "Insurance products sales roles.", "status": "Active"}, {"code": "HWP030", "profile": "Credit / Collections Executive", "category": "BFSI", "description": "Credit processing and payment collection roles.", "status": "Active"}, {"code": "HWP031", "profile": "Real Estate Sales Executive", "category": "Real Estate", "description": "Property sales and site visit roles.", "status": "Active"}, {"code": "HWP032", "profile": "Education Counsellor", "category": "Education", "description": "Student counselling and admission guidance roles.", "status": "Active"}, {"code": "HWP033", "profile": "Teacher / Trainer", "category": "Education", "description": "Teaching and training roles.", "status": "Active"}, {"code": "HWP034", "profile": "Hospitality Executive", "category": "Hospitality", "description": "Hotel and hospitality service roles.", "status": "Active"}, {"code": "HWP035", "profile": "Hotel Reservations Executive", "category": "Hospitality", "description": "Hotel booking and reservations handling.", "status": "Active"}, {"code": "HWP036", "profile": "Front Desk / Receptionist", "category": "Hospitality", "description": "Front desk, reception and guest handling.", "status": "Active"}, {"code": "HWP037", "profile": "Housekeeping Staff", "category": "Hospitality", "description": "Housekeeping and room service support roles.", "status": "Active"}, {"code": "HWP038", "profile": "Cook / Chef", "category": "Hospitality", "description": "Kitchen cooking and food preparation roles.", "status": "Active"}, {"code": "HWP039", "profile": "Waiter / Steward", "category": "Hospitality", "description": "Restaurant service and guest handling roles.", "status": "Active"}, {"code": "HWP040", "profile": "Restaurant / QSR Staff", "category": "Hospitality", "description": "Quick service restaurant crew and service roles.", "status": "Active"}, {"code": "HWP041", "profile": "Store Manager", "category": "Retail", "description": "Store operations and team management roles.", "status": "Active"}, {"code": "HWP042", "profile": "Retail Sales Executive", "category": "Retail", "description": "In-store sales and customer assistance roles.", "status": "Active"}, {"code": "HWP043", "profile": "Cashier", "category": "Retail", "description": "Billing, cash handling and POS roles.", "status": "Active"}, {"code": "HWP044", "profile": "Logistics Executive", "category": "Logistics & Supply Chain", "description": "Logistics coordination and dispatch roles.", "status": "Active"}, {"code": "HWP045", "profile": "Warehouse Executive", "category": "Logistics & Supply Chain", "description": "Warehouse operations and stock handling.", "status": "Active"}, {"code": "HWP046", "profile": "Delivery Executive", "category": "Logistics & Supply Chain", "description": "Delivery and field movement roles.", "status": "Active"}, {"code": "HWP047", "profile": "Driver", "category": "Logistics & Supply Chain", "description": "Driving roles for company and logistics work.", "status": "Active"}, {"code": "HWP048", "profile": "Security Guard", "category": "Operations", "description": "Security and premises safety roles.", "status": "Active"}, {"code": "HWP049", "profile": "Technician", "category": "Engineering & Manufacturing", "description": "Technical repair and maintenance roles.", "status": "Active"}, {"code": "HWP050", "profile": "Engineering Executive", "category": "Engineering & Manufacturing", "description": "Engineering and technical project roles.", "status": "Active"}, {"code": "HWP051", "profile": "Production Executive", "category": "Engineering & Manufacturing", "description": "Production floor and manufacturing roles.", "status": "Active"}, {"code": "HWP052", "profile": "Quality Control Executive", "category": "Engineering & Manufacturing", "description": "Quality checking and inspection roles.", "status": "Active"}, {"code": "HWP053", "profile": "Purchase Executive", "category": "Logistics & Supply Chain", "description": "Purchase and vendor coordination roles.", "status": "Active"}, {"code": "HWP054", "profile": "Inventory / Store Keeper", "category": "Logistics & Supply Chain", "description": "Inventory records and store management roles.", "status": "Active"}, {"code": "HWP055", "profile": "Pharmacy Executive", "category": "Healthcare", "description": "Pharmacy counter and medicine handling roles.", "status": "Active"}, {"code": "HWP056", "profile": "Healthcare / Nurse", "category": "Healthcare", "description": "Nursing and healthcare support roles.", "status": "Active"}, {"code": "HWP057", "profile": "Lab Technician", "category": "Healthcare", "description": "Laboratory testing and sample handling roles.", "status": "Active"}, {"code": "HWP058", "profile": "HR Intern", "category": "Internship & Fresher", "description": "HR internship for freshers and students.", "status": "Active"}, {"code": "HWP059", "profile": "Sales Intern", "category": "Internship & Fresher", "description": "Sales internship for freshers and students.", "status": "Active"}, {"code": "HWP060", "profile": "Marketing Intern", "category": "Internship & Fresher", "description": "Marketing internship for freshers and students.", "status": "Active"}, {"code": "HWP061", "profile": "Fresher / Internship", "category": "Internship & Fresher", "description": "Fresher jobs and internship opportunities.", "status": "Active"}, {"code": "HWP062", "profile": "Recruiter / Talent Acquisition", "category": "HR & Admin", "description": "Candidate sourcing and recruitment roles.", "status": "Active"}, {"code": "HWP063", "profile": "Payroll Executive", "category": "Finance & Accounts", "description": "Payroll processing and salary records roles.", "status": "Active"}, {"code": "HWP064", "profile": "Office Assistant", "category": "HR & Admin", "description": "General office support and documentation work.", "status": "Active"}, {"code": "HWP065", "profile": "Telecaller", "category": "Customer Support", "description": "Calling, enquiry handling and follow-up roles.", "status": "Active"}, {"code": "HWP066", "profile": "Relationship Manager", "category": "BFSI", "description": "Client relationship and account handling roles.", "status": "Active"}];
+let jobList = JOBS_FALLBACK.slice();
+function jobLabel(j) { return j.code + " - " + j.profile; }
+function populateJobSelects() {
+  document.querySelectorAll(".job-select").forEach(sel => {
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Select job profile</option>' +
+      jobList.map(j => `<option value="${esc(jobLabel(j))}">${esc(jobLabel(j))}</option>`).join("") +
+      '<option value="Other">Other profile</option>';
+    if (current) sel.value = current;
+  });
+  const cat = $("jobCategory");
+  if (cat) {
+    const current = cat.value;
+    const cats = [...new Set(jobList.map(j => j.category).filter(Boolean))];
+    cat.innerHTML = '<option value="">All categories</option>' +
+      cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    cat.value = current;
+  }
+}
+function renderJobs() {
+  const grid = $("jobsGrid"); if (!grid) return;
+  const q = ($("jobSearch")?.value || "").toLowerCase();
+  const cat = $("jobCategory")?.value || "";
+  const rows = jobList.filter(j =>
+    (!cat || j.category === cat) &&
+    (!q || [j.code, j.profile, j.category, j.description].join(" ").toLowerCase().includes(q)));
+  $("jobsCount").textContent = rows.length + " job profiles" + (cat ? " in " + cat : "") + " — Apply dabane par form me job code select ho jayega.";
+  grid.innerHTML = rows.length ? rows.map(j => `
+    <article class="job-card">
+      <span class="job-code">${esc(j.code)}</span>
+      <h3>${esc(j.profile)}</h3>
+      <span class="pill">${esc(j.category)}</span>
+      <p>${esc(j.description)}</p>
+      <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
+    </article>`).join("")
+    : '<p class="sub">Is filter me koi profile nahi mili. Dusra keyword try karo.</p>';
+  grid.querySelectorAll("[data-apply-job]").forEach(btn =>
+    btn.addEventListener("click", () => applyForJob(btn.dataset.applyJob)));
+}
+function applyForJob(label) {
+  document.querySelectorAll(".job-select").forEach(sel => { sel.value = label; });
+  showPublicScreen("candidate", "apply");
+  const nameInput = document.querySelector('#candidateForm input[name="name"]');
+  if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 600);
+}
+$("jobSearch")?.addEventListener("input", renderJobs);
+$("jobCategory")?.addEventListener("change", renderJobs);
+populateJobSelects(); renderJobs();
+/* Live jobs from backend sheet when available; embedded list is the fallback. */
+api("listJobs").then(data => {
+  if (Array.isArray(data.jobs) && data.jobs.length) {
+    jobList = data.jobs.filter(j => String(j.status || "Active").toLowerCase() === "active");
+    populateJobSelects(); renderJobs();
+  }
+}).catch(() => { /* fallback list already shown */ });
+
 bindCandidateForm("candidateForm", "submitBtn", "formMsg");
 bindCandidateForm("landingCandidateForm", "landingSubmitBtn", "landingFormMsg");
 

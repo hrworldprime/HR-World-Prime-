@@ -42,6 +42,7 @@ var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','R
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
 var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt'];
 var INSTITUTE_STATUSES = ['Lead','Mail Sent','WhatsApp Sent','Discussion','Tie-up Done','Closed'];
+var JOB_FIELDS = ['code','profile','category','description','status'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -58,10 +59,11 @@ function setup() {
   ensureSheet_(ss, 'Users', USER_FIELDS);       // HR (owner-added) + Client (company registration) login users
   ensureSheet_(ss, 'Accounts', ACCOUNT_FIELDS);  // owner-only P&L / payments / expenses
   ensureSheet_(ss, 'Institutes', INSTITUTE_FIELDS); // owner-only campus placement institutes
+  ensureSheet_(ss, 'Jobs', JOB_FIELDS);           // public job profile list (HWP001...) shown to candidates
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
-  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Otps, Sessions.';
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Otps, Sessions.';
 }
 
 /* ---------------- Google Form -> CRM sync ----------------
@@ -145,7 +147,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -163,6 +165,7 @@ function doPost(e) {
     var action = String(req.action || '');
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
+      case 'listJobs':        return json_(listJobs_());                            // public job profiles
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
       case 'requestOtp':      return json_(requestOtp_(req.phone || req.email));
@@ -351,6 +354,23 @@ function cleanupSessions_() {
 function hash_(text) {
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
   return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+
+/* ---------------- public jobs list (candidate-facing) ----------------
+ * Reads the Jobs sheet (code/profile/category/description/status).
+ * Only Active rows are returned; no CRM/candidate data is exposed. */
+function listJobs_() {
+  var rows = sheet_('Jobs').getDataRange().getValues();
+  var jobs = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][0]) continue;
+    var status = clean_(rows[i][4], 30) || 'Active';
+    if (status.toLowerCase() !== 'active') continue;
+    jobs.push({ code: clean_(rows[i][0], 20), profile: clean_(rows[i][1], 100),
+      category: clean_(rows[i][2], 80), description: clean_(rows[i][3], 300), status: status });
+  }
+  return { jobs: jobs };
 }
 
 /* ---------------- public candidate form (only public write) ---------------- */
