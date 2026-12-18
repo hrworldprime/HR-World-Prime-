@@ -1336,15 +1336,14 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 <!-- Login dialog -->
 <dialog id="loginDialog">
   <div class="kicker">HR World Prime</div>
-  <h3 style="margin-top:12px">Team Login</h3>
-  <p class="dialog-sub">Owner: company WhatsApp number daalo. Team (HR + Freelancer): apna <b>Employee Code</b> daalo (jaise HWP0065).
-     OTP sirf registered email par aayega.</p>
+  <h3 style="margin-top:12px" id="loginTitle">Team Login</h3>
   <form id="otpRequestForm">
-    <label>Employee Code (Team) / WhatsApp number (Owner)</label>
-    <input name="phone" type="text" required maxlength="30" autocomplete="username" placeholder="e.g. HWP0065">
+    <label id="loginLabel">Employee Code</label>
+    <input name="phone" type="text" required maxlength="30" autocomplete="username">
     <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button type="submit">Send OTP</button>
     <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
   </form>
+  <p style="margin-top:14px"><button type="button" id="loginModeToggle" class="ghost small">Owner Login</button></p>
   <form id="otpVerifyForm" class="hidden">
     <label>Enter the 6-digit OTP from your email</label>
     <input name="otp" required maxlength="6" inputmode="numeric" autocomplete="one-time-code">
@@ -1562,7 +1561,19 @@ function normPhone(v) {
   if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
   return /^[6-9]\d{9}$/.test(d) ? d : "";
 }
-$("loginBtn").onclick = () => { $("loginDialog").showModal(); };
+let loginMode = "team";
+function setLoginMode(mode) {
+  loginMode = mode;
+  $("loginTitle").textContent = mode === "owner" ? "Owner Login" : "Team Login";
+  $("loginLabel").textContent = mode === "owner" ? "WhatsApp Number" : "Employee Code";
+  $("loginModeToggle").textContent = mode === "owner" ? "Team Login" : "Owner Login";
+  $("otpRequestForm").reset();
+  $("otpRequestForm").classList.remove("hidden");
+  $("otpVerifyForm").classList.add("hidden");
+  $("loginMsg").textContent = ""; $("loginMsg").className = "msg";
+}
+$("loginModeToggle").onclick = () => setLoginMode(loginMode === "owner" ? "team" : "owner");
+$("loginBtn").onclick = () => { setLoginMode("team"); $("loginDialog").showModal(); };
 async function requestOtpFlow() {
   await api("requestOtp", { identifier: loginId });
   $("otpRequestForm").classList.add("hidden");
@@ -1573,7 +1584,7 @@ $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = String(new FormData(e.target).get("phone") || "").trim();
   loginId = normPhone(raw) || raw.toUpperCase();
-  if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), "Apna Employee Code daalo (team) ya WhatsApp number (owner).", false); return; }
+  if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), loginMode === "owner" ? "Apna WhatsApp number daalo." : "Apna Employee Code daalo.", false); return; }
   try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
 $("otpVerifyForm").addEventListener("submit", async e => {
