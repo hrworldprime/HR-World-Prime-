@@ -1530,7 +1530,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
       <p class="sub">Token plans: ₹299=69, ₹499=129, ₹999=299, ₹1,999=699 tokens. 1 resume unlock = 100 tokens.
       Payment accepted by all modes: UPI/QR live now (8700722831@nyes, manual verification); cards/netbanking when the gateway is live.
-      Pending or failed payments do not credit tokens or unlock profiles.</p></div>
+      After verification, your HWP invoice is emailed automatically, saved in your client account, and available here. Pending or failed payments do not credit tokens or unlock profiles.</p>
+      <div id="paymentInvoicePreview"></div></div>
     <div class="pd-panel" id="clientSupportPanel"><h3>Team Members / Notifications / Support / Account Settings</h3>
       <div class="dash-grid">
         <div class="dash-card"><b>Team Members</b><br>Multiple recruiter accounts are added after HWP approval.</div>
@@ -1574,8 +1575,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div id="tab-dashboard"><div class="stats" id="stats"></div>
       <div id="ownerTokenPayments" class="hidden" style="margin-top:20px">
         <h3>Token UPI Payments — Owner Verification</h3>
-        <p class="sub">Verify UTR/screenshot first. Tokens credit only after you click Verify &amp; Credit Tokens.</p>
-        <div class="msg" id="ownerTokenMsg"></div>
+        <p class="sub">Verify UTR/screenshot first. On verification, tokens credit, the same-format HWP invoice is saved in the CRM client account and emailed to the client automatically, and a WhatsApp confirmation link is ready to send.</p>
+        <div class="msg" id="ownerTokenMsg"></div><div id="ownerTokenActions" style="margin:8px 0"></div>
         <div class="dash-grid" id="ownerTokenGrid"></div>
       </div></div>
 
@@ -2337,7 +2338,11 @@ async function loadOwnerTokenPayments(){
       if(ref===null)return;
       if(!confirm("Payment verified? Tokens will be credited now."))return;
       try{var r=await api("verifyTokenPayment",{id:b.dataset.verifyToken,paymentRef:ref.trim()});
-        showMsg($("ownerTokenMsg"),"Verified. Client wallet balance: "+r.balance+" tokens.",true);
+        showMsg($("ownerTokenMsg"),(r.message||("Verified. Client wallet balance: "+r.balance+" tokens.")),true);
+        var act=$("ownerTokenActions");
+        if(act){act.innerHTML=(r.whatsappLink?'<a class="small" href="'+pEsc(r.whatsappLink)+'" target="_blank" rel="noopener">Send WhatsApp Confirmation</a> ':'')+
+          (r.invoice?'<button class="small ghost" type="button" id="ownerViewInvoiceBtn">View Invoice '+pEsc(r.invoice.invoiceNo)+'</button>':'');
+          var vb=$("ownerViewInvoiceBtn");if(vb)vb.onclick=function(){openTokenInvoice(r.invoice);};}
         loadOwnerTokenPayments();
       }catch(e){showMsg($("ownerTokenMsg"),e.message,false);}
     };});
@@ -4133,13 +4138,63 @@ function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
   pEsc(x.type)+' · Balance: '+pEsc(x.balanceAfter)+'<br>'+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
   (x.note?'<br>'+pEsc(x.note):"")+'</div>';}).join("")
   :'<p class="sub">Your token ledger will appear here. 1 free token on login, and 1 more on your next login after 48 hours.</p>';}
+function tokenInvoiceHtml(x){
+ var amt=Number(x.amount)||0,amt2=amt.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ var invNo=x.invoiceNo||"Pending",invDate=x.invoiceDate||String(x.createdAt||"").slice(0,10);
+ return `<div class="inv-sheet"><div class="inv-topbar"></div>
+  <div class="inv-head"><div class="inv-brand">HR<small>WORLD PRIME</small></div>
+    <div class="inv-title"><h1>INVOICE</h1><p>Recruitment &nbsp;•&nbsp; HR Consulting &nbsp;•&nbsp; Staffing Solutions</p></div></div>
+  <div class="inv-meta"><div><span class="inv-label">Invoice No.</span><b>${pEsc(invNo)}</b></div>
+    <div><span class="inv-label">Invoice Date</span><b>${pEsc(fmtDateLong(invDate))}</b></div>
+    <div><span class="inv-label">Amount Paid</span><b class="due">₹ ${amt2}</b></div></div>
+  <div class="inv-parties"><div><span class="inv-label">From</span><div class="name" style="text-transform:none">HR World Prime</div>
+      <div class="addr">WhatsApp: 8700722831<br>careers.hrworldprime@outlook.in</div></div>
+    <div><span class="inv-label">Billed To</span><div class="name">${pEsc(x.company||"Client")}</div>
+      <div class="addr">${pEsc(x.contactPerson||"")}${x.location?"<br>"+pEsc(x.location):""}<br>${pEsc(x.clientEmail||"")}</div></div></div>
+  <table class="inv-table"><thead><tr><th>#</th><th>DESCRIPTION OF SERVICE</th><th class="r">TOKENS</th><th class="r">AMOUNT (₹)</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>${pEsc(x.product||"Token Plan")}</b>
+    <div class="inv-sub">Purchase / Plan &nbsp;&nbsp;<b>₹ ${pEsc(amt)} = ${pEsc(x.tokens||"")} tokens</b></div>
+    <div class="inv-sub">1 resume unlock = 100 tokens</div></td>
+    <td class="r">${pEsc(x.tokens||"")}</td><td class="r"><b>${amt2}</b></td></tr></tbody></table>
+  <div class="inv-totals"><div><span class="inv-label">Amount in Words</span><div class="inv-words">${pEsc(amountInWords(amt))}</div></div>
+    <div><div class="inv-total-row"><span>Sub Total</span><span>₹ ${amt2}</span></div>
+      <div class="inv-grand"><span>TOTAL PAID</span><span>₹ ${amt2}</span></div></div></div>
+  <div class="inv-cover"><h3>PAYMENT CONFIRMATION</h3><div class="inv-cover-grid">
+      <div><span class="inv-label">Payment Status</span><b>Received &amp; Verified</b></div>
+      <div><span class="inv-label">Payment Mode</span><b>UPI (8700722831@nyes)</b></div>
+      <div><span class="inv-label">UTR / Reference</span><b>${pEsc(x.paymentRef||x.gatewayRef||x.utr||"—")}</b></div>
+      <div><span class="inv-label">Tokens Credited</span><b>${pEsc(x.tokens||"")} tokens</b></div>
+      ${x.balance!=null?`<div><span class="inv-label">Wallet Balance</span><b>${pEsc(x.balance)} tokens</b></div>`:""}
+    </div><p>This invoice is saved in the HR World Prime CRM client account for this purchase.</p></div>
+  <div class="inv-terms"><div><span class="inv-label">Terms &amp; Conditions</span>
+    <ol><li>Tokens are credited to the client wallet after payment verification.</li>
+    <li>1 resume unlock uses 100 tokens.</li>
+    <li><b>All disputes, if any, are subject to Delhi jurisdiction only.</b></li></ol></div>
+    <div class="inv-sign"><b style="color:#252A27">For HR World Prime</b><div class="line"></div>
+      <b>Nidhi</b><span>Director &amp; Founder</span><span>Authorized Signatory</span></div></div>
+  <div class="inv-foot"><em>Empowering People, Enabling Growth</em>
+    <p>Subject to Delhi jurisdiction only &nbsp;|&nbsp; This is a computer-generated invoice and does not require a physical stamp.</p></div></div>`;
+}
+function openTokenInvoice(x){
+ var w=window.open("","_blank");
+ if(!w){var box=$("paymentInvoicePreview");if(box){box.innerHTML=tokenInvoiceHtml(x);box.scrollIntoView({behavior:"smooth"});}return;}
+ w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${pEsc(x.invoiceNo||"")} — HR World Prime</title><style>${INVOICE_CSS}</style></head><body>${tokenInvoiceHtml(x)}</body></html>`);
+ w.document.close();setTimeout(function(){try{w.focus();}catch(e){}},200);
+}
 function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
- var rows=portalState.payments.filter(function(x){var hay=[x.id,x.candidateId,x.product,x.gatewayRef].join(" ").toLowerCase();
+ var rows=portalState.payments.filter(function(x){var hay=[x.id,x.candidateId,x.product,x.gatewayRef,x.invoiceNo,x.company,x.confirmationStatus].join(" ").toLowerCase();
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||x.status===d.status);});
- if($("payFilterCount"))$("payFilterCount").textContent=rows.length+" payment record(s). Invoice/receipt gateway live hone par yahin milega.";
- $("myPaymentsGrid").innerHTML=rows.length?rows.map(function(x){return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>Status: '+
-  pEsc(x.status)+'<br>Amount: '+pEsc(x.amount||"")+(x.utr?'<br>UTR: '+pEsc(x.utr):"")+'<br>'+pEsc(String(x.createdAt||"").slice(0,10))+'</div>';}).join("")
-  :'<p class="sub">No payment records found.</p>';}
+ if($("payFilterCount"))$("payFilterCount").textContent=rows.length+" payment record(s). Verified token invoices are emailed automatically and saved in your client account.";
+ $("myPaymentsGrid").innerHTML=rows.length?rows.map(function(x,i){return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>Status: '+
+  pEsc(x.status)+'<br>Amount: ₹'+pEsc(x.amount||"")+(x.tokens?'<br>Tokens: '+pEsc(x.tokens):"")+
+  (x.invoiceNo?'<br>Invoice: <b>'+pEsc(x.invoiceNo)+'</b> · '+pEsc(x.invoiceDate||""):"")+
+  (x.utr?'<br>UTR: '+pEsc(x.utr):"")+(x.confirmationStatus?'<br>Confirmation: '+pEsc(x.confirmationStatus):"")+
+  '<br>'+pEsc(String(x.createdAt||"").slice(0,10))+
+  (x.invoiceNo?'<br><button class="small" type="button" data-view-token-invoice="'+i+'">View Invoice</button>':"")+
+  (x.whatsappLink?' <a class="small ghost" href="'+pEsc(x.whatsappLink)+'" target="_blank" rel="noopener">WhatsApp Confirmation</a>':"")+'</div>';}).join("")
+  :'<p class="sub">No payment records found.</p>';
+ document.querySelectorAll("[data-view-token-invoice]").forEach(function(b){b.onclick=function(){openTokenInvoice(rows[Number(b.dataset.viewTokenInvoice)]);};});}
+
 function savedCands(){try{return JSON.parse(localStorage.getItem("hwpSavedCandidates")||"[]");}catch(e){return[];}}
 function renderSaved(){var s=savedCands();var box=$("savedCandGrid");if(!box)return;
  box.innerHTML=s.length?s.map(function(c){return '<div class="dash-card"><b>'+pEsc(c.profile)+'</b><br>'+pEsc(c.code)+' · '+
@@ -4152,7 +4207,7 @@ async function loadClientPortal(){
  try{portalState.payments=(await api("listMyPayments")).payments||[];}catch(e){portalState.payments=[];}
  try{portalState.wallet=await api("myTokenWallet");}catch(e){portalState.wallet=null;}
  try{var pr=(await api("myClientProfile")).profile||{};
-  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus"]
+  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
    .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
   var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
  }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Your company profile will appear here after the portal update.</p>';}

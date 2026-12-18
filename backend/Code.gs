@@ -37,7 +37,8 @@ var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','prof
   'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy','invoiceNo']; // invoiceNo additive: number only, never full invoice
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy',
-  'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource'];
+  'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource',
+  'lastInvoiceNo','lastPurchase','lastPaymentAt','purchaseHistory']; // additive: token purchase saved on CRM client account
 var CLIENT_TYPES = ['Company','Recruitment Consultancy'];
 var CANDIDATE_STATUSES = ['New','Screened','Interview','Shortlisted','Placed','Rejected'];
 var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Discussion','Active','Active Client','Ongoing Client','Closed'];
@@ -56,7 +57,7 @@ var TEAM_TASK_STATUSES = ['Pending','In Progress','Done'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
-var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Other Income'];
+var INCOME_CATEGORIES = ['Recruitment Fee','Consultancy Fee','Token Plan','Other Income'];
 var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive','Travel','Phone/Internet',
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
@@ -64,7 +65,8 @@ var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state'];
 var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback'];
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
-var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote'];
+var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote',
+  'invoiceNo','invoiceDate','clientId','company','confirmationStatus','confirmationSentAt','whatsappLink']; // additive payment-confirmation invoice fields
 var UPI_ID = '8700722831@nyes';
 var UPI_PAYEE_NAME = 'HR World Prime';
 function upiLink_(amount, note) { return 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent(UPI_PAYEE_NAME) + '&am=' + Number(amount).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(note || 'HR World Prime token plan'); }
@@ -875,6 +877,10 @@ function submitCompanyRegistration_(d) {
     c.assignedManager = existingRow.assignedManager || '';
     c.lastContactDate = existingRow.lastContactDate || '';
     c.nextFollowUpDate = existingRow.nextFollowUpDate || '';
+    c.lastInvoiceNo = existingRow.lastInvoiceNo || '';
+    c.lastPurchase = existingRow.lastPurchase || '';
+    c.lastPaymentAt = existingRow.lastPaymentAt || '';
+    c.purchaseHistory = existingRow.purchaseHistory || '';
     c.verificationStatus = existingRow.verificationStatus || 'Pending HWP review';
     var shC = sheet_('Clients'), rowsC = shC.getDataRange().getValues();
     for (var iC = 1; iC < rowsC.length; iC++) if (rowsC[iC][0] === c.id) {
@@ -1021,7 +1027,9 @@ function myClientProfile_(s){
   return { profile:{ clientId:c.id||'', company:c.company||'', contactPerson:c.contactPerson||'', phone:c.phone||'', email:c.email||s.email,
     location:c.location||'', requirement:c.requirement||'', industry:c.industry||'', status:c.status||'Lead',
     website:c.website||'', servicesRequired:c.servicesRequired||'', syncStatus:c.syncStatus||'Synced',
-    verificationStatus:c.verificationStatus||'Pending HWP review' } };
+    verificationStatus:c.verificationStatus||'Pending HWP review',
+    lastInvoiceNo:c.lastInvoiceNo||'', lastPurchase:c.lastPurchase||'',
+    lastPaymentAt:c.lastPaymentAt||'', purchaseHistory:c.purchaseHistory||'' } };
 }
 function updateMyClientProfile_(s,d){
   var sh=sheet_('Clients'), rows=sh.getDataRange().getValues(), now=new Date().toISOString();
@@ -1106,21 +1114,159 @@ function submitTokenPaymentProof_(s,id,utr){
 function verifyTokenPayment_(id,paymentRef){
   var sh=sheet_('PortalPayments'),rows=sh.getDataRange().getValues(),now=new Date().toISOString();
   for(var i=1;i<rows.length;i++) if(rows[i][0]===id){
-    var status=clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('status')],30);
-    var tokens=Number(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('tokens')])||0;
-    var email=rows[i][PORTAL_PAYMENT_FIELDS.indexOf('clientEmail')];
-    if(status==='Successful') return {verified:true,already:true,balance:tokenBalance_(email)};
+    var payment={}; PORTAL_PAYMENT_FIELDS.forEach(function(f,j){payment[f]=rows[i][j];});
+    var status=clean_(payment.status,30);
+    var tokens=Number(payment.tokens)||0;
+    var email=normEmail_(payment.clientEmail);
     if(!tokens) throw new Error('Ye token plan payment nahi hai.');
-    paymentRef=clean_(paymentRef,120) || clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('utr')],40);
-    if(!paymentRef) throw new Error('UTR / payment reference required before token credit.');
-    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('status')+1).setValue('Successful');
-    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(clean_(paymentRef,120));
-    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
-    appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
-    return {verified:true,balance:tokenBalance_(email)};
+    paymentRef=clean_(paymentRef,120) || clean_(payment.gatewayRef,120) || clean_(payment.utr,40);
+    if(status!=='Successful'){
+      if(!paymentRef) throw new Error('UTR / payment reference required before token credit.');
+      sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('status')+1).setValue('Successful');
+      sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(paymentRef);
+      sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
+      payment.status='Successful'; payment.gatewayRef=paymentRef; payment.updatedAt=now;
+      appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
+    }
+    var confirmation=createPaymentConfirmation_(payment,tokenBalance_(email));
+    return {verified:true,already:status==='Successful',balance:tokenBalance_(email),
+      invoice:confirmation.invoice,confirmationStatus:confirmation.confirmationStatus,
+      emailSent:confirmation.emailSent,whatsappLink:confirmation.whatsappLink,
+      whatsappMessage:confirmation.whatsappMessage,
+      message:confirmation.emailSent
+        ? 'Payment verified. Invoice '+confirmation.invoice.invoiceNo+' saved in CRM client account and emailed to client. WhatsApp confirmation is ready to send.'
+        : 'Payment verified and invoice '+confirmation.invoice.invoiceNo+' saved in CRM client account. Email could not be sent; WhatsApp confirmation is ready to send.'};
   }
   throw new Error('Token payment nahi mili.');
 }
+function paymentInvoiceDate_(){ return Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd'); }
+function nextPaymentInvoiceNo_(dateStr){
+  var y=Number(dateStr.slice(0,4)),m=Number(dateStr.slice(5,7)),fy=m>=4?y:y-1,max=71;
+  readAll_('Accounts',ACCOUNT_FIELDS).concat(readAll_('PortalPayments',PORTAL_PAYMENT_FIELDS)).forEach(function(r){
+    var match=String(r.reference||r.invoiceNo||'').match(/HWP\/\d{4}-\d{2}\/(\d+)/i);
+    if(match) max=Math.max(max,parseInt(match[1],10));
+  });
+  var n=String(max+1); while(n.length<4)n='0'+n;
+  return 'HWP/'+fy+'-'+String(fy+1).slice(2)+'/'+n;
+}
+function amountInWords_(num){
+  num=Math.round(Number(num)||0); if(!num)return 'Rupees Zero Only';
+  var ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  var tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function two(n){return n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');}
+  function three(n){return (Math.floor(n/100)?ones[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?two(n%100):'');}
+  var out='',n=num,crore=Math.floor(n/10000000);n%=10000000;
+  var lakh=Math.floor(n/100000);n%=100000;var thousand=Math.floor(n/1000);n%=1000;
+  if(crore)out+=three(crore)+' Crore ';if(lakh)out+=two(lakh)+' Lakh ';
+  if(thousand)out+=two(thousand)+' Thousand ';if(n)out+=three(n);
+  return 'Rupees '+out.trim()+' Only';
+}
+function escHtml_(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function paymentInvoiceHtml_(v){
+  var amt=Number(v.amount)||0,amt2=amt.toFixed(2);
+  return '<div style="background:#ffffff;color:#252A27;font-family:Arial,Helvetica,sans-serif;max-width:820px;margin:0 auto;border:1px solid #E4E7E2">'
+  +'<div style="height:10px;background:#174D3A;border-bottom:3px solid #C5A253"></div><div style="padding:26px 44px 28px">'
+  +'<table style="width:100%;border-collapse:collapse"><tr><td><div style="color:#174D3A;font-family:Georgia,serif;font-size:30px;line-height:1.05">HR<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#856A2E;margin-top:5px">WORLD PRIME</div></div></td>'
+  +'<td style="text-align:right"><div style="color:#174D3A;font-size:42px;font-weight:bold">INVOICE</div><div style="color:#68716B;font-size:13px;margin-top:4px">Recruitment &bull; HR Consulting &bull; Staffing Solutions</div></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse;background:#F4F6F1;border-top:3px solid #174D3A;margin:26px 0"><tr>'
+  +'<td style="padding:13px 16px;border:1px solid #E4E7E2"><span style="color:#B08A2E;font-size:11px;font-weight:bold">INVOICE NO.</span><br><b style="font-size:16px">'+escHtml_(v.invoiceNo)+'</b></td>'
+  +'<td style="padding:13px 16px;border:1px solid #E4E7E2"><span style="color:#B08A2E;font-size:11px;font-weight:bold">INVOICE DATE</span><br><b style="font-size:16px">'+escHtml_(v.invoiceDate)+'</b></td>'
+  +'<td style="padding:13px 16px;border:1px solid #E4E7E2"><span style="color:#B08A2E;font-size:11px;font-weight:bold">AMOUNT PAID</span><br><b style="font-size:16px;color:#174D3A">Rs '+amt2+'</b></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse;margin-bottom:24px"><tr><td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">FROM</span><div style="color:#174D3A;font-weight:bold;font-size:17px;margin-top:5px">HR World Prime</div><div style="color:#444;font-size:13px;line-height:1.55;margin-top:4px">WhatsApp: 8700722831<br>careers.hrworldprime@outlook.in</div></td>'
+  +'<td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">BILLED TO</span><div style="color:#174D3A;font-weight:bold;font-size:17px;margin-top:5px;text-transform:uppercase">'+escHtml_(v.company||'Client')+'</div><div style="color:#444;font-size:13px;line-height:1.55;margin-top:4px">'+escHtml_(v.contactPerson||'')+(v.location?'<br>'+escHtml_(v.location):'')+'<br>'+escHtml_(v.clientEmail)+'</div></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="background:#174D3A;color:#fff;text-align:left;padding:12px 14px">#</th><th style="background:#174D3A;color:#fff;text-align:left;padding:12px 14px">DESCRIPTION OF SERVICE</th><th style="background:#174D3A;color:#fff;text-align:right;padding:12px 14px">TOKENS</th><th style="background:#174D3A;color:#fff;text-align:right;padding:12px 14px">AMOUNT (Rs)</th></tr></thead>'
+  +'<tbody><tr><td style="padding:14px;border-bottom:1px solid #E4E7E2">1</td><td style="padding:14px;border-bottom:1px solid #E4E7E2"><b>'+escHtml_(v.product)+'</b><div style="color:#68716B;font-size:13px;margin-top:7px">Purchase / Plan &nbsp;<b style="color:#252A27">Rs '+amt+' = '+escHtml_(v.tokens)+' tokens</b></div><div style="color:#68716B;font-size:13px;margin-top:7px">1 resume unlock = 100 tokens</div></td>'
+  +'<td style="padding:14px;border-bottom:1px solid #E4E7E2;text-align:right">'+escHtml_(v.tokens)+'</td><td style="padding:14px;border-bottom:1px solid #E4E7E2;text-align:right"><b>'+amt2+'</b></td></tr></tbody></table>'
+  +'<table style="width:100%;border-collapse:collapse;margin-top:16px"><tr><td style="width:50%;vertical-align:top"><span style="color:#B08A2E;font-size:11px;font-weight:bold">AMOUNT IN WORDS</span><div style="font-weight:bold;margin-top:6px">'+escHtml_(amountInWords_(amt))+'</div></td>'
+  +'<td style="width:50%"><div style="display:block;padding:7px 14px;text-align:right">Sub Total &nbsp; Rs '+amt2+'</div><div style="background:#174D3A;color:#fff;font-weight:bold;padding:13px 14px;margin-top:6px;text-align:right">TOTAL PAID &nbsp; Rs '+amt2+'</div></td></tr></table>'
+  +'<div style="background:#F4F6F1;border:1px solid #E4E7E2;border-left:5px solid #C5A253;padding:18px;margin-top:26px"><h3 style="margin:0 0 14px;color:#174D3A">PAYMENT CONFIRMATION</h3>'
+  +'<div style="font-size:13px;line-height:1.8">Payment Status: <b>Received &amp; Verified</b><br>Payment Mode: <b>UPI ('+escHtml_(UPI_ID)+')</b><br>UTR / Reference: <b>'+escHtml_(v.paymentRef||v.utr||'-')+'</b><br>Tokens Credited: <b>'+escHtml_(v.tokens)+' tokens</b><br>Wallet Balance: <b>'+escHtml_(v.balance)+' tokens</b></div></div>'
+  +'<table style="width:100%;border-collapse:collapse;margin-top:26px"><tr><td style="width:58%;vertical-align:top;font-size:12.5px;line-height:1.65;color:#444"><span style="color:#B08A2E;font-size:11px;font-weight:bold">TERMS &amp; CONDITIONS</span><ol style="margin:8px 0 0;padding-left:17px"><li>Tokens are credited to the client wallet after payment verification.</li><li>1 resume unlock uses 100 tokens.</li><li><b>All disputes, if any, are subject to Delhi jurisdiction only.</b></li></ol></td>'
+  +'<td style="width:42%;text-align:center;vertical-align:top"><b style="color:#174D3A">For HR World Prime</b><div style="border-top:1px solid #68716B;margin:52px 10px 8px"></div><b style="color:#174D3A">Nidhi</b><br><span style="color:#68716B;font-size:12px">Director &amp; Founder<br>Authorized Signatory</span></td></tr></table>'
+  +'<div style="border-top:1px solid #E4E7E2;margin-top:34px;padding-top:14px;text-align:center"><em style="color:#2d8064">Empowering People, Enabling Growth</em><p style="color:#68716B;font-size:11.5px;margin:6px 0 0">Subject to Delhi jurisdiction only | This is a computer-generated invoice and does not require a physical stamp.</p></div>'
+  +'</div></div>';
+}
+function createPaymentConfirmation_(payment,balance){
+  var email=normEmail_(payment.clientEmail),now=new Date().toISOString(),date=paymentInvoiceDate_();
+  var client=readAll_('Clients',CLIENT_FIELDS).filter(function(x){return normEmail_(x.email)===email;})[0]||{};
+  var invoiceNo=clean_(payment.invoiceNo,60)||nextPaymentInvoiceNo_(date);
+  var invoice={invoiceNo:invoiceNo,invoiceDate:clean_(payment.invoiceDate,20)||date,
+    clientId:client.id||clean_(payment.clientId,80),company:client.company||clean_(payment.company,120)||'Client',
+    contactPerson:client.contactPerson||'',location:client.location||'',phone:client.phone||phoneForEmail_(email),
+    clientEmail:email,product:clean_(payment.product,200),amount:Number(payment.amount)||0,
+    tokens:Number(payment.tokens)||0,paymentRef:clean_(payment.gatewayRef,120)||clean_(payment.utr,40),
+    utr:clean_(payment.utr,40),balance:balance,paymentId:payment.id};
+  var whatsappMessage='Hello '+(invoice.contactPerson||invoice.company)+',\n\nHR World Prime payment confirmation.\n\nInvoice No.: '+invoice.invoiceNo+
+    '\nInvoice Date: '+invoice.invoiceDate+'\nPurchase / Plan: '+invoice.product+'\nAmount Paid: Rs '+invoice.amount+
+    '\nTokens Credited: '+invoice.tokens+' tokens\nWallet Balance: '+balance+' tokens\nUTR / Reference: '+(invoice.paymentRef||'-')+
+    '\n\nYour invoice has been emailed to '+email+' and saved in your HR World Prime client account.\n\nThank you,\nHR World Prime\nWhatsApp: 8700722831';
+  var phone=normPhone_(invoice.phone);
+  var whatsappLink=phone?'https://wa.me/91'+phone+'?text='+encodeURIComponent(whatsappMessage):'';
+  // Save invoice in Accounts once (owner CRM / P&L), linked by invoice number.
+  var accountExists=readAll_('Accounts',ACCOUNT_FIELDS).some(function(a){return clean_(a.reference,80)===invoiceNo;});
+  if(!accountExists) appendRow_('Accounts',ACCOUNT_FIELDS,{id:Utilities.getUuid(),createdAt:now,date:invoice.invoiceDate,
+    type:'Income',category:'Token Plan',party:invoice.company,amount:invoice.amount,paymentMode:'UPI',
+    reference:invoiceNo,notes:'Payment: Received | Invoice '+invoiceNo+' | Purchase/Plan: '+invoice.product+
+      ' | Tokens: '+invoice.tokens+' | Client ID: '+(invoice.clientId||'-')+' | Client Email: '+email+
+      ' | UTR: '+(invoice.paymentRef||'-')+' | Payment ID: '+payment.id,updatedAt:now});
+  // Save purchase on the particular CRM client account; create it if missing.
+  var purchaseLine=invoice.invoiceDate+' | '+invoiceNo+' | '+invoice.product+' | Rs '+invoice.amount+' | '+invoice.tokens+' tokens | UTR '+(invoice.paymentRef||'-');
+  var csh=sheet_('Clients'),crows=csh.getDataRange().getValues(),foundClient=-1;
+  for(var ci=1;ci<crows.length;ci++) if(normEmail_(crows[ci][CLIENT_FIELDS.indexOf('email')])===email){foundClient=ci;break;}
+  if(foundClient<0){
+    invoice.clientId=Utilities.getUuid();
+    var newClient={}; CLIENT_FIELDS.forEach(function(f){newClient[f]='';});
+    newClient.id=invoice.clientId;newClient.createdAt=now;newClient.company=invoice.company;
+    newClient.contactPerson=invoice.contactPerson;newClient.phone=invoice.phone;newClient.email=email;
+    newClient.location=invoice.location;newClient.status='Active';newClient.updatedAt=now;
+    newClient.companyType='Company';newClient.addedAt=now;newClient.addedBy='Token Payment';
+    newClient.syncStatus='Synced';newClient.registrationSource='Token Payment';
+    newClient.lastInvoiceNo=invoiceNo;newClient.lastPurchase=purchaseLine;newClient.lastPaymentAt=now;
+    newClient.purchaseHistory=purchaseLine;appendRow_('Clients',CLIENT_FIELDS,newClient);
+  }else{
+    invoice.clientId=crows[foundClient][CLIENT_FIELDS.indexOf('id')]||invoice.clientId;
+    var oldHistory=clean_(crows[foundClient][CLIENT_FIELDS.indexOf('purchaseHistory')],3000);
+    var history=oldHistory.indexOf(invoiceNo)>=0?oldHistory:(oldHistory?oldHistory+' ; '+purchaseLine:purchaseLine);
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('lastInvoiceNo')+1).setValue(invoiceNo);
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('lastPurchase')+1).setValue(purchaseLine);
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('lastPaymentAt')+1).setValue(now);
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('purchaseHistory')+1).setValue(history.slice(-3000));
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('lastContactDate')+1).setValue(invoice.invoiceDate);
+    csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    var oldStatus=clean_(crows[foundClient][CLIENT_FIELDS.indexOf('status')],30);
+    if(['Lead','Mail Done','Only Mail Sent','WhatsApp Sent'].indexOf(oldStatus)>=0)
+      csh.getRange(foundClient+1,CLIENT_FIELDS.indexOf('status')+1).setValue('Active');
+  }
+  // Email the same-format invoice automatically. WhatsApp has no API here:
+  // return/store a ready wa.me confirmation link for owner to send in one tap.
+  var alreadyEmailed=clean_(payment.confirmationStatus,80).indexOf('Email Sent')===0;
+  var emailSent=alreadyEmailed,emailError='';
+  if(!alreadyEmailed){
+    try{
+      MailApp.sendEmail({to:email,cc:'careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com',
+        subject:'HR World Prime Payment Confirmation - Invoice '+invoiceNo,
+        body:'Dear '+(invoice.contactPerson||invoice.company)+' Team,\n\nThank you. Your payment has been received and verified.\n\n'+
+          'Invoice No.: '+invoiceNo+'\nInvoice Date: '+invoice.invoiceDate+'\nPurchase / Plan: '+invoice.product+
+          '\nAmount Paid: Rs '+invoice.amount+'\nTokens Credited: '+invoice.tokens+' tokens\nWallet Balance: '+balance+
+          ' tokens\nUTR / Reference: '+(invoice.paymentRef||'-')+'\n\nYour invoice is below and has been saved in your HR World Prime client account.\n\nThank you,\nNidhi\nDirector & Founder\nHR World Prime\nWhatsApp: 8700722831',
+        htmlBody:'<p>Dear '+escHtml_(invoice.contactPerson||invoice.company)+' Team,</p><p>Thank you. Your payment has been received and verified. Your invoice is below and has been saved in your HR World Prime client account.</p>'+paymentInvoiceHtml_(invoice)+'<p>Thank you,<br>Nidhi<br>Director &amp; Founder<br>HR World Prime<br>WhatsApp: 8700722831</p>',
+        name:'HR World Prime'});
+      emailSent=true;
+    }catch(e){emailError=clean_(e&&e.message,200);}
+  }
+  var confirmationStatus=(emailSent?'Email Sent':'Email Failed'+(emailError?': '+emailError:''))+' | WhatsApp Ready';
+  var psh=sheet_('PortalPayments'),prows=psh.getDataRange().getValues();
+  for(var pi=1;pi<prows.length;pi++) if(prows[pi][0]===payment.id){
+    var vals={invoiceNo:invoiceNo,invoiceDate:invoice.invoiceDate,clientId:invoice.clientId,company:invoice.company,
+      confirmationStatus:confirmationStatus,confirmationSentAt:emailSent?(payment.confirmationSentAt||now):'',
+      whatsappLink:whatsappLink,updatedAt:now};
+    Object.keys(vals).forEach(function(k){psh.getRange(pi+1,PORTAL_PAYMENT_FIELDS.indexOf(k)+1).setValue(vals[k]);});
+    break;
+  }
+  return {invoice:invoice,emailSent:emailSent,confirmationStatus:confirmationStatus,
+    whatsappLink:whatsappLink,whatsappMessage:whatsappMessage};
+}
+
 function requestUnlock_(s, candidateId) {
   candidateId = clean_(candidateId,80);
   var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){return c.id===candidateId;})[0];
@@ -1220,6 +1366,13 @@ function saveRow_(sheetName, fields, data, statuses, addedBy) {
         obj.updatedAt = now;
         obj.addedAt = rows[i][fields.indexOf('addedAt')] || '';
         obj.addedBy = rows[i][fields.indexOf('addedBy')] || '';
+        if (sheetName === 'Clients') {
+          // Purchase/invoice history is system-written; a normal CRM edit
+          // must never wipe it from the particular client account.
+          ['lastInvoiceNo','lastPurchase','lastPaymentAt','purchaseHistory'].forEach(function (f) {
+            if (!obj[f]) obj[f] = rows[i][fields.indexOf(f)] || '';
+          });
+        }
         sh.getRange(i + 1, 1, 1, fields.length)
           .setValues([fields.map(function (f) { return safeCell_(obj[f]); })]);
         return obj;
@@ -1692,7 +1845,9 @@ function cleanClient_(d) {
     website: clean_(d.website, 200), servicesRequired: clean_(d.servicesRequired, 120),
     verificationStatus: clean_(d.verificationStatus, 60), syncStatus: clean_(d.syncStatus, 40),
     assignedManager: clean_(d.assignedManager, 100), lastContactDate: clean_(d.lastContactDate, 20),
-    nextFollowUpDate: clean_(d.nextFollowUpDate, 20), registrationSource: clean_(d.registrationSource, 60)
+    nextFollowUpDate: clean_(d.nextFollowUpDate, 20), registrationSource: clean_(d.registrationSource, 60),
+    lastInvoiceNo: clean_(d.lastInvoiceNo, 60), lastPurchase: clean_(d.lastPurchase, 300),
+    lastPaymentAt: clean_(d.lastPaymentAt, 40), purchaseHistory: clean_(d.purchaseHistory, 3000)
   };
 }
 
