@@ -1691,6 +1691,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="documents" id="documentsTab" class="hidden">Company Documents</button>
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
+      <button data-tab="teams" id="teamsTab" class="hidden">Teams</button>
       <button data-tab="report" id="reportTab" class="hidden">My Report</button>
       <button data-tab="attendance" id="attendanceTab" class="hidden">Attendance</button>
       <button data-tab="incentives" id="incentivesTab" class="hidden">My Incentives</button>
@@ -1791,6 +1792,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <tr><td><b>Invoice Format</b></td><td>Original company format</td><td>Accounts Department &gt; Generate Invoice se banta hai. Receipt number invoice number ke saath R- lagakar.</td></tr>
         <tr><td><b>Payment Receipt Format</b></td><td>Original company format</td><td>Invoice ke same format me, number HWP/2026-27/R-&lt;invoice number&gt;.</td></tr>
       </tbody></table></div>
+    </div>
+
+    <div id="tab-teams" class="hidden">
+      <div class="toolbar"><h3>Teams</h3>
+        <span><button class="small ghost" id="teamsRefreshBtn">Refresh</button></span></div>
+      <p class="sub">Owner only — poori team ka overview ek jagah: HR Team aur Freelancer Team alag sections me, har member ki joining, internship, aaj ki attendance aur report summary ke saath. Team ko ye tab bilkul nahi dikhta. Naya login add/edit karna ho to Internal Team tab se karo.</p>
+      <div class="stats" id="teamsStats" style="margin-bottom:20px"></div>
+      <div id="teamsBody"><p class="sub">Teams load ho raha hai…</p></div>
     </div>
 
     <div id="tab-accounts" class="hidden">
@@ -2447,6 +2456,7 @@ async function enterCrm() {
   $("reportsTab").classList.toggle("hidden", !isOwner);
   $("documentsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
+  $("teamsTab").classList.toggle("hidden", !isOwner);
   $("reportTab").classList.remove("hidden");
   $("reportTab").textContent = isOwner ? "Team Reports" : "My Report";
   $("attendanceTab").classList.remove("hidden");
@@ -2504,6 +2514,7 @@ async function refreshAll() {
       renderInstitutes();
       users = (await api("listUsers")).users;
       renderUsers();
+      loadTeams();
       loadIncentives();
       accounts = (await api("listAccounts")).accounts;
       accountsSummary = await api("accountsSummary");
@@ -2629,7 +2640,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","reports","documents","team","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -4152,6 +4163,70 @@ async function editJoiningDate(email, current) {
     showMsg($("crmMsg"), "Date of joining save ho gayi: " + (doj.trim() || "(khaali)"), true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
+
+/* Teams tab — owner only poora team overview (team ko tab hi nahi dikhta) */
+async function loadTeams() {
+  if (!session || session.role !== "owner") return;
+  let report = { members: [] }, attendance = { members: [], today: todayIst() };
+  try { report = await api("teamReport", { date: todayIst() }); } catch (e) {}
+  try { attendance = await api("attendanceList", { month: todayIst().slice(0, 7) }); } catch (e) {}
+  renderTeams(report, attendance);
+}
+function renderTeams(report, attendance) {
+  if (!session || session.role !== "owner") return;
+  const today = (attendance && attendance.today) || todayIst();
+  const byEmail = {};
+  (report.members || []).forEach(m => byEmail[String(m.email || "").toLowerCase()] = { rep: m });
+  (attendance.members || []).forEach(m => {
+    const k = String(m.email || "").toLowerCase();
+    byEmail[k] = byEmail[k] || {}; byEmail[k].att = m;
+  });
+  const team = (users || []).filter(u => ["hr","freelancer"].includes(String(u.role || "").toLowerCase()));
+  const hr = team.filter(u => String(u.role).toLowerCase() === "hr");
+  const fr = team.filter(u => String(u.role).toLowerCase() === "freelancer");
+  const presentToday = team.filter(u => {
+    const att = (byEmail[String(u.email || "").toLowerCase()] || {}).att;
+    return att && (att.days.find(d => d.date === today) || {}).status === "Present";
+  }).length;
+  $("teamsStats").innerHTML = [
+    [team.length, "Total team members"], [hr.length, "HR Team"], [fr.length, "Freelancer Team"],
+    [presentToday + " / " + team.length, "Aaj present (" + today + ")"]
+  ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
+  const row = u => {
+    const x = byEmail[String(u.email || "").toLowerCase()] || {};
+    const rep = x.rep || {}, att = x.att || null;
+    const doj = String(u.joiningDate || "").slice(0, 10);
+    const ii = internshipInfo(u);
+    const intern = ii ? (ii.months ? ii.months + " mahine" : "—") + " (end " + ii.end + ")<br>Complete: " + ii.doneText + "<br>Bacha: " + ii.leftText : "—";
+    const todayRec = att ? (att.days.find(d => d.date === today) || {}) : {};
+    const attText = att
+      ? esc(todayRec.status || "—") + (todayRec.checkIn ? "<br>In " + fmtTimeIst(todayRec.checkIn) : "") +
+        (todayRec.checkOut ? " · Out " + fmtTimeIst(todayRec.checkOut) : "") +
+        (todayRec.lateMinutes ? "<br>Late " + todayRec.lateMinutes + " min" : "") +
+        (todayRec.earlyOutMinutes ? "<br>Early Out " + todayRec.earlyOutMinutes + " min" : "") +
+        "<br>Month: " + att.counts.present + " present, " + att.counts.absent + " absent"
+      : "—";
+    const repText = x.rep
+      ? "Login: " + esc(rep.firstLogin || "—") + "<br>Candidate add: " + (rep.candidateAdds ?? 0) +
+        (String(u.role).toLowerCase() === "hr" ? "<br>Institute add: " + (rep.instituteAdds ?? 0) : "") +
+        "<br>WhatsApp: " + (rep.whatsappClicks ?? 0) + " · Call: " + (rep.callClicks ?? 0) +
+        "<br>Last activity: " + esc(rep.lastActivity || "—")
+      : "Aaj koi activity nahi";
+    return `<tr><td><b>${esc(u.name || "—")}</b></td><td>${esc(u.empCode || "—")}</td><td>${esc(u.position || "—")}</td>
+      <td>${u.phone ? waCell(u.phone, "Hello " + (u.name || "") + ", HR World Prime team se baat karni hai.") : "—"}</td>
+      <td>${mailCell(u.email, "HR World Prime", "")}</td>
+      <td>${esc(doj || "—")}${doj ? "<br>(" + esc(tenureText(doj)) + ")" : ""}</td>
+      <td>${intern}</td><td>${attText}</td><td>${repText}</td></tr>`;
+  };
+  const section = (title, list) => `<h4 style="margin:22px 0 10px">${title} (${list.length})</h4>` +
+    (list.length ? `<div class="tablewrap"><table><thead><tr>
+      <th>Name</th><th>Emp Code</th><th>Position</th><th>Number / WhatsApp</th><th>Email</th>
+      <th>Date of Joining</th><th>Internship</th><th>Aaj ki Attendance</th><th>Aaj ki Report</th>
+      </tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>`
+      : `<p class="sub">${title} me abhi koi member nahi hai.</p>`);
+  $("teamsBody").innerHTML = section("HR Team", hr) + section("Freelancer Team", fr);
+}
+$("teamsRefreshBtn").onclick = loadTeams;
 
 /* team */
 function renderUsers() {
