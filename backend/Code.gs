@@ -34,7 +34,7 @@ var OTP_WINDOW_MS = 15 * 60 * 1000;
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
-  'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy'];
+  'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy','invoiceNo']; // invoiceNo additive: number only, never full invoice
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy',
   'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource'];
@@ -47,7 +47,7 @@ var JOB_FIELDS = ['code','profile','category','description','status','addedAt','
 var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail','actorEmpCode'];
 var ACTIVITY_TYPES = ['login','candidate_add','institute_add','whatsapp_click','call_click','check_in','check_out'];
 var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status','actorEmpCode'];
-var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy'];
+var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy','invoiceNo']; // invoiceNo additive, number only
 var INCENTIVE_TYPES = { candidate_joining: 200, company_hiring: 500 }; // default amount Rs
 var INCENTIVE_STATUSES = ['Pending','Paid'];
 /* Team tasks/checklist/progress (additive tab, same sheet) */
@@ -214,7 +214,8 @@ function doPost(e) {
       case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 if (s.role !== 'owner' && req.data && req.data.id)
                                   throw new Error('Team sirf naya candidate add kar sakti hai. Edit sirf owner kar sakti hai.');
-                                var savedCand = saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES, actorLabel_(s));
+                                var candData = req.data || {}; if (s.role !== 'owner') candData.invoiceNo = ''; // invoice number owner-set only
+                                var savedCand = saveRow_('Candidates', CANDIDATE_FIELDS, candData, CANDIDATE_STATUSES, actorLabel_(s));
                                 if (s.role !== 'owner' && !(req.data && req.data.id))
                                   logActivity_(s, 'candidate_add', savedCand.name + ' (' + savedCand.profile + ') — ' + savedCand.phone);
                                 return { candidate: savedCand }; }));
@@ -706,7 +707,7 @@ function saveIncentive_(session, d) {
     type: type, candidateOrCompany: clean_(d.candidateOrCompany, 160),
     amount: Math.round(amount * 100) / 100, date: date,
     status: INCENTIVE_STATUSES.indexOf(clean_(d.status, 20)) >= 0 ? clean_(d.status, 20) : 'Pending',
-    notes: clean_(d.notes, 500)
+    notes: clean_(d.notes, 500), invoiceNo: clean_(d.invoiceNo, 60)
   };
   var sh = sheet_('Incentives');
   var now = new Date().toISOString();
@@ -759,7 +760,7 @@ function submitCandidate_(d) {
   c.addedAt = c.createdAt;
   c.addedBy = 'Candidate (self)';
   c.source = 'AI Hub';
-  c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = '';
+  c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = ''; c.invoiceNo = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
   // Additive: candidate OTP account (role candidate) if identity is free/exact.
   try {
@@ -1269,6 +1270,39 @@ function setJoiningDate_(email, joiningDate) {
   }
   throw new Error('Team member nahi mila.');
 }
+
+function normNameKey_(v) {
+  return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function invoiceNoFromText_(v) {
+  var s = String(v || '');
+  var m = s.match(/\bHWP\/\d{4}-\d{2}\/\d{1,6}\b/i) ||
+    s.match(/invoice\s*(?:no\.?|number|#)?\s*[:#-]?\s*([A-Z0-9][A-Z0-9\/-]{2,40})/i);
+  return m ? clean_(m[1] || m[0], 60) : '';
+}
+function accountInvoiceNoForCandidate_(accounts, candidate) {
+  var cand = normNameKey_(candidate && candidate.name);
+  var company = normNameKey_(candidate && candidate.placedCompany);
+  if (!cand) return '';
+  for (var i = 0; i < accounts.length; i++) {
+    var a = accounts[i];
+    var hay = normNameKey_([a.party, a.reference, a.notes].join(' '));
+    if (hay.indexOf(cand) < 0) continue;
+    if (company && hay.indexOf(company) < 0 && normNameKey_(a.party) !== company) {
+      // Candidate name match is still useful, but prefer an exact company match below.
+      continue;
+    }
+    var no = invoiceNoFromText_(a.reference) || invoiceNoFromText_(a.notes);
+    if (no) return no; // ONLY the number leaves Accounts; amount/full invoice never exposed here.
+  }
+  for (var j = 0; j < accounts.length; j++) {
+    var b = accounts[j];
+    if (normNameKey_([b.party, b.reference, b.notes].join(' ')).indexOf(cand) < 0) continue;
+    var no2 = invoiceNoFromText_(b.reference) || invoiceNoFromText_(b.notes);
+    if (no2) return no2;
+  }
+  return '';
+}
 /* Team dashboard Emp Code wise: DOJ, candidate placed count/list, incentives calc.
    One user one visibility: team sirf apna record, owner sabka (server-side filter).
    Placed = Candidates status Placed jinka addedBy is member (empCode/naam) se match kare.
@@ -1290,6 +1324,7 @@ function teamDashboard_(session) {
   }
   var candidates = readAll_('Candidates', CANDIDATE_FIELDS);
   var incentives = readAll_('Incentives', INCENTIVE_FIELDS);
+  var accounts = readAll_('Accounts', ACCOUNT_FIELDS); // server-side only; only invoiceNo is returned below
   var allTasks = readAll_('TeamTasks', TEAM_TASK_FIELDS).map(publicTeamTask_);
   members.forEach(function (m) {
     var code = m.empCode.toLowerCase(), nm = m.name.toLowerCase();
@@ -1299,19 +1334,49 @@ function teamDashboard_(session) {
       if (code && a.indexOf(code) >= 0) return true;
       return nm && a.indexOf(nm) === 0;
     }
-    var myCands = candidates.filter(function (c) { return mine(c.addedBy); });
-    var placed = myCands.filter(function (c) { return c.status === 'Placed'; });
-    m.candidatesAdded = myCands.length;
-    m.placedCount = placed.length;
-    m.placedList = placed.map(function (c) {
-      return { name: c.name || '', profile: c.profile || '', placedCompany: c.placedCompany || '',
-        joiningDate: String(c.joiningDate || '').slice(0, 10), placedSalary: c.placedSalary || '',
-        addedAt: c.addedAt || c.createdAt || '' };
-    }).sort(function (x, y) { return String(y.joiningDate).localeCompare(String(x.joiningDate)); });
     var rows = incentives.filter(function (r) {
       return normEmail_(r.memberEmail) === m.email ||
         (code && clean_(r.empCode, 30).toLowerCase() === code);
     });
+    var myCands = candidates.filter(function (c) { return mine(c.addedBy); });
+    var placedByKey = {};
+    function addPlaced(c, incentiveRow) {
+      if (!c || !clean_(c.name, 100)) return;
+      var key = normNameKey_(c.name) + '|' + normNameKey_(c.placedCompany) + '|' + String(c.joiningDate || '').slice(0, 10);
+      var existing = placedByKey[key];
+      var invoiceNo = clean_(c.invoiceNo, 60) ||
+        clean_(incentiveRow && incentiveRow.invoiceNo, 60) ||
+        invoiceNoFromText_(incentiveRow && incentiveRow.notes) ||
+        accountInvoiceNoForCandidate_(accounts, c);
+      if (existing) {
+        if (!existing.invoiceNo && invoiceNo) existing.invoiceNo = invoiceNo;
+        if (!existing.profile && c.profile) existing.profile = c.profile;
+        if (!existing.placedCompany && c.placedCompany) existing.placedCompany = c.placedCompany;
+        if (!existing.joiningDate && c.joiningDate) existing.joiningDate = String(c.joiningDate).slice(0, 10);
+        return;
+      }
+      placedByKey[key] = { empCode: m.empCode || '', memberName: m.name || '',
+        name: c.name || '', profile: c.profile || '', placedCompany: c.placedCompany || '',
+        joiningDate: String(c.joiningDate || '').slice(0, 10),
+        invoiceNo: invoiceNo || '', addedAt: c.addedAt || c.createdAt || '' };
+    }
+    myCands.filter(function (c) { return c.status === 'Placed'; }).forEach(function (c) { addPlaced(c, null); });
+    // Incentive entry bhi Emp -> candidate placement ka record hai, chahe candidate kisi aur ne add kiya ho.
+    rows.filter(function (r) { return r.type === 'candidate_joining' && clean_(r.candidateOrCompany, 160); })
+      .forEach(function (r) {
+        var candKey = normNameKey_(r.candidateOrCompany);
+        var match = candidates.filter(function (c) {
+          return c.status === 'Placed' && normNameKey_(c.name) === candKey;
+        })[0];
+        if (match) addPlaced(match, r);
+        else addPlaced({ name: clean_(r.candidateOrCompany, 100), profile: '', placedCompany: '',
+          joiningDate: String(r.date || '').slice(0, 10), placedSalary: '', invoiceNo: r.invoiceNo || '',
+          addedAt: r.createdAt || '' }, r);
+      });
+    m.candidatesAdded = myCands.length;
+    m.placedList = Object.keys(placedByKey).map(function (k) { return placedByKey[k]; })
+      .sort(function (x, y) { return String(y.joiningDate).localeCompare(String(x.joiningDate)); });
+    m.placedCount = m.placedList.length;
     var joinCount = rows.filter(function (r) { return r.type === 'candidate_joining'; }).length;
     var compCount = rows.filter(function (r) { return r.type === 'company_hiring'; }).length;
     var total = 0, pending = 0, paid = 0;
@@ -1583,7 +1648,8 @@ function cleanCandidate_(d) {
     placedCompany: clean_(d.placedCompany, 120),
     joiningDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '',
     placedSalary: clean_(d.placedSalary, 40),
-    serviceTillDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.serviceTillDate, 20)) ? clean_(d.serviceTillDate, 20) : ''
+    serviceTillDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.serviceTillDate, 20)) ? clean_(d.serviceTillDate, 20) : '',
+    invoiceNo: clean_(d.invoiceNo, 60)
   };
 }
 function cleanClient_(d) {

@@ -1768,7 +1768,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <p class="sub">Performance incentives: <b>Candidate joining par ₹200</b>, <b>Company hiring start kare to ₹500</b>. <span id="incentivesWho"></span></p>
       <div id="incentiveFormPanel" class="panel hidden" style="margin-bottom:18px">
         <h3 id="incentiveFormTitle">Add incentive</h3>
-        <p class="sub">Details sirf owner fill karti hai. Team ko sirf apna incentive dikhta hai — add/edit/delete team nahi kar sakti.</p>
+        <p class="sub">Details sirf owner fill karti hai. Team ko sirf apna incentive, placed candidate aur invoice number dikhta hai — pura invoice nahi. Add/edit/delete team nahi kar sakti.</p>
         <form id="incentiveForm">
           <input type="hidden" name="id">
           <div class="row">
@@ -1780,6 +1780,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
             <div><label>Amount (₹)</label><input name="amount" id="incentiveAmount" type="number" min="1" step="1" value="200"></div>
             <div><label>Date</label><input name="date" id="incentiveDate" type="date"></div>
             <div><label>Status</label><select name="status"><option>Pending</option><option>Paid</option></select></div>
+            <div><label>Invoice number only</label><input name="invoiceNo" maxlength="60" placeholder="e.g. HWP/2026-27/0071"></div>
             <div><label>Notes</label><input name="notes" maxlength="500"></div>
           </div>
           <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
@@ -3536,11 +3537,12 @@ function incentiveTotals(rows) {
   return t;
 }
 function incentiveRowsHtml(rows, ownerView) {
-  if (!rows.length) return `<tr><td colspan="${ownerView ? 7 : 6}">Abhi koi incentive entry nahi hai.</td></tr>`;
+  if (!rows.length) return `<tr><td colspan="${ownerView ? 8 : 7}">Abhi koi incentive entry nahi hai.</td></tr>`;
   return rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => `<tr>
     <td>${esc(r.date || "—")}</td>
     <td><span class="pill">${esc(INCENTIVE_LABELS[r.type] || r.type)}</span></td>
     <td>${esc(r.candidateOrCompany || "—")}</td>
+    <td>${esc(r.invoiceNo || "—")}</td>
     <td><b>${inr(r.amount)}</b></td>
     <td><span class="pill">${esc(r.status || "Pending")}</span></td>
     <td>${esc(r.notes || "—")}</td>
@@ -3558,7 +3560,7 @@ function incentivePanelHtml(title, rows, ownerView) {
       <div class="stat"><b>${inr(t.paid)}</b><span>Paid</span></div>
       <div class="stat"><b>${t.count}</b><span>Entries</span></div>
     </div>
-    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Candidate / Company</th><th>Amount</th><th>Status</th><th>Notes</th>${ownerView ? "<th></th>" : ""}</tr></thead>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Candidate / Company</th><th>Invoice No.</th><th>Amount</th><th>Status</th><th>Notes</th>${ownerView ? "<th></th>" : ""}</tr></thead>
     <tbody>${incentiveRowsHtml(rows, ownerView)}</tbody></table></div></div>`;
 }
 function renderIncentives() {
@@ -3626,6 +3628,7 @@ function editIncentive(id) {
   $("incentiveMember").value = r.memberEmail || "";
   $("incentiveType").value = r.type || "candidate_joining";
   f.elements.candidateOrCompany.value = r.candidateOrCompany || "";
+  if (f.elements.invoiceNo) f.elements.invoiceNo.value = r.invoiceNo || "";
   $("incentiveAmount").value = r.amount || INCENTIVE_AMOUNTS[r.type] || 200;
   $("incentiveDate").value = String(r.date || "").slice(0, 10) || todayIst();
   f.elements.status.value = r.status || "Pending";
@@ -3697,10 +3700,11 @@ function memberDashHtml(m) {
   const prog = m.progress || {};
   const doj = String(m.joiningDate || "").slice(0,10);
   const placedRows = (m.placedList || []).length ? m.placedList.map(c => `<tr>
+      <td>${esc(c.empCode || m.empCode || "—")}</td>
       <td><b>${esc(c.name || "—")}</b></td><td>${esc(c.profile || "—")}</td>
       <td>${esc(c.placedCompany || "—")}</td><td>${esc(String(c.joiningDate || "").slice(0,10) || "—")}</td>
-      <td>${esc(c.placedSalary || "—")}</td></tr>`).join("")
-    : '<tr><td colspan="5">Abhi koi candidate placed nahi hai (addedBy match se).</td></tr>';
+      <td>${esc(c.invoiceNo || "—")}</td></tr>`).join("")
+    : '<tr><td colspan="6">Abhi koi candidate placed nahi hai.</td></tr>';
   return `<div class="panel" style="margin-bottom:18px">
     <h3>${esc(m.empCode || "Emp Code pending")} · ${esc(m.name)}
       <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span>
@@ -3725,8 +3729,9 @@ function memberDashHtml(m) {
     <p class="sub">Calculation: Candidate joining ${inc.candidateJoiningCount ?? 0} × ₹200 = <b>${inr(inc.candidateJoiningAmount ?? 0)}</b>
       + Company hiring ${inc.companyHiringCount ?? 0} × ₹500 = <b>${inr(inc.companyHiringAmount ?? 0)}</b>
       = <b>${inr(inc.calculatedTotal ?? 0)}</b>${(inc.recordedTotal ?? 0) !== (inc.calculatedTotal ?? 0) ? ` · Sheet me recorded total: ${inr(inc.recordedTotal)}` : ""}</p>
-    <h4 style="margin:14px 0 10px">Placed candidates (${m.placedCount ?? 0})</h4>
-    <div class="tablewrap"><table><thead><tr><th>Candidate</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th></tr></thead>
+    <h4 style="margin:14px 0 10px">Placed candidates — Emp wise (${m.placedCount ?? 0})</h4>
+    <p class="sub">Sirf invoice number show hota hai, pura invoice nahi.</p>
+    <div class="tablewrap"><table><thead><tr><th>Emp Code</th><th>Candidate</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Invoice No.</th></tr></thead>
     <tbody>${placedRows}</tbody></table></div></div>`;
 }
 function renderTeamDashboard(data) {
@@ -3830,7 +3835,8 @@ const CAND_FIELDS = [["name","Full name"],["phone","Phone / WhatsApp"],["email",
   ["profile","Profile"],["experience","Experience"],["currentSalary","Current salary"],
   ["expectedSalary","Expected salary"],["resumeLink","Resume link"],["notes","Remarks"]];
 const PLACED_FIELDS = [["placedCompany","Placed company"],["joiningDate","Date of joining"],
-  ["placedSalary","Placed salary (monthly ₹)"],["serviceTillDate","Service till (replacement coverage)"]];
+  ["placedSalary","Placed salary (monthly ₹)"],["serviceTillDate","Service till (replacement coverage)"],
+  ["invoiceNo","Invoice number only (pura invoice nahi)"]];
 const REMARK_PRESETS = ["Interested","Not interested","Call later","No response","Follow-up pending",
   "Requirement shared","Interview scheduled","Profile shared","Negotiation","Closed - Won","Closed - Lost"];
 function addRemark(chip) {
@@ -3874,7 +3880,7 @@ function openEdit(kind, record) {
   $("editTitle").textContent = (editId ? "Edit " : "Add ") + kind;
   const placedHtml = kind === "candidate" ? `<div id="placedFields" class="${record?.status === "Placed" ? "" : "hidden"}">
       <p style="margin:16px 0 4px"><b>Placement details</b></p>` +
-    PLACED_FIELDS.map(([k,label]) => `<label>${label}</label><input name="${k}" ${k.endsWith("Date") ? 'type="date"' : ""} value="${esc(String(record?.[k] || "").slice(0,10))}" maxlength="120">`).join("") +
+    PLACED_FIELDS.map(([k,label]) => `<label>${label}</label><input name="${k}" ${k.endsWith("Date") ? 'type="date"' : ""} value="${esc(k.endsWith("Date") ? String(record?.[k] || "").slice(0,10) : String(record?.[k] || ""))}" maxlength="120">`).join("") +
     `</div>` : "";
   $("editFields").innerHTML = fields.map(([k,label]) =>
     `<label>${label}</label>` + (k === "companyType"
