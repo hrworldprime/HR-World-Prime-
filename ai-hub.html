@@ -1630,6 +1630,25 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <span><button class="small ghost" id="exportAccountsBtn">Export CSV</button>
         <button class="small" id="addAccountBtn">+ Add entry</button></span></div>
       <div class="stats" id="accountStats" style="margin-bottom:20px"></div>
+      <div class="panel" id="internalWalletPanel" style="margin-bottom:20px">
+        <h3>HWP Internal Wallet — Owner Only</h3>
+        <p class="sub">Company petty cash and client payment credits. Internal team cannot see this wallet. Reserve note: keep up to ₹1,000 reserve in the wallet when client payments start.</p>
+        <div class="stats" id="internalWalletStats" style="margin:14px 0"></div>
+        <div class="msg" id="internalWalletMsg"></div>
+        <div class="filters">
+          <select id="walletKind" aria-label="Wallet entry type">
+            <option value="petty_cash_expense">Petty Cash Expense</option>
+            <option value="manual_credit">Manual Credit</option>
+            <option value="manual_debit">Manual Debit</option>
+          </select>
+          <input id="walletAmount" type="number" min="1" step="0.01" placeholder="Amount ₹">
+          <input id="walletParty" placeholder="Party / paid to">
+          <input id="walletNote" placeholder="Note">
+          <button class="small" id="walletAddBtn" type="button">Add Entry</button>
+        </div>
+        <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Party</th><th>Amount</th><th>Balance After</th><th>Reference / Note</th></tr></thead>
+        <tbody id="internalWalletRows"><tr><td colspan="7">Loading internal wallet…</td></tr></tbody></table></div>
+      </div>
       <div class="subtabs">
         <button data-acct="pl" class="active">P&amp;L</button>
         <button data-acct="received">Payment Received</button>
@@ -2316,6 +2335,7 @@ async function refreshAll() {
       accountsSummary = await api("accountsSummary");
       renderAccounts();
       loadOwnerTokenPayments();
+      loadInternalWallet();
     }
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
@@ -2343,11 +2363,43 @@ async function loadOwnerTokenPayments(){
         if(act){act.innerHTML=(r.whatsappLink?'<a class="small" href="'+pEsc(r.whatsappLink)+'" target="_blank" rel="noopener">Send WhatsApp Confirmation</a> ':'')+
           (r.invoice?'<button class="small ghost" type="button" id="ownerViewInvoiceBtn">View Invoice '+pEsc(r.invoice.invoiceNo)+'</button>':'');
           var vb=$("ownerViewInvoiceBtn");if(vb)vb.onclick=function(){openTokenInvoice(r.invoice);};}
-        loadOwnerTokenPayments();
+        loadOwnerTokenPayments(); loadInternalWallet();
       }catch(e){showMsg($("ownerTokenMsg"),e.message,false);}
     };});
   }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">Pending token payments will appear after backend redeploy.</p>';}
 }
+
+async function loadInternalWallet(){
+  var panel=$("internalWalletPanel"); if(!panel) return;
+  if(!session||session.role!=="owner"){panel.classList.add("hidden");return;}
+  panel.classList.remove("hidden");
+  try{
+    var w=await api("internalWallet");
+    $("internalWalletStats").innerHTML=
+      '<div class="stat"><b>'+inr(w.balance)+'</b><span>Wallet balance</span></div>'+
+      '<div class="stat"><b>'+inr(w.reserveKept)+' / '+inr(w.reserveTarget)+'</b><span>Reserve kept (up to ₹1,000)</span></div>'+
+      '<div class="stat"><b>'+inr(w.availableAboveReserve)+'</b><span>Available above reserve</span></div>'+
+      '<div class="stat"><b>'+inr(w.pettyCashExpenses)+'</b><span>Petty cash expenses</span></div>';
+    var rows=w.transactions||[];
+    $("internalWalletRows").innerHTML=rows.length?rows.map(function(r){
+      return '<tr><td>'+esc(String(r.date||String(r.createdAt||"").slice(0,10)))+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.category)+'</td><td>'+esc(r.party||"—")+'</td><td>'+(r.type==="Debit"?"-":"+")+inr(r.amount)+'</td><td>'+inr(r.balanceAfter)+'</td><td>'+esc(r.reference||"")+(r.note?' · '+esc(r.note):'')+'</td></tr>';
+    }).join(""):'<tr><td colspan="7">No wallet transactions yet. Verified client payments will credit here automatically.</td></tr>';
+  }catch(e){
+    $("internalWalletRows").innerHTML='<tr><td colspan="7">Internal wallet will appear after backend redeploy.</td></tr>';
+  }
+}
+document.addEventListener("click",async function(e){
+  if(!e.target||e.target.id!=="walletAddBtn")return;
+  if(!session||session.role!=="owner")return;
+  var amount=Number($("walletAmount").value)||0;
+  if(!(amount>0)){showMsg($("internalWalletMsg"),"Enter a valid amount.",false);return;}
+  try{
+    await api("addInternalWalletEntry",{data:{kind:$("walletKind").value,amount:amount,party:$("walletParty").value.trim(),note:$("walletNote").value.trim()}});
+    $("walletAmount").value="";$("walletParty").value="";$("walletNote").value="";
+    showMsg($("internalWalletMsg"),"Wallet entry saved.",true);
+    loadInternalWallet();
+  }catch(err){showMsg($("internalWalletMsg"),err.message,false);}
+});
 function renderStats(d) {
   let html = `<div class="stat"><b>${d.totalCandidates}</b><span>Total candidates</span></div>
     <div class="stat"><b>${d.newToday}</b><span>New today</span></div>

@@ -77,6 +77,10 @@ var TOKEN_UNLOCK_COST = 100;
 var TOKEN_LOGIN_FREE = 1;
 var TOKEN_FREE_INTERVAL_MS = 48*60*60*1000;
 var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balanceAfter','reference','note'];
+/* HWP internal wallet (owner-only, additive tab): petty cash + client payment credits.
+   Reserve note: keep up to Rs 1,000 reserve in wallet when client payments start. */
+var INTERNAL_WALLET_FIELDS = ['id','createdAt','date','type','category','amount','balanceAfter','party','reference','note','addedBy'];
+var INTERNAL_WALLET_RESERVE = 1000;
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -97,6 +101,7 @@ function setup() {
   ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
   ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
   ensureSheet_(ss, 'TeamTasks', TEAM_TASK_FIELDS); // individual task/checklist/progress
+  ensureSheet_(ss, 'InternalWallet', INTERNAL_WALLET_FIELDS); // owner-only petty cash / internal wallet
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -186,7 +191,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -326,6 +331,8 @@ function doPost(e) {
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
       case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
+      case 'internalWallet': return json_(withAuth_(req, ['owner'], function () { return internalWallet_(); }));
+      case 'addInternalWalletEntry': return json_(withAuth_(req, ['owner'], function (s) { return addInternalWalletEntry_(s, req.data || {}); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -1128,6 +1135,7 @@ function verifyTokenPayment_(id,paymentRef){
       payment.status='Successful'; payment.gatewayRef=paymentRef; payment.updatedAt=now;
       appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI token plan payment verified by owner. UTR: '+paymentRef);
     }
+    creditInternalWalletFromClientPayment_(payment);
     var confirmation=createPaymentConfirmation_(payment,tokenBalance_(email));
     return {verified:true,already:status==='Successful',balance:tokenBalance_(email),
       invoice:confirmation.invoice,confirmationStatus:confirmation.confirmationStatus,
@@ -1329,6 +1337,65 @@ function verifyUnlock_(id, paymentRef) {
     return { unlocked: true };
   }
   throw new Error('Unlock request nahi mili.');
+}
+
+/* ---------------- HWP internal wallet (OWNER ONLY) ----------------
+   Petty cash + client payment credits. Team/client/candidate roles are
+   rejected server-side by withAuth_(['owner']) on every wallet action.
+   Reserve rule: first Rs 1,000 of balance is shown as reserve kept in
+   wallet; amount above that is available. No fake opening balance. */
+function internalWalletRows_(){ return readAll_('InternalWallet', INTERNAL_WALLET_FIELDS); }
+function internalWalletBalance_(){
+  return internalWalletRows_().reduce(function(sum,r){
+    var amt=Number(r.amount)||0;
+    return sum + (clean_(r.type,20)==='Debit' ? -amt : amt);
+  },0);
+}
+function internalWallet_(){
+  var rows=internalWalletRows_(), balance=internalWalletBalance_();
+  var credits=0,debits=0,petty=0;
+  rows.forEach(function(r){ var a=Number(r.amount)||0;
+    if(clean_(r.type,20)==='Debit'){debits+=a; if(clean_(r.category,60)==='Petty Cash Expense') petty+=a;}
+    else credits+=a; });
+  return { balance:balance, reserveTarget:INTERNAL_WALLET_RESERVE,
+    reserveKept:Math.max(0,Math.min(balance,INTERNAL_WALLET_RESERVE)),
+    availableAboveReserve:Math.max(0,balance-INTERNAL_WALLET_RESERVE),
+    totalCredits:credits, totalDebits:debits, pettyCashExpenses:petty,
+    reserveNote:'Keep up to Rs 1,000 reserve in the HWP internal wallet when client payments start.',
+    transactions:rows };
+}
+function appendInternalWallet_(type,category,amount,party,reference,note,addedBy){
+  amount=Math.round((Number(amount)||0)*100)/100;
+  if(!(amount>0)) throw new Error('Wallet amount must be greater than 0.');
+  var before=internalWalletBalance_();
+  var after=before + (type==='Debit' ? -amount : amount);
+  var row={id:Utilities.getUuid(),createdAt:new Date().toISOString(),
+    date:Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd'),
+    type:type,category:clean_(category,60),amount:amount,balanceAfter:after,
+    party:clean_(party,160),reference:clean_(reference,160),note:clean_(note,300),
+    addedBy:clean_(addedBy,120)};
+  appendRow_('InternalWallet',INTERNAL_WALLET_FIELDS,row);
+  return row;
+}
+function addInternalWalletEntry_(s,d){
+  var kind=clean_(d.kind,40);
+  var amount=Number(d.amount)||0;
+  if(kind==='petty_cash_expense')
+    return {entry:appendInternalWallet_('Debit','Petty Cash Expense',amount,d.party||'',d.reference||'',d.note||'Petty cash expense','Nidhi (Owner)'),wallet:internalWallet_()};
+  if(kind==='manual_credit')
+    return {entry:appendInternalWallet_('Credit',clean_(d.category,60)||'Manual Credit',amount,d.party||'',d.reference||'',d.note||'','Nidhi (Owner)'),wallet:internalWallet_()};
+  if(kind==='manual_debit')
+    return {entry:appendInternalWallet_('Debit',clean_(d.category,60)||'Manual Debit',amount,d.party||'',d.reference||'',d.note||'','Nidhi (Owner)'),wallet:internalWallet_()};
+  throw new Error('Unknown internal wallet entry type.');
+}
+function creditInternalWalletFromClientPayment_(payment){
+  var ref='portal-payment:'+clean_(payment.id,120);
+  var exists=internalWalletRows_().some(function(r){return clean_(r.reference,160)===ref;});
+  if(exists) return null; // idempotent: re-verify never double-credits wallet
+  return appendInternalWallet_('Credit','Client Payment',Number(payment.amount)||0,
+    clean_(payment.company,160)||normEmail_(payment.clientEmail),ref,
+    'Client token plan payment verified. '+(clean_(payment.product,160)||'')+' UTR: '+clean_(payment.gatewayRef||payment.utr,120),
+    'System (verified client payment)');
 }
 function portalAdmin_() {
   return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Pending Review';}),
