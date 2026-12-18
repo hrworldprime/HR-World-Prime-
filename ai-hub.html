@@ -2604,10 +2604,7 @@ function renderStats(d) {
     `<div class="stat"><b>${d.totalClients ?? 0}</b><span>Total clients</span></div>
      <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>
      <div class="stat"><b>${d.totalInstitutes ?? institutes.length}</b><span>Campus institutes</span></div>
-     <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>
-     <div class="stat"><b>${inr(d.totalIncome ?? 0)}</b><span>Total received</span></div>
-     <div class="stat"><b>${inr(d.totalExpense ?? 0)}</b><span>Total paid / expenses</span></div>
-     <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
+     <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
 const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","team","report","attendance","incentives","teamdash"];
