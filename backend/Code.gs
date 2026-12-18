@@ -24,7 +24,7 @@
 var OWNER_EMAILS = ['careers.hrworldprime@outlook.in', 'info.hrworldprime@gmail.com', 'info.hrwprime@gmail.com'];
 var OWNER_PHONE = '8700722831';              // owner WhatsApp number login
 var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes here
-var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position'];
+var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate']; // joiningDate additive (team dashboard DOJ)
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
 var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
@@ -258,6 +258,11 @@ function doPost(e) {
                                 deleteUser_(req.email); return { removed: true }; }));
       case 'setEmpCode':      return json_(withAuth_(req, ['owner'], function () {
                                 return setEmpCode_(req.email, req.empCode); }));
+      case 'setJoiningDate':  return json_(withAuth_(req, ['owner'], function () {
+                                return setJoiningDate_(req.email, req.joiningDate); }));
+      // Team dashboard Emp Code wise: team ko sirf apna, owner ko sabka.
+      case 'teamDashboard':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return teamDashboard_(s); }));
       // Activity log: WhatsApp/Call click (frontend fire-and-forget). Sirf click types
       // allowed hain taaki koi fake login/add event na bana sake.
       case 'logActivity':     return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
@@ -1209,8 +1214,9 @@ function addUser_(d) {
   if (identityForPhone_(phone)) throw new Error('This WhatsApp number is already added.');
   var empCode = clean_(d.empCode, 30);
   if (empCode && empCodeTaken_(empCode, '')) throw new Error('Ye Employee Code pehle se kisi aur ko diya hai: ' + empCode);
-  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80)]);
-  return { added: true, email: email, phone: phone, role: role, empCode: empCode };
+  var joiningDate = /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '';
+  sheet_('Users').appendRow([email, role, clean_(d.name, 80), new Date().toISOString(), phone, empCode, clean_(d.position, 80), joiningDate]);
+  return { added: true, email: email, phone: phone, role: role, empCode: empCode, joiningDate: joiningDate };
 }
 function empCodeTaken_(empCode, exceptEmail) {
   var code = clean_(empCode, 30).toLowerCase();
@@ -1235,6 +1241,81 @@ function setEmpCode_(email, empCode) {
     }
   }
   throw new Error('Team member nahi mila.');
+}
+
+function setJoiningDate_(email, joiningDate) {
+  email = normEmail_(email);
+  joiningDate = clean_(joiningDate, 20);
+  if (joiningDate && !/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)) throw new Error('Date of joining YYYY-MM-DD format me daalo.');
+  var sh = sheet_('Users');
+  var rows = sh.getDataRange().getValues();
+  var col = USER_FIELDS.indexOf('joiningDate') + 1;
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][0]) === email) {
+      sh.getRange(i + 1, col).setValue(joiningDate);
+      return { email: email, joiningDate: joiningDate };
+    }
+  }
+  throw new Error('Team member nahi mila.');
+}
+/* Team dashboard Emp Code wise: DOJ, candidate placed count/list, incentives calc.
+   One user one visibility: team sirf apna record, owner sabka (server-side filter).
+   Placed = Candidates status Placed jinka addedBy is member (empCode/naam) se match kare.
+   Incentive calc: candidate joining Rs200, company hiring Rs500 (Incentives sheet entries). */
+function teamDashboard_(session) {
+  var members = [];
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    var role = storedRole_(u.role);
+    if (role !== 'hr' && role !== 'freelancer') return;
+    members.push({ name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
+      email: normEmail_(u.email), phone: normPhone_(u.phone), position: clean_(u.position, 80),
+      joiningDate: String(u.joiningDate || '').slice(0, 10), addedAt: u.addedAt || '' });
+  });
+  if (session.role !== 'owner') {
+    members = members.filter(function (m) { return m.email === normEmail_(session.email); });
+    if (!members.length) members = [{ name: session.name || session.email, role: session.role,
+      empCode: session.empCode || '', email: normEmail_(session.email), phone: session.phone || '',
+      position: '', joiningDate: '', addedAt: '' }];
+  }
+  var candidates = readAll_('Candidates', CANDIDATE_FIELDS);
+  var incentives = readAll_('Incentives', INCENTIVE_FIELDS);
+  members.forEach(function (m) {
+    var code = m.empCode.toLowerCase(), nm = m.name.toLowerCase();
+    function mine(addedBy) {
+      var a = String(addedBy || '').toLowerCase();
+      if (!a) return false;
+      if (code && a.indexOf(code) >= 0) return true;
+      return nm && a.indexOf(nm) === 0;
+    }
+    var myCands = candidates.filter(function (c) { return mine(c.addedBy); });
+    var placed = myCands.filter(function (c) { return c.status === 'Placed'; });
+    m.candidatesAdded = myCands.length;
+    m.placedCount = placed.length;
+    m.placedList = placed.map(function (c) {
+      return { name: c.name || '', profile: c.profile || '', placedCompany: c.placedCompany || '',
+        joiningDate: String(c.joiningDate || '').slice(0, 10), placedSalary: c.placedSalary || '',
+        addedAt: c.addedAt || c.createdAt || '' };
+    }).sort(function (x, y) { return String(y.joiningDate).localeCompare(String(x.joiningDate)); });
+    var rows = incentives.filter(function (r) {
+      return normEmail_(r.memberEmail) === m.email ||
+        (code && clean_(r.empCode, 30).toLowerCase() === code);
+    });
+    var joinCount = rows.filter(function (r) { return r.type === 'candidate_joining'; }).length;
+    var compCount = rows.filter(function (r) { return r.type === 'company_hiring'; }).length;
+    var total = 0, pending = 0, paid = 0;
+    rows.forEach(function (r) { var a = Number(r.amount) || 0; total += a;
+      if (r.status === 'Paid') paid += a; else pending += a; });
+    m.incentives = { candidateJoiningCount: joinCount, companyHiringCount: compCount,
+      candidateJoiningAmount: joinCount * INCENTIVE_TYPES.candidate_joining,
+      companyHiringAmount: compCount * INCENTIVE_TYPES.company_hiring,
+      calculatedTotal: joinCount * INCENTIVE_TYPES.candidate_joining + compCount * INCENTIVE_TYPES.company_hiring,
+      recordedTotal: total, pending: pending, paid: paid, entries: rows.length };
+  });
+  members.sort(function (x, y) {
+    return String(x.empCode || 'ZZZ').localeCompare(String(y.empCode || 'ZZZ')) || x.name.localeCompare(y.name);
+  });
+  return { members: members, rates: { candidateJoining: INCENTIVE_TYPES.candidate_joining,
+    companyHiring: INCENTIVE_TYPES.company_hiring } };
 }
 function deleteUser_(email) {
   email = normEmail_(email);
