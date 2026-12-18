@@ -795,16 +795,22 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
             </div>
           </div>
           <div class="portal-unlock" id="portalUnlock">
-            <span class="portal-badge">Candidate Unlock · Coming Soon</span>
-            <h3>Ek payment, ek candidate unlock 🔓</h3>
-            <p>Client ke liye direct hiring option aa raha hai — candidate profile dekho, payment karke
-               usi ek candidate ka number aur resume unlock karo. Payment gateway (UPI / Razorpay)
-               setup hote hi ye live hoga. Abhi ke liye candidate chahiye to WhatsApp par connect karo,
-               hum manually profile share kar denge.</p>
+            <span class="portal-badge">Token Wallet · Resume Unlock</span>
+            <h3>Tokens lo, resume unlock karo 🔓</h3>
+            <p><b>1 resume unlock = 100 tokens.</b> Login par <b>1 token free</b>, phir 48 hours baad
+               next login par phir 1 token free. Token plans: <b>₹299 = 69 tokens · ₹499 = 129 tokens ·
+               ₹999 = 299 tokens · ₹1,999 = 699 tokens</b>. Payment gateway (UPI / Razorpay) live hone tak
+               payment WhatsApp par verify karke tokens wallet me add honge.</p>
+            <div class="locked-grid" id="publicTokenPlans">
+              <article class="locked-card"><h3>₹299</h3><div class="cand-meta"><b>69 tokens</b></div></article>
+              <article class="locked-card"><h3>₹499</h3><div class="cand-meta"><b>129 tokens</b> · 1 resume unlock + 29 bache</div></article>
+              <article class="locked-card"><h3>₹999</h3><div class="cand-meta"><b>299 tokens</b></div></article>
+              <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div></article>
+            </div>
             <div class="locked-grid" data-locked-candidates data-limit="3"></div>
             <p class="locked-note">Upar sample preview hai — real candidate ka number/resume public nahi dikhta.
                Company register + login ke baad profile, location aur experience dikhega, number/resume locked rahega.
-               Payment verify hote hi sirf wahi ek candidate unlock hoga.</p>
+               Wallet me 100 tokens hote hi unlock dabate hi sirf wahi ek candidate unlock hoga, 100 tokens kat jayenge.</p>
             <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="clientPreview">Client Preview Dekho ↗</a>
             <a class="btn ref-btn ref-btn-outline" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock%20ke%20baare%20mein%20jaankari%20chahiye.">Unlock ke liye WhatsApp karo</a>
           </div>
@@ -1361,7 +1367,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <a href="#savedCandPanel">Saved Candidates</a><a href="#unlockPanel">Unlocked Profiles</a>
       <a href="#clientAppsPanel">Applications Received</a><a href="#clientAppsPanel">Shortlisted</a>
       <a href="#clientAppsPanel">Interview Scheduling</a><a href="#clientAppsPanel">Hiring Pipeline</a>
-      <a href="#clientAppsPanel">Offers &amp; Joining</a><a href="#paymentsPanel">Payments &amp; Transactions</a>
+      <a href="#clientAppsPanel">Offers &amp; Joining</a><a href="#walletPanel">🪙 Token Wallet</a><a href="#paymentsPanel">Payments &amp; Transactions</a>
       <a href="#paymentsPanel">Invoices / Receipts</a><a href="#clientSupportPanel">Team Members</a>
       <a href="#clientSupportPanel">Notifications</a><a href="#clientSupportPanel">Support</a>
       <a href="#clientSupportPanel">Account Settings</a>
@@ -1373,7 +1379,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <div class="dash-card"><b id="sumShort">–</b><br>Shortlisted / interviews</div>
         <div class="dash-card"><b id="sumUnlock">–</b><br>Unlocked profiles</div>
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
-        <div class="dash-card"><b>Pending</b><br>Payment gateway (credentials + price approval pending)</div>
+        <div class="dash-card"><b id="sumTokens">–</b><br>Token wallet balance (1 resume = 100 tokens)</div>
       </div><p class="sub" id="clientDashNote"></p></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
@@ -1485,6 +1491,24 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button class="small ghost" type="button" data-clear="appFilterForm">Clear All</button></form>
       <p class="sub" id="appFilterCount"></p><div class="filter-chips" id="appChips"></div>
       <div class="dash-grid" id="clientAppsGrid"></div></div>
+    <div class="pd-panel" id="walletPanel"><h3>🪙 Token Wallet</h3>
+      <div class="dash-grid">
+        <div class="dash-card"><b id="walletBalance">–</b><br>Tokens balance</div>
+        <div class="dash-card"><b>100 tokens</b><br>1 resume unlock</div>
+        <div class="dash-card"><b>1 token free</b><br>Login par · 48 hours baad next login par phir 1 free</div>
+        <div class="dash-card"><b id="walletNextFree">–</b><br>Next free login token</div>
+      </div>
+      <h4>Token Plans</h4>
+      <div class="dash-grid" id="tokenPlansGrid">
+        <div class="dash-card"><b>₹299</b><br>69 tokens<br><button class="small" data-token-plan="299">Buy 69 Tokens</button></div>
+        <div class="dash-card"><b>₹499</b><br>129 tokens<br><button class="small" data-token-plan="499">Buy 129 Tokens</button></div>
+        <div class="dash-card"><b>₹999</b><br>299 tokens<br><button class="small" data-token-plan="999">Buy 299 Tokens</button></div>
+        <div class="dash-card"><b>₹1,999</b><br>699 tokens<br><button class="small" data-token-plan="1999">Buy 699 Tokens</button></div>
+      </div>
+      <div class="msg" id="walletMsg"></div>
+      <p class="sub">Payment gateway abhi live nahi hai — plan select karo, phir WhatsApp 8700722831 par payment karke
+      screenshot bhejo. HWP payment verify karke tokens wallet me add karegi. Pending payment par tokens nahi milenge.</p>
+      <h4>Token Ledger</h4><div class="dash-grid" id="tokenLedgerGrid"></div></div>
     <div class="pd-panel" id="paymentsPanel"><h3>Payments &amp; Transactions / Invoices</h3>
       <form class="filter-bar" id="payFilterForm"><input name="q" placeholder="Transaction / candidate / product">
       <select name="status"><option value="">All status</option><option>Pending</option><option>Successful</option>
@@ -1492,8 +1516,8 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button class="small" type="submit">Filter</button>
       <button class="small ghost" type="button" data-clear="payFilterForm">Clear</button></form>
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
-      <p class="sub">Payment gateway abhi live nahi hai — Razorpay/UPI credentials aur approved unlock price
-      milne par server-side verification, invoice/receipt aur automatic unlock lagega. Pending/failed payment par profile kabhi unlock nahi hogi.</p></div>
+      <p class="sub">Token plans: ₹299=69, ₹499=129, ₹999=299, ₹1,999=699 tokens. 1 resume unlock = 100 tokens.
+      Payment gateway live hone tak manual verification hoga; pending/failed payment par tokens/profile unlock nahi hoga.</p></div>
     <div class="pd-panel" id="clientSupportPanel"><h3>Team Members / Notifications / Support / Account Settings</h3>
       <div class="dash-grid">
         <div class="dash-card"><b>Team Members</b><br>Multiple recruiter accounts HWP approval ke baad add honge.</div>
@@ -2150,7 +2174,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const data = await api("verifyOtp", { identifier: loginId, otp: new FormData(e.target).get("otp").trim() });
-    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "" };
+    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
     enterCrm();
@@ -2170,7 +2194,7 @@ async function enterCrm() {
     $("crm").classList.add("hidden"); $("crm").setAttribute("aria-hidden", "true"); $("crm").style.display = "none";
     const panel = session.role === "client" ? $("clientAccount") : $("candidateAccount");
     panel.classList.remove("hidden"); panel.removeAttribute("aria-hidden");
-    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = "Logged in as " + session.email + ".";
+    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = "Logged in as " + session.email + "." + (session.tokenMessage ? " 🪙 " + session.tokenMessage : "");
     $("loginBtn").classList.add("hidden"); $("logoutBtn").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (session.role === "client") loadClientPortal(); else loadCandidatePortal();
@@ -3815,7 +3839,7 @@ if (session && BACKEND_URL) {
 </script>
 <script>
 /* ===== Portal dashboards: client/candidate only. Internal CRM untouched. ===== */
-var portalState={jobs:[],apps:[],unlocks:[],payments:[],candPage:1,candTotal:0,candSize:12,lastCandForm:null};
+var portalState={jobs:[],apps:[],unlocks:[],payments:[],wallet:null,candPage:1,candTotal:0,candSize:12,lastCandForm:null};
 function pEsc(v){return esc(String(v==null?"":v));}
 function chips(id,data,formId){var box=$(id);if(!box)return;var items=Object.entries(data||{}).filter(function(e){return e[1]&&e[0]!=="page";});
  box.innerHTML=items.map(function(e){return '<button type="button" class="chip" data-chip="'+pEsc(formId)+'|'+pEsc(e[0])+'">'+pEsc(e[0])+': '+pEsc(e[1])+' ×</button>';}).join("");
@@ -3890,6 +3914,15 @@ function renderUnlocks(){var f=$("unlockFilterForm");var d=f?Object.fromEntries(
   pEsc(u.location)+' · '+pEsc(u.unlockStatus)+'<br>'+(u.locked?"Phone/Email/Resume Locked 🔒":
   pEsc(u.name)+"<br>"+pEsc(u.phone)+"<br>"+pEsc(u.email)+"<br>"+pEsc(u.resume||"Resume link nahi hai"))+'</div>';}).join("")
   :'<p class="sub">Koi unlock record nahi mila.</p>';}
+function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
+ if($("walletBalance"))$("walletBalance").textContent=bal;
+ if($("sumTokens"))$("sumTokens").textContent=bal;
+ if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
+ var box=$("tokenLedgerGrid");if(!box)return;
+ box.innerHTML=w&&w.ledger&&w.ledger.length?w.ledger.map(function(x){return '<div class="dash-card"><b>'+(Number(x.tokens)>0?"+":"")+pEsc(x.tokens)+' tokens</b><br>'+
+  pEsc(x.type)+' · Balance: '+pEsc(x.balanceAfter)+'<br>'+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
+  (x.note?'<br>'+pEsc(x.note):"")+'</div>';}).join("")
+  :'<p class="sub">Token ledger backend redeploy ke baad yahan dikhega. Login par 1 token free, 48 hours baad next login par phir 1 free.</p>';}
 function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
  var rows=portalState.payments.filter(function(x){var hay=[x.id,x.candidateId,x.product,x.gatewayRef].join(" ").toLowerCase();
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||x.status===d.status);});
@@ -3907,12 +3940,13 @@ async function loadClientPortal(){
  try{portalState.unlocks=(await api("listMyUnlocks")).unlocks||[];}catch(e){portalState.unlocks=[];}
  try{portalState.apps=(await api("listJobApplications")).applications||[];}catch(e){portalState.apps=[];}
  try{portalState.payments=(await api("listMyPayments")).payments||[];}catch(e){portalState.payments=[];}
+ try{portalState.wallet=await api("myTokenWallet");}catch(e){portalState.wallet=null;}
  try{var pr=(await api("myClientProfile")).profile||{};
   $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus"]
    .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
   var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
  }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Company profile backend redeploy ke baad yahan dikhegi.</p>';}
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderSaved();renderSavedSearches();}
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();}
 async function loadCandidatePortal(){try{var d=await api("listMyApplications");
  $("myAppsGrid").innerHTML=d.applications.length?d.applications.map(function(a){return '<div class="dash-card"><b>'+
   pEsc(a.jobTitle)+'</b><br>'+pEsc(a.company)+' · '+pEsc(a.status)+'</div>';}).join("")
@@ -3925,7 +3959,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  try{var d=await api("searchCandidatePreviews",{data:data});
   portalState.candTotal=(d.total!=null?d.total:d.candidates.length);portalState.candPage=d.page||data.page;
   $("candResultCount").textContent=portalState.candTotal+" candidate(s) mile — page "+portalState.candPage+
-   ". Phone, email aur resume locked hain; verified payment ke baad hi unlock hoga.";
+   ". Phone, email aur resume locked hain; 1 resume unlock = 100 tokens. Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+'</span><h3>'+pEsc(c.profile)+'</h3>'+
    '<div class="cand-meta">'+pEsc(c.location)+' · '+pEsc(c.experience)+'<br>'+pEsc(c.skills||"")+
@@ -3935,10 +3969,11 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    '<div class="locked-rows"><div><span>Phone</span><span class="masked">Locked 🔒</span></div>'+
    '<div><span>Email</span><span class="masked">Locked 🔒</span></div>'+
    '<div><span>Resume</span><span class="masked">Locked 🔒</span></div></div>'+
-   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">Unlock Candidate Profile</button> '+
+   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">🔓 Unlock Resume — 100 Tokens</button> '+
    '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">Save</button></article>';}).join("")
    :'<p class="sub">Is filter me candidate nahi mila. Filter kam karke ya Clear All karke dobara search karo.</p>';
   document.querySelectorAll("[data-unlock]").forEach(function(b){b.onclick=async function(){
+   if(!confirm("1 resume unlock = 100 tokens. Wallet se 100 tokens kat jayenge. Continue?"))return;
    try{var r=await api("requestUnlock",{candidateId:b.dataset.unlock});showMsg($("unlockMsg"),r.message,true);loadClientPortal();}
    catch(err){showMsg($("unlockMsg"),err.message,false);}};});
   document.querySelectorAll("[data-save-cand]").forEach(function(b){b.onclick=function(){var p=b.dataset.saveCand.split("|");
@@ -3984,6 +4019,11 @@ document.addEventListener("DOMContentLoaded",function(){});
  .forEach(function(pair){var f=$(pair[0]);if(f)f.addEventListener("submit",function(e){e.preventDefault();pair[1]();});});
  document.querySelectorAll("[data-clear]").forEach(function(b){b.onclick=function(){var f=$(b.dataset.clear);
   if(f){f.reset();f.requestSubmit();}};});
+ document.querySelectorAll("[data-token-plan]").forEach(function(b){b.onclick=async function(){
+  try{var r=await api("requestTokenPlan",{amount:Number(b.dataset.tokenPlan)});
+   showMsg($("walletMsg"),r.message,true);loadClientPortal();
+   window.open("https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, mujhe token plan Rs"+b.dataset.tokenPlan+" lena hai. Payment details bhej dijiye."),"_blank");
+  }catch(e){showMsg($("walletMsg"),e.message+" — backend redeploy pending ho sakta hai.",false);}};});
  loadLivePostings();
 })();
 </script>

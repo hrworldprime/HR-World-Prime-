@@ -60,8 +60,15 @@ var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
 var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state'];
 var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback'];
-var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt'];
-var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt'];
+var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
+var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens'];
+/* Token wallet (additive): plans approved 2026-12-18. 1 resume unlock = 100 tokens.
+   Login par 1 token free; 48 hours baad next login par phir 1 free (client only). */
+var TOKEN_PLANS = [{amount:299,tokens:69},{amount:499,tokens:129},{amount:999,tokens:299},{amount:1999,tokens:699}];
+var TOKEN_UNLOCK_COST = 100;
+var TOKEN_LOGIN_FREE = 1;
+var TOKEN_FREE_INTERVAL_MS = 48*60*60*1000;
+var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balanceAfter','reference','note'];
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -80,6 +87,7 @@ function setup() {
   ensureSheet_(ss, 'Applications', APPLICATION_FIELDS);
   ensureSheet_(ss, 'Unlocks', UNLOCK_FIELDS);
   ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
+  ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -169,7 +177,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -287,6 +295,9 @@ function doPost(e) {
       case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
       case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
       case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { return verifyUnlock_(req.id, req.paymentRef); }));
+      case 'myTokenWallet': return json_(withAuth_(req, ['client'], function (s) { return myTokenWallet_(s); }));
+      case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
+      case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyTokenPayment_(req.id, req.paymentRef); }));
       case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
@@ -414,10 +425,11 @@ function verifyOtp_(identifier, otp) {
       var token = Utilities.getUuid() + Utilities.getUuid();
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
       cleanupSessions_();
+      var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
       if (role === 'hr' || role === 'freelancer')
         logActivity_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }, 'login',
           'Login — ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
-      return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone };
+      return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone, tokenGrant: tokenGrant };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
     throw new Error('Wrong OTP. Please check and try again.');
@@ -1017,19 +1029,92 @@ function updateApplicationStatus_(s,d){
   }
   throw new Error('Application nahi mili.');
 }
+function tokenLedgerRows_(email){ return readAll_('TokenLedger',TOKEN_LEDGER_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(email);}); }
+function tokenBalance_(email){ return tokenLedgerRows_(email).reduce(function(a,x){return a+(Number(x.tokens)||0);},0); }
+function appendTokenLedger_(email,type,tokens,reference,note){
+  var bal=tokenBalance_(email)+tokens, now=new Date().toISOString();
+  var row={id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(email),type:type,tokens:tokens,balanceAfter:bal,reference:clean_(reference,120),note:clean_(note,300)};
+  appendRow_('TokenLedger',TOKEN_LEDGER_FIELDS,row); return row;
+}
+function grantLoginToken_(email){
+  var rows=tokenLedgerRows_(email).filter(function(x){return x.type==='login_free';});
+  var last=rows.length?Date.parse(rows[rows.length-1].createdAt):0, now=Date.now();
+  if(!last || now-last>=TOKEN_FREE_INTERVAL_MS){
+    appendTokenLedger_(email,'login_free',TOKEN_LOGIN_FREE,'login','Login free token (48 hours me ek baar)');
+    return {granted:TOKEN_LOGIN_FREE,balance:tokenBalance_(email),message:'Login par 1 token free mila. Wallet balance: '+tokenBalance_(email)+' tokens.'};
+  }
+  return {granted:0,balance:tokenBalance_(email),nextFreeAt:new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString(),
+    message:'Free login token 48 hours baad next login par milega. Wallet balance: '+tokenBalance_(email)+' tokens.'};
+}
+function myTokenWallet_(s){
+  var rows=tokenLedgerRows_(s.email), free=rows.filter(function(x){return x.type==='login_free';});
+  var last=free.length?Date.parse(free[free.length-1].createdAt):0;
+  return {balance:tokenBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,
+    nextFreeAt:last?new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString():'',
+    ledger:rows.slice(-50).reverse()};
+}
+function requestTokenPlan_(s,amount){
+  amount=Number(amount);
+  var plan=TOKEN_PLANS.filter(function(p){return p.amount===amount;})[0];
+  if(!plan) throw new Error('Invalid token plan.');
+  var now=new Date().toISOString(), id=Utilities.getUuid();
+  appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:id,createdAt:now,clientEmail:normEmail_(s.email),candidateId:'',
+    product:'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
+    gateway:'Manual (gateway pending)',gatewayRef:'',updatedAt:now,tokens:plan.tokens});
+  return {paymentId:id,plan:plan,message:'Token plan request save ho gayi: Rs'+plan.amount+' = '+plan.tokens+' tokens. Payment gateway abhi live nahi hai — WhatsApp 8700722831 par payment karke screenshot bhejo, HWP verify karke tokens wallet me add karegi.'};
+}
+function verifyTokenPayment_(id,paymentRef){
+  var sh=sheet_('PortalPayments'),rows=sh.getDataRange().getValues(),now=new Date().toISOString();
+  for(var i=1;i<rows.length;i++) if(rows[i][0]===id){
+    var status=clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('status')],30);
+    var tokens=Number(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('tokens')])||0;
+    var email=rows[i][PORTAL_PAYMENT_FIELDS.indexOf('clientEmail')];
+    if(status==='Successful') return {verified:true,already:true,balance:tokenBalance_(email)};
+    if(!tokens) throw new Error('Ye token plan payment nahi hai.');
+    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('status')+1).setValue('Successful');
+    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(clean_(paymentRef,120));
+    sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
+    appendTokenLedger_(email,'plan_purchase',tokens,id,'Token plan payment verified');
+    return {verified:true,balance:tokenBalance_(email)};
+  }
+  throw new Error('Token payment nahi mili.');
+}
 function requestUnlock_(s, candidateId) {
   candidateId = clean_(candidateId,80);
   var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){return c.id===candidateId;})[0];
   if (!cand) throw new Error('Candidate nahi mila.');
   var existing = readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return normEmail_(u.clientEmail)===normEmail_(s.email) && u.candidateId===candidateId;})[0];
-  if (existing) return { unlock: existing, message: existing.status === 'Unlocked' ? 'Already unlocked.' : 'Unlock request pending hai. Payment verify hote hi details khulengi.' };
-  var now = new Date().toISOString();
-  var u = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email), candidateId: candidateId,
-    status: 'Pending Payment', paymentRef: '', amount: '', unlockedAt: '', updatedAt: now };
-  appendRow_('Unlocks', UNLOCK_FIELDS, u);
-  appendRow_('PortalPayments', PORTAL_PAYMENT_FIELDS, { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
-    candidateId: candidateId, product: 'Candidate profile unlock', amount: '', status: 'Pending', gateway: 'Not configured', gatewayRef: '', updatedAt: now });
-  return { unlock: u, message: 'Unlock request save ho gayi. Payment gateway abhi live nahi hai — HWP payment verify karke unlock karegi.' };
+  if (existing && existing.status === 'Unlocked')
+    return { unlock: existing, balance: tokenBalance_(s.email), message: 'Already unlocked. Tokens dobara nahi kate.' };
+  var balance = tokenBalance_(s.email), now = new Date().toISOString();
+  if (balance < TOKEN_UNLOCK_COST) {
+    if (!existing) appendRow_('Unlocks', UNLOCK_FIELDS, { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
+      candidateId: candidateId, status: 'Pending Payment', paymentRef: '', amount: '', unlockedAt: '', updatedAt: now, tokensUsed: '' });
+    return { balance: balance, unlockCost: TOKEN_UNLOCK_COST, plans: TOKEN_PLANS,
+      message: 'Resume unlock ke liye 100 tokens chahiye. Aapke wallet me '+balance+' tokens hain — '+(TOKEN_UNLOCK_COST-balance)+' tokens aur chahiye. Token plan lo: Rs299=69, Rs499=129, Rs999=299, Rs1999=699 tokens.' };
+  }
+  appendTokenLedger_(s.email,'resume_unlock',-TOKEN_UNLOCK_COST,candidateId,'1 resume unlock = 100 tokens');
+  var u;
+  if (existing) {
+    var sh=sheet_('Unlocks'),rows=sh.getDataRange().getValues();
+    for(var i=1;i<rows.length;i++) if(rows[i][0]===existing.id){
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('status')+1).setValue('Unlocked');
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('paymentRef')+1).setValue('Token Wallet');
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('unlockedAt')+1).setValue(now);
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('updatedAt')+1).setValue(now);
+      sh.getRange(i+1,UNLOCK_FIELDS.indexOf('tokensUsed')+1).setValue(TOKEN_UNLOCK_COST);
+    }
+    u=existing; u.status='Unlocked';
+  } else {
+    u={id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(s.email),candidateId:candidateId,status:'Unlocked',
+      paymentRef:'Token Wallet',amount:'',unlockedAt:now,updatedAt:now,tokensUsed:TOKEN_UNLOCK_COST};
+    appendRow_('Unlocks',UNLOCK_FIELDS,u);
+  }
+  appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:Utilities.getUuid(),createdAt:now,clientEmail:normEmail_(s.email),
+    candidateId:candidateId,product:'Resume unlock (100 tokens)',amount:'',status:'Successful',gateway:'Token Wallet',
+    gatewayRef:'',updatedAt:now,tokens:-TOKEN_UNLOCK_COST});
+  return { unlock:u, balance:tokenBalance_(s.email),
+    message:'Candidate unlock ho gaya. 100 tokens kate, wallet balance: '+tokenBalance_(s.email)+' tokens. Unlocked Profiles me number/resume dekho.' };
 }
 function listMyUnlocks_(s) {
   var cands = {}; readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){ cands[c.id]=c; });
@@ -1059,7 +1144,8 @@ function verifyUnlock_(id, paymentRef) {
 }
 function portalAdmin_() {
   return { pendingJobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return clean_(j.status,30)==='Pending Review';}),
-    pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}) };
+    pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}),
+    pendingTokenPayments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending' && Number(x.tokens)>0;}) };
 }
 
 /* ---------------- CRUD helpers ---------------- */

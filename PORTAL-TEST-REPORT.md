@@ -21,3 +21,5 @@
 
 Rollback: GitHub previous commit par revert; sheet data delete nahi hoga. Local backups /tmp me liye gaye the.
 Payment NOT live. Unlock sirf owner payment verify karne par.
+
+Token wallet test (2026-12-18): backend + frontend JS syntax pass, duplicate IDs none, plan amounts/tokens present in UI+backend, unlock deduct guard balance>=100 code-checked, login-free 48h interval code-checked. Live Apps Script redeploy + gateway still pending, so live token credit/unlock not yet tested end-to-end.
