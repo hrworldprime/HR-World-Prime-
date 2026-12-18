@@ -1794,8 +1794,9 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div id="tab-teamdash" class="hidden">
       <div class="toolbar"><h3 id="teamdashTitle">My Dashboard</h3>
         <span><button class="small ghost" id="teamdashRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Emp Code wise dashboard — date of joining, candidate placed aur incentives calculation
+      <p class="sub">Emp Code wise dashboard — date of joining, task, progress, checklist, candidate placed aur incentives calculation
         (<b>Candidate joining ₹200</b> · <b>Company hiring ₹500</b>). <span id="teamdashWho"></span></p>
+      <div id="teamTaskAssign"></div>
       <div id="teamdashBody"><p class="sub">Dashboard load ho raha hai…</p></div>
     </div>
 
@@ -3661,8 +3662,39 @@ function tenureText(doj) {
   const months = Math.floor(days / 30);
   return months < 12 ? months + " mahine" : Math.floor(months/12) + " saal " + (months%12) + " mahine";
 }
+function taskHtml(t) {
+  const checks = (t.checklist || []).map((c,i) => `<label style="display:block;margin:4px 0">
+    <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTaskCheck('${esc(t.id)}',${i},this.checked)"> ${esc(c.text)}</label>`).join("");
+  return `<div class="panel" style="margin:10px 0;padding:14px">
+    <b>${esc(t.title)}</b> <span class="pill">${esc(t.status)}</span> <span class="pill">${esc(t.priority)}</span>
+    ${t.dueDate ? `<span class="pill">Due ${esc(t.dueDate)}</span>` : ""}
+    ${t.detail ? `<p class="sub">${esc(t.detail)}</p>` : ""}
+    <div style="height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:8px 0">
+      <div style="height:100%;width:${t.progress || 0}%;background:linear-gradient(90deg,#2e7d5b,#d4af37)"></div></div>
+    <p class="sub">Progress: <b>${t.progress || 0}%</b></p>
+    ${checks || '<p class="sub">Checklist nahi hai.</p>'}
+    <p><select onchange="setTaskStatus('${esc(t.id)}',this.value)">
+      ${["Pending","In Progress","Done"].map(x=>`<option ${x===t.status?"selected":""}>${x}</option>`).join("")}</select>
+    ${isOwner() ? `<button class="small ghost" onclick="deleteTeamTask('${esc(t.id)}')">Delete task</button>` : ""}</p></div>`;
+}
+let teamDashCache = null;
+async function toggleTaskCheck(id, idx, done) {
+  const task = (teamDashCache?.members || []).flatMap(m=>m.tasks||[]).find(t=>t.id===id);
+  if (!task) return;
+  const checklist = (task.checklist||[]).map((c,i)=>({text:c.text,done:i===idx?done:c.done}));
+  try { await api("updateTeamTask",{data:{id,checklist,status:checklist.every(c=>c.done)?"Done":"In Progress"}}); await loadTeamDashboard(); }
+  catch(e){ alert(e.message); await loadTeamDashboard(); }
+}
+async function setTaskStatus(id,status){
+  try { await api("updateTeamTask",{data:{id,status}}); await loadTeamDashboard(); } catch(e){ alert(e.message); }
+}
+async function deleteTeamTask(id){
+  if(!confirm("Task delete karein?")) return;
+  try { await api("deleteTeamTask",{id}); await loadTeamDashboard(); } catch(e){ alert(e.message); }
+}
 function memberDashHtml(m) {
   const inc = m.incentives || {};
+  const prog = m.progress || {};
   const doj = String(m.joiningDate || "").slice(0,10);
   const placedRows = (m.placedList || []).length ? m.placedList.map(c => `<tr>
       <td><b>${esc(c.name || "—")}</b></td><td>${esc(c.profile || "—")}</td>
@@ -3677,12 +3709,19 @@ function memberDashHtml(m) {
     <div class="stats" style="margin-bottom:14px">
       <div class="stat"><b>${esc(doj || "—")}</b><span>Date of joining</span></div>
       <div class="stat"><b>${esc(tenureText(doj))}</b><span>Team me samay</span></div>
+      <div class="stat"><b>${prog.percent ?? 0}%</b><span>Overall progress</span></div>
+      <div class="stat"><b>${prog.taskDone ?? 0}/${prog.taskTotal ?? 0}</b><span>Task done / total</span></div>
+      <div class="stat"><b>${prog.checklistDone ?? 0}/${prog.checklistTotal ?? 0}</b><span>Checklist done</span></div>
       <div class="stat"><b>${m.placedCount ?? 0}</b><span>Candidate placed</span></div>
       <div class="stat"><b>${m.candidatesAdded ?? 0}</b><span>Candidate add kiye</span></div>
       <div class="stat"><b>${inr(inc.calculatedTotal ?? 0)}</b><span>Incentive calculation</span></div>
       <div class="stat"><b>${inr(inc.pending ?? 0)}</b><span>Pending incentive</span></div>
       <div class="stat"><b>${inr(inc.paid ?? 0)}</b><span>Paid incentive</span></div>
     </div>
+    <div style="height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:8px 0 14px">
+      <div style="height:100%;width:${prog.percent ?? 0}%;background:linear-gradient(90deg,#2e7d5b,#d4af37)"></div></div>
+    <h4 style="margin:14px 0 10px">My Tasks & Checklist (${prog.taskTotal ?? 0})</h4>
+    ${(m.tasks||[]).length ? m.tasks.map(taskHtml).join("") : '<p class="sub">Abhi koi task assign nahi hai.</p>'}
     <p class="sub">Calculation: Candidate joining ${inc.candidateJoiningCount ?? 0} × ₹200 = <b>${inr(inc.candidateJoiningAmount ?? 0)}</b>
       + Company hiring ${inc.companyHiringCount ?? 0} × ₹500 = <b>${inr(inc.companyHiringAmount ?? 0)}</b>
       = <b>${inr(inc.calculatedTotal ?? 0)}</b>${(inc.recordedTotal ?? 0) !== (inc.calculatedTotal ?? 0) ? ` · Sheet me recorded total: ${inr(inc.recordedTotal)}` : ""}</p>
@@ -3691,15 +3730,48 @@ function memberDashHtml(m) {
     <tbody>${placedRows}</tbody></table></div></div>`;
 }
 function renderTeamDashboard(data) {
+  teamDashCache = data;
   const members = data.members || [];
+  const assign = $("teamTaskAssign");
+  if (isOwner() && members.length) {
+    assign.innerHTML = `<div class="panel" style="margin-bottom:18px"><h3>Assign Task to Team Member</h3>
+      <form id="assignTaskForm"><div class="row">
+      <div><label>Team member *</label><select name="memberEmail" required>${members.map(m=>`<option value="${esc(m.email)}">${esc(m.empCode||"")} ${esc(m.name)} (${m.role==="hr"?"HR":"Freelancer"})</option>`).join("")}</select></div>
+      <div><label>Task title *</label><input name="title" required maxlength="160" placeholder="e.g. 20 candidate add karo"></div>
+      <div><label>Due date</label><input name="dueDate" type="date"></div>
+      <div><label>Priority</label><select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+      <div><label>Detail</label><input name="detail" maxlength="600"></div>
+      <div><label>Checklist (har line ek item)</label><textarea name="checklistText" rows="3" placeholder="Candidate search&#10;Call connect&#10;CRM add"></textarea></div>
+      </div><p style="margin-top:14px"><button class="small" type="submit">Assign task</button></p>
+      <div class="msg" id="assignTaskMsg"></div></form></div>`;
+    $("assignTaskForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      try { await api("saveTeamTask",{data:d}); e.target.reset(); await loadTeamDashboard(); }
+      catch(err){ showMsg($("assignTaskMsg"), err.message, false); }
+    });
+  } else assign.innerHTML = "";
   if (!members.length) { $("teamdashBody").innerHTML = '<p class="sub">Team me abhi koi member nahi hai.</p>'; return; }
   let head = "";
   if (isOwner()) {
-    const placed = members.reduce((a,m) => a + (m.placedCount || 0), 0);
-    const calc = members.reduce((a,m) => a + ((m.incentives || {}).calculatedTotal || 0), 0);
-    const pend = members.reduce((a,m) => a + ((m.incentives || {}).pending || 0), 0);
-    head = `<p class="sub">Poori team: <b>${members.length}</b> members · Placed: <b>${placed}</b> ·
-      Incentive calculation: <b>${inr(calc)}</b> · Pending: <b>${inr(pend)}</b></p>`;
+    const c = data.commonReport || {};
+    head = `<div class="panel" style="margin-bottom:18px"><h3>Common Team Report</h3>
+      <div class="stats">
+      <div class="stat"><b>${c.members ?? members.length}</b><span>Total members</span></div>
+      <div class="stat"><b>${c.progressPercent ?? 0}%</b><span>Team progress</span></div>
+      <div class="stat"><b>${c.taskDone ?? 0}/${c.taskTotal ?? 0}</b><span>Task done / total</span></div>
+      <div class="stat"><b>${c.taskPending ?? 0}</b><span>Task pending</span></div>
+      <div class="stat"><b>${c.checklistDone ?? 0}/${c.checklistTotal ?? 0}</b><span>Checklist done</span></div>
+      <div class="stat"><b>${c.candidatesAdded ?? 0}</b><span>Candidate add</span></div>
+      <div class="stat"><b>${c.placed ?? 0}</b><span>Candidate placed</span></div>
+      <div class="stat"><b>${inr(c.incentiveCalculated ?? 0)}</b><span>Incentive total</span></div>
+      <div class="stat"><b>${inr(c.incentivePending ?? 0)}</b><span>Incentive pending</span></div>
+      </div><h4 style="margin:16px 0 10px">Teamwise Report</h4>
+      <div class="tablewrap"><table><thead><tr><th>Emp Code</th><th>Name</th><th>Joining Date</th><th>Progress</th><th>Task</th><th>Checklist</th><th>Placed</th><th>Incentive</th></tr></thead>
+      <tbody>${members.map(m=>`<tr><td>${esc(m.empCode||"—")}</td><td><b>${esc(m.name)}</b></td><td>${esc(String(m.joiningDate||"").slice(0,10)||"—")}</td>
+      <td>${m.progress?.percent ?? 0}%</td><td>${m.progress?.taskDone ?? 0}/${m.progress?.taskTotal ?? 0}</td>
+      <td>${m.progress?.checklistDone ?? 0}/${m.progress?.checklistTotal ?? 0}</td><td>${m.placedCount ?? 0}</td>
+      <td>${inr(m.incentives?.calculatedTotal ?? 0)}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
   $("teamdashBody").innerHTML = head + members.map(memberDashHtml).join("");
 }

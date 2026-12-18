@@ -50,6 +50,9 @@ var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','check
 var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy'];
 var INCENTIVE_TYPES = { candidate_joining: 200, company_hiring: 500 }; // default amount Rs
 var INCENTIVE_STATUSES = ['Pending','Paid'];
+/* Team tasks/checklist/progress (additive tab, same sheet) */
+var TEAM_TASK_FIELDS = ['id','createdAt','updatedAt','empCode','memberName','memberEmail','title','detail','dueDate','priority','status','progress','checklistJson','assignedBy'];
+var TEAM_TASK_STATUSES = ['Pending','In Progress','Done'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -88,6 +91,7 @@ function setup() {
   ensureSheet_(ss, 'Unlocks', UNLOCK_FIELDS);
   ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
   ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
+  ensureSheet_(ss, 'TeamTasks', TEAM_TASK_FIELDS); // individual task/checklist/progress
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -177,7 +181,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -263,6 +267,13 @@ function doPost(e) {
       // Team dashboard Emp Code wise: team ko sirf apna, owner ko sabka.
       case 'teamDashboard':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return teamDashboard_(s); }));
+      // Team tasks: owner assign/delete sabke; team sirf apna task/progress/checklist.
+      case 'saveTeamTask':    return json_(withAuth_(req, ['owner'], function (s) {
+                                return { task: saveTeamTask_(s, req.data || {}) }; }));
+      case 'updateTeamTask':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return { task: updateTeamTask_(s, req.data || {}) }; }));
+      case 'deleteTeamTask':  return json_(withAuth_(req, ['owner'], function () {
+                                deleteRow_('TeamTasks', req.id); return { deleted: true }; }));
       // Activity log: WhatsApp/Call click (frontend fire-and-forget). Sirf click types
       // allowed hain taaki koi fake login/add event na bana sake.
       case 'logActivity':     return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
@@ -1279,6 +1290,7 @@ function teamDashboard_(session) {
   }
   var candidates = readAll_('Candidates', CANDIDATE_FIELDS);
   var incentives = readAll_('Incentives', INCENTIVE_FIELDS);
+  var allTasks = readAll_('TeamTasks', TEAM_TASK_FIELDS).map(publicTeamTask_);
   members.forEach(function (m) {
     var code = m.empCode.toLowerCase(), nm = m.name.toLowerCase();
     function mine(addedBy) {
@@ -1305,6 +1317,13 @@ function teamDashboard_(session) {
     var total = 0, pending = 0, paid = 0;
     rows.forEach(function (r) { var a = Number(r.amount) || 0; total += a;
       if (r.status === 'Paid') paid += a; else pending += a; });
+    m.tasks = allTasks.filter(function (t) { return t.memberEmail === m.email || (code && t.empCode.toLowerCase() === code); });
+    var doneTasks = m.tasks.filter(function (t) { return t.status === 'Done'; }).length;
+    var checkTotal = 0, checkDone = 0;
+    m.tasks.forEach(function (t) { checkTotal += t.checklist.length; checkDone += t.checklist.filter(function(c){return c.done;}).length; });
+    m.progress = { taskTotal: m.tasks.length, taskDone: doneTasks, taskPending: m.tasks.length - doneTasks,
+      checklistTotal: checkTotal, checklistDone: checkDone,
+      percent: m.tasks.length ? Math.round(m.tasks.reduce(function(a,t){return a+t.progress;},0) / m.tasks.length) : 0 };
     m.incentives = { candidateJoiningCount: joinCount, companyHiringCount: compCount,
       candidateJoiningAmount: joinCount * INCENTIVE_TYPES.candidate_joining,
       companyHiringAmount: compCount * INCENTIVE_TYPES.company_hiring,
@@ -1314,8 +1333,110 @@ function teamDashboard_(session) {
   members.sort(function (x, y) {
     return String(x.empCode || 'ZZZ').localeCompare(String(y.empCode || 'ZZZ')) || x.name.localeCompare(y.name);
   });
-  return { members: members, rates: { candidateJoining: INCENTIVE_TYPES.candidate_joining,
+  var common = null;
+  if (session.role === 'owner') {
+    var tt = members.reduce(function(a,m){return a+m.progress.taskTotal;},0);
+    var td = members.reduce(function(a,m){return a+m.progress.taskDone;},0);
+    var ct = members.reduce(function(a,m){return a+m.progress.checklistTotal;},0);
+    var cd = members.reduce(function(a,m){return a+m.progress.checklistDone;},0);
+    common = { members: members.length,
+      placed: members.reduce(function(a,m){return a+m.placedCount;},0),
+      candidatesAdded: members.reduce(function(a,m){return a+m.candidatesAdded;},0),
+      taskTotal: tt, taskDone: td, taskPending: tt-td,
+      checklistTotal: ct, checklistDone: cd,
+      progressPercent: tt ? Math.round(members.reduce(function(a,m){return a+m.tasks.reduce(function(x,t){return x+t.progress;},0);},0)/tt) : 0,
+      incentiveCalculated: members.reduce(function(a,m){return a+m.incentives.calculatedTotal;},0),
+      incentivePending: members.reduce(function(a,m){return a+m.incentives.pending;},0),
+      incentivePaid: members.reduce(function(a,m){return a+m.incentives.paid;},0) };
+  }
+  return { members: members, commonReport: common, rates: { candidateJoining: INCENTIVE_TYPES.candidate_joining,
     companyHiring: INCENTIVE_TYPES.company_hiring } };
+}
+
+function parseChecklist_(v) {
+  var arr = [];
+  try { arr = typeof v === 'string' ? JSON.parse(v || '[]') : (v || []); } catch (e) { arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  return arr.slice(0, 30).map(function (c) {
+    if (typeof c === 'string') return { text: clean_(c, 160), done: false };
+    return { text: clean_(c && c.text, 160), done: !!(c && c.done) };
+  }).filter(function (c) { return c.text; });
+}
+function taskProgress_(status, progress, checklist) {
+  if (status === 'Done') return 100;
+  if (checklist.length) return Math.round(checklist.filter(function(c){return c.done;}).length * 100 / checklist.length);
+  var p = Math.round(Number(progress) || 0);
+  return Math.max(0, Math.min(99, p));
+}
+function publicTeamTask_(t) {
+  var checklist = parseChecklist_(t.checklistJson);
+  var status = TEAM_TASK_STATUSES.indexOf(clean_(t.status, 30)) >= 0 ? clean_(t.status, 30) : 'Pending';
+  return { id: t.id, createdAt: t.createdAt || '', updatedAt: t.updatedAt || '',
+    empCode: clean_(t.empCode, 30), memberName: clean_(t.memberName, 80),
+    memberEmail: normEmail_(t.memberEmail), title: clean_(t.title, 160),
+    detail: clean_(t.detail, 600), dueDate: String(t.dueDate || '').slice(0,10),
+    priority: ['High','Medium','Low'].indexOf(clean_(t.priority,20)) >= 0 ? clean_(t.priority,20) : 'Medium',
+    status: status, progress: taskProgress_(status, t.progress, checklist),
+    checklist: checklist, assignedBy: clean_(t.assignedBy, 80) };
+}
+function findTeamMember_(email, empCode) {
+  var found = null;
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    var role = storedRole_(u.role);
+    if (role !== 'hr' && role !== 'freelancer') return;
+    if ((email && normEmail_(u.email) === normEmail_(email)) ||
+        (empCode && clean_(u.empCode,30).toLowerCase() === clean_(empCode,30).toLowerCase()))
+      found = { email: normEmail_(u.email), name: clean_(u.name,80), empCode: clean_(u.empCode,30), role: role };
+  });
+  return found;
+}
+function saveTeamTask_(session, d) {
+  var member = findTeamMember_(d.memberEmail, d.empCode);
+  if (!member) throw new Error('Team member choose karo.');
+  var title = clean_(d.title, 160);
+  if (!title) throw new Error('Task title daalo.');
+  var checklist = parseChecklist_(d.checklist != null ? d.checklist :
+    String(d.checklistText || '').split(/\n|;/).map(function(x){return x.trim();}).filter(Boolean));
+  var status = TEAM_TASK_STATUSES.indexOf(clean_(d.status,30)) >= 0 ? clean_(d.status,30) : 'Pending';
+  var now = new Date().toISOString();
+  var obj = { id: clean_(d.id, 80) || Utilities.getUuid(), createdAt: now, updatedAt: now,
+    empCode: member.empCode, memberName: member.name || member.email, memberEmail: member.email,
+    title: title, detail: clean_(d.detail, 600),
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.dueDate,20)) ? clean_(d.dueDate,20) : '',
+    priority: ['High','Medium','Low'].indexOf(clean_(d.priority,20)) >= 0 ? clean_(d.priority,20) : 'Medium',
+    status: status, progress: taskProgress_(status, d.progress, checklist),
+    checklistJson: JSON.stringify(checklist), assignedBy: session.name || session.email || 'Owner' };
+  if (d.id) {
+    var sh = sheet_('TeamTasks'); var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) if (rows[i][0] === d.id) {
+      obj.createdAt = rows[i][1] || now;
+      sh.getRange(i+1,1,1,TEAM_TASK_FIELDS.length).setValues([TEAM_TASK_FIELDS.map(function(f){return safeCell_(obj[f]);})]);
+      return publicTeamTask_(obj);
+    }
+  }
+  appendRow_('TeamTasks', TEAM_TASK_FIELDS, obj);
+  return publicTeamTask_(obj);
+}
+function updateTeamTask_(session, d) {
+  var id = clean_(d.id, 80);
+  if (!id) throw new Error('Task nahi mila.');
+  var sh = sheet_('TeamTasks'); var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] !== id) continue;
+    var cur = {}; TEAM_TASK_FIELDS.forEach(function(f,j){cur[f]=rows[i][j];});
+    if (session.role !== 'owner' && normEmail_(cur.memberEmail) !== normEmail_(session.email))
+      throw new Error('Sirf apna task update kar sakte ho.');
+    var checklist = d.checklist != null ? parseChecklist_(d.checklist) : parseChecklist_(cur.checklistJson);
+    var status = TEAM_TASK_STATUSES.indexOf(clean_(d.status,30)) >= 0 ? clean_(d.status,30) : cur.status;
+    if (checklist.length && checklist.every(function(c){return c.done;})) status = 'Done';
+    else if (status === 'Done' && checklist.length) checklist = checklist.map(function(c){return {text:c.text,done:true};});
+    cur.status = status; cur.checklistJson = JSON.stringify(checklist);
+    cur.progress = taskProgress_(status, d.progress != null ? d.progress : cur.progress, checklist);
+    cur.updatedAt = new Date().toISOString();
+    sh.getRange(i+1,1,1,TEAM_TASK_FIELDS.length).setValues([TEAM_TASK_FIELDS.map(function(f){return safeCell_(cur[f]);})]);
+    return publicTeamTask_(cur);
+  }
+  throw new Error('Task nahi mila.');
 }
 function deleteUser_(email) {
   email = normEmail_(email);
