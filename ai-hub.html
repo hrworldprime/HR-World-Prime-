@@ -1978,8 +1978,10 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
             <div><label>Candidate / Company name</label><input name="candidateOrCompany" maxlength="160" placeholder="e.g. Raj Singh / Pizza Wings"></div>
             <div><label>Amount (₹)</label><input name="amount" id="incentiveAmount" type="number" min="1" step="1" value="200"></div>
             <div><label>Date</label><input name="date" id="incentiveDate" type="date"></div>
-            <div><label>Status</label><select name="status"><option>Pending</option><option>Paid</option></select></div>
+            <div><label>Status</label><select name="status"><option>Due</option><option>Paid</option></select></div>
+            <div><label>Client name</label><input name="clientName" maxlength="160" placeholder="e.g. Meenak Technologies"></div>
             <div><label>Invoice number only</label><input name="invoiceNo" maxlength="60" placeholder="e.g. HWP/2026-27/0071"></div>
+            <div><label>Replacement active till</label><input name="replacementTill" type="date"></div>
             <div><label>Notes</label><input name="notes" maxlength="500"></div>
           </div>
           <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
@@ -2444,7 +2446,7 @@ async function enterCrm() {
   $("incentivesTitle").textContent = isOwner ? "Team Incentives" : "My Incentives";
   $("incentivesWho").textContent = isOwner
     ? "Sabka incentive dikh raha hai, details aap hi fill karti hain."
-    : "Sirf aapka apna incentive dikhta hai — kitna banna hai, pending aur paid. Ye sirf dekh sakte ho, edit/change nahi hota.";
+    : "Sirf aapka apna incentive dikhta hai — kitna banna hai, due aur paid. Ye sirf dekh sakte ho, edit/change nahi hota.";
   $("incentiveFormPanel").classList.toggle("hidden", !isOwner);
   $("teamdashTab").classList.remove("hidden");
   $("teamdashTab").textContent = isOwner ? "Team Dashboard" : "My Dashboard";
@@ -3833,31 +3835,45 @@ async function loadIncentives() {
     $("incentivesBody").innerHTML = `<p class="sub">Incentives load nahi hue: ${esc(err.message)}</p>`;
   }
 }
+function incentiveStatus(r) {
+  if (String(r.status || "") === "Paid") return "Paid";
+  const till = String(r.replacementTill || "").slice(0, 10);
+  if (till && till >= todayIst()) return "Replacement Active";
+  return "Due";
+}
 function incentiveTotals(rows) {
-  const t = { total: 0, pending: 0, paid: 0, count: rows.length };
+  const t = { total: 0, due: 0, replacementActive: 0, paid: 0, count: rows.length };
   rows.forEach(r => {
     const amt = Number(r.amount) || 0;
     t.total += amt;
-    if (r.status === "Paid") t.paid += amt; else t.pending += amt;
+    const st = incentiveStatus(r);
+    if (st === "Paid") t.paid += amt;
+    else if (st === "Replacement Active") t.replacementActive += amt;
+    else t.due += amt;
   });
   return t;
 }
 function incentiveRowsHtml(rows, ownerView) {
-  if (!rows.length) return `<tr><td colspan="${ownerView ? 8 : 3}">Abhi koi incentive entry nahi hai.</td></tr>`;
+  if (!rows.length) return `<tr><td colspan="${ownerView ? 10 : 6}">Abhi koi incentive entry nahi hai.</td></tr>`;
   return rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => ownerView ? `<tr>
     <td>${esc(r.date || "—")}</td>
     <td><span class="pill">${esc(INCENTIVE_LABELS[r.type] || r.type)}</span></td>
     <td>${esc(r.candidateOrCompany || "—")}</td>
+    <td>${esc(r.clientName || "—")}</td>
     <td>${esc(r.invoiceNo || "—")}</td>
+    <td>${esc(String(r.replacementTill || "—").slice(0, 10))}</td>
     <td><b>${inr(r.amount)}</b></td>
-    <td><span class="pill">${esc(r.status || "Pending")}</span></td>
+    <td><span class="pill">${esc(incentiveStatus(r))}</span></td>
     <td>${esc(r.notes || "—")}</td>
     <td><button class="small ghost" onclick="editIncentive('${esc(r.id)}')">Edit</button>
       <button class="small ghost" onclick="deleteIncentive('${esc(r.id)}')">Delete</button></td>
   </tr>` : `<tr>
     <td>${esc(r.date || "—")}</td>
     <td>${esc(r.candidateOrCompany || "—")}</td>
+    <td>${esc(r.clientName || "—")}</td>
     <td>${esc(r.invoiceNo || "—")}</td>
+    <td>${esc(String(r.replacementTill || "—").slice(0, 10))}</td>
+    <td><span class="pill">${esc(incentiveStatus(r))}</span></td>
   </tr>`).join("");
 }
 function incentivePanelHtml(title, rows, ownerView) {
@@ -3865,12 +3881,13 @@ function incentivePanelHtml(title, rows, ownerView) {
   return `<div class="panel" style="margin-bottom:18px">
     <h3>${title}</h3>
     <div class="stats" style="margin-bottom:14px">
-      <div class="stat"><b>${inr(t.total)}</b><span>Total incentive banna hai</span></div>
-      <div class="stat"><b>${inr(t.pending)}</b><span>Pending</span></div>
+      <div class="stat"><b>${inr(t.total)}</b><span>Total Incentives Till Today</span></div>
+      <div class="stat"><b>${inr(t.due)}</b><span>Due</span></div>
+      <div class="stat"><b>${inr(t.replacementActive)}</b><span>Replacement Active</span></div>
       <div class="stat"><b>${inr(t.paid)}</b><span>Paid</span></div>
       <div class="stat"><b>${t.count}</b><span>Entries</span></div>
     </div>
-    <div class="tablewrap"><table><thead><tr>${ownerView ? "<th>Date</th><th>Type</th><th>Candidate / Company</th><th>Invoice No.</th><th>Amount</th><th>Status</th><th>Notes</th><th></th>" : "<th>Date</th><th>Candidate / Company</th><th>Invoice No.</th>"}</tr></thead>
+    <div class="tablewrap"><table><thead><tr>${ownerView ? "<th>Date</th><th>Type</th><th>Candidate / Company</th><th>Client</th><th>Invoice No.</th><th>Replacement Active Till</th><th>Amount</th><th>Status</th><th>Notes</th><th></th>" : "<th>Date</th><th>Candidate</th><th>Client</th><th>Invoice No.</th><th>Replacement Active Till</th><th>Status</th>"}</tr></thead>
     <tbody>${incentiveRowsHtml(rows, ownerView)}</tbody></table></div></div>`;
 }
 function renderIncentives() {
@@ -3901,7 +3918,7 @@ function renderIncentives() {
   };
   const all = incentiveTotals(incentives);
   $("incentivesBody").innerHTML =
-    `<p class="sub">Poori team ka total incentive: <b>${inr(all.total)}</b> · Pending: <b>${inr(all.pending)}</b> · Paid: <b>${inr(all.paid)}</b></p>` +
+    `<p class="sub">Poori team ka total incentive: <b>${inr(all.total)}</b> · Due: <b>${inr(all.due)}</b> · Replacement Active: <b>${inr(all.replacementActive)}</b> · Paid: <b>${inr(all.paid)}</b></p>` +
     section("HR Team", "hr") + section("Freelancer Team", "freelancer");
 }
 function resetIncentiveForm() {
@@ -3939,9 +3956,11 @@ function editIncentive(id) {
   $("incentiveType").value = r.type || "candidate_joining";
   f.elements.candidateOrCompany.value = r.candidateOrCompany || "";
   if (f.elements.invoiceNo) f.elements.invoiceNo.value = r.invoiceNo || "";
+  if (f.elements.clientName) f.elements.clientName.value = r.clientName || "";
+  if (f.elements.replacementTill) f.elements.replacementTill.value = String(r.replacementTill || "").slice(0, 10);
   $("incentiveAmount").value = r.amount || INCENTIVE_AMOUNTS[r.type] || 200;
   $("incentiveDate").value = String(r.date || "").slice(0, 10) || todayIst();
-  f.elements.status.value = r.status || "Pending";
+  f.elements.status.value = r.status === "Paid" ? "Paid" : "Due";
   f.elements.notes.value = r.notes || "";
   $("incentiveFormTitle").textContent = "Edit incentive — " + (r.memberName || "");
   $("incentiveSaveBtn").textContent = "Save changes";

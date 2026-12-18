@@ -48,9 +48,9 @@ var JOB_FIELDS = ['code','profile','category','description','status','addedAt','
 var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail','actorEmpCode'];
 var ACTIVITY_TYPES = ['login','candidate_add','institute_add','whatsapp_click','call_click','check_in','check_out'];
 var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status','actorEmpCode'];
-var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy','invoiceNo']; // invoiceNo additive, number only
+var INCENTIVE_FIELDS = ['id','createdAt','empCode','memberName','memberEmail','type','candidateOrCompany','amount','date','status','notes','addedBy','invoiceNo','clientName','replacementTill']; // invoiceNo additive, number only
 var INCENTIVE_TYPES = { candidate_joining: 200, company_hiring: 500 }; // default amount Rs
-var INCENTIVE_STATUSES = ['Pending','Paid'];
+var INCENTIVE_STATUSES = ['Due','Paid']; // Replacement Active date se derive hota hai, Pending nahi dikhta
 /* Team tasks/checklist/progress (additive tab, same sheet) */
 var TEAM_TASK_FIELDS = ['id','createdAt','updatedAt','empCode','memberName','memberEmail','title','detail','dueDate','priority','status','progress','checklistJson','assignedBy'];
 var TEAM_TASK_STATUSES = ['Pending','In Progress','Done'];
@@ -723,8 +723,9 @@ function saveIncentive_(session, d) {
     empCode: member.empCode, memberName: member.name || member.email, memberEmail: member.email,
     type: type, candidateOrCompany: clean_(d.candidateOrCompany, 160),
     amount: Math.round(amount * 100) / 100, date: date,
-    status: INCENTIVE_STATUSES.indexOf(clean_(d.status, 20)) >= 0 ? clean_(d.status, 20) : 'Pending',
-    notes: clean_(d.notes, 500), invoiceNo: clean_(d.invoiceNo, 60)
+    status: clean_(d.status, 20) === 'Paid' ? 'Paid' : 'Due',
+    notes: clean_(d.notes, 500), invoiceNo: clean_(d.invoiceNo, 60),
+    clientName: clean_(d.clientName, 160), replacementTill: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.replacementTill, 20)) ? clean_(d.replacementTill, 20) : ''
   };
   var sh = sheet_('Incentives');
   var now = new Date().toISOString();
