@@ -457,6 +457,27 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .portal-badge{display:inline-block;border:1px solid rgba(227,205,150,.7);color:var(--ds-light-gold);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 @media(max-width:760px){#choiceScreen .portal-grid{grid-template-columns:1fr}#choiceScreen .portal-search button{flex:1}}
 
+/* ===== Client candidate preview (masked, public sample only) ===== */
+.client-preview{margin-top:18px}
+.client-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}
+.client-flow .flow-step{border:1px solid rgba(198,161,91,.32);border-radius:14px;padding:20px;background:linear-gradient(160deg,rgba(23,77,58,.5),rgba(10,31,24,.78))}
+.client-flow .flow-step b{display:block;color:#F7F3E8;margin:10px 0 6px;font-size:17px}
+.client-flow .flow-step span{color:#B9C9BF;line-height:1.6;font-size:14.5px}
+.client-flow .flow-num{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#E3CD96,#C6A15B);color:#14231B;font-weight:800;display:flex;align-items:center;justify-content:center}
+.locked-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.locked-card{border:1px solid rgba(198,161,91,.35);border-radius:16px;padding:24px;background:linear-gradient(160deg,rgba(23,77,58,.55),rgba(10,31,24,.85));position:relative;overflow:hidden}
+.locked-card .cand-code{color:var(--ds-light-gold);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.locked-card h3{margin:10px 0 4px;color:#F7F3E8;font-size:21px}
+.locked-card .cand-meta{color:#B9C9BF;line-height:1.65;font-size:14.5px}
+.locked-rows{margin:18px 0;border-top:1px solid rgba(198,161,91,.2)}
+.locked-rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(198,161,91,.16);color:#DCE6DF;font-size:14.5px}
+.locked-rows .masked{letter-spacing:.08em;color:#F7F3E8;font-weight:700;filter:blur(.4px)}
+.locked-card .unlock-btn{width:100%;text-align:center}
+.locked-note{color:#B9C9BF;line-height:1.7;margin-top:18px;max-width:820px}
+@media(max-width:900px){.client-flow{grid-template-columns:1fr 1fr}.locked-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.client-flow{grid-template-columns:1fr}}
+
+
 #choiceScreen .portal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 4px}
 #choiceScreen .portal-nav a{color:#DCE6DF;text-decoration:none;border:1px solid rgba(198,161,91,.35);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;background:rgba(16,55,41,.45)}
 #choiceScreen .portal-nav a:hover{color:var(--ds-light-gold);border-color:var(--ds-light-gold)}
@@ -563,7 +584,12 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
                usi ek candidate ka number aur resume unlock karo. Payment gateway (UPI / Razorpay)
                setup hote hi ye live hoga. Abhi ke liye candidate chahiye to WhatsApp par connect karo,
                hum manually profile share kar denge.</p>
-            <a class="btn ref-btn ref-btn-gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock%20ke%20baare%20mein%20jaankari%20chahiye.">Unlock ke liye WhatsApp karo</a>
+            <div class="locked-grid" data-locked-candidates data-limit="3"></div>
+            <p class="locked-note">Upar sample preview hai — real candidate ka number/resume public nahi dikhta.
+               Company register + login ke baad profile, location aur experience dikhega, number/resume locked rahega.
+               Payment verify hote hi sirf wahi ek candidate unlock hoga.</p>
+            <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="clientPreview">Client Preview Dekho ↗</a>
+            <a class="btn ref-btn ref-btn-outline" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock%20ke%20baare%20mein%20jaankari%20chahiye.">Unlock ke liye WhatsApp karo</a>
           </div>
         </div>
 
@@ -1017,6 +1043,28 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
             </form>
           </div>
         </div>
+      </section>
+
+
+      <section class="block client-preview" id="clientPreview">
+        <div class="section-head ds-reveal">
+          <div class="kicker">Client dashboard preview</div>
+          <h2>Register karo, candidate dekho, <em>pay karke unlock karo.</em></h2>
+          <p class="sub">Company details fill karne ke baad aapko requirement se matching candidate
+             profiles dikhengi. Safety ke liye number aur resume locked rahenge — ek payment par
+             sirf ek candidate ka number + resume unlock hoga.</p>
+        </div>
+        <div class="client-flow">
+          <div class="flow-step"><div class="flow-num">1</div><b>Company register</b><span>Company, contact person, phone, email aur hiring requirement fill karo.</span></div>
+          <div class="flow-step"><div class="flow-num">2</div><b>Candidate list dekho</b><span>Profile, location, experience aur salary expectation ke saath matching candidates.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Number / resume locked</b><span>Privacy ke liye contact details masked rahenge, public mein kuch nahi dikhega.</span></div>
+          <div class="flow-step"><div class="flow-num">4</div><b>Pay &amp; unlock</b><span>Ek payment = ek candidate unlock. Payment verify hote hi details show hongi.</span></div>
+        </div>
+        <div class="locked-grid" data-locked-candidates></div>
+        <p class="locked-note"><b>Note:</b> Ye sample preview hai, real candidate data nahi hai.
+           Payment gateway (UPI / Razorpay) setup hote hi yahin se pay karke unlock hoga.
+           Tab tak unlock ke liye WhatsApp par candidate code bhejo, payment verify karke
+           hum manually number + resume share kar denge.</p>
       </section>
 
       <div class="cta-band ds-reveal">
@@ -3316,6 +3364,30 @@ if (session && BACKEND_URL) {
   var cl=document.getElementById('portalClientLogin');
   if(cl)cl.addEventListener('click',function(){
     var lb=document.getElementById('loginBtn'); if(lb)lb.click();
+  });
+})();
+</script>
+<script>
+(function(){
+  var sample=[
+    {code:'HWP-CAND-001',profile:'Sales Executive',location:'Delhi NCR',exp:'2 years',salary:'₹20k–25k/month'},
+    {code:'HWP-CAND-002',profile:'Tele Sales Executive',location:'Noida',exp:'Fresher',salary:'₹12k–15k/month'},
+    {code:'HWP-CAND-003',profile:'HR Executive',location:'Gurugram',exp:'1 year',salary:'₹18k–22k/month'},
+    {code:'HWP-CAND-004',profile:'Accounts Executive',location:'Delhi',exp:'2 years · Tally',salary:'₹20k–28k/month'},
+    {code:'HWP-CAND-005',profile:'Operations Executive',location:'Ghaziabad',exp:'3 years',salary:'₹25k–32k/month'},
+    {code:'HWP-CAND-006',profile:'Backend / MIS Executive',location:'Faridabad',exp:'1.5 years · Excel',salary:'₹16k–20k/month'}
+  ];
+  document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
+    var limit=parseInt(box.getAttribute('data-limit')||sample.length,10);
+    box.innerHTML=sample.slice(0,limit).map(function(c){
+      var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, mujhe candidate '+c.code+' ('+c.profile+', '+c.location+') unlock karna hai. Payment details bhej dijiye.');
+      return '<article class="locked-card"><div class="cand-code">'+c.code+' · Sample Preview</div>'
+        +'<h3>'+c.profile+'</h3><div class="cand-meta">📍 '+c.location+' · '+c.exp+'<br>Expected: '+c.salary+'</div>'
+        +'<div class="locked-rows"><div><span>📞 Phone / WhatsApp</span><span class="masked">98XXXXXX21 🔒</span></div>'
+        +'<div><span>📄 Resume</span><span class="masked">Resume.pdf 🔒</span></div>'
+        +'<div><span>👤 Candidate name</span><span class="masked">A•••• K•••• 🔒</span></div></div>'
+        +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Candidate</a></article>';
+    }).join('');
   });
 })();
 </script>
