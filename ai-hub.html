@@ -1173,7 +1173,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <div class="toolbar"><h3 id="attendanceTitle">Attendance</h3>
         <span><input type="month" id="attendanceMonth" aria-label="Attendance month">
         <button class="small ghost" id="attendanceRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Saturday aur Sunday weekly off hai. <span id="attendanceWho"></span></p>
+      <p class="sub">Office timing <b>9 AM – 5 PM</b>, 5 days working (Mon–Fri). Saturday-Sunday weekly off. 9:00 ke baad check-in = <b>Late</b>, 5:00 se pehle check-out = <b>Early Out</b>. <span id="attendanceWho"></span></p>
       <div id="attendanceActions" class="panel hidden" style="margin-bottom:18px">
         <h3>Aaj ki attendance</h3>
         <p class="sub" id="attendanceToday">Load ho raha hai…</p>
@@ -2764,8 +2764,8 @@ function memberReportHtml(m) {
     ...(m.role === "hr" ? [[m.instituteAdds, "Institute add"]] : []),
     [m.whatsappClicks, "WhatsApp connect"],
     [m.callClicks, "Call connect"],
-    [m.checkInTime || "—", "Check-in"],
-    [m.checkOutTime || "—", "Check-out"]
+    [(m.checkInTime || "—") + (m.lateMinutes ? ` (Late ${m.lateMinutes} min)` : ""), "Check-in (9 AM)"],
+    [(m.checkOutTime || "—") + (m.earlyOutMinutes ? ` (Early Out ${m.earlyOutMinutes} min)` : ""), "Check-out (5 PM)"]
   ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
   const rows = m.activities.length ? m.activities.map(a => `<tr>
       <td>${esc(a.time)}</td><td><span class="pill">${esc(ACTIVITY_LABELS[a.type] || a.type)}</span></td>
@@ -2816,7 +2816,7 @@ async function loadAttendance() {
 function memberAttendanceHtml(m, today) {
   const rows = m.days.filter(d => d.date <= today || d.status === "Weekly Off").slice().reverse()
     .map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.day)}</td>
-      <td><span class="pill">${esc(d.status)}</span></td>
+      <td><span class="pill">${esc(d.status)}</span>${d.lateMinutes ? ` <span class="pill">Late ${d.lateMinutes} min</span>` : ""}${d.earlyOutMinutes ? ` <span class="pill">Early Out ${d.earlyOutMinutes} min</span>` : ""}</td>
       <td>${fmtTimeIst(d.checkIn)}</td><td>${fmtTimeIst(d.checkOut)}</td></tr>`).join("");
   return `<div class="panel" style="margin-bottom:18px">
     <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>

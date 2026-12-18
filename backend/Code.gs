@@ -463,7 +463,7 @@ function teamReport_(session, dateStr) {
     if (role !== 'hr' && role !== 'freelancer') return;
     members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
       email: normEmail_(u.email), loginTimes: [], firstLogin: '', lastActivity: '',
-      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', lateMinutes: 0, earlyOutMinutes: 0, activities: [] };
   });
   if (session.role !== 'owner') {
     var mine = members[normEmail_(session.email)];
@@ -471,7 +471,7 @@ function teamReport_(session, dateStr) {
     if (mine) members[normEmail_(session.email)] = mine;
     else members[normEmail_(session.email)] = { name: session.name || session.email, role: session.role, empCode: session.empCode || '',
       email: normEmail_(session.email), loginTimes: [], firstLogin: '', lastActivity: '',
-      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', lateMinutes: 0, earlyOutMinutes: 0, activities: [] };
   }
   var rows = readAll_('Activity', ACTIVITY_FIELDS).reverse(); // chronological
   rows.forEach(function (a) {
@@ -486,15 +486,21 @@ function teamReport_(session, dateStr) {
       if (a.actorRole !== 'hr' && a.actorRole !== 'freelancer') return; // owner activity report me nahi
       m = members[key] = { name: a.actorName || key, role: a.actorRole, empCode: a.actorEmpCode || '', email: key,
         loginTimes: [], firstLogin: '', lastActivity: '', candidateAdds: 0,
-        instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+        instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', lateMinutes: 0, earlyOutMinutes: 0, activities: [] };
     }
     if (a.type === 'login') { m.loginTimes.push(parts.time); if (!m.firstLogin) m.firstLogin = parts.time; }
     if (a.type === 'candidate_add') m.candidateAdds++;
     if (a.type === 'institute_add') m.instituteAdds++;
     if (a.type === 'whatsapp_click') m.whatsappClicks++;
     if (a.type === 'call_click') m.callClicks++;
-    if (a.type === 'check_in' && !m.checkInTime) m.checkInTime = parts.time;
-    if (a.type === 'check_out') m.checkOutTime = parts.time;
+    if (a.type === 'check_in' && !m.checkInTime) {
+      m.checkInTime = parts.time;
+      m.lateMinutes = lateEarly_(a.createdAt, '').lateMinutes;
+    }
+    if (a.type === 'check_out') {
+      m.checkOutTime = parts.time;
+      m.earlyOutMinutes = lateEarly_('', a.createdAt).earlyOutMinutes;
+    }
     m.lastActivity = parts.time;
     m.activities.push({ time: parts.time, type: a.type, detail: a.detail || '' });
   });
@@ -506,6 +512,19 @@ function teamReport_(session, dateStr) {
 /* ---------------- attendance (check-in/out; Sat-Sun weekly off) ----------------
  * One user one visibility: team sirf apna record, owner sabka.
  * Shift timing fixed nahi hai — late/early rule nahi, sirf timings. */
+function istMinutes_(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return -1;
+  var ist = new Date(d.getTime() + (5 * 60 + 30) * 60 * 1000);
+  return ist.getUTCHours() * 60 + ist.getUTCMinutes();
+}
+/* Office timing 9 AM - 5 PM, 5 days (Mon-Fri). Grace nahi: 9:00 sharp ke baad Late. */
+function lateEarly_(checkInIso, checkOutIso) {
+  var inMin = checkInIso ? istMinutes_(checkInIso) : -1;
+  var outMin = checkOutIso ? istMinutes_(checkOutIso) : -1;
+  return { lateMinutes: inMin > 9 * 60 ? inMin - 9 * 60 : 0,
+           earlyOutMinutes: (outMin >= 0 && outMin < 17 * 60) ? 17 * 60 - outMin : 0 };
+}
 function attendanceMark_(s, kind) {
   var today = istParts_(new Date()).date;
   var sh = sheet_('Attendance');
@@ -571,8 +590,10 @@ function attendanceList_(session, monthStr) {
         else if (status === 'Absent') m.counts.absent++;
         else if (status === 'Weekly Off') m.counts.weeklyOff++;
       }
+      var le = lateEarly_(rec ? rec.checkIn : '', rec ? rec.checkOut : '');
       days.push({ date: date, day: dayNames[dow], status: status,
-        checkIn: rec ? rec.checkIn : '', checkOut: rec ? rec.checkOut : '' });
+        checkIn: rec ? rec.checkIn : '', checkOut: rec ? rec.checkOut : '',
+        lateMinutes: le.lateMinutes, earlyOutMinutes: le.earlyOutMinutes });
     }
     return { name: m.name, role: m.role, empCode: m.empCode || '', email: m.email, counts: m.counts, days: days };
   });
