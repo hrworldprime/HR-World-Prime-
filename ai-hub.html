@@ -973,6 +973,8 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
+      <button data-tab="report" id="reportTab" class="hidden">My Report</button>
+      <button data-tab="attendance" id="attendanceTab" class="hidden">Attendance</button>
     </div>
     <div class="msg" id="crmMsg"></div>
 
@@ -1159,6 +1161,30 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
           <th>Date</th><th>Particulars</th><th>Debit (Paid)</th><th>Credit (Received)</th><th>Running Balance</th>
         </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
       </div>
+    <div id="tab-report" class="hidden">
+      <div class="toolbar"><h3 id="reportTitle">My Report</h3>
+        <span><input type="date" id="reportDate" aria-label="Report date">
+        <button class="small ghost" id="reportRefreshBtn">Refresh</button></span></div>
+      <p class="sub" id="reportSub">Aaj ka kaam — login timing, kitne baje tak kaam, kitne candidate/institute add, kitno se WhatsApp/call connect. Ye report sirf dekh sakte ho, edit/change nahi hota.</p>
+      <div id="reportBody"><p class="sub">Report load ho rahi hai…</p></div>
+    </div>
+
+    <div id="tab-attendance" class="hidden">
+      <div class="toolbar"><h3 id="attendanceTitle">Attendance</h3>
+        <span><input type="month" id="attendanceMonth" aria-label="Attendance month">
+        <button class="small ghost" id="attendanceRefreshBtn">Refresh</button></span></div>
+      <p class="sub">Saturday aur Sunday weekly off hai. <span id="attendanceWho"></span></p>
+      <div id="attendanceActions" class="panel hidden" style="margin-bottom:18px">
+        <h3>Aaj ki attendance</h3>
+        <p class="sub" id="attendanceToday">Load ho raha hai…</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="small" id="checkInBtn">Check-in</button>
+          <button type="button" class="small ghost" id="checkOutBtn">Check-out</button></p>
+        <div class="msg" id="attendanceMsg"></div>
+      </div>
+      <div id="attendanceBody"><p class="sub">Attendance load ho rahi hai…</p></div>
+    </div>
+
     <div id="tab-team" class="hidden">
       <div class="toolbar"><h3>Internal Team</h3></div>
       <div class="subtabs">
@@ -1168,8 +1194,10 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
       <div id="team-logins">
       <div class="panel">
         <h3>Add team login</h3>
-        <p class="sub">HR aur Freelancer team WhatsApp number se login karti hai (OTP unke email par jata hai) aur <b>sirf candidates</b> dekhti hai.
-           Team sirf naya candidate <b>add</b> kar sakti hai — edit, delete, download kuch nahi. Client data team ko kabhi nahi jata, backend server-side block karta hai.</p>
+        <p class="sub">HR aur Freelancer team WhatsApp number se login karti hai (OTP unke email par jata hai).
+           <b>HR Team</b> Candidates + Campus Placement Institutes dekhti hai, <b>Freelancer Team</b> sirf Candidates.
+           Team sirf naya <b>add</b> kar sakti hai — edit, delete, download kuch nahi. Client data team ko kabhi nahi jata, backend server-side block karta hai.
+           Team ka login/add/WhatsApp-call connect Activity me log hota hai — Team Reports tab me dikhta hai.</p>
         <form id="addUserForm">
           <div class="row">
             <div><label>Name</label><input name="name" maxlength="80"></div>
@@ -1340,6 +1368,18 @@ function addedInfo(r, showBy) {
 }
 function isOwner() { return !!(session && session.role === "owner"); }
 function isTeam() { return !!(session && (session.role === "hr" || session.role === "freelancer")); }
+function todayIst() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+/* WhatsApp/Call click activity log (fire-and-forget; report ke liye) */
+function logClick(type, detail) {
+  if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
+  api("logActivity", { type, detail }).catch(() => {});
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[data-log-type]");
+  if (a) logClick(a.dataset.logType, a.dataset.logDetail || "");
+});
 
 
 if (!BACKEND_URL) $("setupBanner").style.display = "block";
@@ -1545,15 +1585,27 @@ async function enterCrm() {
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
   $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · "
-    : (session.role === "freelancer" ? "Freelancer view" : "HR view") + " — candidates only, add only · ") + session.email;
+    : session.role === "freelancer" ? "Freelancer view — candidates only, add only · "
+    : "HR view — candidates + campus placement institutes, add only · ") + session.email;
   $("exportCandidatesBtn").classList.toggle("hidden", !isOwner);
+  $("exportInstitutesBtn").classList.toggle("hidden", !isOwner);
   renderJobs();
-  if (!isOwner) { clients = []; institutes = []; users = []; accounts = []; accountsSummary = null; }
+  if (!isOwner) { clients = []; users = []; accounts = []; accountsSummary = null;
+    if (session.role !== "hr") institutes = []; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
   $("clientsTab").classList.toggle("hidden", !isOwner);
-  $("institutesTab").classList.toggle("hidden", !isOwner);
+  $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   $("accountsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
+  $("reportTab").classList.remove("hidden");
+  $("reportTab").textContent = isOwner ? "Team Reports" : "My Report";
+  $("attendanceTab").classList.remove("hidden");
+  $("attendanceTitle").textContent = isOwner ? "Team Attendance" : "My Attendance";
+  $("attendanceWho").textContent = isOwner ? "Sabki attendance dikh rahi hai." : "Sirf aapki apni attendance dikhti hai.";
+  $("attendanceActions").classList.toggle("hidden", isOwner);
+  if (!$("attendanceMonth").value) $("attendanceMonth").value = todayIst().slice(0, 7);
+  $("reportTitle").textContent = isOwner ? "Team Reports" : "My Report";
+  if (!$("reportDate").value) $("reportDate").value = todayIst();
   showTab(isOwner ? "dashboard" : "candidates");
   fillStatusOptions();
   await refreshAll();
@@ -1574,6 +1626,12 @@ async function refreshAll() {
     renderStats(dash);
     candidates = (await api("listCandidates")).candidates;
     renderCandidates();
+    if (session.role === "hr") {
+      try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
+      renderInstitutes();
+    }
+    loadReport();
+    loadAttendance();
     if (session.role === "owner") {
       clients = (await api("listClients")).clients;
       renderClients();
@@ -1602,11 +1660,12 @@ function renderStats(d) {
      <div class="stat"><b class="${(d.netProfit ?? 0) < 0 ? "neg" : "pos"}">${inr(d.netProfit ?? 0)}</b><span>Net P&amp;L</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team"];
+const OWNER_TABS = ["dashboard","candidates","clients","institutes","accounts","team","report","attendance"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr" || session.role === "freelancer") return ["candidates"];
+  if (session.role === "hr") return ["candidates","institutes","report","attendance"];
+  if (session.role === "freelancer") return ["candidates","report","attendance"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
@@ -1630,11 +1689,12 @@ function waNumber(phone) {
   if (d.length === 10) d = "91" + d;
   return d;
 }
-function waCell(phone, message) {
+function waCell(phone, message, logDetail) {
   if (!phone) return "—";
   const wa = waNumber(phone);
   if (!wa) return esc(phone);
-  return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" title="WhatsApp par message bhejo">${esc(phone)}</a>`;
+  const log = logDetail ? ` data-log-type="whatsapp_click" data-log-detail="${esc(logDetail)}"` : "";
+  return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" title="WhatsApp par message bhejo"${log}>${esc(phone)}</a>`;
 }
 function mailCell(email, subject, body) {
   if (!email) return "—";
@@ -1649,17 +1709,17 @@ function telNumber(phone) {
   const wa = waNumber(raw);
   return wa ? "+" + wa : "";
 }
-function actionButtons(phone, waMsg, email, subject, body, cc) {
+function actionButtons(phone, waMsg, email, subject, body, cc, logDetail) {
   const wa = phone ? waNumber(phone) : "";
   const tel = phone ? telNumber(phone) : "";
   const waBtn = wa
-    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" title="WhatsApp message bhejo">${ICON_WA}WhatsApp</a>`
+    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" title="WhatsApp message bhejo"${logDetail ? ` data-log-type="whatsapp_click" data-log-detail="${esc(logDetail)}"` : ""}>${ICON_WA}WhatsApp</a>`
     : `<span class="act-btn act-off" title="Number nahi hai">${ICON_WA}WhatsApp</span>`;
   const mailBtn = email
     ? `<a class="act-btn act-mail" href="mailto:${esc(email)}?${cc ? "cc=" + encodeURIComponent(cc) + "&" : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Mail bhejo">${ICON_MAIL}Mail</a>`
     : `<span class="act-btn act-off" title="Mail nahi hai">${ICON_MAIL}Mail</span>`;
   const callBtn = tel
-    ? `<a class="act-btn act-call" href="tel:${tel}" title="Call karo">${ICON_CALL}Call</a>`
+    ? `<a class="act-btn act-call" href="tel:${tel}" title="Call karo"${logDetail ? ` data-log-type="call_click" data-log-detail="${esc(logDetail)}"` : ""}>${ICON_CALL}Call</a>`
     : `<span class="act-btn act-off" title="Number nahi hai">${ICON_CALL}Call</span>`;
   return `<span class="row-actions">${waBtn}${mailBtn}${callBtn}</span>`;
 }
@@ -1673,11 +1733,12 @@ function candidateActions(c) {
 function candidatePhoneCell(c) {
   if (!c.phone) return "—";
   const wa = waNumber(c.phone), tel = telNumber(c.phone);
+  const detail = `${c.name || "Candidate"}${c.profile ? " (" + c.profile + ")" : ""} — ${c.phone}`;
   const waBtn = wa
-    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(candidateWaMsg(c))}" target="_blank" rel="noopener" title="WhatsApp par message bhejo">${ICON_WA}WhatsApp</a>` : "";
+    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(candidateWaMsg(c))}" target="_blank" rel="noopener" title="WhatsApp par message bhejo" data-log-type="whatsapp_click" data-log-detail="${esc(detail)}">${ICON_WA}WhatsApp</a>` : "";
   const callBtn = tel
-    ? `<a class="act-btn act-call" href="tel:${tel}" title="Call karo">${ICON_CALL}Call</a>` : "";
-  return `${waCell(c.phone, candidateWaMsg(c))}<span class="phone-actions">${waBtn}${callBtn}</span>`;
+    ? `<a class="act-btn act-call" href="tel:${tel}" title="Call karo" data-log-type="call_click" data-log-detail="${esc(detail)}">${ICON_CALL}Call</a>` : "";
+  return `${waCell(c.phone, candidateWaMsg(c), detail)}<span class="phone-actions">${waBtn}${callBtn}</span>`;
 }
 function clientActions(c) {
   return actionButtons(c.phone, clientWaMsg(c), c.email,
@@ -1687,7 +1748,8 @@ function clientActions(c) {
 function instituteActions(i) {
   return actionButtons(i.phone, instituteWaMsg(i), i.email,
     `Campus placement tie-up proposal - ${i.institute || "your institute"} | HR World Prime`,
-    instituteMailBody(i), "careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com");
+    instituteMailBody(i), "careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com",
+    `${i.institute || "Institute"} — ${i.phone || ""}`);
 }
 function candidateWaMsg(c) {
   const first = String(c.name || "").trim().split(/\s+/)[0] || "there";
@@ -1860,7 +1922,7 @@ function renderClients() {
 }
 ["clientSearch","clientLocation","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
 
-/* campus placement institutes (owner only; backend also enforces this) */
+/* campus placement institutes (owner sab; HR sirf list + add; freelancer blocked — backend bhi enforce karta hai) */
 function renderInstitutes() {
   const q = $("instSearch").value.toLowerCase(), loc = $("instLocation").value.toLowerCase(),
         course = $("instCourse").value, st = $("instStatus").value;
@@ -1875,13 +1937,13 @@ function renderInstitutes() {
     <td><b>${esc(i.institute)}</b></td>
     <td>${esc(i.courses || "—")}</td>
     <td>${esc(i.location || "—")}</td>
-    <td>${waCell(i.phone, instituteWaMsg(i))}</td>
+    <td>${waCell(i.phone, instituteWaMsg(i), `${i.institute || "Institute"} — ${i.phone || ""}`)}</td>
     <td>${instituteMailCell(i)}</td>
     <td>${esc(i.placementPerson || "—")}</td>
     <td><span class="pill">${esc(i.status || "Lead")}</span></td>
     <td>${esc(i.notes || "—")}</td>
     <td>${esc(addedInfo(i, true))}</td>
-    <td>${instituteActions(i)}<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button></td></tr>`).join("")
+    <td>${instituteActions(i)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button>` : ""}</td></tr>`).join("")
     : '<tr><td colspan="10">No institutes yet.</td></tr>';
 }
 ["instSearch","instLocation","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
@@ -2676,10 +2738,136 @@ $("saveLoiBtn").onclick=async()=>{
   }catch(e){ showMsg($("loiMsg"),e.message,false); }
 };
 
+/* team report / my report (read-only; backend team ko sirf apni report deta hai) */
+const ACTIVITY_LABELS = { login: "Login", candidate_add: "Candidate add",
+  institute_add: "Institute add", whatsapp_click: "WhatsApp connect", call_click: "Call connect",
+  check_in: "Check-in", check_out: "Check-out" };
+async function loadReport() {
+  if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
+  const date = $("reportDate").value || todayIst();
+  try {
+    const data = await api("teamReport", { date });
+    renderReport(data);
+  } catch (err) {
+    $("reportBody").innerHTML = `<p class="sub">Report load nahi hui: ${esc(err.message)}</p>`;
+  }
+}
+function memberReportHtml(m) {
+  const stats = [
+    [m.firstLogin || "—", "Login timing"],
+    [m.lastActivity || "—", "Last activity (kitne baje tak)"],
+    [m.candidateAdds, "Candidate add"],
+    ...(m.role === "hr" ? [[m.instituteAdds, "Institute add"]] : []),
+    [m.whatsappClicks, "WhatsApp connect"],
+    [m.callClicks, "Call connect"],
+    [m.checkInTime || "—", "Check-in"],
+    [m.checkOutTime || "—", "Check-out"]
+  ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
+  const rows = m.activities.length ? m.activities.map(a => `<tr>
+      <td>${esc(a.time)}</td><td><span class="pill">${esc(ACTIVITY_LABELS[a.type] || a.type)}</span></td>
+      <td>${esc(a.detail || "—")}</td></tr>`).join("")
+    : '<tr><td colspan="3">Is date par koi activity nahi hai.</td></tr>';
+  return `<div class="panel" style="margin-bottom:18px">
+    <h3>${esc(m.name)} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
+    <p class="sub">${esc(m.email)}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
+    <div class="stats" style="margin-bottom:14px">${stats}</div>
+    <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Kaam</th><th>Detail</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+function renderReport(data) {
+  const members = data.members || [];
+  if (!isOwner()) {
+    $("reportBody").innerHTML = members.length ? members.map(memberReportHtml).join("")
+      : '<p class="sub">Is date par aapki koi activity nahi hai.</p>';
+    return;
+  }
+  const hr = members.filter(m => m.role === "hr");
+  const fr = members.filter(m => m.role === "freelancer");
+  $("reportBody").innerHTML =
+    `<h4 style="margin:6px 0 12px">HR Team</h4>` +
+    (hr.length ? hr.map(memberReportHtml).join("") : '<p class="sub">HR Team me abhi koi member nahi hai.</p>') +
+    `<h4 style="margin:22px 0 12px">Freelancer Team</h4>` +
+    (fr.length ? fr.map(memberReportHtml).join("") : '<p class="sub">Freelancer Team me abhi koi member nahi hai.</p>');
+}
+$("reportRefreshBtn").onclick = loadReport;
+$("reportDate").addEventListener("change", loadReport);
+
+/* attendance (team sirf apni; owner sabki — backend enforce karta hai) */
+function fmtTimeIst(v) {
+  if (!v) return "—";
+  const d = new Date(v);
+  return isNaN(d) ? "—" : d.toLocaleTimeString("en-IN",
+    { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+}
+async function loadAttendance() {
+  if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
+  const month = $("attendanceMonth").value || todayIst().slice(0, 7);
+  try {
+    const data = await api("attendanceList", { month });
+    renderAttendance(data);
+  } catch (err) {
+    $("attendanceBody").innerHTML = `<p class="sub">Attendance load nahi hui: ${esc(err.message)}</p>`;
+  }
+}
+function memberAttendanceHtml(m, today) {
+  const rows = m.days.filter(d => d.date <= today || d.status === "Weekly Off").slice().reverse()
+    .map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.day)}</td>
+      <td><span class="pill">${esc(d.status)}</span></td>
+      <td>${fmtTimeIst(d.checkIn)}</td><td>${fmtTimeIst(d.checkOut)}</td></tr>`).join("");
+  return `<div class="panel" style="margin-bottom:18px">
+    <h3>${esc(m.name)} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
+    <p class="sub">${esc(m.email)}</p>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><b>${m.counts.present}</b><span>Present days</span></div>
+      <div class="stat"><b>${m.counts.absent}</b><span>Absent days</span></div>
+      <div class="stat"><b>${m.counts.weeklyOff}</b><span>Weekly off (Sat-Sun)</span></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-in</th><th>Check-out</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="5">Is month me koi record nahi hai.</td></tr>'}</tbody></table></div></div>`;
+}
+function renderAttendance(data) {
+  const members = data.members || [];
+  if (!isOwner()) {
+    const me = members[0];
+    const todayRec = me && me.days.find(d => d.date === data.today);
+    $("attendanceToday").textContent = !todayRec ? ""
+      : todayRec.status === "Weekly Off" ? "Aaj weekly off hai (Saturday/Sunday)."
+      : todayRec.checkIn ? `Check-in: ${fmtTimeIst(todayRec.checkIn)}` +
+          (todayRec.checkOut ? ` · Check-out: ${fmtTimeIst(todayRec.checkOut)}` : " · Check-out baki hai")
+      : "Aaj abhi check-in nahi hua hai.";
+    $("attendanceBody").innerHTML = me ? memberAttendanceHtml(me, data.today)
+      : '<p class="sub">Attendance record nahi mila.</p>';
+    return;
+  }
+  const hr = members.filter(m => m.role === "hr");
+  const fr = members.filter(m => m.role === "freelancer");
+  const presentToday = members.filter(m =>
+    (m.days.find(d => d.date === data.today) || {}).status === "Present").length;
+  $("attendanceBody").innerHTML =
+    `<p class="sub">Aaj (${esc(data.today)}) present: <b>${presentToday}</b> / ${members.length} team members</p>` +
+    `<h4 style="margin:6px 0 12px">HR Team</h4>` +
+    (hr.length ? hr.map(m => memberAttendanceHtml(m, data.today)).join("") : '<p class="sub">HR Team me abhi koi member nahi hai.</p>') +
+    `<h4 style="margin:22px 0 12px">Freelancer Team</h4>` +
+    (fr.length ? fr.map(m => memberAttendanceHtml(m, data.today)).join("") : '<p class="sub">Freelancer Team me abhi koi member nahi hai.</p>');
+}
+async function markAttendance(action, label) {
+  try {
+    const r = await api(action);
+    showMsg($("attendanceMsg"), label + " ho gaya — " +
+      (action === "attendanceCheckIn" ? fmtTimeIst(r.checkIn) : fmtTimeIst(r.checkOut)) +
+      (r.already ? " (aaj pehle se check-in tha)" : ""), true);
+    await loadAttendance(); loadReport();
+  } catch (err) { showMsg($("attendanceMsg"), err.message, false); }
+}
+$("checkInBtn").onclick = () => markAttendance("attendanceCheckIn", "Check-in");
+$("checkOutBtn").onclick = () => markAttendance("attendanceCheckOut", "Check-out");
+$("attendanceRefreshBtn").onclick = loadAttendance;
+$("attendanceMonth").addEventListener("change", loadAttendance);
+
 /* team */
 function renderUsers() {
   const row = (u, label) => `<tr>
-    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>${label} (candidates only, add only)</td>
+    <td>${esc(u.name)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.email)}</td><td>${label} (${label === "HR" ? "candidates + campus institutes" : "candidates only"}, add only)</td>
     <td>${esc(fmtAddedAt(u.addedAt) || "—")}</td>
     <td><button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`;
   const hrUsers = users.filter(u => String(u.role || "").toLowerCase() === "hr");
@@ -2695,7 +2883,7 @@ $("addUserForm").addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(e.target));
   try { await api("addUser", { data });
     e.target.reset(); await refreshAll();
-    showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. They can now login with their WhatsApp number; OTP will be emailed to them. Team sirf naya candidate add kar sakti hai.", true);
+    showMsg($("crmMsg"), (data.role === "freelancer" ? "Freelancer" : "HR") + " login added. They can now login with their WhatsApp number; OTP will be emailed to them. Team sirf naya add kar sakti hai" + (data.role === "freelancer" ? " (candidates)." : " (candidates + campus institutes)."), true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 });
 async function removeUser(email) {
@@ -2743,7 +2931,9 @@ function autoServiceTill() {
 }
 function openEdit(kind, record) {
   if (!session) return;
-  if (session.role !== "owner" && !(kind === "candidate" && isTeam() && !record)) return; // team: sirf naya candidate add, edit nahi
+  if (session.role !== "owner" &&
+      !(kind === "candidate" && isTeam() && !record) &&
+      !(kind === "institute" && session.role === "hr" && !record)) return; // team: sirf naya add (HR institute bhi), edit nahi
   editKind = kind; editId = record?.id || "";
   const fields = kind === "candidate" ? CAND_FIELDS : kind === "institute" ? INSTITUTE_FIELDS : CLIENT_FIELDS;
   const statuses = kind === "candidate" ? CANDIDATE_STATUSES : kind === "institute" ? INSTITUTE_STATUSES : CLIENT_STATUSES;

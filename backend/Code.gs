@@ -43,6 +43,9 @@ var CLIENT_STATUSES = ['Lead','Mail Done','Only Mail Sent','WhatsApp Sent','Disc
 var INSTITUTE_FIELDS = ['id','createdAt','institute','courses','location','phone','email','placementPerson','status','notes','updatedAt','addedAt','addedBy'];
 var INSTITUTE_STATUSES = ['Lead','Mail Sent','WhatsApp Sent','Discussion','Tie-up Done','Closed'];
 var JOB_FIELDS = ['code','profile','category','description','status','addedAt','addedBy'];
+var ACTIVITY_FIELDS = ['id','createdAt','createdAtIst','actorName','actorRole','actorEmail','type','detail'];
+var ACTIVITY_TYPES = ['login','candidate_add','institute_add','whatsapp_click','call_click','check_in','check_out'];
+var ATTENDANCE_FIELDS = ['id','date','actorName','actorRole','actorEmail','checkIn','checkOut','status'];
 var ACCOUNT_FIELDS = ['id','createdAt','date','type','category','party','amount','paymentMode','reference','notes','updatedAt'];
 var ACCOUNT_TYPES = ['Income','Expense','Capital'];
 var CAPITAL_CATEGORIES = ['Owner Capital'];
@@ -60,10 +63,12 @@ function setup() {
   ensureSheet_(ss, 'Accounts', ACCOUNT_FIELDS);  // owner-only P&L / payments / expenses
   ensureSheet_(ss, 'Institutes', INSTITUTE_FIELDS); // owner-only campus placement institutes
   ensureSheet_(ss, 'Jobs', JOB_FIELDS);           // public job profile list (HWP001...) shown to candidates
+  ensureSheet_(ss, 'Activity', ACTIVITY_FIELDS);  // team login/add/connect log (notifications + reports)
+  ensureSheet_(ss, 'Attendance', ATTENDANCE_FIELDS); // team check-in/out; Sat-Sun weekly off
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
-  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Otps, Sessions.';
+  return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Activity, Attendance, Otps, Sessions.';
 }
 
 /* ---------------- Google Form -> CRM sync ----------------
@@ -149,7 +154,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -182,7 +187,10 @@ function doPost(e) {
       case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 if (s.role !== 'owner' && req.data && req.data.id)
                                   throw new Error('Team sirf naya candidate add kar sakti hai. Edit sirf owner kar sakti hai.');
-                                return { candidate: saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES, actorLabel_(s)) }; }));
+                                var savedCand = saveRow_('Candidates', CANDIDATE_FIELDS, req.data || {}, CANDIDATE_STATUSES, actorLabel_(s));
+                                if (s.role !== 'owner' && !(req.data && req.data.id))
+                                  logActivity_(s, 'candidate_add', savedCand.name + ' (' + savedCand.profile + ') — ' + savedCand.phone);
+                                return { candidate: savedCand }; }));
       case 'deleteCandidate': return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Candidates', req.id); return { deleted: true }; }));
       // Clients: OWNER ONLY — enforced here, not just hidden in the UI.
@@ -192,11 +200,17 @@ function doPost(e) {
                                 return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES, actorLabel_(s)) }; }));
       case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
                                 deleteRow_('Clients', req.id); return { deleted: true }; }));
-      // Campus Placement Institutes: OWNER ONLY — enforced here.
-      case 'listInstitutes':  return json_(withAuth_(req, ['owner'], function () {
+      // Campus Placement Institutes: owner sab; internal HR team sirf list + naya ADD
+      // (edit/delete/download nahi); Freelancer ko bilkul blocked — enforced here.
+      case 'listInstitutes':  return json_(withAuth_(req, ['owner','hr'], function () {
                                 return { institutes: readAll_('Institutes', INSTITUTE_FIELDS) }; }));
-      case 'addInstitute':    return json_(withAuth_(req, ['owner'], function (s) {
-                                return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
+      case 'addInstitute':    return json_(withAuth_(req, ['owner','hr'], function (s) {
+                                if (s.role !== 'owner' && req.data && req.data.id)
+                                  throw new Error('HR team sirf naya institute add kar sakti hai. Edit sirf owner kar sakti hai.');
+                                var savedInst = saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s));
+                                if (s.role === 'hr')
+                                  logActivity_(s, 'institute_add', savedInst.institute + (savedInst.location ? ' (' + savedInst.location + ')' : '') + ' — ' + savedInst.phone);
+                                return { institute: savedInst }; }));
       case 'updateInstitute': return json_(withAuth_(req, ['owner'], function (s) {
                                 return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
       case 'saveInstitute':   return json_(withAuth_(req, ['owner'], function (s) {
@@ -219,6 +233,24 @@ function doPost(e) {
       case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
       case 'removeUser':      return json_(withAuth_(req, ['owner'], function () {
                                 deleteUser_(req.email); return { removed: true }; }));
+      // Activity log: WhatsApp/Call click (frontend fire-and-forget). Sirf click types
+      // allowed hain taaki koi fake login/add event na bana sake.
+      case 'logActivity':     return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                var t = clean_(req.type, 30);
+                                if (t !== 'whatsapp_click' && t !== 'call_click')
+                                  throw new Error('Invalid activity type.');
+                                logActivity_(s, t, clean_(req.detail, 200));
+                                return { logged: true }; }));
+      // Team report: team ko sirf apni, owner ko poori team ki (date-wise, IST).
+      case 'teamReport':      return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return teamReport_(s, clean_(req.date, 20)); }));
+      // Attendance: team check-in/out sirf apna; list team ko sirf apni, owner ko sabki.
+      case 'attendanceCheckIn':  return json_(withAuth_(req, ['hr','freelancer'], function (s) {
+                                return attendanceMark_(s, 'checkIn'); }));
+      case 'attendanceCheckOut': return json_(withAuth_(req, ['hr','freelancer'], function (s) {
+                                return attendanceMark_(s, 'checkOut'); }));
+      case 'attendanceList':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return attendanceList_(s, clean_(req.month, 10)); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -317,6 +349,9 @@ function verifyOtp_(identifier, otp) {
       var token = Utilities.getUuid() + Utilities.getUuid();
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
       cleanupSessions_();
+      if (role === 'hr' || role === 'freelancer')
+        logActivity_({ email: email, role: role, name: identity.name || '' }, 'login',
+          'Login — ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
       return { token: token, email: email, role: role, name: identity.name || '', phone: identity.phone };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
@@ -367,6 +402,157 @@ function hash_(text) {
   return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
 }
 
+
+/* ---------------- activity log + team reports ----------------
+ * Activity sheet hi notifications ka source hai: type values saaf hain —
+ * login, candidate_add, institute_add, whatsapp_click, call_click.
+ * Owner ke login/add log nahi hote (report team ki hai). */
+function istParts_(d) {
+  var ist = new Date(d.getTime() + (5 * 60 + 30) * 60 * 1000); // IST = UTC+5:30
+  function pad(n) { return ('0' + n).slice(-2); }
+  var h = ist.getUTCHours(), ampm = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  return { date: ist.getUTCFullYear() + '-' + pad(ist.getUTCMonth() + 1) + '-' + pad(ist.getUTCDate()),
+           time: h12 + ':' + pad(ist.getUTCMinutes()) + ' ' + ampm };
+}
+function logActivity_(s, type, detail) {
+  try {
+    if (!s || ACTIVITY_TYPES.indexOf(type) < 0) return;
+    var now = new Date(), parts = istParts_(now);
+    appendRow_('Activity', ACTIVITY_FIELDS, {
+      id: Utilities.getUuid(), createdAt: now.toISOString(),
+      createdAtIst: parts.date + ' ' + parts.time,
+      actorName: s.name || s.email || '', actorRole: s.role || '',
+      actorEmail: s.email || '', type: type, detail: clean_(detail, 300)
+    });
+  } catch (e) { /* activity log best-effort hai; asal kaam rukna nahi chahiye */ }
+}
+function teamReport_(session, dateStr) {
+  var today = istParts_(new Date()).date;
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : today;
+  // Members: Users sheet ke HR + Freelancer (owner ko sab, team ko sirf khud)
+  var members = {};
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    var role = storedRole_(u.role);
+    if (role !== 'hr' && role !== 'freelancer') return;
+    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role,
+      email: normEmail_(u.email), loginTimes: [], firstLogin: '', lastActivity: '',
+      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+  });
+  if (session.role !== 'owner') {
+    var mine = members[normEmail_(session.email)];
+    members = {};
+    if (mine) members[normEmail_(session.email)] = mine;
+    else members[normEmail_(session.email)] = { name: session.name || session.email, role: session.role,
+      email: normEmail_(session.email), loginTimes: [], firstLogin: '', lastActivity: '',
+      candidateAdds: 0, instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+  }
+  var rows = readAll_('Activity', ACTIVITY_FIELDS).reverse(); // chronological
+  rows.forEach(function (a) {
+    var when = new Date(a.createdAt);
+    if (isNaN(when.getTime())) return;
+    var parts = istParts_(when);
+    if (parts.date !== date) return;
+    var key = normEmail_(a.actorEmail);
+    var m = members[key];
+    if (!m) {
+      if (session.role !== 'owner') return;      // team: sirf apna
+      if (a.actorRole !== 'hr' && a.actorRole !== 'freelancer') return; // owner activity report me nahi
+      m = members[key] = { name: a.actorName || key, role: a.actorRole, email: key,
+        loginTimes: [], firstLogin: '', lastActivity: '', candidateAdds: 0,
+        instituteAdds: 0, whatsappClicks: 0, callClicks: 0, checkInTime: '', checkOutTime: '', activities: [] };
+    }
+    if (a.type === 'login') { m.loginTimes.push(parts.time); if (!m.firstLogin) m.firstLogin = parts.time; }
+    if (a.type === 'candidate_add') m.candidateAdds++;
+    if (a.type === 'institute_add') m.instituteAdds++;
+    if (a.type === 'whatsapp_click') m.whatsappClicks++;
+    if (a.type === 'call_click') m.callClicks++;
+    if (a.type === 'check_in' && !m.checkInTime) m.checkInTime = parts.time;
+    if (a.type === 'check_out') m.checkOutTime = parts.time;
+    m.lastActivity = parts.time;
+    m.activities.push({ time: parts.time, type: a.type, detail: a.detail || '' });
+  });
+  var list = Object.keys(members).map(function (k) { return members[k]; });
+  list.sort(function (x, y) { return (x.role + x.name).localeCompare(y.role + y.name); });
+  return { date: date, members: list };
+}
+
+/* ---------------- attendance (check-in/out; Sat-Sun weekly off) ----------------
+ * One user one visibility: team sirf apna record, owner sabka.
+ * Shift timing fixed nahi hai — late/early rule nahi, sirf timings. */
+function attendanceMark_(s, kind) {
+  var today = istParts_(new Date()).date;
+  var sh = sheet_('Attendance');
+  var rows = sh.getDataRange().getValues();
+  var nowIso = new Date().toISOString();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][1]).slice(0, 10) === today && normEmail_(rows[i][4]) === normEmail_(s.email)) {
+      if (kind === 'checkIn') return { date: today, checkIn: rows[i][5], checkOut: rows[i][6], status: 'Present', already: true };
+      if (!rows[i][5]) throw new Error('Pehle check-in karo, phir check-out.');
+      sh.getRange(i + 1, 7).setValue(nowIso);
+      logActivity_(s, 'check_out', 'Check-out — ' + istParts_(new Date()).time);
+      return { date: today, checkIn: rows[i][5], checkOut: nowIso, status: 'Present' };
+    }
+  }
+  if (kind === 'checkOut') throw new Error('Aaj check-in nahi hua hai. Pehle check-in karo.');
+  appendRow_('Attendance', ATTENDANCE_FIELDS, { id: Utilities.getUuid(), date: today,
+    actorName: s.name || s.email, actorRole: s.role, actorEmail: s.email,
+    checkIn: nowIso, checkOut: '', status: 'Present' });
+  logActivity_(s, 'check_in', 'Check-in — ' + istParts_(new Date()).time);
+  return { date: today, checkIn: nowIso, checkOut: '', status: 'Present' };
+}
+function attendanceList_(session, monthStr) {
+  var today = istParts_(new Date()).date;
+  var month = /^\d{4}-\d{2}$/.test(monthStr) ? monthStr : today.slice(0, 7);
+  var members = {};
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    var role = storedRole_(u.role);
+    if (role !== 'hr' && role !== 'freelancer') return;
+    members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role,
+      email: normEmail_(u.email), records: {}, counts: { present: 0, absent: 0, weeklyOff: 0 } };
+  });
+  if (session.role !== 'owner') {           // one user one visibility
+    var mine = members[normEmail_(session.email)];
+    members = {};
+    members[normEmail_(session.email)] = mine || { name: session.name || session.email,
+      role: session.role, email: normEmail_(session.email), records: {},
+      counts: { present: 0, absent: 0, weeklyOff: 0 } };
+  }
+  readAll_('Attendance', ATTENDANCE_FIELDS).forEach(function (r) {
+    var date = String(r.date).slice(0, 10);
+    if (date.slice(0, 7) !== month) return;
+    var m = members[normEmail_(r.actorEmail)];
+    if (!m) return;                          // team ko dusre ka record kabhi nahi
+    m.records[date] = { checkIn: r.checkIn || '', checkOut: r.checkOut || '' };
+  });
+  var year = Number(month.slice(0, 4)), mon = Number(month.slice(5, 7));
+  var daysInMonth = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+  var dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var list = Object.keys(members).map(function (k) {
+    var m = members[k], days = [];
+    for (var d = 1; d <= daysInMonth; d++) {
+      var date = month + '-' + ('0' + d).slice(-2);
+      var dow = new Date(Date.UTC(year, mon - 1, d)).getUTCDay();
+      var rec = m.records[date];
+      var status;
+      if (rec && rec.checkIn) status = 'Present';
+      else if (dow === 0 || dow === 6) status = 'Weekly Off';
+      else if (date < today) status = 'Absent';
+      else if (date === today) status = 'Not checked in';
+      else status = '—';
+      if (date <= today) {
+        if (status === 'Present') m.counts.present++;
+        else if (status === 'Absent') m.counts.absent++;
+        else if (status === 'Weekly Off') m.counts.weeklyOff++;
+      }
+      days.push({ date: date, day: dayNames[dow], status: status,
+        checkIn: rec ? rec.checkIn : '', checkOut: rec ? rec.checkOut : '' });
+    }
+    return { name: m.name, role: m.role, email: m.email, counts: m.counts, days: days };
+  });
+  list.sort(function (x, y) { return (x.role + x.name).localeCompare(y.role + y.name); });
+  return { month: month, today: today, members: list };
+}
 
 /* ---------------- public jobs list (candidate-facing) ----------------
  * Reads the Jobs sheet (code/profile/category/description/status).
