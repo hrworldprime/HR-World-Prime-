@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-basic-company-registration-v7 -->
+<!-- ai-hub-build:2026-12-19-no-hidden-lines-public-v8 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -1453,8 +1453,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
               <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=1999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs1999">Pay ₹1,999 via UPI</a></p><img alt="UPI QR for ₹1,999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D1999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs1999"></article>
             </div>
             <p class="locked-note">Candidate profiles are shown only after company registration is completed.
-               Register your company first, then login with OTP to view profile, location and experience while the
-               number and resume remain locked. With 100 tokens in your wallet, one unlock opens one candidate.</p>
+               Register your company first, then login with OTP to view candidates in your Client Portal.</p>
             <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="companyScreen">Register Company to View Candidates ↗</a>
             <a class="btn ref-btn ref-btn-outline" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock.">WhatsApp for Unlock</a>
           </div>
@@ -1773,7 +1772,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       </div>
       <nav class="portal-tabs" aria-label="Client portal">
         <a href="#requestStaff" data-public-screen="company" data-anchor="requestStaff">🏢 Company Details</a>
-        <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">👥 Candidates (Locked)</a>
+        <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">👥 Candidates</a>
         <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">🔓 Unlock / Payment</a>
         <button type="button" data-login-mode="client">🔐 Client Login (OTP)</button>
       </nav>
@@ -1914,24 +1913,20 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <div class="section-head ds-reveal">
           <div class="kicker">Client dashboard preview</div>
           <h2>Register. View Candidates. <em>Pay to Unlock.</em></h2>
-          <p class="sub">After submitting your basic company details, you will see real candidate profiles.
-             Numbers, email and resumes remain locked for privacy — one payment unlocks
-             one candidate. Job details are added separately from Post a Job.</p>
+          <p class="sub">After submitting your basic company details, you will see real candidate profiles
+             with name, location and skills. Job details are added separately from Post a Job.</p>
         </div>
         <div class="client-flow">
           <div class="flow-step"><div class="flow-num">1</div><b>Register Company</b><span>Basic company details, contact person, phone and email.</span></div>
           <div class="flow-step"><div class="flow-num">2</div><b>View Candidates</b><span>Real matching candidates with original name, location, skills, profile and experience.</span></div>
-          <div class="flow-step"><div class="flow-num">3</div><b>Number / Resume Hidden</b><span>Phone number, email and resume stay hidden until paid unlock.</span></div>
-          <div class="flow-step"><div class="flow-num">4</div><b>Pay &amp; Unlock</b><span>One payment unlocks one candidate. Details appear after payment verification.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Pay &amp; Unlock</b><span>One payment unlocks one candidate. Details appear after payment verification.</span></div>
         </div>
         <p class="locked-note" id="candidatePreviewGate"><b>Complete your company registration above first.</b>
            Candidate profiles will be shown only after registration is done. Then login with OTP on your
            registered email/phone to open your Client Portal and view candidates.</p>
         <div class="locked-grid hidden" id="candidatePreviewGrid" data-locked-candidates aria-hidden="true"></div>
         <p class="locked-note hidden" id="candidatePreviewNote"><b>Note:</b> These are real candidates from HR World Prime.
-           Name, location and skills are shown; phone number, email and resume stay hidden.
-           Share the candidate code on WhatsApp and, after payment verification,
-           we will unlock the number and resume for you. Login with OTP to view more candidates in your Client Portal.</p>
+           Name, location and skills are shown. Login with OTP to view more candidates in your Client Portal.</p>
       </section>
 
       <div class="cta-band ds-reveal">
@@ -6277,10 +6272,7 @@ if (session && BACKEND_URL) {
           +(c.skills?'<br>Skills: '+esc(c.skills):'')
           +(c.qualification?'<br>'+esc(c.qualification):'')
           +(c.expectedSalary?'<br>Expected: '+esc(c.expectedSalary):'')+'</div>'
-          +'<div class="locked-rows"><div><span>📞 Phone / WhatsApp</span><span class="masked">Hidden 🔒</span></div>'
-          +'<div><span>📄 Resume</span><span class="masked">Hidden 🔒</span></div>'
-          +'<div><span>✉️ Email</span><span class="masked">Hidden 🔒</span></div></div>'
-          +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Number &amp; Resume</a></article>';
+          +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Candidate</a></article>';
       }).join('');
     });
     var sec=document.getElementById('clientPreview');
