@@ -487,6 +487,7 @@ function doPost(e) {
       case 'listStoreOrdersAdmin': return json_(withAuth_(req, ['owner'], function () { return listStoreOrdersAdmin_(); }));
       case 'trackEvent': return json_(trackEvent_(req.data || {}));
       case 'commandCentre': return json_(withAuth_(req, ['owner'], function () { return commandCentre_(req.data || req); }));
+      case 'liveCounts': return json_(withAuth_(req, ['owner','client'], function (s) { return { liveCounts: liveCounts_(s.role) }; })); // automatic live calculation, client ko sirf candidate category count
       case 'saveFollowUp': return json_(withAuth_(req, ['owner'], function (s) { return saveFollowUp_(s, req.data || {}); }));
       case 'updateFollowUp': return json_(withAuth_(req, ['owner'], function () { return updateFollowUp_(req.data || req); }));
       case 'saveMarketingContent': return json_(withAuth_(req, ['owner'], function (s) { return saveMarketingContent_(s, req.data || {}); }));
@@ -1336,8 +1337,8 @@ function submitCompanyRegistration_(d) {
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
   var preview = [];
-  try { preview = registrationCandidatePreview_(c.requirement, c.location); } catch (e3) { preview = []; }
-  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus, candidatePreview: preview };
+  try { preview = registrationCandidatePreview_(c.requirement, c.location, c.industry); } catch (e3) { preview = []; }
+  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus, candidatePreview: preview, candidatePreviewCount: preview.length };
 }
 
 
@@ -1562,7 +1563,7 @@ function candidatePreview_(c) {
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
     name: clean_(c.name,100),
     profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
-    expectedSalary: clean_(c.expectedSalary,40), skills: skills, qualification: pick('Qualification'),
+    expectedSalary: clean_(c.expectedSalary,40), skills: skills || clean_(c.profile,120), qualification: pick('Qualification'),
     workMode: pick('Work mode'), notice: pick('Notice/Joining'), languages: pick('Languages'),
     availability: pick('Availability'), preferredLocation: pick('Preferred location'),
     industry: pick('Industry'), resumeAvailable: !!clean_(c.resumeLink,10),
@@ -1573,26 +1574,41 @@ function candidatePreview_(c) {
    i.e. after registration is done. Original name, location and skills
    are shown; phone, email and resume stay hidden until paid unlock.
    No sample/fake candidates are ever returned. */
-function registrationCandidatePreview_(requirement, location) {
+function registrationCandidatePreview_(requirement, location, industry) {
   var stop = {the:1,and:1,for:1,with:1,needed:1,need:1,required:1,requirement:1,profiles:1,profile:1,candidates:1,candidate:1,hiring:1,staff:1,jobs:1,job:1,india:1};
-  var tokens = (String(requirement || '') + ' ' + String(location || '')).toLowerCase()
+  var tokens = (String(requirement || '') + ' ' + String(industry || '')).toLowerCase()
     .split(/[^a-z0-9]+/).filter(function(t){ return t.length > 2 && !stop[t]; });
-  var scored = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
-    if (['Placed','Rejected'].indexOf(clean_(c.status,30)) >= 0) return false;
-    return !!clean_(c.name,100) && !!clean_(c.location,80);
-  }).map(function(c){
-    var pv = candidatePreview_(c);
-    var hay = [c.profile, c.location, pv.skills, c.experience].join(' ').toLowerCase();
-    var score = pv.skills ? 10 : 0;
-    tokens.forEach(function(t){ if (hay.indexOf(t) >= 0) score += 3; });
-    if (clean_(c.profile,120)) score += 1;
-    return { pv: pv, score: score };
+  var locTokens = String(location || '').toLowerCase()
+    .split(/[^a-z0-9]+/).filter(function(t){ return t.length > 2 && !stop[t]; });
+  // Cheap scoring first (no per-row preview build over the full CRM),
+  // then build locked previews only for the best matches.
+  var scored = [];
+  readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){
+    if (['Placed','Rejected'].indexOf(clean_(c.status,30)) >= 0) return;
+    if (!clean_(c.name,100)) return;
+    var hay = [c.profile, c.location, c.experience].join(' ').toLowerCase();
+    var notes = String(c.notes || '');
+    var score = 0;
+    if (clean_(c.location,80)) score += 5;               // city wale pehle
+    if (clean_(c.profile,120)) score += 2;
+    if (clean_(c.experience,60)) score += 1;
+    if (/skills?\s*:/i.test(notes)) score += 4;
+    locTokens.forEach(function(t){ if (hay.indexOf(t) >= 0) score += 6; });
+    tokens.forEach(function(t){
+      if (hay.indexOf(t) >= 0) score += 3;
+      else if (notes.toLowerCase().indexOf(t) >= 0) score += 2;
+    });
+    scored.push({ c: c, score: score, upd: String(c.updatedAt || c.addedAt || c.createdAt || '') });
   });
   scored.sort(function(a,b){
     if (b.score !== a.score) return b.score - a.score;
-    return String(b.pv.updatedAt).localeCompare(String(a.pv.updatedAt));
+    return b.upd.localeCompare(a.upd);
   });
-  return scored.slice(0,6).map(function(x){ return x.pv; });
+  return scored.slice(0,6).map(function(x){
+    var pv = candidatePreview_(x.c);
+    if (!pv.location) pv.location = 'India';
+    return pv;
+  });
 }
 function expYears_(v){ var t=String(v||'').toLowerCase(); if(t.indexOf('fresher')>=0) return 0; var m=t.match(/([0-9]+(\.[0-9]+)?)/); return m?parseFloat(m[1]):null; }
 function salaryNum_(v){ var t=String(v||'').toLowerCase().replace(/,/g,''); var m=t.match(/([0-9]+(\.[0-9]+)?)\s*(k|lakh|lac|l)?/); if(!m) return null; var n=parseFloat(m[1]); if(m[3]==='k') n*=1000; if(m[3]&&m[3]!=='k') n*=100000; return n; }
@@ -1707,6 +1723,29 @@ function requestTokenPlan_(s,amount){
   return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP token plan Rs'+plan.amount+' '+id.slice(0,8)),
     message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. '+(plan.amount===299?'Your 2 job posts, 30 credits and 10 candidate resume & number unlocks are activated only after HR World Prime verifies the payment.':'Tokens are credited only after HR World Prime verifies the payment.')+' No auto unlock before verification.'};
 }
+/* Ek UTR = ek hi payment. Token plan, book order aur HWP Books store —
+   teeno jagah check hota hai, taaki ek payment ka UTR dusri jagah
+   dobara use karke credit/book na mil jaye. */
+function utrUsedElsewhere_(utr, excludeSheet, excludeId){
+  utr=clean_(utr,60).replace(/[^A-Za-z0-9]/g,'');
+  if(!utr) return false;
+  var checks=[
+    ['PortalPayments',PORTAL_PAYMENT_FIELDS,['utr','gatewayRef']],
+    ['BookOrders',BOOK_ORDER_FIELDS,['utr']],
+    ['StorePayments',STORE_PAYMENT_FIELDS,['utr','paymentRef']]
+  ];
+  for(var c=0;c<checks.length;c++){
+    var rows=readAll_(checks[c][0],checks[c][1]);
+    for(var i=0;i<rows.length;i++){
+      if(checks[c][0]===excludeSheet && String(rows[i].id)===String(excludeId)) continue;
+      for(var f=0;f<checks[c][2].length;f++){
+        var v=clean_(rows[i][checks[c][2][f]],60).replace(/[^A-Za-z0-9]/g,'');
+        if(v && v===utr) return true;
+      }
+    }
+  }
+  return false;
+}
 function submitTokenPaymentProof_(s,id,utr){
   utr=clean_(utr,40).replace(/[^A-Za-z0-9]/g,'');
   if(utr.length<6) throw new Error('Please enter a valid UTR / transaction reference.');
@@ -1716,6 +1755,7 @@ function submitTokenPaymentProof_(s,id,utr){
     if(rowUtr && rowUtr===utr && rows[i][0]!==id) throw new Error('This UTR is already submitted for another payment.');
     if(rows[i][0]===id) found=i;
   }
+  if(utrUsedElsewhere_(utr,'PortalPayments',id)) throw new Error('This UTR is already submitted for another payment.');
   if(found<0) throw new Error('Token payment request not found.');
   if(normEmail_(rows[found][PORTAL_PAYMENT_FIELDS.indexOf('clientEmail')])!==normEmail_(s.email)) throw new Error('This payment request does not belong to your account.');
   if(clean_(rows[found][PORTAL_PAYMENT_FIELDS.indexOf('status')],30)==='Successful') return {submitted:true,already:true,message:'Payment already verified and tokens credited.'};
@@ -1736,6 +1776,7 @@ function verifyTokenPayment_(id,paymentRef){
     paymentRef=clean_(paymentRef,120) || clean_(payment.gatewayRef,120) || clean_(payment.utr,40);
     if(status!=='Successful'){
       if(!paymentRef) throw new Error('UTR / payment reference required before token credit.');
+      if(utrUsedElsewhere_(paymentRef,'PortalPayments',id)) throw new Error('This UTR is already used for another payment. Verify the correct UTR from your bank before crediting.');
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('status')+1).setValue('Successful');
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('gatewayRef')+1).setValue(paymentRef);
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
@@ -2054,6 +2095,7 @@ function submitBookPaymentProof_(id,email,utr){
     var rowUtr=clean_(rows[i][BOOK_ORDER_FIELDS.indexOf('utr')],40);
     if(rowUtr && rowUtr===utr && rows[i][0]!==found.order.id) throw new Error('This UTR is already submitted for another book order.');
   }
+  if(utrUsedElsewhere_(utr,'BookOrders',found.order.id)) throw new Error('This UTR is already submitted for another payment.');
   found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('utr')+1).setValue(utr);
   found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('proofNote')+1).setValue('UTR submitted; screenshot via WhatsApp 8700722831');
   found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
@@ -2067,6 +2109,7 @@ function verifyBookPayment_(id,paymentRef){
   var already=clean_(o.status,30)==='Successful';
   if(!already){
     if(!paymentRef) throw new Error('UTR / payment reference required before sending the book download.');
+    if(utrUsedElsewhere_(paymentRef,'BookOrders',o.id)) throw new Error('This UTR is already used for another payment. Verify the correct UTR from your bank first.');
     var token=Utilities.getUuid()+Utilities.getUuid();
     var expires=new Date(Date.now()+30*24*60*60*1000).toISOString(); // token valid 30 days
     found.sh.getRange(found.row,BOOK_ORDER_FIELDS.indexOf('status')+1).setValue('Successful');
@@ -3516,7 +3559,7 @@ function submitStorePaymentProof_(s, d) {
       message: 'Payment already verified. Your book is available in My Library.' };
   var dupUtr = readAll_('StorePayments', STORE_PAYMENT_FIELDS).some(function (x) {
     return x.id !== payment.id && clean_(x.utr, 60) && clean_(x.utr, 60) === utr; });
-  if (dupUtr) throw new Error('This UTR is already submitted for another order.');
+  if (dupUtr || utrUsedElsewhere_(utr,'StorePayments',payment.id)) throw new Error('This UTR is already submitted for another payment.');
   var now = bookNow_();
   setSheetFields_(findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, payment.id), STORE_PAYMENT_FIELDS,
     { utr: utr, proofNote: clean_(d.proofNote, 300) || 'UTR submitted; screenshot via WhatsApp 8700722831',
@@ -3844,7 +3887,7 @@ function verifyStorePayment_(s, d) {
   if (!paymentRef) throw new Error('UTR / payment reference is required before verifying. Ask the buyer to submit the UTR first.');
   var dupUtr = readAll_('StorePayments', STORE_PAYMENT_FIELDS).some(function (x) {
     return x.id !== payment.id && clean_(x.utr, 60) === paymentRef && clean_(x.status, 40) === 'Verified'; });
-  if (dupUtr) throw new Error('This UTR is already verified for another order.');
+  if (dupUtr || utrUsedElsewhere_(paymentRef,'StorePayments',payment.id)) throw new Error('This UTR is already used for another payment. Verify the correct UTR from your bank first.');
   var items = storeOrderItems_(order.id);
   if (!items.length) throw new Error('This order has no items.');
   /* Recompute the split from order items (server record), never from the request. */
@@ -4017,6 +4060,7 @@ function commandCentre_(d){
       pendingFollowUps:pending.length, overdueFollowUps:pending.filter(function(x){return x.dueDate&&x.dueDate<today;}).length,
       paymentsReceived:money(income), bookOrders:cnt(orders), bookSales:orders.filter(function(x){return /verified|paid|successful/i.test(String(x.paymentStatus||x.status||''));}).length,
       analyticsEvents:cnt(events) },
+    liveCounts:liveCounts_('owner'),
     pendingActions:pending.slice(0,30),
     marketing:marketing.slice(0,30),
     briefing:{ date:today, newClients:clients.filter(function(x){return String(x.createdAt||'').slice(0,10)===today;}).length,
@@ -4025,4 +4069,53 @@ function commandCentre_(d){
       overdue:pending.filter(function(x){return x.dueDate&&x.dueDate<today;}).length,
       pendingBookOrders:orders.filter(function(x){return !/verified|paid|successful|cancel/i.test(String(x.paymentStatus||x.status||''));}).length }
   }};
+}
+
+/* ===== Live automatic calculation: sheet se seedha count, haath se ginna nahi.
+   Client ko sirf candidate category count milta hai, contact kabhi nahi. ===== */
+function liveCounts_(role){
+  var cands=readAll_('Candidates',CANDIDATE_FIELDS);
+  var visible=cands.filter(function(c){return ['Placed','Rejected'].indexOf(clean_(c.status,30))<0;});
+  function hay(c){return (String(c.profile||'')+' '+String(c.notes||'')+' '+String(c.experience||'')).toLowerCase();}
+  var cats={sales:0,bde:0,telecaller:0,hr:0,fresher:0,salesTotal:0};
+  visible.forEach(function(c){
+    var h=hay(c);
+    var isSales=/sales/.test(h), isBde=/\bbde\b|business development/.test(h),
+        isTele=/telecaller|tele caller|telesales|tele sales/.test(h),
+        isHr=/\bhr\b|human resource|recruiter|recruitment/.test(h),
+        isFresher=/fresher/.test(h);
+    if(isSales)cats.sales++; if(isBde)cats.bde++; if(isTele)cats.telecaller++;
+    if(isHr)cats.hr++; if(isFresher)cats.fresher++;
+    if(isSales||isBde||isTele)cats.salesTotal++;
+  });
+  var out={ updatedAt:new Date().toISOString(),
+    candidates:{ total:cands.length, visibleToClient:visible.length,
+      placed:cands.filter(function(c){return clean_(c.status,30)==='Placed';}).length,
+      rejected:cands.filter(function(c){return clean_(c.status,30)==='Rejected';}).length,
+      categories:cats } };
+  if(role!=='owner') return { updatedAt:out.updatedAt, candidates:out.candidates };
+  var clients=readAll_('Clients',CLIENT_FIELDS), insts=readAll_('Institutes',INSTITUTE_FIELDS),
+      accounts=readAll_('Accounts',ACCOUNT_FIELDS), portal=readAll_('PortalPayments',PORTAL_PAYMENT_FIELDS),
+      bookOrders=readAll_('BookOrders',BOOK_ORDER_FIELDS), storeOrders=readAll_('StoreOrders',STORE_ORDER_FIELDS);
+  function byStatus(rows){ var m={}; rows.forEach(function(x){var k=clean_(x.status,40)||'Blank'; m[k]=(m[k]||0)+1;}); return m; }
+  function sum(rows,f){ return rows.reduce(function(a,x){return a+(Number(f(x))||0);},0); }
+  var income=accounts.filter(function(x){return /income|received|credit/i.test(String(x.type||''));});
+  var expense=accounts.filter(function(x){return /expense|paid|debit/i.test(String(x.type||''));});
+  var portalVerified=portal.filter(function(x){return /verified|successful|paid/i.test(String(x.status||''));});
+  var bookVerified=bookOrders.filter(function(x){return /verified|successful|paid/i.test(String(x.status||''));});
+  var storeVerified=storeOrders.filter(function(x){return /verified|successful|paid/i.test(String(x.paymentStatus||x.status||''));});
+  out.clients={ total:clients.length, byStatus:byStatus(clients),
+    discussion:clients.filter(function(x){return clean_(x.status,40)==='Discussion';}).length,
+    active:clients.filter(function(x){return /active|ongoing/i.test(String(x.status||''));}).length };
+  out.institutes={ total:insts.length, byStatus:byStatus(insts),
+    discussion:insts.filter(function(x){return clean_(x.status,40)==='Discussion';}).length };
+  out.payments={ accountsIncome:sum(income,function(x){return x.amount;}),
+    accountsExpense:sum(expense,function(x){return x.amount;}),
+    accountsNet:sum(income,function(x){return x.amount;})-sum(expense,function(x){return x.amount;}),
+    portalVerifiedCount:portalVerified.length, portalVerifiedAmount:sum(portalVerified,function(x){return x.amount;}),
+    portalPendingCount:portal.filter(function(x){return /pending|proof|submitted/i.test(String(x.status||''));}).length,
+    bookVerifiedCount:bookVerified.length, bookVerifiedAmount:sum(bookVerified,function(x){return x.amount;}),
+    storeVerifiedCount:storeVerified.length, storeVerifiedAmount:sum(storeVerified,function(x){return x.total||x.amount;}) };
+  out.grandTotalRecords=cands.length+clients.length+insts.length;
+  return out;
 }

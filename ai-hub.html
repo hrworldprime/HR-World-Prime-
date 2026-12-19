@@ -546,6 +546,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 .locked-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
 .locked-card{border:1px solid rgba(191,160,90,.35);border-radius:16px;padding:24px;background:linear-gradient(160deg,rgba(23,77,58,.55),rgba(10,31,24,.85));position:relative;overflow:hidden}
 .locked-card .cand-code{color:var(--ds-light-gold);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.cand-locked-tag{display:inline-block;padding:2px 10px;border-radius:999px;background:#C5A15B;color:#102F28;font-size:11px;font-weight:800;letter-spacing:.12em}
 .locked-card h3{margin:10px 0 4px;color:#F7F3E8;font-size:21px}
 .locked-card .cand-meta{color:#B9C9BF;line-height:1.65;font-size:14.5px}
 .locked-rows{margin:18px 0;border-top:1px solid rgba(191,160,90,.2)}
@@ -2339,6 +2340,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
         <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
       </div><p class="sub" id="clientDashNote"></p>
+      <h4>Available Candidates — Live Count</h4><div class="dash-grid" id="clientLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
       <div class="form-foot">
       <a class="btn small" href="#postJobPanel">Post a Job</a>
       <a class="btn ghost small" href="#candSearchPanel">Search Candidates</a>
@@ -2611,6 +2613,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <div class="msg" id="ccMsg"></div>
 <h4>Daily Briefing</h4><div class="stats" id="ccBriefing"></div>
 <h4>Business Overview</h4><div class="stats" id="ccMetrics"></div>
+<h4>Live Automatic Calculation</h4><div class="stats" id="ccLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
 <h4>Quick Actions</h4><div class="cc-actions">
 <button class="small" onclick="showTab('clients')">Add Client</button><button class="small" onclick="showTab('jobs')">Add Vacancy</button><button class="small" onclick="showTab('candidates')">Search Candidates</button><button class="small" onclick="showTab('accounts')">Invoices & Payments</button><button class="small" onclick="showTab('managebooks')">Add HWP Book</button><button class="small" onclick="showTab('managebooks')">View Orders</button><button class="small" onclick="loadHealth()">System Health</button></div>
 <h4>Pending Actions</h4><div id="ccPending"></div>
@@ -5439,6 +5442,19 @@ async function loadCommandCentre(){
   var c=r.commandCentre,m=c.metrics,b=c.briefing;
   document.getElementById('ccBriefing').innerHTML=ccCard('New Clients Today',b.newClients)+ccCard('New Candidates Today',b.newCandidates)+ccCard('Follow-ups Due Today',b.followUpsDueToday)+ccCard('Overdue',b.overdue)+ccCard('Pending Book Orders',b.pendingBookOrders);
   document.getElementById('ccMetrics').innerHTML=ccCard('Total Clients',m.totalClients)+ccCard('New Clients',m.newClients)+ccCard('Active Clients',m.activeClients)+ccCard('Total Candidates',m.totalCandidates)+ccCard('New Candidates',m.newCandidates)+ccCard('Active Vacancies',m.activeVacancies)+ccCard('Screening',m.screening)+ccCard('Interviews',m.interviews)+ccCard('Offers',m.offers)+ccCard('Placements',m.placements)+ccCard('Team Members',m.teamMembers)+ccCard('Pending Follow-ups',m.pendingFollowUps)+ccCard('Payments Received Rs',m.paymentsReceived)+ccCard('Book Orders',m.bookOrders)+ccCard('Book Sales',m.bookSales)+ccCard('Analytics Events',m.analyticsEvents);
+  var lc=c.liveCounts||{},lcat=(lc.candidates&&lc.candidates.categories)||{};
+  document.getElementById('ccLiveCounts').innerHTML=
+   ccCard('Total Candidates',lc.candidates&&lc.candidates.total)+ccCard('Client Ko Dikhne Wale',lc.candidates&&lc.candidates.visibleToClient)
+   +ccCard('Sales Total',lcat.salesTotal)+ccCard('Sales',lcat.sales)+ccCard('BDE',lcat.bde)+ccCard('Telecaller',lcat.telecaller)
+   +ccCard('HR',lcat.hr)+ccCard('Fresher',lcat.fresher)+ccCard('Placed',lc.candidates&&lc.candidates.placed)
+   +ccCard('Total Clients',lc.clients&&lc.clients.total)+ccCard('Discussion Clients',lc.clients&&lc.clients.discussion)+ccCard('Active Clients',lc.clients&&lc.clients.active)
+   +ccCard('Total Institutes',lc.institutes&&lc.institutes.total)+ccCard('Discussion Institutes',lc.institutes&&lc.institutes.discussion)
+   +ccCard('Grand Total Records',lc.grandTotalRecords)
+   +ccCard('Income Rs',lc.payments&&lc.payments.accountsIncome)+ccCard('Expense Rs',lc.payments&&lc.payments.accountsExpense)+ccCard('Net Rs',lc.payments&&lc.payments.accountsNet)
+   +ccCard('Portal Payment Verified',lc.payments&&lc.payments.portalVerifiedCount)+ccCard('Portal Verified Rs',lc.payments&&lc.payments.portalVerifiedAmount)
+   +ccCard('Portal Payment Pending',lc.payments&&lc.payments.portalPendingCount)
+   +ccCard('Book Payment Verified',lc.payments&&lc.payments.bookVerifiedCount)+ccCard('Book Verified Rs',lc.payments&&lc.payments.bookVerifiedAmount)
+   +ccCard('Store Payment Verified',lc.payments&&lc.payments.storeVerifiedCount)+ccCard('Store Verified Rs',lc.payments&&lc.payments.storeVerifiedAmount);
   document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>Koi pending action nahi hai.</p>';
   document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>Marketing calendar khali hai.</p>';
   msg.textContent='';
@@ -7036,13 +7052,11 @@ if (session && BACKEND_URL) {
 <script>
 (function(){
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
-  var rendered=false;
   /* Real candidates only, sent by the backend in the registration
      response — nothing is shown before registration is done.
      Original name, location and skills are visible; phone number,
      email and resume stay hidden until paid unlock. */
   window.revealCandidatePreview=function(candidates){
-    if(rendered)return; rendered=true;
     var gate=document.getElementById('candidatePreviewGate');
     if(gate)gate.classList.add('hidden');
     var note=document.getElementById('candidatePreviewNote');
@@ -7056,12 +7070,15 @@ if (session && BACKEND_URL) {
       }
       box.innerHTML=list.slice(0,6).map(function(c){
         var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, I would like to connect with candidate '+c.code+' ('+(c.name||'')+', '+(c.profile||'')+', '+(c.location||'')+'). Please guide me.');
-        return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+'</div>'
+        return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+' · <span class="cand-locked-tag">LOCKED</span></div>'
           +'<h3>'+esc(c.name||c.profile)+'</h3>'
-          +'<div class="cand-meta">'+esc(c.profile)+'<br>'+esc(c.location)+(c.experience?' · '+esc(c.experience):'')
-          +(c.skills?'<br>Skills: '+esc(c.skills):'')
+          +'<div class="cand-meta">'+esc(c.profile)+'<br>'+esc(c.location||'India')+(c.experience?' · '+esc(c.experience):'')
+          +'<br>Skills: '+esc(c.skills||c.profile||'')
           +(c.qualification?'<br>'+esc(c.qualification):'')
           +(c.expectedSalary?'<br>Expected: '+esc(c.expectedSalary):'')+'</div>'
+          +'<div class="locked-rows"><div><span>Phone</span><span class="masked">Locked</span></div>'
+          +'<div><span>Email</span><span class="masked">Locked</span></div>'
+          +'<div><span>Resume</span><span class="masked">Locked</span></div></div>'
           +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">Connect with Candidate</a></article>';
       }).join('');
     });
@@ -7384,7 +7401,14 @@ async function loadClientPortal(){
    .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
   var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
  }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Your company profile will appear here after the portal update.</p>';}
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();}
+ try{var lc2=(await api("liveCounts")).liveCounts||{},cat2=(lc2.candidates&&lc2.candidates.categories)||{};
+  var cards=[["Total Candidates",lc2.candidates&&lc2.candidates.visibleToClient],["Sales",cat2.salesTotal],["BDE",cat2.bde],["Telecaller",cat2.telecaller],["HR",cat2.hr],["Fresher",cat2.fresher]];
+  if($("clientLiveCounts"))$("clientLiveCounts").innerHTML=cards.map(function(x){return '<div class="dash-card"><b>'+pEsc(String(x[1]==null?"–":x[1]))+'</b><br>'+pEsc(x[0])+'</div>';}).join("");
+ }catch(e){if($("clientLiveCounts"))$("clientLiveCounts").innerHTML='<p class="sub">Live count abhi load nahi hua.</p>';}
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();
+ if(!portalState.candAutoLoaded){portalState.candAutoLoaded=true;
+  if($("candResultCount"))$("candResultCount").textContent="Matched candidates load ho rahe hain…";
+  runCandSearch(1);}}
 function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
  :["Rejected","Withdrawn"].indexOf(st)>=0?" bad":"";
  return '<span class="status-pill'+cls+'">'+pEsc(st||"Applied")+'</span>';}
@@ -7435,7 +7459,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
   $("candResultCount").textContent=portalState.candTotal+" candidate(s) mile — page "+portalState.candPage+
    ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
-   return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+'</span><h3>'+pEsc(c.name||c.profile)+'</h3>'+
+   return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+' · <span class="cand-locked-tag">LOCKED</span></span><h3>'+pEsc(c.name||c.profile)+'</h3>'+
    '<div class="cand-meta">'+pEsc(c.profile)+'<br>'+pEsc(c.location)+' · '+pEsc(c.experience)+(c.skills?'<br>Skills: '+pEsc(c.skills):"")+
    (c.qualification?'<br>'+pEsc(c.qualification):"")+(c.expectedSalary?'<br>Expected: '+pEsc(c.expectedSalary):"")+
    (c.notice?'<br>Notice: '+pEsc(c.notice):"")+(c.languages?'<br>'+pEsc(c.languages):"")+
@@ -7482,7 +7506,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  var cf=$("candSearchForm");
  if(cf)cf.addEventListener("submit",function(e){e.preventDefault();runCandSearch(1);});
  if($("candClearBtn"))$("candClearBtn").onclick=function(){cf.reset();chips("candChips",{},"candSearchForm");
-  $("candPreviewGrid").innerHTML="";$("candResultCount").textContent="Filters cleared. Please search again.";};
+  runCandSearch(1);};
  if($("saveSearchBtn"))$("saveSearchBtn").onclick=function(){var name=prompt("Saved search ka naam:");if(!name)return;
   var s=savedSearchList();s.unshift({name:name.slice(0,60),data:Object.fromEntries(new FormData(cf))});
   localStorage.setItem("hwpSavedSearches",JSON.stringify(s.slice(0,20)));renderSavedSearches();};
