@@ -3335,6 +3335,15 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <li><a href="fresher-jobs.html">Fresher Jobs</a></li>
         <li><a href="sales-jobs.html">Sales Jobs</a></li>
         <li><a href="hr-jobs.html">HR Jobs</a></li>
+        <li><a href="recruitment-consultancy-delhi-ncr.html">Recruitment in Delhi NCR</a></li>
+        <li><a href="hr-services-for-startups.html">HR Services for Startups</a></li>
+        <li><a href="telecaller-sales-jobs-gurugram.html">Telecaller Jobs Gurugram</a></li>
+        <li><a href="bdm-jobs-lucknow.html">BDM Jobs Lucknow</a></li>
+        <li><a href="field-sales-jobs-delhi.html">Field Sales Jobs Delhi</a></li>
+        <li><a href="sales-jobs-noida.html">Sales Jobs Noida</a></li>
+        <li><a href="bulk-hiring-india.html">Bulk Hiring India</a></li>
+        <li><a href="hr-internship.html">HR Internship</a></li>
+        <li><a href="the-real-side-of-hr-book.html">The Real Side of HR Book</a></li>
         <li><a href="#books" data-public-screen="books" data-anchor="booksScreen">HWP Books</a></li>
       </ul>
     </div>
@@ -7782,7 +7791,8 @@ function filteredBooks(shelf){
   var rows=state.books.filter(function(b){
     if(b.shelf!==shelf) return false;
     if(cat && b.category!==cat) return false;
-    if(fmt && b.format.toLowerCase()!==fmt.toLowerCase()) return false;
+    if(fmt && b.format.toLowerCase().indexOf(fmt.toLowerCase().replace("ebook",""))<0
+       && !(fmt.toLowerCase()==="ebook" && /pdf|epub|ebook/i.test(b.format))) return false;
     if(q && [b.title,b.subtitle,b.author,b.category,b.format,b.shortDescription].join(" ").toLowerCase().indexOf(q)<0) return false;
     return true;
   });
@@ -7820,7 +7830,9 @@ function renderCatalog(){
     var rows=filteredBooks(pair[0]);
     if(rows.length){ grid.innerHTML=rows.map(cardHtml).join(""); return; }
     var note;
-    if(state.catalogError)
+    if(!state.loaded && !state.catalogError)
+      note="<b>Books load ho rahi hain…</b><br>Ek pal rukiye, shelf taiyaar ho rahi hai.";
+    else if(state.catalogError)
       note="<b>Books abhi load nahi ho payi.</b><br>HWP Books catalog backend update/redeploy ke baad live hoga. "
         +'Tab tak order ya help ke liye <a href="'+WA+'?text='+encodeURIComponent("Hello HWP Books, I want to buy a book.")+'" target="_blank" rel="noopener">WhatsApp 8700722831</a> par baat karo.';
     else if(state.books.length)
@@ -7843,21 +7855,35 @@ function fillCategories(){
   var dl=$("manageCategoryList");
   if(dl) dl.innerHTML=names.map(function(n){ return '<option value="'+esc(n)+'">'; }).join("");
 }
-async function loadCatalog(){
-  try{
-    var r=await api("listBooksPublic");
-    state.books=arrFrom(r,["books","storeBooks","catalog"]).map(normBook).filter(function(b){return b.title;});
-    state.catalogError="";
-    msg("hwpCatalogMsg","",true);
-  }catch(err){
-    state.books=[]; state.catalogError=backendNote(err);
-    msg("hwpCatalogMsg",state.catalogError,false);
-  }
-  try{
-    var c=await api("listBookCategories");
-    state.categories=arrFrom(c,["categories","bookCategories"]);
-  }catch(e){ /* categories books se bhi ban jayengi */ }
-  fillCategories(); renderCatalog(); state.loaded=true;
+var catalogLoading=null;
+function loadCatalog(){
+  if(catalogLoading) return catalogLoading;
+  catalogLoading=(async function(){
+    renderCatalog();
+    try{
+      var r=await api("listBooksPublic");
+      state.books=arrFrom(r,["books","storeBooks","catalog"]).map(normBook).filter(function(b){return b.title;});
+      if(!state.books.length){ /* cold-start/seed ke baad ek retry */
+        await new Promise(function(res){ setTimeout(res,1500); });
+        r=await api("listBooksPublic");
+        state.books=arrFrom(r,["books","storeBooks","catalog"]).map(normBook).filter(function(b){return b.title;});
+      }
+      state.catalogError="";
+      msg("hwpCatalogMsg","",true);
+    }catch(err){
+      if(!state.books.length) state.catalogError=backendNote(err);
+      msg("hwpCatalogMsg",state.catalogError,false);
+    }
+    state.loaded=true;
+    fillCategories(); renderCatalog(); /* books turant dikhao, categories ka wait nahi */
+    try{
+      var c=await api("listBookCategories");
+      state.categories=arrFrom(c,["categories","bookCategories"]);
+      fillCategories();
+    }catch(e){ /* categories books se bhi ban jayengi */ }
+  })();
+  catalogLoading.then(function(){ catalogLoading=null; },function(){ catalogLoading=null; });
+  return catalogLoading;
 }
 window.hwpBooksCatalog=loadCatalog;
 ["hwpBookSearch"].forEach(function(id){ $(id).addEventListener("input",renderCatalog); });
