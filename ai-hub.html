@@ -162,6 +162,21 @@ h1{font-size:clamp(40px,5.6vw,64px);line-height:1.1;font-weight:700;margin:20px 
 .job-card p{color:var(--muted);font-size:14px;line-height:1.65;margin:0;flex:1}
 .job-card .pill{align-self:flex-start}
 .job-card button{align-self:flex-start;margin-top:6px}
+/* job card short + click-to-open detail (formatted JD inside) */
+.job-card .job-short{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.job-card .job-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.job-detail{margin-top:10px;border-top:1px solid var(--border);padding-top:12px;text-align:left}
+.job-detail h4{font-size:14px;margin:14px 0 6px;color:var(--accent-ink);letter-spacing:.02em}
+.job-detail h4:first-child{margin-top:0}
+.job-detail p{font-size:14px;line-height:1.7;margin:0 0 8px;flex:none}
+.job-detail ul{margin:0 0 8px;padding-left:20px}
+.job-detail li{font-size:14px;line-height:1.7;color:var(--muted);margin:2px 0}
+.job-detail .job-meta-line{font-size:14px;line-height:1.8;color:var(--muted)}
+.job-detail .job-meta-line b{color:inherit}
+.portal-dash .job-detail{border-top-color:rgba(198,161,91,.35)}
+.portal-dash .job-detail h4{color:#E9D9AE}
+.portal-dash .job-detail li,.portal-dash .job-detail .job-meta-line{color:#B9C9BF}
+
 @media(max-width:640px){.jobs-tools{grid-template-columns:1fr}}
 
 /* ---------- candidate form ---------- */
@@ -2559,26 +2574,75 @@ function populateJobSelects() {
     cat.value = current;
   }
 }
+
+/* Full JD for HWP058 (backend list truncates description, so keep the
+   complete formatted text here; no incentive amount in the public post) */
+const HR_INTERN_JD = 'Job Title: HR Intern\nCompany: HR World Prime\nLocation: Remote (Work From Home), Pan India\nJob Type: Internship\nDuration: 6 Months\nWorking Days & Timing: Monday to Friday, 9:00 AM - 5:00 PM (Saturday-Sunday weekly off)\nExperience: Fresher / Student can apply\n\nAbout the Role:\nHR World Prime is looking for a motivated HR Intern to join our recruitment team. This is a remote internship where you will learn end-to-end recruitment while working on live hiring requirements for our clients across India.\n\nKey Responsibilities:\n- Understand client hiring requirements shared by the team\n- Source suitable candidates through job portals, LinkedIn, Instagram and other public platforms\n- Screen candidate profiles and resumes as per the requirement\n- Call and message candidates to check interest, availability and basic details\n- Coordinate interviews between candidates and companies\n- Maintain candidate records in the company CRM accurately and on time\n- Support campus placement activities with institutes, as assigned\n- Follow up with candidates and share daily work updates with the team\n\nRequirements:\n- Freshers and students who want to build a career in HR and recruitment\n- Graduate or pursuing graduation (any stream; HR background is a plus, not compulsory)\n- Good communication skills in Hindi and basic English\n- Comfortable using a smartphone or laptop, WhatsApp, email and Google Sheets\n- Self-disciplined for remote work and available Monday to Friday, 9:00 AM - 5:00 PM\n- Willing to learn and take follow-ups seriously\n\nWhat You Will Learn:\n- End-to-end recruitment process for multiple profiles and industries\n- Candidate sourcing, screening and interview coordination\n- Client requirement understanding and professional communication\n- CRM and data management with daily reporting\n- Campus placement coordination\n\nBenefits:\n- Practical, hands-on recruitment experience on live requirements\n- Internship certificate on successful completion\n- Full-time opportunity for top performers\n\nHow to Apply:\n- WhatsApp: 8700722831\n- Email: careers.hrworldprime@outlook.in\n- Subject: Application for HR Intern - Your Name - Your City\nOnly shortlisted candidates will be contacted for the next round.';
+function jobDescription(j) {
+  if (j && j.code === "HWP058") return HR_INTERN_JD;
+  return String((j && j.description) || "").replace(/\\n/g, "\n");
+}
+function jobShortLine(j) {
+  const lines = jobDescription(j).split("\n").map(x => x.trim()).filter(Boolean);
+  const about = lines.find(x => x.length > 40 && !/^(job title|company|location|job type|duration|working|experience|about|key resp|requirements|what you|benefits|how to|perks|note)/i.test(x));
+  const text = about || lines[0] || "";
+  return text.length > 110 ? text.slice(0, 110).replace(/\s+\S*$/, "") + "…" : text;
+}
+function formatJobDetail(text) {
+  const lines = String(text || "").replace(/\\n/g, "\n").split("\n");
+  let html = "", inList = false;
+  const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+  lines.forEach(raw => {
+    const line = raw.trim();
+    if (!line) { closeList(); return; }
+    if (/^[-•]\s+/.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += "<li>" + esc(line.replace(/^[-•]\s+/, "")) + "</li>";
+      return;
+    }
+    closeList();
+    if (/^[A-Za-z][A-Za-z &/]{2,40}:$/.test(line)) { html += "<h4>" + esc(line.replace(/:$/, "")) + "</h4>"; return; }
+    const m = line.match(/^([A-Za-z][A-Za-z &/]{2,30}):\s+(.+)$/);
+    if (m) { html += '<div class="job-meta-line"><b>' + esc(m[1]) + ":</b> " + esc(m[2]) + "</div>"; return; }
+    html += "<p>" + esc(line) + "</p>";
+  });
+  closeList();
+  return html;
+}
+
 function renderJobs() {
   const grid = $("jobsGrid"); if (!grid) return;
   const q = ($("jobSearch")?.value || "").toLowerCase();
   const cat = $("jobCategory")?.value || "";
   const rows = jobList.filter(j =>
     (!cat || j.category === cat) &&
-    (!q || [j.code, j.profile, j.category, j.description].join(" ").toLowerCase().includes(q)));
+    (!q || [j.code, j.profile, j.category, jobDescription(j)].join(" ").toLowerCase().includes(q)));
   $("jobsCount").textContent = rows.length + " job profiles" + (cat ? " in " + cat : "") + " — select Apply and the job code will be filled in the form.";
   grid.innerHTML = rows.length ? rows.map(j => `
     <article class="job-card">
       <span class="job-code">${esc(j.code)}</span>
       <h3>${esc(j.profile)}</h3>
       <span class="pill">${esc(j.category)}</span>
-      <p>${esc(j.description)}</p>
-      ${j.addedAt ? `<p class="sub" style="margin:0 0 10px">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}
-      <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
+      <p class="job-short">${esc(jobShortLine(j))}</p>
+      ${j.addedAt ? `<p class="sub" style="margin:0">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}
+      <div class="job-actions">
+        <button type="button" class="small ghost" data-view-job="${esc(j.code)}" aria-expanded="false">View Details</button>
+        <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
+      </div>
+      <div class="job-detail" id="job-detail-${esc(j.code)}" hidden>${formatJobDetail(jobDescription(j))}</div>
     </article>`).join("")
     : '<p class="sub">No profile matches this filter. Please try another keyword.</p>';
   grid.querySelectorAll("[data-apply-job]").forEach(btn =>
     btn.addEventListener("click", () => applyForJob(btn.dataset.applyJob)));
+  grid.querySelectorAll("[data-view-job]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const box = document.getElementById("job-detail-" + btn.dataset.viewJob);
+      if (!box) return;
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "Hide Details" : "View Details";
+    }));
 }
 function applyForJob(label) {
   document.querySelectorAll(".job-select").forEach(sel => { sel.value = label; });
@@ -5763,13 +5827,13 @@ var FIRST_JOB={id:"hwp-hr-intern-2026",company:"HR World Prime",title:"HR Intern
  description:"HR World Prime is hiring HR Interns for its HR department. This is a remote, Pan India opportunity for freshers who want to start their career in Human Resources and recruitment. You will learn and support end-to-end hiring work with the HR World Prime team.",
  skills:"Communication, Candidate Sourcing, Screening, Interview Coordination, MS Excel / Google Sheets, WhatsApp & Email Communication",
  qualification:"Freshers can apply. Graduate / pursuing graduation preferred.",
- experience:"Fresher (0 years) — only freshers can apply",salary:"Performance-based incentives",
+ experience:"Fresher (0 years) — only freshers can apply",salary:"",
  employmentType:"Internship",workMode:"Remote",location:"Remote / Pan India",vacancies:"",
  workingDays:"Monday to Friday (5 days working) · 9:00 AM - 5:00 PM",
- benefits:"Remote work, practical HR & recruitment training, performance-based incentives: Rs 500 on company hiring and Rs 200 on candidate placement (after 15 days, as per LOI terms)",
+ benefits:"Remote work\nPractical HR and recruitment training on live requirements\nInternship certificate on successful completion\nFull-time opportunity for top performers",
  joiningTimeline:"Immediate joining preferred",deadline:"",industry:"Human Resources / Recruitment",
- responsibilities:"Source candidates from job portals and social media; screen profiles and call candidates; coordinate interviews between candidates and companies; maintain candidate data in the CRM; support campus placement and institute outreach; follow up with candidates and clients on calls, WhatsApp and email; assist in day-to-day HR operations.",
- incentives:"Rs 500 on company hiring, Rs 200 on candidate placement",languages:"Hindi and English",
+ responsibilities:"Understand client hiring requirements shared by the team\nSource suitable candidates through job portals, LinkedIn, Instagram and other public platforms\nScreen candidate profiles and resumes as per the requirement\nCall and message candidates to check interest, availability and basic details\nCoordinate interviews between candidates and companies\nMaintain candidate records in the company CRM accurately and on time\nSupport campus placement activities with institutes, as assigned\nFollow up with candidates and share daily work updates with the team",
+ duration:"6 Months",languages:"Hindi and English",
  interviewProcess:"Profile screening, telephonic discussion, final selection by HR World Prime",
  documents:"Updated resume",postedBy:"HR World Prime",status:"Open"};
 function withFirstJob(jobs){jobs=jobs||[];return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[FIRST_JOB].concat(jobs);}
@@ -5791,24 +5855,44 @@ document.addEventListener("click",function(e){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){prompt("Copy job link:",text);});
  else prompt("Copy job link:",text);
 });
+function jobBullets(text){
+ var items=String(text||"").replace(/\\n/g,"\n").split(/\n|;/).map(function(x){return x.trim().replace(/^[-•]\s+/,"");}).filter(Boolean);
+ return items.length?'<ul>'+items.map(function(x){return '<li>'+pEsc(x)+'</li>';}).join("")+'</ul>':"";}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
- var pay=[j.salary||"Salary not disclosed",j.experience].filter(Boolean).join(" · ");
- function row(label,val){return val?'<div class="cand-job-row"><b>'+label+':</b> '+pEsc(val)+'</div>':"";}
- return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'+
- '<h3>'+pEsc(j.title)+'</h3><div class="cand-job-meta">📍 '+pEsc(meta)+'<br>💼 '+pEsc(pay)+
- (j.workingDays?'<br>🕘 '+pEsc(j.workingDays):"")+
- (j.vacancies?'<br>Vacancies: '+pEsc(j.vacancies):"")+(j.deadline?'<br>Apply by: '+pEsc(j.deadline):"")+
- '<br>Posted by: '+pEsc(j.postedBy||"HR World Prime")+'</div>'+
- row("Department",j.department)+row("Industry",j.industry)+row("Qualification",j.qualification)+
- row("Skills",j.skills)+row("Languages",j.languages)+row("Joining",j.joiningTimeline)+
- (j.description?'<p><b>Job Description</b><br>'+pEsc(j.description)+'</p>':"")+
- (j.responsibilities?'<p><b>Key Responsibilities</b><br>'+pEsc(j.responsibilities)+'</p>':"")+
- row("Benefits",j.benefits)+row("Incentives",j.incentives)+
- row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+
- (applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
- :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')+
- ' <span class="job-share">'+shareJobButtons(j)+'</span></article>';}
+ var pay=[j.salary,j.experience].filter(Boolean).join(" · ");
+ function row(label,val){return val?'<div class="job-meta-line"><b>'+label+':</b> '+pEsc(val)+'</div>':"";}
+ function section(title,body){return body?'<h4>'+title+'</h4>'+body:"";}
+ var short=String(j.description||"").replace(/\\n/g," ");
+ if(short.length>110)short=short.slice(0,110).replace(/\s+\S*$/,"")+"…";
+ var detail='<div class="job-detail" id="live-job-detail-'+pEsc(j.id)+'" hidden>'
+  +section("Job Details",row("Job Title",j.title)+row("Company",j.company)+row("Location",j.location)
+    +row("Job Type",j.employmentType)+row("Duration",j.duration)+row("Working Days & Timing",j.workingDays)
+    +row("Department",j.department)+row("Industry",j.industry)+row("Experience",j.experience)
+    +row("Vacancies",j.vacancies)+row("Apply By",j.deadline)+row("Joining",j.joiningTimeline))
+  +(j.description?section("About the Role",'<p>'+pEsc(j.description)+'</p>'):"")
+  +(j.responsibilities?section("Key Responsibilities",jobBullets(j.responsibilities)):"")
+  +section("Requirements",jobBullets([j.qualification,j.skills,j.languages].filter(Boolean).join("\n")))
+  +(j.benefits?section("Benefits",jobBullets(j.benefits)):"")
+  +section("How to Apply",'<p>Click Apply Now and submit your application with your updated resume.'
+    +(j.company==="HR World Prime"?' You can also apply on WhatsApp: 8700722831 or email: careers.hrworldprime@outlook.in.':"")+'</p>'
+    +row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents))
+  +'</div>';
+ return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'
+ +'<h3>'+pEsc(j.title)+'</h3><div class="cand-job-meta">📍 '+pEsc(meta)
+ +(pay?'<br>💼 '+pEsc(pay):"")+(j.workingDays?'<br>🕘 '+pEsc(j.workingDays):"")
+ +'<br>Posted by: '+pEsc(j.postedBy||"HR World Prime")+'</div>'
+ +(short?'<p class="job-short">'+pEsc(short)+'</p>':"")
+ +'<div class="job-actions"><button type="button" class="small ghost" data-view-live-job="'+pEsc(j.id)+'" aria-expanded="false">View Details</button>'
+ +(applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
+ :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')
+ +' <span class="job-share">'+shareJobButtons(j)+'</span></div>'+detail+'</article>';}
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-view-live-job]"); if(!b)return;
+ var box=document.getElementById("live-job-detail-"+b.dataset.viewLiveJob); if(!box)return;
+ var open=box.hidden; box.hidden=!open;
+ b.setAttribute("aria-expanded",open?"true":"false");
+ b.textContent=open?"Hide Details":"View Details";});
 function bindApplyButtons(box,msgId){
  box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
   if(!session||session.role!=="candidate"){alert("Please register or log in as a candidate to apply directly.");showPublicScreen("candidate","apply");return;}

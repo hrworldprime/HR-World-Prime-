@@ -795,7 +795,7 @@ function listJobs_() {
     var status = clean_(rows[i][4], 30) || 'Active';
     if (status.toLowerCase() !== 'active') continue;
     jobs.push({ code: clean_(rows[i][0], 20), profile: clean_(rows[i][1], 100),
-      category: clean_(rows[i][2], 80), description: clean_(rows[i][3], 300), status: status,
+      category: clean_(rows[i][2], 80), description: String(rows[i][3] == null ? '' : rows[i][3]).replace(/\\n/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 4000), status: status,
       addedAt: clean_(rows[i][5], 40) });
   }
   return { jobs: jobs };
