@@ -3101,6 +3101,13 @@ function ensureBookStoreSeed_() {
       inventory: 'Unlimited', salesCount: 0, rating: '', coverFileName: '', coverFileLink: '',
       bookFileName: '', bookFileLink: '', status: 'Published', active: 'Active',
       source: 'HWP Books (own book)', sourceAuthorId: '', addedBy: 'System (seed)', publishedAt: now });
+  } else {
+    /* Nidhi rule: own book price Rs299 hi rahega, purana 499/399 sheet me ho to fix */
+    var own = books.filter(function (b) { return String(b.id) === OWN_BOOK_ID; })[0];
+    if (own && Number(own.price) !== BOOK_PRICE) {
+      var found = findSheetRow_('Books', BOOK_FIELDS, OWN_BOOK_ID);
+      if (found) setSheetFields_(found, BOOK_FIELDS, { price: BOOK_PRICE, mrp: '', updatedAt: now });
+    }
   }
 }
 function isPublicBook_(b) {
@@ -3425,7 +3432,8 @@ function checkoutStoreOrder_(s, d) {
     if (!b) throw new Error('One book in your cart is not available anymore. Please remove it and try again.');
     var qty = Math.min(w.qty, 10);
     validateBookInventory_(b, qty);
-    var unit = bookRound2_(Number(b.price) || 0); // server price, never client-sent price
+    var unit = String(b.id) === OWN_BOOK_ID ? BOOK_PRICE
+      : bookRound2_(Number(b.price) || 0); // own book hamesha Rs299; server price, never client-sent
     if (!(unit > 0)) throw new Error('"' + clean_(b.title, 120) + '" is not available for purchase right now.');
     var lineTotal = bookRound2_(unit * qty);
     var lineAuthor = clean_(b.shelf, 20) === 'authors' ? bookRound2_(lineTotal * 0.70) : 0;
