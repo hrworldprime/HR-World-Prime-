@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-professional-public-copy-v9 -->
+<!-- ai-hub-build:2026-12-19-no-explanatory-paragraphs-v10 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -1242,13 +1242,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
 </header>
 
 <main>
-  <div class="setup" id="setupBanner">
-    <b>Backend setup pending.</b> This page is live, but candidate data saving and team login
-    start after the free Google Sheet backend is connected (see <b>README-AI-HUB.md</b> in this
-    repository). Until then, please send your resume on WhatsApp
-    <a href="https://wa.me/918700722831"><b>8700722831</b></a> or email
-    <a href="mailto:careers.hrworldprime@outlook.in"><b>careers.hrworldprime@outlook.in</b></a>.
-  </div>
 
   <!-- ===== Public site ===== -->
   <section id="publicSite">
@@ -1962,7 +1955,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       </div><p class="sub" id="clientDashNote"></p></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
-      <form id="clientProfileForm"><h4>Update company profile (CRM auto-sync)</h4>
+      <form id="clientProfileForm"><h4>Update company profile</h4>
       <div class="row"><div><label>Company</label><input name="company" maxlength="120"></div>
       <div><label>Contact person</label><input name="contactPerson" maxlength="100"></div></div>
       <div class="row"><div><label>Location</label><input name="location" maxlength="100"></div>
@@ -1972,12 +1965,10 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <label>Services required</label><select name="servicesRequired"><option value="">Select</option>
       <option>Recruitment</option><option>Bulk Hiring</option><option>HR Outsourcing</option>
       <option>Payroll</option><option>HR Documentation</option><option>Other</option></select>
-      <div class="form-foot"><button type="submit" class="small">Save &amp; Sync to CRM</button></div>
+      <div class="form-foot"><button type="submit" class="small">Save Profile</button></div>
       <div class="msg" id="clientProfileMsg"></div></form>
-      <p class="sub">For verification documents, contact <a href="https://wa.me/918700722831">WhatsApp 8700722831</a>.
-      Internal HWP notes are not visible to clients.</p></div>
+</div>
     <div class="pd-panel" id="postJobPanel"><h3>Post a Job</h3>
-      <p class="sub">Your job becomes visible to candidates only after your payment is verified. Without payment, the job stays hidden (Pending Payment). Buy a token plan below and complete UPI payment to make your job live.</p>
       <form id="postJobForm">
       <div class="row"><div><label>Company *</label><input name="company" required maxlength="120"></div>
       <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
@@ -2020,7 +2011,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <button type="button" class="small ghost" data-clear="jobFilterForm">Clear All</button>
       </form><p class="sub" id="jobFilterCount"></p><div class="filter-chips" id="jobChips"></div>
       <div class="dash-grid" id="myJobsGrid"></div></div>
-    <div class="pd-panel" id="candSearchPanel"><h3>Search Candidates / Candidate Database (Locked Preview)</h3>
+    <div class="pd-panel" id="candSearchPanel"><h3>Search Candidates</h3>
       <form id="candSearchForm">
       <div class="row"><div><label>Keyword / profile</label><input name="q" placeholder="Sales, Tally, HR"></div>
       <div><label>Job role / designation</label><input name="profile" placeholder="Sales Executive"></div></div>
@@ -2047,14 +2038,14 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <button type="button" class="ghost" id="candClearBtn">Clear All</button>
       <button type="button" class="ghost" id="saveSearchBtn">Save Search</button></div></form>
       <div id="savedSearches" class="saved-searches"></div>
-      <p class="sub" id="candResultCount">Search to view candidate previews. Number, email and resume remain locked until payment is verified.</p>
+      <p class="sub" id="candResultCount"></p>
       <div class="filter-chips" id="candChips"></div>
       <div class="locked-grid" id="candPreviewGrid"></div><div class="msg" id="unlockMsg"></div>
       <div class="form-foot"><button type="button" class="small ghost" id="candPrevBtn">← Previous</button>
       <button type="button" class="small ghost" id="candNextBtn">Next / Load More →</button></div></div>
     <div class="pd-panel" id="savedCandPanel"><h3>Saved Candidates</h3>
       <div class="dash-grid" id="savedCandGrid"></div>
-      <p class="sub">Your saved list stays in this browser. Contact details open only after unlock.</p></div>
+</div>
     <div class="pd-panel" id="unlockPanel"><h3>Unlocked / Pending Profiles</h3>
       <form class="filter-bar" id="unlockFilterForm"><input name="q" placeholder="Profile / location">
       <select name="status"><option value="">All</option><option>Pending Payment</option><option>Unlocked</option></select>
@@ -2099,10 +2090,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
           <button class="small" type="submit">Submit UTR for Verification</button>
           <a class="small ghost" id="screenshotWaLink" href="https://wa.me/918700722831" target="_blank" rel="noopener">Send Screenshot on WhatsApp</a>
         </form>
-        <p class="sub">Tokens are credited only after the owner verifies your UTR and screenshot. Pending payment does not add tokens and does not unlock any resume.</p>
       </div>
-      <p class="sub"><b>Payment accepted by all modes:</b> UPI and QR are live now with manual verification.
-      Cards and netbanking will be available when the payment gateway is live.</p>
       <h4>Token Ledger</h4><div class="dash-grid" id="tokenLedgerGrid"></div></div>
     <div class="pd-panel" id="paymentsPanel"><h3>Payments &amp; Transactions / Invoices</h3>
       <form class="filter-bar" id="payFilterForm"><input name="q" placeholder="Transaction / candidate / product">
@@ -2111,17 +2099,14 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <button class="small" type="submit">Filter</button>
       <button class="small ghost" type="button" data-clear="payFilterForm">Clear</button></form>
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
-      <p class="sub">₹299 Starter Hiring Plan: 2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks. Other plans: ₹499=129, ₹999=299, ₹1,999=699 tokens; 1 resume unlock = 100 tokens without a plan unlock credit.
-      Payment accepted by all modes: UPI/QR live now (8700722831@nyes, manual verification); cards/netbanking when the gateway is live.
-      After verification, your HWP invoice is emailed automatically, saved in your client account, and available here. Pending or failed payments do not credit tokens or unlock profiles.</p>
       <div id="paymentInvoicePreview"></div></div>
     <div class="pd-panel" id="clientSupportPanel"><h3>Team Members / Notifications / Support / Account Settings</h3>
       <div class="dash-grid">
-        <div class="dash-card"><b>Team Members</b><br>Multiple recruiter accounts are added after HWP approval.</div>
-        <div class="dash-card"><b>Notifications</b><br>Application and unlock updates are currently shared via WhatsApp and email.</div>
+        <div class="dash-card"><b>Team Members</b></div>
+        <div class="dash-card"><b>Notifications</b></div>
         <div class="dash-card"><b>Support / Raise a Request</b><br><a href="https://wa.me/918700722831">WhatsApp 8700722831</a><br>
         <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></div>
-        <div class="dash-card"><b>Account Settings</b><br>OTP login uses your registered email and phone. Contact support to make changes.</div>
+        <div class="dash-card"><b>Account Settings</b></div>
       </div></div>
   </section>
 
@@ -2138,7 +2123,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div class="dash-card"><b id="candSumProfile">–</b><br>Profile completion</div>
     </div><p class="sub" id="candDashNote"></p></div>
     <div class="pd-panel" id="candLiveJobsPanel"><h3>Live Job Openings</h3>
-      <p class="sub">Jobs posted by HR World Prime and approved employers. Select <b>Apply Now</b> to apply directly with your saved profile.</p>
       <form class="filter-bar" id="candJobFilterForm">
         <input name="q" placeholder="Job title / company / skill" aria-label="Job keyword">
         <input name="location" placeholder="City / location" aria-label="Job location">
@@ -2150,10 +2134,8 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <p class="sub" id="candLiveJobsCount"></p><div class="msg" id="candApplyMsg"></div>
       <div class="jobs-grid" id="candLiveJobsGrid"></div></div>
     <div class="pd-panel" id="candAppsPanel"><h3>My Applications / Application Status</h3>
-      <p class="sub">Track every application here: Applied → Under Review → Shortlisted → Interview Scheduled → Selected → Offer Released → Joined.</p>
       <div class="dash-grid" id="myAppsGrid"></div></div>
     <div class="pd-panel" id="candProfilePanel"><h3>My Profile</h3>
-      <p class="sub">Keep your profile updated. Employers see only a locked preview; your phone number and resume are shared only after a verified profile unlock.</p>
       <form id="candProfileForm">
         <div class="row"><div><label>Full name *</label><input name="name" required maxlength="100"></div>
         <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel"></div></div>
@@ -2170,7 +2152,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <span class="privacy" id="candProfileMeta"></span></div>
         <div class="msg" id="candProfileMsg"></div>
       </form></div>
-    <div class="pd-panel" id="candPrivacyPanel"><h3>Privacy</h3><p class="sub">Your number and resume are shown to an employer only after a verified profile unlock. Applying for a job does not unlock your profile automatically. For support, WhatsApp <a href="https://wa.me/918700722831">8700722831</a> or email <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>.</p></div>
+    <div class="pd-panel" id="candPrivacyPanel"><h3>Privacy</h3><p class="sub">WhatsApp <a href="https://wa.me/918700722831">8700722831</a> · <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></p></div>
   </section>
 
   <!-- ===== CRM (after OTP login) ===== -->
@@ -2204,8 +2186,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
 
     <div id="tab-dashboard"><div class="stats" id="stats"></div>
       <div id="ownerTokenPayments" class="hidden" style="margin-top:20px">
-        <h3>Token UPI Payments — Owner Verification</h3>
-        <p class="sub">Verify UTR/screenshot first. On verification, tokens credit, the same-format HWP invoice is saved in the CRM client account and emailed to the client automatically, and a WhatsApp confirmation link is ready to send.</p>
+        <h3>Token UPI Payments</h3>
         <div class="msg" id="ownerTokenMsg"></div><div id="ownerTokenActions" style="margin:8px 0"></div>
         <div class="dash-grid" id="ownerTokenGrid"></div>
       </div>
@@ -2214,7 +2195,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-jobs" class="hidden">
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
         <h3 id="ownerJobsTitle">Job Postings — Candidate Portal</h3>
-        <p class="sub" id="ownerJobsSub">Post a job as HR World Prime and it goes live on the Candidate Portal immediately. Client jobs appear here for approval; approved jobs are shown to candidates for direct apply.</p>
         <div class="msg" id="ownerJobMsg"></div>
         <form id="ownerPostJobForm">
           <div class="row"><div><label>Company</label><input name="company" maxlength="120" placeholder="HR World Prime"></div>
@@ -2319,7 +2299,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div class="toolbar"><h3>Campus Placement Institutes</h3>
         <span><button class="small ghost" id="exportInstitutesBtn">Export CSV</button>
         <button class="small" id="addInstituteBtn">+ Add institute</button></span></div>
-      <p class="sub">BA / MBA / BCom / MCom freshers — Sales aur Internship roles (up to ₹15k) ke liye campus placement tie-up. Number par click = WhatsApp, mail par click = tie-up proposal mail (CC dono).</p>
       <div class="filters">
         <input id="instSearch" placeholder="Search institute, person, mail, number…">
         <select id="instState" aria-label="Filter by state"><option value="">All states</option></select>
@@ -2337,7 +2316,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-statewise" class="hidden">
       <div class="toolbar"><h3>State-wise Data</h3>
         <span><button class="small ghost" id="statewiseRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — pehle state select karo, phir us state ki cities dikhengi, phir city select karke us city ka data dekho: Students, Companies aur Institutes alag-alag. Team ko ye tab nahi dikhta.</p>
       <div class="stats" id="statewiseStats" style="margin-bottom:20px"></div>
       <div class="filters">
         <input id="statewiseSearch" placeholder="Search — state, city, naam, profile, company, status…">
@@ -2396,7 +2374,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-msgbox" class="hidden">
       <div class="toolbar"><h3>Message Box</h3>
         <span><button class="small ghost" id="msgboxRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — chat ki tarah: left me company, institute aur candidate ki list, kisi par click karo to right me poori conversation khulegi — hamara mail/message gaya, unka reply aaya, hamara reply gaya, sab time order me. Har bubble par dikhega kaam kahan gaya — Mail, WhatsApp, Call ya CRM Add — aur kisne kiya (team member + Emp Code, Nidhi ya Baby). Naya reply aane par wo chat sabse upar aa jayegi. Team ko ye tab nahi dikhta.</p>
       <div class="stats" id="msgboxStats" style="margin-bottom:20px"></div>
       <div class="filters">
         <input id="msgboxSearch" placeholder="Search company, institute, candidate, person, reply…">
@@ -2429,13 +2406,11 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
 
     <div id="tab-reports" class="hidden">
       <div class="toolbar"><h3>Reports</h3></div>
-      <p class="sub">Owner only — internal reports. Team ko ye tab nahi dikhta.</p>
       <div class="stats" id="reportsStats" style="margin-bottom:20px"></div>
     </div>
 
     <div id="tab-documents" class="hidden">
       <div class="toolbar"><h3>Company Documents</h3></div>
-      <p class="sub">Owner only — company ke original format documents yahan save hain. Team ko ye tab nahi dikhta.</p>
       <div class="tablewrap"><table><thead><tr><th>Document</th><th>Format</th><th>Note</th></tr></thead><tbody>
         <tr><td><b>Letter of Intent (LOI) — HR Intern</b></td><td>Word (.docx) + PDF</td><td>Khali blank format save hai — naam, city, contact aur joining date bhar kar bhejna hai. File: LOI-format-blank.docx</td></tr>
         <tr><td><b>Experience Letter Format — HR Intern</b></td><td>PDF + Word (.docx)</td><td>Signature wala final format scanned look me save hai — Director &amp; Founder ke royal blue signature ke saath, naam black me nahi likha. Internship complete hone par naam, Emp Code, joining aur completion date bhar kar bhejna hai. File: Experience-Letter-format-final.pdf</td></tr>
@@ -2447,7 +2422,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-teams" class="hidden">
       <div class="toolbar"><h3>Teams</h3>
         <span><button class="small ghost" id="teamsRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — poori team ka overview ek jagah: HR Team aur Freelancer Team alag sections me, har member ki joining, internship, aaj ki attendance aur report summary ke saath. Jo Emp aayega details ke baad <b>Active</b> hoga; jo leave kar de use yahan se <b>Left</b> mark karo — uska Emp Code inactive ho jayega, login band, code dobara kisi aur ko assign nahi hoga, aur neeche uska <b>FNF (Full and Final)</b> incentives hisaab dikhega. Team ko ye tab bilkul nahi dikhta.</p>
       <div class="msg" id="teamsMsg"></div>
       <div class="stats" id="teamsStats" style="margin-bottom:20px"></div>
       <div class="filters">
@@ -2467,8 +2441,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <button class="small" id="addAccountBtn">+ Add entry</button></span></div>
       <div class="stats" id="accountStats" style="margin-bottom:20px"></div>
       <div class="panel" id="internalWalletPanel" style="margin-bottom:20px">
-        <h3>HWP Internal Wallet — Owner Only</h3>
-        <p class="sub">Company petty cash and client payment credits. Internal team cannot see this wallet. Reserve note: keep up to ₹1,000 reserve in the wallet when client payments start.</p>
+        <h3>HWP Internal Wallet</h3>
         <div class="stats" id="internalWalletStats" style="margin:14px 0"></div>
         <div class="msg" id="internalWalletMsg"></div>
         <div class="filters">
@@ -2518,7 +2491,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         </div>
         <div class="panel" style="margin-top:18px"><h3 id="plNet">Net P&amp;L: ₹0</h3>
           <p class="sub" id="plMonthNet"></p>
-          <p class="sub">Based on entries recorded in CRM only, from company start date 19 June 2026.</p></div>
+</div>
       </div>
       <div id="acct-balance" class="hidden">
         <div class="filters">
@@ -2536,16 +2509,12 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
             <tbody id="bsAssetRows"></tbody><tfoot id="bsAssetFoot"></tfoot></table></div>
         </div>
         <div class="panel" style="margin-top:18px"><h3 id="bsTally">Balance Sheet tallied</h3>
-          <p class="sub">Cash &amp; Bank = Owner Capital + Total Received − Total Paid (entries recorded in CRM only, since 19 June 2026). Capital is not income and is excluded from P&amp;L.
-          If negative, shown as Bank Overdraft on liabilities side. Receivables and Expenses Payable are ₹0 unless recorded.
-          Equity = Owner Capital Invested + Net Profit/(Loss) carried.</p></div>
+</div>
       </div>
 
       <div id="acct-invoice" class="hidden">
         <div class="panel">
           <h3>Generate Invoice — HR World Prime</h3>
-          <p class="sub">Client search karke select karo, candidate details bharo — invoice exact saved format mein preview hoga.
-             Save karne par Accounts mein entry banegi. Print se PDF save karke Mail Invoice se bhejo (PDF attach karna hoga).</p>
           <form id="invoiceForm">
             <div class="row">
               <div><label>Client search *</label>
@@ -2623,7 +2592,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div class="toolbar"><h3 id="reportTitle">My Report</h3>
         <span><input type="date" id="reportDate" aria-label="Report date">
         <button class="small ghost" id="reportRefreshBtn">Refresh</button></span></div>
-      <p class="sub" id="reportSub">Aaj ka kaam — login timing, kitne baje tak kaam, kitne candidate/institute add, kitno se WhatsApp/call connect. Ye report sirf dekh sakte ho, edit/change nahi hota.</p>
       <div class="filters">
         <input id="reportSearch" placeholder="Search naam, Emp Code, email…">
         <select id="reportTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
@@ -2638,7 +2606,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div class="toolbar"><h3 id="attendanceTitle">Attendance</h3>
         <span><input type="month" id="attendanceMonth" aria-label="Attendance month">
         <button class="small ghost" id="attendanceRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Office timing <b>9 AM – 5 PM</b>, 5 days working (Mon–Fri). Saturday-Sunday weekly off. 9:00 ke baad check-in = <b>Late</b>, 5:00 se pehle check-out = <b>Early Out</b>. <span id="attendanceWho"></span></p>
+      <p class="sub"><b>9 AM – 5 PM</b> · Mon–Fri <span id="attendanceWho"></span></p>
       <div id="attendanceActions" class="panel hidden" style="margin-bottom:18px">
         <h3>Aaj ki attendance</h3>
         <p class="sub" id="attendanceToday">Load ho raha hai…</p>
@@ -2663,10 +2631,9 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-incentives" class="hidden">
       <div class="toolbar"><h3 id="incentivesTitle">My Incentives</h3>
         <span><button class="small ghost" id="incentivesRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Performance incentives: <b>Candidate joining par ₹200</b>, <b>Company hiring start kare to ₹500</b>. <span id="incentivesWho"></span></p>
+      <p class="sub"><b>Candidate joining ₹200</b> · <b>Company hiring ₹500</b> <span id="incentivesWho"></span></p>
       <div id="incentiveFormPanel" class="panel hidden" style="margin-bottom:18px">
         <h3 id="incentiveFormTitle">Add incentive</h3>
-        <p class="sub">Details sirf owner fill karti hai. Team ko sirf apna incentive, placed candidate aur invoice number dikhta hai — pura invoice nahi. Add/edit/delete team nahi kar sakti.</p>
         <form id="incentiveForm">
           <input type="hidden" name="id">
           <div class="row">
@@ -2703,8 +2670,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
     <div id="tab-teamdash" class="hidden">
       <div class="toolbar"><h3 id="teamdashTitle">My Dashboard</h3>
         <span><button class="small ghost" id="teamdashRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Emp Code wise dashboard — date of joining, task, progress, checklist, candidate placed aur incentives calculation
-        (<b>Candidate joining ₹200</b> · <b>Company hiring ₹500</b>). <span id="teamdashWho"></span></p>
       <div class="filters">
         <input id="teamdashSearch" placeholder="Search naam, Emp Code, email, position…">
         <select id="teamdashTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
@@ -2725,10 +2690,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div id="team-logins">
       <div class="panel">
         <h3>Add team login</h3>
-        <p class="sub">HR aur Freelancer team <b>Employee Code</b> se login karti hai (OTP unke email par jata hai). Jinka code abhi khaali hai, unka number login code milne tak chalega.
-           <b>HR Team</b> Candidates + Campus Placement Institutes dekhti hai, <b>Freelancer Team</b> sirf Candidates.
-           Team sirf naya <b>add</b> kar sakti hai — edit, delete, download kuch nahi. Client data team ko kabhi nahi jata, backend server-side block karta hai.
-           Team ka login/add/WhatsApp-call connect Activity me log hota hai — Team Reports tab me dikhta hai.</p>
         <form id="addUserForm">
           <div class="row">
             <div><label>Name</label><input name="name" maxlength="80"></div>
@@ -2761,8 +2722,6 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <div id="team-loi" class="hidden">
         <div class="panel">
           <h3>LOI / Offer Letter Generator — HR World Prime</h3>
-          <p class="sub">Candidate details bharo — Letter of Intent same brand format mein preview hoga.
-             Print se PDF save karke Mail LOI se bhejo (PDF attach karna hoga).</p>
           <form id="loiForm">
             <div class="row">
               <div><label>Candidate full name *</label><input id="loiName" required maxlength="100" placeholder="e.g. Siddhi Sachin Khandve"></div>
@@ -2922,7 +2881,6 @@ document.addEventListener("click", e => {
 });
 
 
-if (!BACKEND_URL) $("setupBanner").style.display = "block";
 
 async function api(action, payload = {}) {
   if (!BACKEND_URL) throw new Error("Backend not connected yet. See README-AI-HUB.md setup steps.");
@@ -3213,19 +3171,17 @@ async function enterCrm() {
   $("reportTab").textContent = isOwner ? "Team Reports" : "My Report";
   $("attendanceTab").classList.remove("hidden");
   $("attendanceTitle").textContent = isOwner ? "Team Attendance" : "My Attendance";
-  $("attendanceWho").textContent = isOwner ? "Sabki attendance dikh rahi hai." : "Sirf aapki apni attendance dikhti hai.";
+  $("attendanceWho").textContent = "";
   $("attendanceActions").classList.toggle("hidden", isOwner);
   $("incentivesTab").classList.remove("hidden");
   $("incentivesTab").textContent = isOwner ? "Team Incentives" : "My Incentives";
   $("incentivesTitle").textContent = isOwner ? "Team Incentives" : "My Incentives";
-  $("incentivesWho").textContent = isOwner
-    ? "Sabka incentive dikh raha hai, details aap hi fill karti hain."
-    : "Sirf aapka apna incentive dikhta hai — kitna banna hai, due aur paid. Ye sirf dekh sakte ho, edit/change nahi hota.";
+  $("incentivesWho").textContent = "";
   $("incentiveFormPanel").classList.toggle("hidden", !isOwner);
   $("teamdashTab").classList.remove("hidden");
   $("teamdashTab").textContent = isOwner ? "Team Dashboard" : "My Dashboard";
   $("teamdashTitle").textContent = isOwner ? "Team Dashboard (Emp Code wise)" : "My Dashboard";
-  $("teamdashWho").textContent = isOwner ? "Sab team members ka dashboard dikh raha hai." : "Sirf aapka apna dashboard dikhta hai.";
+  if($("teamdashWho"))$("teamdashWho").textContent = "";
   if (!$("incentiveDate").value) $("incentiveDate").value = todayIst();
   if (!$("attendanceMonth").value) $("attendanceMonth").value = todayIst().slice(0, 7);
   $("reportTitle").textContent = isOwner ? "Team Reports" : "My Report";
@@ -3364,7 +3320,7 @@ async function loadOwnerTokenPayments(){
         loadOwnerTokenPayments(); loadInternalWallet();
       }catch(e){showMsg($("ownerTokenMsg"),e.message,false);}
     };});
-  }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">Pending token payments will appear after backend redeploy.</p>';}
+  }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">No pending token payments.</p>';}
 }
 
 let ownerPendingJobsCache = [], ownerMyJobsCache = [], ownerJobsLoaded = false;
@@ -3413,20 +3369,17 @@ async function loadOwnerJobs(){
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
  panel.classList.remove("hidden");
  var isOwn=session.role==="owner";
- if($("ownerJobsSub"))$("ownerJobsSub").textContent=isOwn
-  ?"Owner, HR team and freelancer jobs go live on the Candidate Portal immediately. Client jobs stay hidden until their payment is verified, then go live automatically; unpaid client jobs are listed below. Share any live job on WhatsApp or copy its link."
-  :"Post a job for HR World Prime — it goes live on the Candidate Portal immediately. Share your live jobs on WhatsApp or copy the job link.";
  if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent="Publish Job — Live for Candidates";
  if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
  if($("ownerPendingJobsWrap"))$("ownerPendingJobsWrap").classList.toggle("hidden",!isOwn);
  if(isOwn){
   try{
    var d=await api("portalAdmin"); ownerPendingJobsCache=d.pendingJobs||[];
-  }catch(e){ownerPendingJobsCache=[];$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending jobs will appear after backend redeploy.</p>';}
+  }catch(e){ownerPendingJobsCache=[];$("ownerPendingJobsGrid").innerHTML='<p class="sub">No pending jobs.</p>';}
  }
  try{
   ownerMyJobsCache=(await api("listMyJobPostings")).jobs||[];
- }catch(e){ownerMyJobsCache=[];$("ownerMyJobsGrid").innerHTML='<p class="sub">Your posted jobs will appear after backend redeploy.</p>';}
+ }catch(e){ownerMyJobsCache=[];$("ownerMyJobsGrid").innerHTML='<p class="sub">No posted jobs yet.</p>';}
  ownerJobsLoaded=true;
  fillLocationFilters("myJob", ownerMyJobsCache.concat(isOwn?ownerPendingJobsCache:[]));
  fillCountSelect("myJobStatus","All statuses",
@@ -3456,7 +3409,7 @@ async function loadInternalWallet(){
       return '<tr><td>'+esc(String(r.date||String(r.createdAt||"").slice(0,10)))+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.category)+'</td><td>'+esc(r.party||"—")+'</td><td>'+(r.type==="Debit"?"-":"+")+inr(r.amount)+'</td><td>'+inr(r.balanceAfter)+'</td><td>'+esc(r.reference||"")+(r.note?' · '+esc(r.note):'')+'</td></tr>';
     }).join(""):'<tr><td colspan="7">No wallet transactions yet. Verified client payments will credit here automatically.</td></tr>';
   }catch(e){
-    $("internalWalletRows").innerHTML='<tr><td colspan="7">Internal wallet will appear after backend redeploy.</td></tr>';
+    $("internalWalletRows").innerHTML='<tr><td colspan="7">No wallet entries yet.</td></tr>';
   }
 }
 document.addEventListener("click",async function(e){
@@ -3963,7 +3916,7 @@ function statewiseSortRows(rows, f, nameField){
 }
 function renderStatewiseDetail(groups){
   const box = $("statewiseDetail");
-  if(!statewiseSelected){ box.innerHTML = '<p class="sub">Upar kisi state par <b>Cities Dekho</b> dabao ya dropdown se state select karo — pehle us state ki cities dikhengi, phir city select karke us city ka pura data. Upar ke filters — industry, profile, salary, experience, source, status, search — sab ek saath lag sakte hain.</p>'; return; }
+  if(!statewiseSelected){ box.innerHTML = '<p class="sub">Select a state.</p>'; return; }
   const g = (groups || statewiseGroups()).find(x => x.state === statewiseSelected);
   if(!g){ box.innerHTML = '<p class="sub">Is state ka data nahi mila.</p>'; return; }
   const f = statewiseFilters();
@@ -5559,7 +5512,7 @@ function renderIncentives() {
     const who = (session.empCode ? session.empCode + " · " : "") + session.email;
     $("incentivesBody").innerHTML =
       incentivePanelHtml(`Mera incentive <span class="pill">${esc(who)}</span>`, filtered, false) +
-      '<p class="sub">Ye sirf aapka apna incentive hai. Details owner fill karti hain — kuch galat lage to owner ko batao.</p>';
+      '';
     return;
   }
   // Owner: member dropdown (Users se naam + emp code) + HR/Freelancer sections
@@ -5657,7 +5610,7 @@ async function loadTeamDashboard() {
     const data = await api("teamDashboard");
     renderTeamDashboard(data);
   } catch (err) {
-    $("teamdashBody").innerHTML = `<p class="sub">Dashboard load nahi hua: ${esc(err.message)} (backend redeploy ke baad chalega)</p>`;
+    $("teamdashBody").innerHTML = `<p class="sub">Dashboard load nahi hua: ${esc(err.message)}</p>`;
   }
 }
 /* Internship duration: aaj ki date (IST) se roz auto calculate — kitna complete, kitna bacha */
@@ -5814,7 +5767,6 @@ function memberDashHtml(m) {
       + Company hiring ${inc.companyHiringCount ?? 0} × ₹500 = <b>${inr(inc.companyHiringAmount ?? 0)}</b>
       = <b>${inr(inc.calculatedTotal ?? 0)}</b>${(inc.recordedTotal ?? 0) !== (inc.calculatedTotal ?? 0) ? ` · Sheet me recorded total: ${inr(inc.recordedTotal)}` : ""}</p>
     <h4 style="margin:14px 0 10px">Placed candidates — Emp wise (${m.placedCount ?? 0})</h4>
-    <p class="sub">Sirf invoice number show hota hai, pura invoice nahi.</p>
     <div class="tablewrap"><table><thead><tr><th>Emp Code</th><th>Candidate</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Invoice No.</th></tr></thead>
     <tbody>${placedRows}</tbody></table></div>
     ${myLoiHtml(m)}</div>`;
@@ -6443,7 +6395,7 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   :'<p class="sub">No application matches this filter.</p>';
  document.querySelectorAll("[data-app-stage]").forEach(function(sel){sel.onchange=async function(){
   try{await api("updateApplicationStatus",{data:{id:sel.dataset.appStage,status:sel.value}});loadClientPortal();}
-  catch(e){alert(e.message+" (backend redeploy pending ho sakta hai)");}};});}
+  catch(e){alert(e.message+"");}};});}
 function renderUnlocks(){var f=$("unlockFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
  var rows=portalState.unlocks.filter(function(u){var hay=[u.profile,u.location,u.code].join(" ").toLowerCase();
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||u.unlockStatus===d.status);});
@@ -6462,7 +6414,7 @@ function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  box.innerHTML=w&&w.ledger&&w.ledger.length?w.ledger.map(function(x){var benefit=[Number(x.jobPostCredits)?((Number(x.jobPostCredits)>0?"+":"")+x.jobPostCredits+" job post credits"):"",Number(x.unlockCredits)?((Number(x.unlockCredits)>0?"+":"")+x.unlockCredits+" unlock credits"):""].filter(Boolean).join(" · ");return '<div class="dash-card"><b>'+(Number(x.tokens)>0?"+":"")+pEsc(x.tokens)+' credits/tokens</b>'+(benefit?'<br><b>'+pEsc(benefit)+'</b>':"")+'<br>'+
   pEsc(x.type)+' · Balance: '+pEsc(x.balanceAfter)+'<br>'+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
   (x.note?'<br>'+pEsc(x.note):"")+'</div>';}).join("")
-  :'<p class="sub">Your token ledger will appear here. 1 free token on login, and 1 more on your next login after 48 hours.</p>';}
+  :'<p class="sub">No token records yet.</p>';}
 function tokenInvoiceHtml(x){
  var amt=Number(x.amount)||0,amt2=amt.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  var invNo=x.invoiceNo||"Pending",invDate=x.invoiceDate||String(x.createdAt||"").slice(0,10);
@@ -6523,7 +6475,7 @@ function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(ne
 function savedCands(){try{return JSON.parse(localStorage.getItem("hwpSavedCandidates")||"[]");}catch(e){return[];}}
 function renderSaved(){var s=savedCands();var box=$("savedCandGrid");if(!box)return;
  box.innerHTML=s.length?s.map(function(c){return '<div class="dash-card"><b>'+pEsc(c.profile)+'</b><br>'+pEsc(c.code)+' · '+
-  pEsc(c.location)+'<br>Phone/Resume Locked 🔒</div>';}).join(""):'<p class="sub">No candidates saved yet. Select Save on a search result.</p>';}
+  pEsc(c.location)+'<br>Phone/Resume Locked 🔒</div>';}).join(""):'<p class="sub">No candidates saved yet.</p>';}
 async function loadClientPortal(){
  try{var d=await api("listMyJobPostings");portalState.jobs=d.jobs||[];}catch(e){portalState.jobs=[];
   if($("clientDashNote"))$("clientDashNote").textContent="Jobs, applications and unlocks will go live after the portal update is deployed.";}
@@ -6606,7 +6558,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    var s=savedCands().filter(function(x){return x.id!==p[0];});
    s.unshift({id:p[0],code:p[1],profile:p[2],location:p[3]});
    localStorage.setItem("hwpSavedCandidates",JSON.stringify(s.slice(0,100)));renderSaved();b.textContent="Saved ✓";};});
- }catch(err){showMsg($("unlockMsg"),err.message+" — backend redeploy pending ho sakta hai.",false);}}
+ }catch(err){showMsg($("unlockMsg"),err.message+".",false);}}
 function savedSearchList(){try{return JSON.parse(localStorage.getItem("hwpSavedSearches")||"[]");}catch(e){return[];}}
 function renderSavedSearches(){var box=$("savedSearches");if(!box)return;var s=savedSearchList();
  box.innerHTML=s.length?'<b style="color:#F7F3E8">Saved searches:</b> '+s.map(function(x,i){
@@ -6630,7 +6582,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  if(cpf)cpf.addEventListener("submit",async function(e){e.preventDefault();
   try{await api("updateMyClientProfile",{data:Object.fromEntries(new FormData(cpf))});
    showMsg($("clientProfileMsg"),"Profile saved and synced to the CRM.",true);loadClientPortal();}
-  catch(err){showMsg($("clientProfileMsg"),err.message+" (backend redeploy pending ho sakta hai)",false);}});
+  catch(err){showMsg($("clientProfileMsg"),err.message+"",false);}});
  var cf=$("candSearchForm");
  if(cf)cf.addEventListener("submit",function(e){e.preventDefault();runCandSearch(1);});
  if($("candClearBtn"))$("candClearBtn").onclick=function(){cf.reset();chips("candChips",{},"candSearchForm");
