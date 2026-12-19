@@ -74,8 +74,8 @@ var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
-var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state'];
-var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback'];
+var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state','freeJob','expiresAt']; // additive: 1 free job post (7 days) per client
+var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId']; // additive owner-approval + CRM link fields
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
 var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote',
   'invoiceNo','invoiceDate','clientId','company','confirmationStatus','confirmationSentAt','whatsappLink']; // additive payment-confirmation invoice fields
@@ -84,11 +84,17 @@ var UPI_PAYEE_NAME = 'HR World Prime';
 function upiLink_(amount, note) { return 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent(UPI_PAYEE_NAME) + '&am=' + Number(amount).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent(note || 'HR World Prime token plan'); }
 /* Token wallet (additive): plans approved 2026-12-18. 1 resume unlock = 100 tokens.
    Login par 1 token free; 48 hours baad next login par phir 1 free (client only). */
-var TOKEN_PLANS = [{amount:299,tokens:30,credits:30,jobPosts:2,unlockCredits:10,name:'Starter Hiring Plan',benefits:'2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks'},{amount:499,tokens:129,credits:129,jobPosts:0,unlockCredits:0},{amount:999,tokens:299,credits:299,jobPosts:0,unlockCredits:0},{amount:1999,tokens:699,credits:699,jobPosts:0,unlockCredits:0}];
+var TOKEN_PLANS = [{amount:299,tokens:30,credits:30,jobPosts:2,unlockCredits:10,name:'Starter Hiring Plan',benefits:'Unlimited Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks'},{amount:499,tokens:129,credits:129,jobPosts:0,unlockCredits:0},{amount:999,tokens:299,credits:299,jobPosts:0,unlockCredits:0},{amount:1999,tokens:699,credits:699,jobPosts:0,unlockCredits:0}];
 var TOKEN_UNLOCK_COST = 100;
 var TOKEN_LOGIN_FREE = 1;
 var TOKEN_FREE_INTERVAL_MS = 48*60*60*1000;
 var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balanceAfter','reference','note','jobPostCredits','unlockCredits']; // additive plan-benefit credits
+/* Free job rule (Nidhi, 2026-12-20, final): har client ko 1 job post
+   FREE aur PERMANENT live (band nahi hogi). Us par pehle 5 candidate se
+   direct connect free; 5th response ke baad response ruk jata hai,
+   payment ke baad hi aage ke response/connect khulte hain.
+   Candidate search se number unlock hamesha payment se hi hota hai. */
+var FREE_JOB_RESPONSES = 5;
 /* HWP internal wallet (owner-only, additive tab): petty cash + client payment credits.
    Reserve note: keep up to Rs 1,000 reserve in wallet when client payments start. */
 var INTERNAL_WALLET_FIELDS = ['id','createdAt','date','type','category','amount','balanceAfter','party','reference','note','addedBy'];
@@ -425,10 +431,10 @@ function doPost(e) {
                                 return { deleted: done }; }));
       case 'listJobPostings': return json_(listJobPostings_());
       case 'postJob': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return postJob_(s, req.data || {}); }));
-      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return listMyJobPostings_(s); }));
       case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { var id = validId_(req.id); var r = updateJobPostingStatus_(s, id, validString_(req.status, 30, 'status', true)); if (s.role === 'owner') logAudit_(s, 'updateJobPostingStatus', 'JobPostings', id, 'status=' + r.status); return r; }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
-      case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
+      case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}).map(function(a){ if (clean_(a.status,30)==='Pending Approval') a.status='Applied'; if (clean_(a.status,30)==='Owner Rejected') a.status='Under Review'; delete a.approvedBy; return a; }) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
       case 'updateMyCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: updateMyCandidateProfile_(s, req.data || {}) }; }));
       case 'uploadResume': return json_(withAuth_(req, ['candidate'], function (s) { return uploadResume_(s, req.data || {}); }));
@@ -451,6 +457,9 @@ function doPost(e) {
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
       case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
+      case 'listResponseQueue': return json_(withAuth_(req, ['owner'], function () { return listResponseQueue_(); }));
+      case 'approveResponse': return json_(withAuth_(req, ['owner'], function (s) { var r = decideResponse_(s, validId_(req.id), true); logAudit_(s, 'approveResponse', 'Applications', r.id, ''); return r; }));
+      case 'rejectResponse': return json_(withAuth_(req, ['owner'], function (s) { var r = decideResponse_(s, validId_(req.id), false); logAudit_(s, 'rejectResponse', 'Applications', r.id, ''); return r; }));
       case 'listPayroll': return json_(withAuth_(req, ['owner'], function () { return { payroll: readAll_('Payroll', PAYROLL_FIELDS) }; }));
       case 'savePayroll': return json_(withAuth_(req, ['owner'], function (s) { var r = savePayroll_(s, req.data || {}); logAudit_(s, 'savePayroll', 'Payroll', clean_((r && r.payroll && r.payroll.id) || (req.data || {}).id, 80), 'month=' + clean_((req.data || {}).month, 10)); return r; }));
       case 'deletePayroll': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var done = deleteRow_('Payroll', id); if (done) logAudit_(s, 'deletePayroll', 'Payroll', id, ''); return { ok: true, deleted: done }; }));
@@ -1336,11 +1345,17 @@ function submitCompanyRegistration_(d) {
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
+  var freeJob = null;
+  try { freeJob = freeJobState_(email, true); } catch (e4) {}
   var preview = { candidates: [], total: 0, page: 1, pageSize: 12 };
   try { preview = registrationCandidatePreview_(c.requirement, c.location, c.industry); } catch (e3) {}
   return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus,
     candidatePreview: preview.candidates, candidatePreviewCount: preview.candidates.length,
-    candidatePreviewTotal: preview.total, candidatePreviewPage: 1, candidatePreviewPageSize: 12 };
+    candidatePreviewTotal: preview.total, candidatePreviewPage: 1, candidatePreviewPageSize: 12,
+    freeJob: freeJob,
+    freeJobMessage: freeJob && freeJob.available
+      ? 'Welcome offer: your first job post is FREE and stays live permanently. You can directly connect with the first 5 candidates free. Post a job from your employer dashboard.'
+      : '' };
 }
 
 
@@ -1379,8 +1394,105 @@ function ensureFirstJobPosting_() {
   if (!exists) appendRow_('JobPostings', JOB_POSTING_FIELDS, firstJobPosting_());
 }
 
+/* ---- 1 free job post (7 days) + 5 free responses ---- */
+function freeJobLedger_(email) {
+  return tokenLedgerRows_(email).filter(function (x) {
+    return x.type === 'free_job_granted' || x.type === 'free_job_used';
+  });
+}
+function ensureFreeJobGrant_(email) {
+  // Har client ko ek baar 1 free job credit. Purane client ko pehli baar
+  // dashboard/post par mil jata hai; dobara kabhi nahi (ledger check).
+  if (!freeJobLedger_(email).length)
+    appendTokenLedger_(email, 'free_job_granted', 0, 'welcome',
+      '1 free job post (permanent live) + first 5 candidate direct connect free', 0, 0);
+}
+function freeJobUsedRow_(email) {
+  var rows = freeJobLedger_(email).filter(function (x) { return x.type === 'free_job_used'; });
+  return rows.length ? rows[rows.length - 1] : null;
+}
+function expireFreeJobs_() {
+  // Job posting UNLIMITED hai: client ki koi job payment ke liye nahi
+  // rukti. Free job permanent live; purani expiry hata do, Expired free
+  // job aur Pending Payment client job dobara Open karo. Rok sirf
+  // response/connect par hai (pehle 5 free, phir payment).
+  var n = 0;
+  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
+  var stCol = JOB_POSTING_FIELDS.indexOf('status') + 1;
+  var upCol = JOB_POSTING_FIELDS.indexOf('updatedAt') + 1;
+  var freeCol = JOB_POSTING_FIELDS.indexOf('freeJob');
+  var expCol = JOB_POSTING_FIELDS.indexOf('expiresAt') + 1;
+  var clientEmails = {};
+  try { readAll_('Users', USER_FIELDS).forEach(function (u) {
+    if (storedRole_(u.role) === 'client') clientEmails[normEmail_(u.email)] = 1;
+  }); } catch (e) {}
+  var emailCol = JOB_POSTING_FIELDS.indexOf('clientEmail');
+  for (var i = 1; i < rows.length; i++) {
+    if (clientEmails[normEmail_(rows[i][emailCol])] &&
+        clean_(rows[i][stCol - 1], 30) === 'Pending Payment') {
+      sh.getRange(i + 1, stCol).setValue('Open');
+      sh.getRange(i + 1, upCol).setValue(new Date().toISOString());
+      n++;
+    }
+    if (String(rows[i][freeCol]) === '1') {
+      if (rows[i][expCol - 1]) { sh.getRange(i + 1, expCol).setValue(''); n++; }
+      if (clean_(rows[i][stCol - 1], 30) === 'Expired') {
+        sh.getRange(i + 1, stCol).setValue('Open');
+        sh.getRange(i + 1, upCol).setValue(new Date().toISOString());
+        n++;
+      }
+    }
+  }
+  return n;
+}
+function freeJobResponses_(email) {
+  // Pehle 5 approved response free (client level, saari jobs milakar).
+  var myJobs = {};
+  readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function (j) {
+    if (normEmail_(j.clientEmail) === normEmail_(email)) myJobs[j.id] = 1;
+  });
+  var count = readAll_('Applications', APPLICATION_FIELDS)
+    .filter(function (a) { return myJobs[a.jobId] &&
+      ['Withdrawn','Pending Approval','Owner Rejected'].indexOf(clean_(a.status, 30)) < 0; }).length;
+  var locked = clientHasVerifiedPayment_(email) ? 0 : Math.max(0, count - FREE_JOB_RESPONSES);
+  var used = freeJobUsedRow_(email);
+  return { jobId: used ? clean_(used.reference, 80) : '', total: FREE_JOB_RESPONSES,
+    used: Math.min(count, FREE_JOB_RESPONSES),
+    remaining: Math.max(0, FREE_JOB_RESPONSES - count),
+    received: count, locked: locked };
+}
+function freeJobState_(email, grant) {
+  if (grant) ensureFreeJobGrant_(email);
+  var used = freeJobUsedRow_(email);
+  var job = null;
+  if (used) job = readAll_('JobPostings', JOB_POSTING_FIELDS)
+    .filter(function (j) { return j.id === clean_(used.reference, 80); })[0] || null;
+  var resp = freeJobResponses_(email);
+  return { available: !used, used: !!used, permanent: true,
+    jobId: job ? job.id : '', jobTitle: job ? job.title : '',
+    jobStatus: job ? clean_(job.status, 30) : '',
+    expiresAt: job ? String(job.expiresAt || '') : '',
+    responsesTotal: resp.total, responsesUsed: resp.used,
+    responsesRemaining: resp.remaining, responsesReceived: resp.received,
+    responsesLocked: resp.locked };
+}
+function useFreeJob_(email, jobId) {
+  ensureFreeJobGrant_(email);
+  appendTokenLedger_(email, 'free_job_used', 0, jobId,
+    'Free job post used - permanent live, first ' +
+    FREE_JOB_RESPONSES + ' candidate direct connect free', 0, 0);
+}
+function listMyJobPostings_(s) {
+  try { expireFreeJobs_(); } catch (e) {}
+  var out = { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS)
+    .filter(function (j) { return normEmail_(j.clientEmail) === normEmail_(s.email); }) };
+  if (s.role === 'client') { try { out.freeJob = freeJobState_(s.email, true); } catch (e2) {} }
+  return out;
+}
+
 function listJobPostings_() {
   try { ensureFirstJobPosting_(); } catch (e) { /* listing still works */ }
+  try { expireFreeJobs_(); } catch (e2) { /* listing still works */ }
   // Open jobs posted by the owner (HR World Prime) or approved clients.
   // Client email is never exposed to candidates/public.
   var teamEmails = {};
@@ -1393,7 +1505,7 @@ function listJobPostings_() {
     .map(function(j){
       var em = normEmail_(j.clientEmail);
       j.postedBy = (OWNER_EMAILS.indexOf(em) >= 0 || teamEmails[em]) ? 'HR World Prime' : 'Verified Employer';
-      delete j.clientEmail; return j;
+      delete j.clientEmail; delete j.freeJob; return j;
     });
   jobs.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
   return { jobs: jobs };
@@ -1415,7 +1527,29 @@ function clientHasOtherVerifiedPlan_(email){
     return normEmail_(x.clientEmail)===normEmail_(email) && clean_(x.status,30)==='Successful' && Number(x.amount)>299;
   });
 }
+function autoApprovePendingForClient_(email) {
+  // Payment verified = paid client. Queue me pade uske response automatic
+  // approve hokar direct client ko jate hain, owner ko kuch nahi karna.
+  var myJobs = {};
+  readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function (j) {
+    if (normEmail_(j.clientEmail) === normEmail_(email)) myJobs[j.id] = 1;
+  });
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues(), n = 0;
+  var now = new Date().toISOString();
+  for (var i = 1; i < rows.length; i++) {
+    if (myJobs[rows[i][2]] &&
+        clean_(rows[i][APPLICATION_FIELDS.indexOf('status')], 30) === 'Pending Approval') {
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('status') + 1).setValue('Applied');
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedAt') + 1).setValue(now);
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedBy') + 1).setValue('auto-paid');
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1).setValue(now);
+      n++;
+    }
+  }
+  return n;
+}
 function activateClientJobsAfterPayment_(email) {
+  try { autoApprovePendingForClient_(email); } catch (e) {}
   var credits = jobPostCreditBalance_(email), n = 0;
   var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
   var stCol = JOB_POSTING_FIELDS.indexOf('status') + 1;
@@ -1426,6 +1560,8 @@ function activateClientJobsAfterPayment_(email) {
       if (credits <= 0 && !clientHasOtherVerifiedPlan_(email)) break;
       sh.getRange(i+1, stCol).setValue('Open');
       sh.getRange(i+1, upCol).setValue(new Date().toISOString());
+      sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('freeJob')+1).setValue('');
+      sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('expiresAt')+1).setValue('');
       if (credits > 0) { appendTokenLedger_(email,'job_post_used',0,rows[i][0],'1 job post credit used - job is now live',-1,0); credits--; }
       n++;
     }
@@ -1434,7 +1570,15 @@ function activateClientJobsAfterPayment_(email) {
 }
 function postJob_(s, d) {
   if (!clean_(d.title,120) || !clean_(d.location,100)) throw new Error('Job title and location are required.');
+  try { expireFreeJobs_(); } catch (e) {}
   var now = new Date().toISOString();
+  var isDraft = clean_(d.saveDraft,10) === '1';
+  // Job posting UNLIMITED: client jitni chahe job post kare, sab live.
+  // Rok sirf response/connect par: pehle 5 free (owner queue se),
+  // uske baad payment. Paid client ko response automatic direct.
+  var freeJob = false, freeExpiresAt = '';
+  if (s.role === 'client' && !isDraft && freeJobState_(s.email, true).available)
+    freeJob = true; // pehli job free wali mark hoti hai
   var j = { id: Utilities.getUuid(), createdAt: now, clientEmail: normEmail_(s.email),
     company: clean_(d.company,120) || (s.role === 'client' ? '' : 'HR World Prime'), title: clean_(d.title,120), department: clean_(d.department,80),
     description: clean_(d.description,1500), skills: clean_(d.skills,300), qualification: clean_(d.qualification,160),
@@ -1445,17 +1589,16 @@ function postJob_(s, d) {
     industry: clean_(d.industry,100), responsibilities: clean_(d.responsibilities,1200), incentives: clean_(d.incentives,300),
     languages: clean_(d.languages,160), noticePreference: clean_(d.noticePreference,80), interviewProcess: clean_(d.interviewProcess,500),
     documents: clean_(d.documents,300), state: clean_(d.state,80),
-    status: clean_(d.saveDraft,10)==='1' ? 'Draft'
-      : (s.role === 'client'
-          ? ((jobPostCreditBalance_(s.email) > 0 || clientHasOtherVerifiedPlan_(s.email)) ? 'Open' : 'Pending Payment')
-          : 'Open'), // owner + HR team + freelancer jobs seedha live; client job plan credit/payment ke baad live
+    status: isDraft ? 'Draft' : 'Open', // sab job seedha live, unlimited
+    freeJob: freeJob ? '1' : '', expiresAt: freeExpiresAt,
     updatedAt: now };
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
-  if (s.role === 'client' && j.status === 'Open' && jobPostCreditBalance_(s.email) > 0)
-    appendTokenLedger_(s.email,'job_post_used',0,j.id,'1 job post credit used - job is now live',-1,0);
-  return { job: j, jobPostCredits: s.role==='client' ? jobPostCreditBalance_(s.email) : '', message: j.status === 'Open' ? 'Job published. It is now live on the Candidate Portal. Share it on WhatsApp or copy the job link.'
+  if (freeJob) useFreeJob_(s.email, j.id);
+  return { job: j, jobPostCredits: s.role==='client' ? jobPostCreditBalance_(s.email) : '',
+    freeJob: s.role==='client' ? freeJobState_(s.email, false) : null,
+    message: freeJob ? 'Your FREE job is now live permanently. Job posting is unlimited. You can directly connect with the first 5 candidates free (responses come after HR World Prime approval). After the 5th response, payment is needed to see more responses and connect further.'
     : j.status === 'Draft' ? 'Draft saved.'
-    : 'Job saved as Pending Payment. It is NOT visible to candidates yet. The Rs299 Starter Hiring Plan includes 2 job posts; after HR World Prime verifies your payment, this job will go live automatically using 1 job post credit.' };
+    : 'Job published and live. Job posting is unlimited and free. Responses: first 5 free after HR World Prime approval, after that payment opens more responses and direct connect. Paid clients get responses automatically.' };
 }
 function updateJobPostingStatus_(s, id, status) {
   var allowed = (s.role === 'owner' || s.role === 'hr' || s.role === 'freelancer')
@@ -1467,29 +1610,99 @@ function updateJobPostingStatus_(s, id, status) {
   for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
     if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email)) throw new Error('Ye job aapki nahi hai.');
     var wasOpen = clean_(rows[i][JOB_POSTING_FIELDS.indexOf('status')],30) === 'Open';
-    if (s.role === 'client' && (status === 'Pending Review' || status === 'Pending Payment'))
-      status = (jobPostCreditBalance_(s.email) > 0 || clientHasOtherVerifiedPlan_(s.email)) ? 'Open' : 'Pending Payment';
-    if (s.role === 'client' && status === 'Open' && !wasOpen && jobPostCreditBalance_(s.email) > 0)
-      appendTokenLedger_(s.email,'job_post_used',0,id,'1 job post credit used - job is now live',-1,0);
+    var jobFree = String(rows[i][JOB_POSTING_FIELDS.indexOf('freeJob')]) === '1';
+    var jobExp = Date.parse(rows[i][JOB_POSTING_FIELDS.indexOf('expiresAt')] || '');
+    if (s.role === 'client' && (status === 'Pending Review' || status === 'Pending Payment')) {
+      status = 'Open'; // unlimited posting, publish par rok nahi
+      if (!jobFree && freeJobState_(s.email, true).available) {
+        sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('freeJob')+1).setValue('1');
+        useFreeJob_(s.email, id);
+      }
+    }
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
     return { updated: true, status: status };
   }
   throw new Error('Job nahi mili.');
 }
+/* Applicant ka data pehle HR World Prime CRM me save hota hai, phir
+   response aage jata hai. Duplicate check phone/email se: naya candidate
+   CRM me add, purana update (applied note jud jata hai). */
+function saveApplicantToCrm_(s, prof, job) {
+  var email = normEmail_(s.email);
+  var phone = normPhone_(prof && prof.phone) || normPhone_(phoneForEmail_(email));
+  var now = new Date().toISOString();
+  var noteLine = 'Applied: ' + clean_(job.title, 120) + ' @ ' +
+    clean_(job.company || 'HR World Prime', 120) + ' (' + now.slice(0, 10) +
+    ') [job:' + job.id + ']';
+  var sh = sheet_('Candidates'), rows = sh.getDataRange().getValues();
+  var emailIdx = CANDIDATE_FIELDS.indexOf('email');
+  var phoneIdx = CANDIDATE_FIELDS.indexOf('phone');
+  for (var i = 1; i < rows.length; i++) {
+    var rowEmail = normEmail_(rows[i][emailIdx]);
+    var rowPhone = normPhone_(rows[i][phoneIdx]);
+    if ((email && rowEmail === email) || (phone && rowPhone === phone)) {
+      // Purana candidate: khali field bharo, applied note jodo, update karo.
+      var obj = {};
+      CANDIDATE_FIELDS.forEach(function (f, j) { obj[f] = rows[i][j]; });
+      if (!clean_(obj.name, 100)) obj.name = (prof && prof.name) || s.name || '';
+      if (!normPhone_(obj.phone) && phone) obj.phone = phone;
+      if (!normEmail_(obj.email) && email) obj.email = email;
+      if (!clean_(obj.location, 80) && prof) obj.location = prof.location || '';
+      if (!clean_(obj.profile, 100)) obj.profile = (prof && prof.profile) || job.title || '';
+      if (!clean_(obj.experience, 60) && prof) obj.experience = prof.experience || '';
+      if (!clean_(obj.resumeLink, 300) && prof) obj.resumeLink = prof.resumeLink || '';
+      var notes = String(obj.notes || '');
+      if (notes.indexOf('[job:' + job.id + ']') < 0)
+        obj.notes = notes ? notes + '\n' + noteLine : noteLine;
+      obj.updatedAt = now;
+      sh.getRange(i + 1, 1, 1, CANDIDATE_FIELDS.length)
+        .setValues([CANDIDATE_FIELDS.map(function (f) { return safeCell_(obj[f]); })]);
+      return { candidateId: obj.id, created: false };
+    }
+  }
+  var c = { id: Utilities.getUuid(), createdAt: now,
+    name: clean_((prof && prof.name) || s.name, 100), phone: phone, email: email,
+    location: clean_(prof && prof.location, 80),
+    profile: clean_((prof && prof.profile) || job.title, 100),
+    experience: clean_(prof && prof.experience, 60),
+    currentSalary: clean_(prof && prof.currentSalary, 40),
+    expectedSalary: clean_(prof && prof.expectedSalary, 40),
+    resumeLink: clean_(prof && prof.resumeLink, 300),
+    notes: [(prof && prof.notes) || '', noteLine].filter(function (x) { return x; }).join('\n'),
+    status: 'New', updatedAt: now, source: 'Job Application',
+    placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
+    addedAt: now, addedBy: 'Candidate (apply)', invoiceNo: '' };
+  appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Job application'); } catch (e) {}
+  return { candidateId: c.id, created: true };
+}
+
 function applyJob_(s, jobId) {
+  try { expireFreeJobs_(); } catch (e) {}
   var job = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return j.id===jobId && clean_(j.status,30)==='Open';})[0];
   if (!job) throw new Error('This job is no longer open.');
   var dup = readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return a.jobId===jobId && normEmail_(a.candidateEmail)===normEmail_(s.email) && clean_(a.status,30)!=='Withdrawn';})[0];
   if (dup) return { applied: true, already: true, status: dup.status, message: 'You have already applied for this job. Current status: ' + dup.status + '.' };
   var prof = null;
   try { prof = myCandidateProfile_(s); } catch (e) {}
+  // Pehle CRM me save, phir response aage. Save fail = apply fail, saaf error.
+  var crmSave = saveApplicantToCrm_(s, prof, job);
   var now = new Date().toISOString();
+  // Final flow: FREE wale response pehle owner ki Response Queue me,
+  // owner approve kare tab client ko. PAID client ke response automatic
+  // direct client ko — owner ko beech me nahi padna.
+  var posterRole = '';
+  try { var pu = identityForEmail_(normEmail_(job.clientEmail)); posterRole = pu ? pu.role : ''; } catch (e2) {}
+  var needsApproval = posterRole === 'client' &&
+    !clientHasVerifiedPayment_(job.clientEmail);
   appendRow_('Applications', APPLICATION_FIELDS, { id: Utilities.getUuid(), createdAt: now, jobId: jobId,
     jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email),
-    candidateName: (prof && prof.name) || s.name || '', status: 'Applied', updatedAt: now, source: 'Candidate Portal' });
+    candidateName: (prof && prof.name) || s.name || '',
+    status: needsApproval ? 'Pending Approval' : 'Applied',
+    updatedAt: now, source: 'Candidate Portal', candidateId: crmSave.candidateId });
   try { autoFollowUp_('Application screening: ' + job.title, 'Application', jobId, 'Job application'); } catch (e) {}
-  return { applied: true, status: 'Applied', message: 'Application submitted successfully for ' + job.title + ' at ' + (job.company || 'HR World Prime') + '.' };
+  return { applied: true, status: 'Applied', candidateId: crmSave.candidateId, crmSaved: true, message: 'Application submitted successfully for ' + job.title + ' at ' + (job.company || 'HR World Prime') + '.' };
 }
 /* Candidate profile: candidate sirf APNA record dekhe/edit kare (email match).
    Status, placed details, invoice number aur addedBy candidate change nahi kar sakta. */
@@ -1552,10 +1765,156 @@ function withdrawApplication_(s, id) {
   }
   throw new Error('Application not found.');
 }
+/* ---- Owner Response Queue ----
+   Candidate response pehle owner ke paas, approve ke baad client ko.
+   5 free count approve hone par ginta hai. */
+function listResponseQueue_() {
+  var jobs = {};
+  readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function (j) { jobs[j.id] = j; });
+  var pending = readAll_('Applications', APPLICATION_FIELDS)
+    .filter(function (a) { return clean_(a.status, 30) === 'Pending Approval'; });
+  var candByEmail = {};
+  if (pending.length) {
+    var want = {};
+    pending.forEach(function (a) { want[normEmail_(a.candidateEmail)] = 1; });
+    readAll_('Candidates', CANDIDATE_FIELDS).forEach(function (c) {
+      var em = normEmail_(c.email);
+      if (em && want[em] && !candByEmail[em]) candByEmail[em] = c;
+    });
+  }
+  // Har client ke approved free count, taaki owner ko pata ho ye response
+  // free 5 me jayega ya payment ke baad khulega.
+  var approvedByClient = {};
+  readAll_('Applications', APPLICATION_FIELDS).forEach(function (a) {
+    var j = jobs[a.jobId];
+    if (j && ['Withdrawn','Pending Approval','Owner Rejected'].indexOf(clean_(a.status,30)) < 0) {
+      var em = normEmail_(j.clientEmail);
+      approvedByClient[em] = (approvedByClient[em] || 0) + 1;
+    }
+  });
+  var queue = pending.map(function (a) {
+    var j = jobs[a.jobId] || {};
+    var c = candByEmail[normEmail_(a.candidateEmail)];
+    var pv = c ? candidatePreview_(c) : null;
+    var clientEmail = normEmail_(j.clientEmail);
+    var approvedSoFar = approvedByClient[clientEmail] || 0;
+    return { id: a.id, createdAt: a.createdAt, jobId: a.jobId,
+      jobTitle: a.jobTitle, company: a.company || j.company || '',
+      clientEmail: clientEmail, freeJob: String(j.freeJob) === '1',
+      candidateName: a.candidateName,
+      candidateEmail: a.candidateEmail,
+      phone: c ? clean_(c.phone, 20) : '',
+      location: pv ? pv.location : '', skills: pv ? pv.skills : '',
+      profile: pv ? pv.profile : '', experience: pv ? pv.experience : '',
+      status: a.status,
+      candidateId: a.candidateId || '',
+      freeSlot: approvedSoFar < FREE_JOB_RESPONSES
+        ? 'Free ' + (approvedSoFar + 1) + '/5' : '5 free pure — payment ke baad khulega' };
+  });
+  queue.sort(function (a, b) {
+    return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+  });
+  // Owner ko dikhe kisne kis job par apply kiya (paid direct bhi).
+  var recent = readAll_('Applications', APPLICATION_FIELDS).slice(0, 50).map(function (a) {
+    var j = jobs[a.jobId] || {};
+    return { id: a.id, createdAt: a.createdAt, candidateName: a.candidateName,
+      candidateId: a.candidateId || '', jobTitle: a.jobTitle,
+      company: a.company || j.company || '', clientEmail: normEmail_(j.clientEmail),
+      status: a.status, approvedAt: a.approvedAt || '' };
+  });
+  return { queue: queue, pendingCount: queue.length, recent: recent };
+}
+function decideResponse_(s, id, approve) {
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === id) {
+    var st = clean_(rows[i][APPLICATION_FIELDS.indexOf('status')], 30);
+    if (st !== 'Pending Approval')
+      throw new Error('Ye response queue me nahi hai (status: ' + st + ').');
+    var now = new Date().toISOString();
+    sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('status') + 1)
+      .setValue(approve ? 'Applied' : 'Owner Rejected');
+    sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1).setValue(now);
+    if (approve) {
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedAt') + 1).setValue(now);
+      sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedBy') + 1)
+        .setValue(normEmail_(s.email));
+    }
+    return { id: id, approved: !!approve,
+      status: approve ? 'Applied' : 'Owner Rejected',
+      message: approve ? 'Response approve ho gaya, ab client ko dikhega.'
+                       : 'Response reject ho gaya, client ko nahi jayega.' };
+  }
+  throw new Error('Response nahi mila.');
+}
+
 function listJobApplications_(s) {
-  var myJobs = {}; readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
-  return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return myJobs[a.jobId];})
-    .map(function(a){ return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle, candidateName:a.candidateName, status:a.status, interviewDate:a.interviewDate||'', interviewer:a.interviewer||'', joiningDate:a.joiningDate||'', source:a.source||'Portal', updatedAt:a.updatedAt||'' }; }) };
+  try { expireFreeJobs_(); } catch (e) {}
+  var myJobs = {}, freeJobIds = {};
+  readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){
+    if (normEmail_(j.clientEmail) === normEmail_(s.email)) {
+      myJobs[j.id] = 1;
+      if (String(j.freeJob) === '1') freeJobIds[j.id] = 1;
+    }
+  });
+  // Client ko pending response nahi dikhta: sirf owner-approved jate hain.
+  var apps = readAll_('Applications', APPLICATION_FIELDS)
+    .filter(function(a){ return myJobs[a.jobId] &&
+      ['Pending Approval','Owner Rejected'].indexOf(clean_(a.status,30)) < 0; });
+  // Candidate city/skills (number kabhi nahi) applicant email se match.
+  var candByEmail = {};
+  if (apps.length) {
+    var want = {};
+    apps.forEach(function(a){ want[normEmail_(a.candidateEmail)] = 1; });
+    readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){
+      var em = normEmail_(c.email);
+      if (em && want[em] && !candByEmail[em]) candByEmail[em] = c;
+    });
+  }
+  // Free job: pehle 5 candidate se client DIRECT connect kar sakta hai
+  // free me (naam/city/skills + number/email/resume, Call/WhatsApp).
+  // 6th response/connect se payment verified hone par hi dikhega.
+  // Candidate search se number unlock hamesha payment se hi hota hai.
+  var paid = clientHasVerifiedPayment_(s.email);
+  // Pehle 5 approved response free (saari jobs milakar), 6th se payment.
+  var freeRank = {};
+  apps.slice().sort(function(a,b){
+      return String(a.approvedAt||a.createdAt||'').localeCompare(String(b.approvedAt||b.createdAt||''));
+    }).forEach(function(a){
+      if (clean_(a.status,30) !== 'Withdrawn')
+        freeRank[a.id] = (freeRank._n = (freeRank._n || 0) + 1);
+    });
+  var out = apps.map(function(a){
+    var c = candByEmail[normEmail_(a.candidateEmail)];
+    var pv = c ? candidatePreview_(c) : null;
+    var lockedResp = !!(!paid && (freeRank[a.id] || 0) > FREE_JOB_RESPONSES);
+    if (lockedResp) return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle,
+      candidateName:'Locked Response', location:'', skills:'', profile:'', experience:'',
+      status:a.status, interviewDate:'', interviewer:'', joiningDate:'',
+      source:a.source||'Portal', updatedAt:a.updatedAt||'', lockedResponse:true,
+      freeResponse:false,
+      message:'Free 5 responses pure ho gaye. Payment ke baad ye response dikhega.' };
+    // Direct connect: free ke pehle 5, aur paid client ke saare response.
+    var direct = !!(paid || ((freeRank[a.id] || 0) >= 1 &&
+      (freeRank[a.id] || 0) <= FREE_JOB_RESPONSES));
+    return { id:a.id, createdAt:a.createdAt, jobId:a.jobId, jobTitle:a.jobTitle,
+      candidateName:a.candidateName,
+      location: pv ? pv.location : '', skills: pv ? pv.skills : '',
+      profile: pv ? pv.profile : '', experience: pv ? pv.experience : '',
+      candidateId: pv ? pv.candidateId : '',
+      directConnect: direct,
+      phone: direct && c ? clean_(c.phone, 20) : '',
+      email: direct && c ? clean_(c.email, 120) : '',
+      resume: direct && c ? clean_(c.resumeLink, 300) : '',
+      status:a.status, interviewDate:a.interviewDate||'', interviewer:a.interviewer||'',
+      joiningDate:a.joiningDate||'', source:a.source||'Portal', updatedAt:a.updatedAt||'',
+      lockedResponse:false, freeResponse: (freeRank[a.id] || 0) <= FREE_JOB_RESPONSES };
+  });
+  var st = null;
+  try { st = freeJobState_(s.email, true); } catch (e2) {}
+  return { applications: out, freeJob: st,
+    freeResponses: st ? { total: st.responsesTotal, used: st.responsesUsed,
+      remaining: st.responsesRemaining, received: st.responsesReceived,
+      locked: st.responsesLocked } : null };
 }
 function candidatePreview_(c) {
   var notes = String(c.notes || '');
@@ -1691,6 +2050,9 @@ function updateApplicationStatus_(s,d){
   var sh=sheet_('Applications'), rows=sh.getDataRange().getValues();
   for(var i=1;i<rows.length;i++) if(rows[i][0]===clean_(d.id,80)){
     if(!myJobs[rows[i][2]]) throw new Error('Ye application aapki job ki nahi hai.');
+    var curSt = clean_(rows[i][APPLICATION_FIELDS.indexOf('status')],30);
+    if(curSt==='Pending Approval' || curSt==='Owner Rejected')
+      throw new Error('Ye response abhi available nahi hai.');
     sh.getRange(i+1,APPLICATION_FIELDS.indexOf('status')+1).setValue(status);
     sh.getRange(i+1,APPLICATION_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
     if(d.interviewDate) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('interviewDate')+1).setValue(clean_(d.interviewDate,30));
@@ -1720,6 +2082,7 @@ function myTokenWallet_(s){
   var rows=tokenLedgerRows_(s.email), free=rows.filter(function(x){return x.type==='login_free';});
   var last=free.length?Date.parse(free[free.length-1].createdAt):0;
   return {balance:tokenBalance_(s.email),credits:tokenBalance_(s.email),jobPostCredits:jobPostCreditBalance_(s.email),unlockCredits:unlockCreditBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,upiId:UPI_ID,
+    freeJob: s.role==='client' ? freeJobState_(s.email, true) : null,
     nextFreeAt:last?new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString():'',
     ledger:rows.slice(-50).reverse()};
 }
@@ -1729,10 +2092,10 @@ function requestTokenPlan_(s,amount){
   if(!plan) throw new Error('Invalid token plan.');
   var now=new Date().toISOString(), id=Utilities.getUuid();
   appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:id,createdAt:now,clientEmail:normEmail_(s.email),candidateId:'',
-    product:plan.amount===299 ? 'Starter Hiring Plan Rs299 = 2 Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks' : 'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
+    product:plan.amount===299 ? 'Starter Hiring Plan Rs299 = Unlimited Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks' : 'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
     gateway:'UPI ('+UPI_ID+') - manual verify',gatewayRef:'',updatedAt:now,tokens:plan.tokens,utr:'',proofNote:''});
   return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP token plan Rs'+plan.amount+' '+id.slice(0,8)),
-    message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. '+(plan.amount===299?'Your 2 job posts, 30 credits and 10 candidate resume & number unlocks are activated only after HR World Prime verifies the payment.':'Tokens are credited only after HR World Prime verifies the payment.')+' No auto unlock before verification.'};
+    message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. '+(plan.amount===299?'Your 30 credits and 10 candidate resume & number unlocks are activated only after HR World Prime verifies the payment. Job posting is unlimited and free; payment opens responses beyond the first 5.':'Tokens are credited only after HR World Prime verifies the payment.')+' No auto unlock before verification.'};
 }
 /* Ek UTR = ek hi payment. Token plan, book order aur HWP Books store —
    teeno jagah check hota hai, taaki ek payment ka UTR dusri jagah
@@ -1793,7 +2156,7 @@ function verifyTokenPayment_(id,paymentRef){
       sh.getRange(i+1,PORTAL_PAYMENT_FIELDS.indexOf('updatedAt')+1).setValue(now);
       payment.status='Successful'; payment.gatewayRef=paymentRef; payment.updatedAt=now;
       var plan=TOKEN_PLANS.filter(function(p){return p.amount===Number(payment.amount);})[0]||{};
-      appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI plan payment verified by owner. UTR: '+paymentRef+(plan.amount===299?' | Starter Hiring Plan: 2 job posts + 30 credits + 10 candidate unlocks':''),Number(plan.jobPosts)||0,Number(plan.unlockCredits)||0);
+      appendTokenLedger_(email,'plan_purchase',tokens,id,'UPI plan payment verified by owner. UTR: '+paymentRef+(plan.amount===299?' | Starter Hiring Plan: unlimited job posts + 30 credits + 10 candidate unlocks':''),Number(plan.jobPosts)||0,Number(plan.unlockCredits)||0);
     }
     creditInternalWalletFromClientPayment_(payment);
     var activatedJobs = activateClientJobsAfterPayment_(email);
@@ -4047,6 +4410,133 @@ function systemHealth_(){
   var checks=sheets.map(function(n){ try{ return {name:n,ok:true,rows:Math.max(0,sheet_(n).getLastRow()-1)}; }catch(e){ return {name:n,ok:false,error:String(e.message||e)}; } });
   return {health:{backend:'running',checkedAt:new Date().toISOString(),sheets:checks,recentEvents:readAll_('SystemEvents',SYSTEM_EVENT_FIELDS).slice(0,10)}};
 }
+/* ===== Pura tracking: client-wise jobs/response/free/approve-reject/
+   payment/candidate stage + candidate aur company connect history. ===== */
+function tracking_() {
+  var jobs = readAll_('JobPostings', JOB_POSTING_FIELDS);
+  var apps = readAll_('Applications', APPLICATION_FIELDS);
+  var payments = readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS);
+  var unlocks = readAll_('Unlocks', UNLOCK_FIELDS);
+  var clients = readAll_('Clients', CLIENT_FIELDS);
+  var cands = readAll_('Candidates', CANDIDATE_FIELDS);
+  var jobById = {}, clientJobs = {};
+  jobs.forEach(function (j) {
+    jobById[j.id] = j;
+    var em = normEmail_(j.clientEmail);
+    if (!em) return;
+    if (!clientJobs[em]) clientJobs[em] = [];
+    clientJobs[em].push(j);
+  });
+  var companyOf = {};
+  clients.forEach(function (c) { if (normEmail_(c.email)) companyOf[normEmail_(c.email)] = c.company; });
+  var paidBy = {};
+  payments.forEach(function (x) {
+    if (clean_(x.status, 30) === 'Successful' && Number(x.amount) > 0) {
+      var em = normEmail_(x.clientEmail);
+      paidBy[em] = (paidBy[em] || 0) + Number(x.amount);
+    }
+  });
+  var candName = {};
+  cands.forEach(function (c) { candName[c.id] = c.name; });
+  var perClient = {};
+  function pc(em) {
+    if (!perClient[em]) perClient[em] = { email: em,
+      company: companyOf[em] || '', jobs: 0, liveJobs: 0, responses: 0,
+      pending: 0, approved: 0, rejected: 0, withdrawn: 0, stages: {} };
+    return perClient[em];
+  }
+  Object.keys(clientJobs).forEach(function (em) {
+    var c = pc(em);
+    c.jobs = clientJobs[em].length;
+    c.liveJobs = clientJobs[em].filter(function (j) { return clean_(j.status, 30) === 'Open'; }).length;
+    if (!c.company && clientJobs[em][0]) c.company = clientJobs[em][0].company || '';
+  });
+  var events = [];
+  apps.forEach(function (a) {
+    var j = jobById[a.jobId]; if (!j) return;
+    var em = normEmail_(j.clientEmail); if (!em) return;
+    var c = pc(em), st = clean_(a.status, 30);
+    c.responses++;
+    if (st === 'Pending Approval') c.pending++;
+    else if (st === 'Owner Rejected') c.rejected++;
+    else if (st === 'Withdrawn') c.withdrawn++;
+    else {
+      c.approved++;
+      c.stages[st] = (c.stages[st] || 0) + 1;
+      events.push({ candidate: a.candidateName || candName[a.candidateId] || '',
+        candidateId: a.candidateId || '', company: a.company || j.company || c.company,
+        clientEmail: em, job: a.jobTitle, type: a.approvedAt ? 'Response Approved — Connect' : 'Direct Connect',
+        dateTime: a.approvedAt || a.createdAt, status: st });
+    }
+  });
+  unlocks.forEach(function (u) {
+    if (clean_(u.status, 30) !== 'Unlocked') return;
+    var em = normEmail_(u.clientEmail);
+    events.push({ candidate: candName[u.candidateId] || '', candidateId: u.candidateId,
+      company: companyOf[em] || '', clientEmail: em, job: '',
+      type: 'Number Unlock — Connect', dateTime: u.unlockedAt || u.updatedAt || u.createdAt,
+      status: 'Unlocked' });
+  });
+  events.sort(function (a, b) { return String(b.dateTime || '').localeCompare(String(a.dateTime || '')); });
+  var clientList = Object.keys(perClient).map(function (em) {
+    var c = perClient[em];
+    var paid = (paidBy[em] || 0) > 0;
+    c.payment = paid ? 'Paid' : 'Not Paid';
+    c.paidAmount = paidBy[em] || 0;
+    c.freeUsed = Math.min(c.approved, FREE_JOB_RESPONSES);
+    c.freeRemaining = Math.max(0, FREE_JOB_RESPONSES - c.approved);
+    c.locked = paid ? 0 : Math.max(0, c.approved - FREE_JOB_RESPONSES);
+    return c;
+  }).sort(function (a, b) { return b.responses - a.responses || b.jobs - a.jobs; });
+  // Candidate history: kis candidate ne kitni company se connect kiya
+  var byCand = {};
+  events.forEach(function (e) {
+    var key = e.candidateId || e.candidate;
+    if (!byCand[key]) byCand[key] = { candidate: e.candidate, candidateId: e.candidateId,
+      companies: {}, connects: 0, lastConnect: '' };
+    byCand[key].companies[e.company || e.clientEmail] = 1;
+    byCand[key].connects++;
+    if (!byCand[key].lastConnect) byCand[key].lastConnect = e.dateTime;
+  });
+  var candidateHistory = Object.keys(byCand).map(function (k) {
+    var x = byCand[k];
+    x.companyCount = Object.keys(x.companies).length;
+    x.companyList = Object.keys(x.companies).join(', ');
+    delete x.companies;
+    return x;
+  }).sort(function (a, b) { return b.connects - a.connects; });
+  // Company history
+  var byComp = {};
+  events.forEach(function (e) {
+    var key = e.clientEmail || e.company;
+    if (!byComp[key]) byComp[key] = { company: e.company, clientEmail: e.clientEmail,
+      candidates: {}, connects: 0, lastConnect: '' };
+    byComp[key].candidates[e.candidateId || e.candidate] = 1;
+    byComp[key].connects++;
+    if (!byComp[key].lastConnect) byComp[key].lastConnect = e.dateTime;
+  });
+  var companyHistory = Object.keys(byComp).map(function (k) {
+    var x = byComp[k];
+    x.candidateCount = Object.keys(x.candidates).length;
+    delete x.candidates;
+    return x;
+  }).sort(function (a, b) { return b.connects - a.connects; });
+  return {
+    summary: { clientsWithJobs: clientList.length,
+      jobsPosted: clientList.reduce(function (a, c) { return a + c.jobs; }, 0),
+      responses: clientList.reduce(function (a, c) { return a + c.responses; }, 0),
+      pendingApproval: clientList.reduce(function (a, c) { return a + c.pending; }, 0),
+      approved: clientList.reduce(function (a, c) { return a + c.approved; }, 0),
+      rejected: clientList.reduce(function (a, c) { return a + c.rejected; }, 0),
+      paidClients: clientList.filter(function (c) { return c.payment === 'Paid'; }).length,
+      connects: events.length },
+    clients: clientList.slice(0, 100),
+    connectEvents: events.slice(0, 100),
+    candidateHistory: candidateHistory.slice(0, 100),
+    companyHistory: companyHistory.slice(0, 100)
+  };
+}
+
 function commandCentre_(d){
   var from=clean_(d.from,20), to=clean_(d.to,20);
   var clients=readAll_('Clients',CLIENT_FIELDS), cands=readAll_('Candidates',CANDIDATE_FIELDS),
@@ -4072,6 +4562,7 @@ function commandCentre_(d){
       paymentsReceived:money(income), bookOrders:cnt(orders), bookSales:orders.filter(function(x){return /verified|paid|successful/i.test(String(x.paymentStatus||x.status||''));}).length,
       analyticsEvents:cnt(events) },
     liveCounts:liveCounts_('owner'),
+    tracking:tracking_(),
     pendingActions:pending.slice(0,30),
     marketing:marketing.slice(0,30),
     briefing:{ date:today, newClients:clients.filter(function(x){return String(x.createdAt||'').slice(0,10)===today;}).length,

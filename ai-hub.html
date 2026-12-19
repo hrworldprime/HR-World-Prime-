@@ -2400,6 +2400,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <div class="dash-card"><b id="sumUnlock">–</b><br>Unlocked profiles</div>
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
         <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
+        <div class="dash-card"><b id="sumFreeJob">–</b><br><span id="sumFreeJobNote">1 free job post · permanent live · 5 free direct connect</span></div>
       </div><p class="sub" id="clientDashNote"></p>
       <h4>Available Candidates — Live Count</h4><div class="dash-grid" id="clientLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
       <div class="form-foot">
@@ -2426,6 +2427,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div class="msg" id="clientProfileMsg"></div></form>
 </div>
     <div class="pd-panel" id="postJobPanel"><h3>Post a Job</h3>
+      <p class="sub" id="freeJobNote">Job posting is unlimited and free. Directly connect with the first 5 candidates free; after the 5th response, payment is needed for more.</p>
       <form id="postJobForm">
       <div class="row"><div><label>Company *</label><input name="company" required maxlength="120"></div>
       <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
@@ -2523,6 +2525,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div class="dash-grid">
         <div class="dash-card"><div class="credit-value" id="walletBalance">–</div>Wallet credits / tokens</div>
         <div class="dash-card"><div class="credit-value" id="walletJobCredits">–</div>Job post credits remaining</div>
+        <div class="dash-card"><div class="credit-value" id="walletFreeJob">–</div><span id="walletFreeJobNote">Free job post · permanent live · 5 free direct connect</span></div>
         <div class="dash-card"><div class="credit-value" id="walletUnlockCredits">–</div>Candidate resume &amp; number unlocks remaining</div>
         <div class="dash-card"><b>1 unlock credit</b><br>1 candidate resume &amp; number<br><span class="sub">or 100 tokens without a plan credit</span></div>
         <div class="dash-card"><b>1 token free</b><br>On login · 1 more free on your next login after 48 hours</div>
@@ -2530,7 +2533,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       </div>
       <h4>Token Plans</h4>
       <div class="dash-grid" id="tokenPlansGrid">
-        <div class="dash-card wallet-plan featured"><span class="plan-kicker">Best Starter Plan</span><div class="plan-price">₹299</div><div class="plan-name">Starter Hiring Plan</div><ul class="plan-features"><li><span><b>2 Job Posts</b></span></li><li><span><b>30 Credits</b></span></li><li><span><b>10 Candidate Unlocks</b><br>Resume &amp; number included</span></li></ul><button class="small" data-token-plan="299">Pay ₹299 via UPI</button></div>
+        <div class="dash-card wallet-plan featured"><span class="plan-kicker">Best Starter Plan</span><div class="plan-price">₹299</div><div class="plan-name">Starter Hiring Plan</div><ul class="plan-features"><li><span><b>Unlimited Job Posts</b></span></li><li><span><b>30 Credits</b></span></li><li><span><b>10 Candidate Unlocks</b><br>Resume &amp; number included</span></li></ul><button class="small" data-token-plan="299">Pay ₹299 via UPI</button></div>
         <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹499</div><ul class="plan-features"><li><span><b>129 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="499">Pay ₹499 via UPI</button></div>
         <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹999</div><ul class="plan-features"><li><span><b>299 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="999">Pay ₹999 via UPI</button></div>
         <div class="dash-card wallet-plan"><span class="plan-kicker">Token Plan</span><div class="plan-price">₹1,999</div><ul class="plan-features"><li><span><b>699 Tokens</b><br>1 resume unlock = 100 tokens</span></li></ul><button class="small" data-token-plan="1999">Pay ₹1,999 via UPI</button></div>
@@ -2675,6 +2678,16 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <h4>Daily Briefing</h4><div class="stats" id="ccBriefing"></div>
 <h4>Business Overview</h4><div class="stats" id="ccMetrics"></div>
 <h4>Live Automatic Calculation</h4><div class="stats" id="ccLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
+<h4>Client Tracking — Jobs, Response, Free, Payment</h4>
+<div class="stats" id="ccTrackingSummary"></div>
+<input id="ccTrackSearch" placeholder="Company / candidate / job search karo" style="margin:8px 0;width:100%;max-width:420px">
+<div id="ccClientTracking"></div>
+<h4>Connect History — Kab, Kaun, Kis Company, Kis Job</h4>
+<div id="ccConnectEvents"></div>
+<h4>Candidate History — Kitni Company Se Connect</h4>
+<div id="ccCandidateHistory"></div>
+<h4>Company History — Kitne Candidate Se Connect</h4>
+<div id="ccCompanyHistory"></div>
 <h4>Quick Actions</h4><div class="cc-actions">
 <button class="small" onclick="showTab('clients')">Add Client</button><button class="small" onclick="showTab('jobs')">Add Vacancy</button><button class="small" onclick="showTab('candidates')">Search Candidates</button><button class="small" onclick="showTab('accounts')">Invoices & Payments</button><button class="small" onclick="showTab('managebooks')">Add HWP Book</button><button class="small" onclick="showTab('managebooks')">View Orders</button><button class="small" onclick="loadHealth()">System Health</button></div>
 <h4>Pending Actions</h4><div id="ccPending"></div>
@@ -2716,6 +2729,12 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
           <button type="button" class="small ghost" id="myJobClearFiltersBtn">Filters Clear</button>
         </div>
         <p class="sub" id="myJobFilterCount"></p>
+        <div id="ownerResponseQueueWrap"><h4 style="margin:20px 0 8px">Response Queue — Owner Approval <span id="ownerQueueCount"></span></h4>
+        <p class="sub">Candidate response pehle yahan aata hai. Approve karne par hi client ko dikhega. 5 free count approve hone par ginta hai.</p>
+        <div class="msg" id="ownerQueueMsg"></div>
+        <div class="dash-grid" id="ownerResponseQueueGrid"></div>
+        <h4 style="margin:20px 0 8px">Recent Responses — Kisne Kis Job Par Apply Kiya</h4>
+        <div class="dash-grid" id="ownerRecentResponsesGrid"></div></div>
         <div id="ownerPendingJobsWrap"><h4 style="margin:20px 0 8px">Client Jobs Pending Payment (Hidden from Candidates)</h4>
         <div class="dash-grid" id="ownerPendingJobsGrid"></div></div>
         <h4 style="margin:20px 0 8px" id="ownerMyJobsTitle">Jobs Posted by HR World Prime</h4>
@@ -3730,7 +3749,7 @@ $("companyForm").addEventListener("submit", async e => {
   const btn = $("companySubmitBtn"); btn.disabled = true;
   try {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("companyFormMsg"), "Welcome to HR World Prime! Your employer account is ready. Explore your matched candidates below, or sign in anytime to your employer dashboard. For urgent hiring, WhatsApp or call 8700722831.", true);
+    showMsg($("companyFormMsg"), "Welcome to HR World Prime! Your employer account is ready. " + (res.freeJobMessage || "") + " Explore your matched candidates below, or sign in anytime to your employer dashboard. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
     if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || [], res.candidatePreviewTotal);
   } catch (err) {
@@ -4178,6 +4197,43 @@ function renderOwnerJobGrids() {
       loadOwnerJobs();loadLivePostings();
     }catch(err){showMsg($("ownerJobMsg"),err.message,false);}};});
 }
+async function loadResponseQueue(){
+ var grid=$("ownerResponseQueueGrid"); if(!grid)return;
+ try{
+  var d=await api("listResponseQueue"); var q=d.queue||[];
+  if($("ownerQueueCount"))$("ownerQueueCount").textContent=q.length?"("+q.length+" pending)":"";
+  grid.innerHTML=q.length?q.map(function(a){
+   return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+'</b>'+
+   (a.freeJob?' <span class="status-pill ok">FREE JOB</span>':"")+
+   '<br>'+pEsc(a.profile||"")+(a.experience?' · '+pEsc(a.experience):"")+
+   (a.location?'<br>'+pEsc(a.location):"")+
+   (a.skills?'<br>Skills: '+pEsc(a.skills):"")+
+   (a.phone?'<br>'+pEsc(a.phone)+' · '+pEsc(a.candidateEmail||""):"")+
+   '<br><span class="cand-job-meta">Job: '+pEsc(a.jobTitle)+' · Company: '+pEsc(a.company||"")+
+   '<br>Client: '+pEsc(a.clientEmail||"")+' · '+pEsc(a.freeSlot||"")+
+   '<br>Applied: '+pEsc(String(a.createdAt||"").slice(0,10))+'</span>'+
+   '<br><button class="small" data-queue-approve="'+pEsc(a.id)+'">Approve — Client Ko Bhejo</button> '+
+   '<button class="small ghost" data-queue-reject="'+pEsc(a.id)+'">Reject</button></div>';
+  }).join(""):'<p class="sub">Koi response pending nahi hai.</p>';
+  grid.querySelectorAll("[data-queue-approve]").forEach(function(b){b.onclick=async function(){
+   try{var r=await api("approveResponse",{id:b.dataset.queueApprove});
+    showMsg($("ownerQueueMsg"),r.message||"Approve ho gaya.",true);loadResponseQueue();}
+   catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
+  grid.querySelectorAll("[data-queue-reject]").forEach(function(b){b.onclick=async function(){
+   if(!confirm("Ye response reject kar dein? Client ko nahi jayega."))return;
+   try{var r=await api("rejectResponse",{id:b.dataset.queueReject});
+    showMsg($("ownerQueueMsg"),r.message||"Reject ho gaya.",true);loadResponseQueue();}
+   catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
+  var rg=$("ownerRecentResponsesGrid");
+  if(rg){var rec=d.recent||[];
+   rg.innerHTML=rec.length?rec.map(function(a){
+    return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+'</b>'+
+    '<br>'+pEsc(a.jobTitle)+' · '+pEsc(a.company||"")+
+    '<br><span class="cand-job-meta">Client: '+pEsc(a.clientEmail||"HR World Prime")+
+    ' · Status: '+pEsc(a.status)+' · '+pEsc(String(a.createdAt||"").slice(0,10))+'</span></div>';
+   }).join(""):'<p class="sub">Abhi koi response nahi aaya.</p>';}
+ }catch(e){grid.innerHTML='<p class="sub">Response queue load nahi hui.</p>';}
+}
 async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
@@ -4186,6 +4242,8 @@ async function loadOwnerJobs(){
  if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent="Publish Job — Live for Candidates";
  if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
  if($("ownerPendingJobsWrap"))$("ownerPendingJobsWrap").classList.toggle("hidden",!isOwn);
+ if($("ownerResponseQueueWrap"))$("ownerResponseQueueWrap").classList.toggle("hidden",!isOwn);
+ if(isOwn)loadResponseQueue();
  if(isOwn){
   try{
    var d=await api("portalAdmin"); ownerPendingJobsCache=d.pendingJobs||[];
@@ -5516,10 +5574,52 @@ async function loadCommandCentre(){
    +ccCard('Portal Payment Pending',lc.payments&&lc.payments.portalPendingCount)
    +ccCard('Book Payment Verified',lc.payments&&lc.payments.bookVerifiedCount)+ccCard('Book Verified Rs',lc.payments&&lc.payments.bookVerifiedAmount)
    +ccCard('Store Payment Verified',lc.payments&&lc.payments.storeVerifiedCount)+ccCard('Store Verified Rs',lc.payments&&lc.payments.storeVerifiedAmount);
+  renderTracking(c.tracking||{});
   document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>Koi pending action nahi hai.</p>';
   document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>Marketing calendar khali hai.</p>';
   msg.textContent='';
  }catch(e){ msg.textContent='Command Centre backend update ke baad live hoga. Tab tak Dashboard se kaam karo.'; }
+}
+var ccTrackingData=null;
+function ccDateTime(v){return v?String(v).slice(0,16).replace('T',' '):'';}
+function renderTracking(tr){
+ ccTrackingData=tr;
+ var q=((document.getElementById('ccTrackSearch')||{}).value||'').toLowerCase();
+ function match(x){return !q||JSON.stringify(x).toLowerCase().indexOf(q)>=0;}
+ var sm=tr.summary||{};
+ document.getElementById('ccTrackingSummary').innerHTML=
+  ccCard('Job Post Karne Wale Client',sm.clientsWithJobs)+ccCard('Total Job Post',sm.jobsPosted)
+  +ccCard('Total Response',sm.responses)+ccCard('Approval Pending',sm.pendingApproval)
+  +ccCard('Approve Hue',sm.approved)+ccCard('Reject Hue',sm.rejected)
+  +ccCard('Paid Client',sm.paidClients)+ccCard('Total Connect',sm.connects);
+ var cl=(tr.clients||[]).filter(match);
+ document.getElementById('ccClientTracking').innerHTML=cl.length?cl.map(function(c){
+  var stages=Object.keys(c.stages||{}).map(function(k){return k+': '+c.stages[k];}).join(' · ');
+  return '<div class="panel"><strong>'+esc(c.company||c.email)+'</strong> · '+esc(c.email)+
+  '<br>Jobs: '+c.jobs+' (live '+c.liveJobs+') · Response: '+c.responses+
+  ' · Pending: '+c.pending+' · Approve: '+c.approved+' · Reject: '+c.rejected+
+  '<br>Free: '+c.freeUsed+'/5 use, '+c.freeRemaining+' bache'+(c.locked?' · Locked: '+c.locked:'')+
+  ' · Payment: <strong>'+esc(c.payment)+'</strong>'+(c.paidAmount?' (Rs '+c.paidAmount+')':'')+
+  (stages?'<br>Candidate kahan tak: '+esc(stages):'')+'</div>';
+ }).join(''):'<p>Abhi koi client job tracking nahi hai.</p>';
+ var ev=(tr.connectEvents||[]).filter(match);
+ document.getElementById('ccConnectEvents').innerHTML=ev.length?ev.map(function(e){
+  return '<div class="panel"><strong>'+esc(e.candidate||'Candidate')+'</strong> → '+esc(e.company||e.clientEmail)+
+  (e.job?' · Job: '+esc(e.job):'')+'<br>'+esc(e.type)+' · '+esc(ccDateTime(e.dateTime))+' · Status: '+esc(e.status)+'</div>';
+ }).join(''):'<p>Abhi koi connect nahi hua.</p>';
+ var ch=(tr.candidateHistory||[]).filter(match);
+ document.getElementById('ccCandidateHistory').innerHTML=ch.length?ch.map(function(x){
+  return '<div class="panel"><strong>'+esc(x.candidate||'Candidate')+'</strong> · '+x.companyCount+
+  ' company se connect · total '+x.connects+' connect<br>'+esc(x.companyList)+
+  '<br>Last connect: '+esc(ccDateTime(x.lastConnect))+'</div>';
+ }).join(''):'<p>Candidate history khali hai.</p>';
+ var co=(tr.companyHistory||[]).filter(match);
+ document.getElementById('ccCompanyHistory').innerHTML=co.length?co.map(function(x){
+  return '<div class="panel"><strong>'+esc(x.company||x.clientEmail)+'</strong> · '+x.candidateCount+
+  ' candidate se connect · total '+x.connects+' connect<br>Last connect: '+esc(ccDateTime(x.lastConnect))+'</div>';
+ }).join(''):'<p>Company history khali hai.</p>';
+ var si=document.getElementById('ccTrackSearch');
+ if(si&&!si.dataset.bound){si.dataset.bound='1';si.addEventListener('input',function(){if(ccTrackingData)renderTracking(ccTrackingData);});}
 }
 async function ccDone(id){try{await api('updateFollowUp',{data:{id:id,status:'Done'}});loadCommandCentre();}catch(e){alert(e.message);}}
 async function loadHealth(){var el=document.getElementById('ccHealth');
@@ -7373,7 +7473,8 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
   '<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
   (j.status==="Draft"?'<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Pending Payment">Publish Job</button> ':"")+
-  (j.status==="Pending Payment"?'<br><span class="cand-job-meta">Hidden from candidates — complete payment to make this job live.</span><br>':"")+shareJobButtons(j)+'</div>';}).join("")
+  (String(j.freeJob)==="1"&&j.status==="Open"?'<br><span class="cand-job-meta">FREE job · permanent live · first 5 candidate se direct connect free</span><br>':"")+
+  shareJobButtons(j)+'</div>';}).join("")
   :'<p class="sub">No job matches this filter. Clear all filters and try again.</p>';
  document.querySelectorAll("[data-job-status]").forEach(function(b){b.onclick=async function(){var p=b.dataset.jobStatus.split("|");
   try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});loadClientPortal();}catch(e){alert(e.message);}};});}
@@ -7383,10 +7484,26 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
  if(d.sort==="old")rows=rows.slice().reverse();
  if(d.sort==="status")rows.sort(function(a,b){return String(a.status).localeCompare(String(b.status));});
  chips("appChips",d,"appFilterForm");
- if($("appFilterCount"))$("appFilterCount").textContent=rows.length+" application(s) (total "+portalState.apps.length+"). Pipeline: New → Under Review → Shortlisted → Interview → Selected → Offer → Joined.";
+ if($("appFilterCount")){var fr=portalState.freeResponses;
+  $("appFilterCount").textContent=rows.length+" application(s) (total "+portalState.apps.length+")."+
+  (fr?" Free responses: "+fr.used+"/5 use hue, "+fr.remaining+" bache hain."+(fr.locked?" "+fr.locked+" response payment ke baad dikhenge.":""):"")+
+  " Pipeline: New → Under Review → Shortlisted → Interview → Selected → Offer → Joined.";}
  var stages=["Applied","Under Review","Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined","Rejected","Withdrawn"];
- $("clientAppsGrid").innerHTML=rows.length?rows.map(function(a){return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+
-  '</b><br>'+pEsc(a.jobTitle)+' · '+pEsc(a.status)+(a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
+ $("clientAppsGrid").innerHTML=rows.length?rows.map(function(a){
+  if(a.lockedResponse)return '<div class="dash-card"><b>🔒 Locked Response</b><br>'+pEsc(a.jobTitle)+
+   '<br><span class="cand-job-meta">Free 5 responses pure ho gaye. Payment ke baad ye response dikhega.</span>'+
+   '<br><a class="small unlock-btn" href="#walletPanel">Hiring Plans Dekho</a></div>';
+  return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+
+  '</b>'+(a.freeResponse?' <span class="status-pill ok">FREE RESPONSE</span>':"")+
+  '<br>'+pEsc(a.jobTitle)+' · '+pEsc(a.status)+
+  (a.location?'<br>'+pEsc(a.location)+(a.experience?' · '+pEsc(a.experience):""):"")+
+  (a.skills?'<br>Skills: '+pEsc(a.skills):"")+
+  (a.directConnect&&a.phone?'<br><b>Direct connect FREE:</b> '+pEsc(a.phone)+(a.email?' · '+pEsc(a.email):"")+
+   '<br><a class="small unlock-btn" href="tel:+91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">Call</a> '+
+   '<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">WhatsApp</a>'+
+   (a.resume?' <a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(a.resume)+'">Resume</a>':"")
+   :'<br><span class="cand-job-meta">Number band hai — unlock payment ke baad</span>')+
+  (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
   '<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
    return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select></div>';}).join("")
   :'<p class="sub">No application matches this filter.</p>';
@@ -7409,10 +7526,22 @@ function renderUnlocks(){var f=$("unlockFilterForm");var d=f?Object.fromEntries(
   :'<p class="sub">No unlock records found.</p>';}
 function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  if($("walletBalance"))$("walletBalance").textContent=bal;
- if($("walletJobCredits"))$("walletJobCredits").textContent=w?(w.jobPostCredits||0):"–";
+ if($("walletJobCredits"))$("walletJobCredits").textContent="Unlimited";
  if($("walletUnlockCredits"))$("walletUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
  if($("sumTokens"))$("sumTokens").textContent=bal;
  if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
+ var fj=w&&w.freeJob;
+ if(fj){var fjTxt=fj.available?"1 FREE bacha hai":(fj.jobStatus==="Open"?"Use ho gaya · live hai":"Use ho gaya");
+  var fjNote=fj.available?"Pehli job FREE · permanent live · 5 candidate se direct connect free (5/5 bache)"
+   :"Free job: "+(fj.jobTitle||"")+" · permanent live"+
+    " · Free responses "+fj.responsesUsed+"/5 use, "+fj.responsesRemaining+" bache";
+  if($("walletFreeJob"))$("walletFreeJob").textContent=fjTxt;
+  if($("walletFreeJobNote"))$("walletFreeJobNote").textContent=fjNote;
+  if($("sumFreeJob"))$("sumFreeJob").textContent=fjTxt;
+  if($("sumFreeJobNote"))$("sumFreeJobNote").textContent=fjNote;
+  if($("freeJobNote"))$("freeJobNote").textContent=fj.available
+   ?"Job posting is unlimited and free. You can directly connect with the first 5 candidates free; after the 5th response, payment is needed for more."
+   :"Job posting unlimited aur free hai. Free responses "+fj.responsesUsed+"/5 use, "+fj.responsesRemaining+" bache hain. 5 ke baad payment se response khulenge.";}
  var box=$("tokenLedgerGrid");if(!box)return;
  box.innerHTML=w&&w.ledger&&w.ledger.length?w.ledger.map(function(x){var benefit=[Number(x.jobPostCredits)?((Number(x.jobPostCredits)>0?"+":"")+x.jobPostCredits+" job post credits"):"",Number(x.unlockCredits)?((Number(x.unlockCredits)>0?"+":"")+x.unlockCredits+" unlock credits"):""].filter(Boolean).join(" · ");return '<div class="dash-card"><b>'+(Number(x.tokens)>0?"+":"")+pEsc(x.tokens)+' credits/tokens</b>'+(benefit?'<br><b>'+pEsc(benefit)+'</b>':"")+'<br>'+
   pEsc(x.type)+' · Balance: '+pEsc(x.balanceAfter)+'<br>'+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
@@ -7434,7 +7563,7 @@ function tokenInvoiceHtml(x){
   <table class="inv-table"><thead><tr><th>#</th><th>DESCRIPTION OF SERVICE</th><th class="r">TOKENS</th><th class="r">AMOUNT (₹)</th></tr></thead>
   <tbody><tr><td>1</td><td><b>${pEsc(x.product||"Token Plan")}</b>
     <div class="inv-sub">Purchase / Plan &nbsp;&nbsp;<b>₹ ${pEsc(amt)} = ${pEsc(x.tokens||"")} tokens</b></div>
-    ${amt===299?'<div class="inv-sub"><b>Includes: 2 Job Posts + 30 Credits + 10 Candidate Resume &amp; Number Unlocks</b></div>':'<div class="inv-sub">1 resume unlock = 100 tokens</div>'}</td>
+    ${amt===299?'<div class="inv-sub"><b>Includes: Unlimited Job Posts + 30 Credits + 10 Candidate Resume &amp; Number Unlocks</b></div>':'<div class="inv-sub">1 resume unlock = 100 tokens</div>'}</td>
     <td class="r">${pEsc(x.tokens||"")}</td><td class="r"><b>${amt2}</b></td></tr></tbody></table>
   <div class="inv-totals"><div><span class="inv-label">Amount in Words</span><div class="inv-words">${pEsc(amountInWords(amt))}</div></div>
     <div><div class="inv-total-row"><span>Sub Total</span><span>₹ ${amt2}</span></div>
@@ -7483,7 +7612,7 @@ async function loadClientPortal(){
  try{var d=await api("listMyJobPostings");portalState.jobs=d.jobs||[];}catch(e){portalState.jobs=[];
   if($("clientDashNote"))$("clientDashNote").textContent="Jobs, applications and unlocks will go live after the portal update is deployed.";}
  try{portalState.unlocks=(await api("listMyUnlocks")).unlocks||[];}catch(e){portalState.unlocks=[];}
- try{portalState.apps=(await api("listJobApplications")).applications||[];}catch(e){portalState.apps=[];}
+ try{var _la=await api("listJobApplications");portalState.apps=_la.applications||[];portalState.freeResponses=_la.freeResponses||null;}catch(e){portalState.apps=[];portalState.freeResponses=null;}
  try{portalState.payments=(await api("listMyPayments")).payments||[];}catch(e){portalState.payments=[];}
  try{portalState.wallet=await api("myTokenWallet");}catch(e){portalState.wallet=null;}
  try{var pr=(await api("myClientProfile")).profile||{};
