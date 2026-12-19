@@ -1687,6 +1687,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
+      <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
       <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="documents" id="documentsTab" class="hidden">Company Documents</button>
@@ -1779,6 +1780,27 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <div class="tablewrap"><table><thead><tr>
         <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="instRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-statewise" class="hidden">
+      <div class="toolbar"><h3>State-wise Data</h3>
+        <span><button class="small ghost" id="statewiseRefreshBtn">Refresh</button></span></div>
+      <p class="sub">Owner only — state select karo, us state ke andar ka data neeche dikhega: Candidates, Clients aur Institutes alag-alag. Team ko ye tab nahi dikhta.</p>
+      <div class="stats" id="statewiseStats" style="margin-bottom:20px"></div>
+      <div class="filters">
+        <input id="statewiseSearch" placeholder="Search state…">
+        <select id="statewiseSelect" aria-label="Select state"><option value="">Sab states</option></select>
+        <select id="statewiseCategory" aria-label="Select category">
+          <option value="">Candidates + Clients + Institutes</option>
+          <option value="candidates">Sirf Candidates</option>
+          <option value="clients">Sirf Clients</option>
+          <option value="institutes">Sirf Institutes</option>
+        </select>
+      </div>
+      <div class="tablewrap"><table><thead><tr>
+        <th>State</th><th>Candidates</th><th>Clients</th><th>Institutes</th><th>Total</th><th>Data Dekho</th>
+      </tr></thead><tbody id="statewiseRows"></tbody></table></div>
+      <div id="statewiseDetail" style="margin-top:24px"></div>
     </div>
 
     <div id="tab-reports" class="hidden">
@@ -2457,6 +2479,7 @@ async function enterCrm() {
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
+  $("statewiseTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
   $("reportsTab").classList.toggle("hidden", !isOwner);
   $("documentsTab").classList.toggle("hidden", !isOwner);
@@ -2521,6 +2544,7 @@ async function refreshAll() {
       try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
       fillLocationFilters("inst", institutes);
       renderInstitutes();
+      renderStatewise();
       users = (await api("listUsers")).users;
       renderUsers();
       loadTeams();
@@ -2649,7 +2673,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -2668,6 +2692,7 @@ function showTab(tab) {
   document.querySelectorAll(".tabs button").forEach(x =>
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
+  if (tab === "statewise") renderStatewise();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -2823,10 +2848,10 @@ $("exportInstitutesBtn").onclick = () => {
 
 /* ===== Location fields: City + State saaf filter (purana location text parse hota hai, data change nahi hota) ===== */
 const INDIA_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry","Remote / Pan India"];
-const STATE_ALIASES = {"up":"Uttar Pradesh","u.p.":"Uttar Pradesh","mp":"Madhya Pradesh","m.p.":"Madhya Pradesh","uk":"Uttarakhand","uttaranchal":"Uttarakhand","hp":"Himachal Pradesh","jk":"Jammu and Kashmir","j&k":"Jammu and Kashmir","wb":"West Bengal","tn":"Tamil Nadu","ap":"Andhra Pradesh","ts":"Telangana","cg":"Chhattisgarh","orissa":"Odisha","pondicherry":"Puducherry","nct":"Delhi","new delhi":"Delhi","delhi ncr":"Delhi","ncr":"Delhi"};
-const CITY_STATE = {"Delhi":"Delhi","New Delhi":"Delhi","Noida":"Uttar Pradesh","Greater Noida":"Uttar Pradesh","Ghaziabad":"Uttar Pradesh","Lucknow":"Uttar Pradesh","Kanpur":"Uttar Pradesh","Agra":"Uttar Pradesh","Varanasi":"Uttar Pradesh","Prayagraj":"Uttar Pradesh","Allahabad":"Uttar Pradesh","Meerut":"Uttar Pradesh","Aligarh":"Uttar Pradesh","Bareilly":"Uttar Pradesh","Gorakhpur":"Uttar Pradesh","Moradabad":"Uttar Pradesh","Saharanpur":"Uttar Pradesh","Jhansi":"Uttar Pradesh","Mathura":"Uttar Pradesh","Ayodhya":"Uttar Pradesh","Firozabad":"Uttar Pradesh","Muzaffarnagar":"Uttar Pradesh","Hapur":"Uttar Pradesh","Modinagar":"Uttar Pradesh","Bulandshahr":"Uttar Pradesh","Bijnor":"Uttar Pradesh","Rampur":"Uttar Pradesh","Shahjahanpur":"Uttar Pradesh","Sitapur":"Uttar Pradesh","Hardoi":"Uttar Pradesh","Raebareli":"Uttar Pradesh","Unnao":"Uttar Pradesh","Dehradun":"Uttarakhand","Haridwar":"Uttarakhand","Haldwani":"Uttarakhand","Rishikesh":"Uttarakhand","Roorkee":"Uttarakhand","Kashipur":"Uttarakhand","Rudrapur":"Uttarakhand","Gurugram":"Haryana","Gurgaon":"Haryana","Faridabad":"Haryana","Karnal":"Haryana","Panipat":"Haryana","Ambala":"Haryana","Rohtak":"Haryana","Hisar":"Haryana","Sonipat":"Haryana","Panchkula":"Haryana","Yamunanagar":"Haryana","Kurukshetra":"Haryana","Bhiwani":"Haryana","Sirsa":"Haryana","Rewari":"Haryana","Palwal":"Haryana","Jaipur":"Rajasthan","Jodhpur":"Rajasthan","Udaipur":"Rajasthan","Kota":"Rajasthan","Ajmer":"Rajasthan","Bikaner":"Rajasthan","Alwar":"Rajasthan","Bhilwara":"Rajasthan","Sikar":"Rajasthan","Sri Ganganagar":"Rajasthan","Mumbai":"Maharashtra","Pune":"Maharashtra","Nagpur":"Maharashtra","Nashik":"Maharashtra","Thane":"Maharashtra","Navi Mumbai":"Maharashtra","Aurangabad":"Maharashtra","Kolhapur":"Maharashtra","Solapur":"Maharashtra","Amravati":"Maharashtra","Nanded":"Maharashtra","Sangli":"Maharashtra","Satara":"Maharashtra","Ratnagiri":"Maharashtra","Bengaluru":"Karnataka","Bangalore":"Karnataka","Mysuru":"Karnataka","Mysore":"Karnataka","Mangaluru":"Karnataka","Hubballi":"Karnataka","Belagavi":"Karnataka","Davanagere":"Karnataka","Ballari":"Karnataka","Chennai":"Tamil Nadu","Coimbatore":"Tamil Nadu","Madurai":"Tamil Nadu","Tiruchirappalli":"Tamil Nadu","Trichy":"Tamil Nadu","Salem":"Tamil Nadu","Vellore":"Tamil Nadu","Erode":"Tamil Nadu","Tirunelveli":"Tamil Nadu","Hyderabad":"Telangana","Warangal":"Telangana","Nizamabad":"Telangana","Karimnagar":"Telangana","Vijayawada":"Andhra Pradesh","Visakhapatnam":"Andhra Pradesh","Vizag":"Andhra Pradesh","Guntur":"Andhra Pradesh","Nellore":"Andhra Pradesh","Tirupati":"Andhra Pradesh","Kakinada":"Andhra Pradesh","Rajahmundry":"Andhra Pradesh","Kolkata":"West Bengal","Howrah":"West Bengal","Durgapur":"West Bengal","Siliguri":"West Bengal","Asansol":"West Bengal","Kharagpur":"West Bengal","Ahmedabad":"Gujarat","Surat":"Gujarat","Vadodara":"Gujarat","Rajkot":"Gujarat","Bhavnagar":"Gujarat","Jamnagar":"Gujarat","Gandhinagar":"Gujarat","Anand":"Gujarat","Mehsana":"Gujarat","Indore":"Madhya Pradesh","Bhopal":"Madhya Pradesh","Jabalpur":"Madhya Pradesh","Gwalior":"Madhya Pradesh","Ujjain":"Madhya Pradesh","Sagar":"Madhya Pradesh","Satna":"Madhya Pradesh","Raipur":"Chhattisgarh","Bhilai":"Chhattisgarh","Bilaspur":"Chhattisgarh","Durg":"Chhattisgarh","Patna":"Bihar","Gaya":"Bihar","Muzaffarpur":"Bihar","Bhagalpur":"Bihar","Darbhanga":"Bihar","Purnia":"Bihar","Ranchi":"Jharkhand","Jamshedpur":"Jharkhand","Dhanbad":"Jharkhand","Bokaro":"Jharkhand","Hazaribagh":"Jharkhand","Bhubaneswar":"Odisha","Cuttack":"Odisha","Rourkela":"Odisha","Berhampur":"Odisha","Sambalpur":"Odisha","Guwahati":"Assam","Dibrugarh":"Assam","Silchar":"Assam","Jorhat":"Assam","Kochi":"Kerala","Thiruvananthapuram":"Kerala","Kozhikode":"Kerala","Thrissur":"Kerala","Kollam":"Kerala","Kannur":"Kerala","Ludhiana":"Punjab","Amritsar":"Punjab","Jalandhar":"Punjab","Patiala":"Punjab","Bathinda":"Punjab","Mohali":"Punjab","Hoshiarpur":"Punjab","Chandigarh":"Chandigarh","Shimla":"Himachal Pradesh","Dharamshala":"Himachal Pradesh","Solan":"Himachal Pradesh","Mandi":"Himachal Pradesh","Jammu":"Jammu and Kashmir","Srinagar":"Jammu and Kashmir","Panaji":"Goa","Margao":"Goa","Vasco da Gama":"Goa","Imphal":"Manipur","Shillong":"Meghalaya","Aizawl":"Mizoram","Kohima":"Nagaland","Itanagar":"Arunachal Pradesh","Agartala":"Tripura","Gangtok":"Sikkim","Port Blair":"Andaman and Nicobar Islands","Puducherry":"Puducherry","Leh":"Ladakh","Kargil":"Ladakh","Alipur":"Delhi","Rohini":"Delhi","Dwarka":"Delhi","Karol Bagh":"Delhi","Lajpat Nagar":"Delhi","Saket":"Delhi","Pitampura":"Delhi","Janakpuri":"Delhi","Laxmi Nagar":"Delhi","Shahdara":"Delhi","Narela":"Delhi","Bawana":"Delhi","Okhla":"Delhi","Tilak Nagar":"Delhi"};
+const STATE_ALIASES = {"up":"Uttar Pradesh","u.p.":"Uttar Pradesh","mp":"Madhya Pradesh","m.p.":"Madhya Pradesh","uk":"Uttarakhand","uttaranchal":"Uttarakhand","hp":"Himachal Pradesh","jk":"Jammu and Kashmir","j&k":"Jammu and Kashmir","wb":"West Bengal","tn":"Tamil Nadu","tamilnadu":"Tamil Nadu","ap":"Andhra Pradesh","ts":"Telangana","cg":"Chhattisgarh","ct":"Chhattisgarh","orissa":"Odisha","od":"Odisha","mh":"Maharashtra","ka":"Karnataka","kl":"Kerala","gj":"Gujarat","rj":"Rajasthan","hr":"Haryana","pb":"Punjab","br":"Bihar","as":"Assam","jh":"Jharkhand","ga":"Goa","dl":"Delhi","ch":"Chandigarh","py":"Puducherry","mn":"Manipur","mz":"Mizoram","nl":"Nagaland","sk":"Sikkim","tr":"Tripura","ar":"Arunachal Pradesh","dadra and nagar haveli":"Dadra and Nagar Haveli and Daman and Diu","daman and diu":"Dadra and Nagar Haveli and Daman and Diu","pondicherry":"Puducherry","nct":"Delhi","new delhi":"Delhi","delhi ncr":"Delhi","ncr":"Delhi"};
+const CITY_STATE = {"Delhi":"Delhi","New Delhi":"Delhi","Noida":"Uttar Pradesh","Greater Noida":"Uttar Pradesh","Ghaziabad":"Uttar Pradesh","Lucknow":"Uttar Pradesh","Kanpur":"Uttar Pradesh","Agra":"Uttar Pradesh","Varanasi":"Uttar Pradesh","Prayagraj":"Uttar Pradesh","Allahabad":"Uttar Pradesh","Meerut":"Uttar Pradesh","Aligarh":"Uttar Pradesh","Bareilly":"Uttar Pradesh","Gorakhpur":"Uttar Pradesh","Moradabad":"Uttar Pradesh","Saharanpur":"Uttar Pradesh","Jhansi":"Uttar Pradesh","Mathura":"Uttar Pradesh","Ayodhya":"Uttar Pradesh","Firozabad":"Uttar Pradesh","Muzaffarnagar":"Uttar Pradesh","Hapur":"Uttar Pradesh","Modinagar":"Uttar Pradesh","Bulandshahr":"Uttar Pradesh","Bijnor":"Uttar Pradesh","Rampur":"Uttar Pradesh","Shahjahanpur":"Uttar Pradesh","Sitapur":"Uttar Pradesh","Hardoi":"Uttar Pradesh","Raebareli":"Uttar Pradesh","Unnao":"Uttar Pradesh","Dehradun":"Uttarakhand","Haridwar":"Uttarakhand","Haldwani":"Uttarakhand","Rishikesh":"Uttarakhand","Roorkee":"Uttarakhand","Kashipur":"Uttarakhand","Rudrapur":"Uttarakhand","Gurugram":"Haryana","Gurgaon":"Haryana","Faridabad":"Haryana","Karnal":"Haryana","Panipat":"Haryana","Ambala":"Haryana","Rohtak":"Haryana","Hisar":"Haryana","Sonipat":"Haryana","Panchkula":"Haryana","Yamunanagar":"Haryana","Kurukshetra":"Haryana","Bhiwani":"Haryana","Sirsa":"Haryana","Rewari":"Haryana","Palwal":"Haryana","Jaipur":"Rajasthan","Jodhpur":"Rajasthan","Udaipur":"Rajasthan","Kota":"Rajasthan","Ajmer":"Rajasthan","Bikaner":"Rajasthan","Alwar":"Rajasthan","Bhilwara":"Rajasthan","Sikar":"Rajasthan","Sri Ganganagar":"Rajasthan","Mumbai":"Maharashtra","Pune":"Maharashtra","Nagpur":"Maharashtra","Nashik":"Maharashtra","Thane":"Maharashtra","Navi Mumbai":"Maharashtra","Aurangabad":"Maharashtra","Kolhapur":"Maharashtra","Solapur":"Maharashtra","Amravati":"Maharashtra","Nanded":"Maharashtra","Sangli":"Maharashtra","Satara":"Maharashtra","Ratnagiri":"Maharashtra","Bengaluru":"Karnataka","Bangalore":"Karnataka","Mysuru":"Karnataka","Mysore":"Karnataka","Mangaluru":"Karnataka","Hubballi":"Karnataka","Belagavi":"Karnataka","Davanagere":"Karnataka","Ballari":"Karnataka","Chennai":"Tamil Nadu","Coimbatore":"Tamil Nadu","Madurai":"Tamil Nadu","Tiruchirappalli":"Tamil Nadu","Trichy":"Tamil Nadu","Salem":"Tamil Nadu","Vellore":"Tamil Nadu","Erode":"Tamil Nadu","Tirunelveli":"Tamil Nadu","Hyderabad":"Telangana","Warangal":"Telangana","Nizamabad":"Telangana","Karimnagar":"Telangana","Vijayawada":"Andhra Pradesh","Visakhapatnam":"Andhra Pradesh","Vizag":"Andhra Pradesh","Guntur":"Andhra Pradesh","Nellore":"Andhra Pradesh","Tirupati":"Andhra Pradesh","Kakinada":"Andhra Pradesh","Rajahmundry":"Andhra Pradesh","Kolkata":"West Bengal","Howrah":"West Bengal","Durgapur":"West Bengal","Siliguri":"West Bengal","Asansol":"West Bengal","Kharagpur":"West Bengal","Ahmedabad":"Gujarat","Surat":"Gujarat","Vadodara":"Gujarat","Rajkot":"Gujarat","Bhavnagar":"Gujarat","Jamnagar":"Gujarat","Gandhinagar":"Gujarat","Anand":"Gujarat","Mehsana":"Gujarat","Indore":"Madhya Pradesh","Bhopal":"Madhya Pradesh","Jabalpur":"Madhya Pradesh","Gwalior":"Madhya Pradesh","Ujjain":"Madhya Pradesh","Sagar":"Madhya Pradesh","Satna":"Madhya Pradesh","Raipur":"Chhattisgarh","Bhilai":"Chhattisgarh","Bilaspur":"Chhattisgarh","Durg":"Chhattisgarh","Patna":"Bihar","Gaya":"Bihar","Muzaffarpur":"Bihar","Bhagalpur":"Bihar","Darbhanga":"Bihar","Purnia":"Bihar","Ranchi":"Jharkhand","Jamshedpur":"Jharkhand","Dhanbad":"Jharkhand","Bokaro":"Jharkhand","Hazaribagh":"Jharkhand","Bhubaneswar":"Odisha","Cuttack":"Odisha","Rourkela":"Odisha","Berhampur":"Odisha","Sambalpur":"Odisha","Guwahati":"Assam","Dibrugarh":"Assam","Silchar":"Assam","Jorhat":"Assam","Kochi":"Kerala","Thiruvananthapuram":"Kerala","Kozhikode":"Kerala","Thrissur":"Kerala","Kollam":"Kerala","Kannur":"Kerala","Ludhiana":"Punjab","Amritsar":"Punjab","Jalandhar":"Punjab","Patiala":"Punjab","Bathinda":"Punjab","Mohali":"Punjab","Hoshiarpur":"Punjab","Chandigarh":"Chandigarh","Shimla":"Himachal Pradesh","Dharamshala":"Himachal Pradesh","Solan":"Himachal Pradesh","Mandi":"Himachal Pradesh","Jammu":"Jammu and Kashmir","Srinagar":"Jammu and Kashmir","Panaji":"Goa","Margao":"Goa","Vasco da Gama":"Goa","Imphal":"Manipur","Shillong":"Meghalaya","Aizawl":"Mizoram","Kohima":"Nagaland","Itanagar":"Arunachal Pradesh","Agartala":"Tripura","Gangtok":"Sikkim","Port Blair":"Andaman and Nicobar Islands","Puducherry":"Puducherry","Leh":"Ladakh","Kargil":"Ladakh","Alipur":"Delhi","Rohini":"Delhi","Dwarka":"Delhi","Karol Bagh":"Delhi","Lajpat Nagar":"Delhi","Saket":"Delhi","Pitampura":"Delhi","Janakpuri":"Delhi","Laxmi Nagar":"Delhi","Shahdara":"Delhi","Narela":"Delhi","Bawana":"Delhi","Okhla":"Delhi","Tilak Nagar":"Delhi","Bodh Gaya":"Bihar","Patalganga":"Maharashtra","Sangamner":"Maharashtra","Malout":"Punjab","Silvassa":"Dadra and Nagar Haveli and Daman and Diu","Thanjavur":"Tamil Nadu","Dindigul":"Tamil Nadu","Brahmapur":"Odisha","Ahmednagar":"Maharashtra","Ahilyanagar":"Maharashtra","Chhatrapati Sambhajinagar":"Maharashtra","Jind":"Haryana","Manesar":"Haryana","Bahadurgarh":"Haryana","Bhiwadi":"Rajasthan","Neemrana":"Rajasthan","Noida Extension":"Uttar Pradesh","Greater Noida West":"Uttar Pradesh","Indirapuram":"Uttar Pradesh","Raj Nagar Extension":"Uttar Pradesh","Crossings Republik":"Uttar Pradesh","Loni":"Uttar Pradesh","Dadri":"Uttar Pradesh","Ballabhgarh":"Haryana","Sohna":"Haryana","Dharuhera":"Haryana","Kundli":"Haryana","Murthal":"Haryana","Ganaur":"Haryana","Samalkha":"Haryana","Assandh":"Haryana","Kaithal":"Haryana","Jhajjar":"Haryana","Mahendragarh":"Haryana","Narnaul":"Haryana","Fatehabad":"Haryana","Tohana":"Haryana","Narwana":"Haryana","Safidon":"Haryana","Pehowa":"Haryana","Shahabad":"Haryana","Ladwa":"Haryana","Radaur":"Haryana","Charkhi Dadri":"Haryana","Loharu":"Haryana","Tosham":"Haryana","Siwani":"Haryana","Hansi":"Haryana","Barwala":"Haryana","Uklana":"Haryana","Ratia":"Haryana","Kalayat":"Haryana","Pundri":"Haryana","Guhla":"Haryana","Cheeka":"Haryana","Indri":"Haryana","Nilokheri":"Haryana","Taraori":"Haryana","Gharaunda":"Haryana","Israna":"Haryana","Madlauda":"Haryana","Bapoli":"Haryana","Ellenabad":"Haryana","Dabwali":"Haryana","Kalanwali":"Haryana","Rania":"Haryana","Pataudi":"Haryana","Farukhnagar":"Haryana","Kundli Industrial":"Haryana","Badli":"Haryana","Matanhail":"Haryana","Beri":"Haryana","Salhawas":"Haryana","Kanina":"Haryana","Ateli":"Haryana","Nangal Chaudhary":"Haryana","Kund":"Haryana","Dhaneta":"Haryana","Anandpur Sahib":"Punjab","Rupnagar":"Punjab","Ropar":"Punjab","Kharar":"Punjab","Zirakpur":"Punjab","Derabassi":"Punjab","Banur":"Punjab","Rajpura":"Punjab","Samana":"Punjab","Patran":"Punjab","Nabha":"Punjab","Sangrur":"Punjab","Barnala":"Punjab","Mansa":"Punjab","Firozpur":"Punjab","Ferozepur":"Punjab","Moga":"Punjab","Faridkot":"Punjab","Muktsar":"Punjab","Abohar":"Punjab","Fazilka":"Punjab","Kapurthala":"Punjab","Phagwara":"Punjab","Nawanshahr":"Punjab","Garhshankar":"Punjab","Dasuya":"Punjab","Mukerian":"Punjab","Tanda":"Punjab","Pathankot":"Punjab","Gurdaspur":"Punjab","Batala":"Punjab","Tarn Taran":"Punjab","Patti":"Punjab","Khem Karan":"Punjab","Ajnala":"Punjab","Jagraon":"Punjab","Raikot":"Punjab","Samrala":"Punjab","Khanna":"Punjab","Doraha":"Punjab","Payal":"Punjab","Mullanpur":"Punjab","Sidhwan Bet":"Punjab","Bagha Purana":"Punjab","Nihal Singh Wala":"Punjab","Dharamkot":"Punjab","Kot Kapura":"Punjab","Jaitu":"Punjab","Goniana":"Punjab","Rampura Phul":"Punjab","Maur":"Punjab","Talwandi Sabo":"Punjab","Sardulgarh":"Punjab","Budhlada":"Punjab","Bareta":"Punjab","Bhikhi":"Punjab","Lehra":"Punjab","Moonak":"Punjab","Dirba":"Punjab","Sunam":"Punjab","Longowal":"Punjab","Dhuri":"Punjab","Malerkotla":"Punjab","Ahmedgarh":"Punjab","Amloh":"Punjab","Sirhind":"Punjab","Fatehgarh Sahib":"Punjab","Bassi Pathana":"Punjab","Morinda":"Punjab","Chamkaur Sahib":"Punjab","Nangal":"Punjab","Una":"Himachal Pradesh","Kangra":"Himachal Pradesh","Palampur":"Himachal Pradesh","Nurpur":"Himachal Pradesh","Chamba":"Himachal Pradesh","Kullu":"Himachal Pradesh","Manali":"Himachal Pradesh","Hamirpur":"Himachal Pradesh","Nahan":"Himachal Pradesh","Paonta Sahib":"Himachal Pradesh","Baddi":"Himachal Pradesh","Nalagarh":"Himachal Pradesh","Parwanoo":"Himachal Pradesh","Kasauli":"Himachal Pradesh","Dalhousie":"Himachal Pradesh","Reckong Peo":"Himachal Pradesh","Keylong":"Himachal Pradesh","Sundernagar":"Himachal Pradesh","Jogindernagar":"Himachal Pradesh","Sarkaghat":"Himachal Pradesh","Ghumarwin":"Himachal Pradesh","Jawalamukhi":"Himachal Pradesh","Dehra":"Himachal Pradesh","Baijnath":"Himachal Pradesh","Nagrota Bagwan":"Himachal Pradesh","Indora":"Himachal Pradesh","Jaisinghpur":"Himachal Pradesh","Sujanpur":"Himachal Pradesh","Bhoranj":"Himachal Pradesh","Barsar":"Himachal Pradesh","Nadaun":"Himachal Pradesh","Amb":"Himachal Pradesh","Gagret":"Himachal Pradesh","Haroli":"Himachal Pradesh","Bangana":"Himachal Pradesh","Kutlehar":"Himachal Pradesh","Chintpurni":"Himachal Pradesh","Mehatpur":"Himachal Pradesh","Tahliwal":"Himachal Pradesh","Santokhgarh":"Himachal Pradesh","Daulatpur":"Himachal Pradesh","Mubarakpur":"Himachal Pradesh","Ghanari":"Himachal Pradesh","Bharwain":"Himachal Pradesh"};
 const CITY_CANON = {"Gurgaon":"Gurugram","Bangalore":"Bengaluru","New Delhi":"Delhi","Allahabad":"Prayagraj","Mysore":"Mysuru","Vizag":"Visakhapatnam","Trichy":"Tiruchirappalli"};
-function locNorm(v){return String(v||"").toLowerCase().replace(/[._]/g," ").replace(/\s+/g," ").trim();}
+function locNorm(v){return String(v||"").toLowerCase().replace(/[._,\/|()\-]/g," ").replace(/\s+/g," ").trim();}
 function locTitle(v){return String(v||"").trim().replace(/\s+/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
 const CITY_NAMES_SORTED = Object.keys(CITY_STATE).sort((a,b)=>b.length-a.length);
 const LOC_CACHE = new Map();
@@ -2890,6 +2915,88 @@ function bindLocationFilters(prefix, renderFn){
   $(prefix+"State").addEventListener("change", ()=>{ fillLocationFilters(prefix, LOC_FILTER_ROWS[prefix]||[]); renderFn(); });
   $(prefix+"City").addEventListener("change", renderFn);
 }
+
+/* ===== State-wise tab — owner only, state select karke andar ka data ===== */
+let statewiseSelected = "";
+function stateOfRow(r){ return parseLocation(r && r.location).state || "State nahi mila"; }
+function statewiseGroups(){
+  const map = new Map();
+  const add = (rows, key) => (rows||[]).forEach(r => {
+    const st = stateOfRow(r);
+    if(!map.has(st)) map.set(st, {state:st, candidates:[], clients:[], institutes:[]});
+    map.get(st)[key].push(r);
+  });
+  add(candidates, "candidates"); add(clients, "clients"); add(institutes, "institutes");
+  return [...map.values()].map(g => ({...g, total:g.candidates.length+g.clients.length+g.institutes.length}))
+    .sort((a,b)=>b.total-a.total || a.state.localeCompare(b.state));
+}
+function renderStatewise(){
+  if(!session || session.role!=="owner") return;
+  const groups = statewiseGroups();
+  const tot = k => groups.reduce((s,g)=>s+g[k].length,0);
+  $("statewiseStats").innerHTML =
+    `<div class="stat"><b>${groups.length}</b><span>States</span></div>` +
+    `<div class="stat"><b>${tot("candidates").toLocaleString("en-IN")}</b><span>Students (Candidates)</span></div>` +
+    `<div class="stat"><b>${tot("clients").toLocaleString("en-IN")}</b><span>Companies (Clients)</span></div>` +
+    `<div class="stat"><b>${tot("institutes").toLocaleString("en-IN")}</b><span>Institutes</span></div>` +
+    `<div class="stat"><b>${(tot("candidates")+tot("clients")+tot("institutes")).toLocaleString("en-IN")}</b><span>Total Data</span></div>`;
+  const sel = $("statewiseSelect"), cur = statewiseSelected || sel.value;
+  sel.innerHTML = '<option value="">Sab states</option>' + groups.map(g =>
+    `<option value="${esc(g.state)}" ${g.state===cur?"selected":""}>${esc(g.state)} (${g.total.toLocaleString("en-IN")})</option>`).join("");
+  const q = $("statewiseSearch").value.toLowerCase();
+  const shown = groups.filter(g => !q || g.state.toLowerCase().includes(q));
+  $("statewiseRows").innerHTML = shown.map(g =>
+    `<tr><td><b>${esc(g.state)}</b></td><td>${g.candidates.length.toLocaleString("en-IN")}</td>` +
+    `<td>${g.clients.length.toLocaleString("en-IN")}</td><td>${g.institutes.length.toLocaleString("en-IN")}</td>` +
+    `<td><b>${g.total.toLocaleString("en-IN")}</b></td>` +
+    `<td><button class="small" data-statewise-view="${esc(g.state)}">Data Dekho</button></td></tr>`).join("")
+    || '<tr><td colspan="6">Koi state nahi mila.</td></tr>';
+  document.querySelectorAll("[data-statewise-view]").forEach(b => b.onclick = () => {
+    statewiseSelected = b.dataset.statewiseView;
+    $("statewiseSelect").value = statewiseSelected;
+    renderStatewiseDetail(groups);
+    $("statewiseDetail").scrollIntoView({behavior:"smooth"});
+  });
+  renderStatewiseDetail(groups);
+}
+function statewiseSection(title, rows, cols, rowFn, q){
+  const filtered = q ? rows.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+  const LIMIT = 200;
+  const body = filtered.slice(0, LIMIT).map(rowFn).join("");
+  return `<h3 style="margin:20px 0 8px">${esc(title)} — ${filtered.length.toLocaleString("en-IN")}</h3>` +
+    (filtered.length > LIMIT ? `<p class="sub">Pehle ${LIMIT} dikh rahe hain — upar search karke baaki dekho.</p>` : "") +
+    `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>` +
+    `<tbody>${body || `<tr><td colspan="${cols.length}">Is state me koi data nahi.</td></tr>`}</tbody></table></div>`;
+}
+function renderStatewiseDetail(groups){
+  const box = $("statewiseDetail");
+  const st = statewiseSelected || $("statewiseSelect").value;
+  if(!st){ box.innerHTML = '<p class="sub">Upar kisi state par <b>Data Dekho</b> dabao ya dropdown se state select karo — us state ka pura data yahan dikhega.</p>'; return; }
+  const g = (groups || statewiseGroups()).find(x => x.state === st);
+  if(!g){ box.innerHTML = '<p class="sub">Is state ka data nahi mila.</p>'; return; }
+  const cat = $("statewiseCategory").value;
+  const q = ($("statewiseDetailSearch") ? $("statewiseDetailSearch").value : "").toLowerCase();
+  let html = `<div class="toolbar"><h3>${esc(g.state)} — Total ${g.total.toLocaleString("en-IN")} ` +
+    `(Students ${g.candidates.length.toLocaleString("en-IN")} · Companies ${g.clients.length.toLocaleString("en-IN")} · Institutes ${g.institutes.length.toLocaleString("en-IN")})</h3></div>` +
+    `<div class="filters"><input id="statewiseDetailSearch" placeholder="Is state ke andar search — naam, profile, company, status…" value="${esc(q)}"></div>`;
+  if(!cat || cat==="candidates") html += statewiseSection("Students (Candidates)", g.candidates,
+    ["Candidate","Profile","Location","Status","Added"],
+    c => `<tr><td><b>${esc(c.name||"—")}</b></td><td>${esc(c.profile||"—")}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`, q);
+  if(!cat || cat==="clients") html += statewiseSection("Companies (Clients)", g.clients,
+    ["Company","Requirement","Location","Status","Added"],
+    c => `<tr><td><b>${esc(c.company||"—")}</b></td><td>${esc(c.requirement||"—")}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`, q);
+  if(!cat || cat==="institutes") html += statewiseSection("Institutes", g.institutes,
+    ["Institute","Courses","Location","Status","Added"],
+    i => `<tr><td><b>${esc(i.institute||"—")}</b></td><td>${esc(i.courses||"—")}</td><td>${esc(fmtLocation(i.location))}</td><td>${esc(i.status||"—")}</td><td>${esc(addedInfo(i, true))}</td></tr>`, q);
+  box.innerHTML = html;
+  const s = $("statewiseDetailSearch");
+  if(s) s.addEventListener("input", () => { const v=s.value; renderStatewiseDetail(groups);
+    const n=$("statewiseDetailSearch"); if(n){ n.focus(); n.setSelectionRange(v.length, v.length); } });
+}
+$("statewiseSearch").addEventListener("input", renderStatewise);
+$("statewiseSelect").addEventListener("change", () => { statewiseSelected = $("statewiseSelect").value; renderStatewise(); });
+$("statewiseCategory").addEventListener("change", () => renderStatewiseDetail());
+$("statewiseRefreshBtn").onclick = () => refreshAll();
 
 /* candidates */
 function fmtPlacedDate(v) {
