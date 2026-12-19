@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-premium-redesign-v2-hwp-network -->
+<!-- ai-hub-build:2026-12-19-inner-premium-v3 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -1015,6 +1015,210 @@ dialog h3{color:#F7F3E8}dialog .dialog-sub{color:#B9C9BF}
 #candidateAccount{--tab-accent:#7FD6A4;--tab-glow:rgba(127,214,164,.18)}
 #clientAccount .pd-panel:hover,#candidateAccount .pd-panel:hover{border-color:var(--tab-accent);box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 30px var(--tab-glow)}
 @media(prefers-reduced-motion:reduce){#crm [id^="tab-"] .toolbar h3::after{animation:none}}
+
+/* ===== Inner pages premium redesign v3 (EMP / Freelancer / Owner CRM / portals) =====
+   First screen LOCKED: koi selector #choiceScreen, .first-tabs ya body.ref-first ko
+   touch nahi karta. Sirf inner screens: candidate/company, client (EMP) account,
+   candidate account, CRM (Owner + HR + Freelancer roles), login/edit dialogs.
+   Reference family: forest green #173F35, cream #F7F3E8, white, muted gold #C5A15B.
+   Animation halki movement only — words hamesha saaf, opacity kabhi 0 nahi. */
+body:not(.ref-first){background:radial-gradient(900px 480px at 88% -6%,rgba(197,161,91,.16),transparent 60%),radial-gradient(760px 560px at -10% 26%,rgba(40,86,71,.10),transparent 62%),#F7F3E8;color:#202923}
+body:not(.ref-first) header{background:rgba(247,243,232,.97);border-bottom:1px solid rgba(197,161,91,.4);box-shadow:0 6px 24px rgba(16,47,40,.07)}
+body:not(.ref-first) .brand{color:#173F35}
+body:not(.ref-first) .brand span{color:#173F35;border-bottom-color:#C5A15B}
+body:not(.ref-first) .brand small{color:#9A7B3F}
+body:not(.ref-first) .brand .brand-tagline{color:#66716A}
+body:not(.ref-first) nav.main-nav a{color:#173F35}
+body:not(.ref-first) nav.main-nav a:hover{color:#9A7B3F}
+body:not(.ref-first) .header-phone{color:#9A7B3F}
+body:not(.ref-first) #loginBtn{background:#173F35;color:#F7F3E8;border-color:#173F35;box-shadow:0 10px 24px rgba(23,63,53,.22)}
+body:not(.ref-first) #loginBtn:hover{background:#285647;color:#fff}
+body:not(.ref-first) footer{background:linear-gradient(180deg,#173F35,#102F28);border-top:3px solid #C5A15B}
+body:not(.ref-first) .setup{background:#fff;border-color:#C5A15B;color:#202923;box-shadow:0 16px 40px rgba(16,47,40,.10)}
+body:not(.ref-first) .setup a{color:#9A7B3F}
+
+/* inner roots */
+#candidateScreen,#companyScreen{color:#202923}
+#crm,#clientAccount,#candidateAccount{color:#202923;background:linear-gradient(180deg,#FBF8F0,#F7F3E8);border:1px solid rgba(197,161,91,.5);box-shadow:0 30px 72px rgba(16,47,40,.16)}
+#crm::before,#clientAccount::before,#candidateAccount::before{background:linear-gradient(90deg,transparent,#C5A15B 22%,#DCC38C 50%,#C5A15B 78%,transparent);background-size:200% 100%}
+#candidateScreen h1,#candidateScreen h2,#companyScreen h1,#companyScreen h2,#clientAccount h2,#candidateAccount h2,#crm h2{font-family:var(--font-serif);color:#173F35;font-weight:600}
+#candidateScreen h3,#candidateScreen h4,#companyScreen h3,#companyScreen h4,#clientAccount h3,#clientAccount h4,#candidateAccount h3,#candidateAccount h4,#crm h3,#crm h4{color:#173F35}
+#candidateScreen h2 em,#companyScreen h1 em,#companyScreen h2 em,#clientAccount h2 em,#candidateAccount h2 em,#crm h2 em{color:#9A7B3F}
+#candidateScreen .sub,#companyScreen .sub,#clientAccount .sub,#candidateAccount .sub,#crm .sub{color:#66716A}
+#candidateScreen .kicker,#companyScreen .kicker,#clientAccount .kicker,#candidateAccount .kicker,#crm .kicker,#crm [id^="tab-"] .kicker{color:#9A7B3F}
+#candidateScreen .kicker::before,#companyScreen .kicker::before,#clientAccount .kicker::before,#candidateAccount .kicker::before,#crm .kicker::before{background:linear-gradient(90deg,#C5A15B,#DCC38C)}
+#candidateScreen a,#companyScreen a,#clientAccount a,#candidateAccount a,#crm a{color:#9A7B3F}
+#candidateScreen p,#companyScreen p,#clientAccount p,#candidateAccount p,#crm p{color:#3E4A42}
+#candidateScreen li,#companyScreen li,#clientAccount li,#candidateAccount li,#crm li{color:#3E4A42}
+#candidateScreen .screen-switch .switch-note,#companyScreen .screen-switch .switch-note{color:#66716A}
+#companyScreen .profile-tags span{background:#fff;border-color:rgba(197,161,91,.65);color:#173F35;box-shadow:0 8px 20px rgba(16,47,40,.06)}
+
+/* cards / panels / stats — white on cream, gold hairline, soft shadow */
+#candidateScreen .card,#candidateScreen .step,#candidateScreen .job-card,
+#companyScreen .card,#companyScreen .form-card,
+#clientAccount .pd-panel,#candidateAccount .pd-panel,#clientAccount .card,#candidateAccount .card,
+#clientAccount .dash-card,#candidateAccount .dash-card,#clientAccount .job-card,#candidateAccount .job-card,
+#crm .stat,#crm .panel,#crm .tablewrap,#crm .mb-list,#crm .mb-thread,#crm .job-card,
+#crm [id^="tab-"] .stat,#crm [id^="tab-"] .panel{
+  background:#fff;border:1px solid rgba(197,161,91,.45);border-radius:16px;
+  box-shadow:0 16px 40px rgba(16,47,40,.08);color:#202923}
+#candidateScreen .card:hover,#candidateScreen .step:hover,#candidateScreen .job-card:hover,
+#companyScreen .card:hover,#clientAccount .pd-panel:hover,#candidateAccount .pd-panel:hover,
+#crm .stat:hover,#crm .panel:hover,#crm [id^="tab-"] .panel:hover,#crm [id^="tab-"] .stat:hover{
+  transform:translateY(-3px);border-color:#C5A15B;box-shadow:0 24px 54px rgba(16,47,40,.14)}
+#candidateScreen .card p,#companyScreen .card p,#candidateScreen .step p,#candidateScreen .job-card p,
+#clientAccount .job-card p,#candidateAccount .job-card p,#crm .job-card p{color:#66716A}
+#candidateScreen .svc-icon,#companyScreen .card .svc-icon{background:rgba(197,161,91,.14);border:1px solid rgba(197,161,91,.55);color:#9A7B3F}
+#companyScreen #companyServices .card{background:#fff;border:1px solid rgba(197,161,91,.45);box-shadow:0 16px 40px rgba(16,47,40,.08)}
+#companyScreen #companyServices .card:hover{border-color:#C5A15B;box-shadow:0 24px 54px rgba(16,47,40,.14)}
+#companyScreen #companyServices h3{color:#173F35}
+#companyScreen #companyServices p{color:#66716A}
+#companyScreen #companyServices .num,#candidateScreen .num{color:#9A7B3F}
+#companyScreen #companyServices a{color:#9A7B3F}
+#candidateScreen .step-no{background:#173F35;color:#F7F3E8;box-shadow:0 0 0 5px rgba(197,161,91,.22)}
+#candidateScreen .job-code,#clientAccount .job-code,#candidateAccount .job-code,#crm .job-code{color:#9A7B3F}
+#candidateScreen .job-detail,#clientAccount .job-detail,#candidateAccount .job-detail{border-top-color:rgba(197,161,91,.45)}
+#candidateScreen .job-detail h4,#clientAccount .job-detail h4,#candidateAccount .job-detail h4{color:#9A7B3F}
+#candidateScreen .job-detail li,#candidateScreen .job-detail .job-meta-line,
+#clientAccount .job-detail li,#clientAccount .job-detail .job-meta-line,
+#candidateAccount .job-detail li,#candidateAccount .job-detail .job-meta-line{color:#66716A}
+#clientAccount .dash-card,#candidateAccount .dash-card{color:#3E4A42}
+#clientAccount .dash-card b,#candidateAccount .dash-card b{color:#173F35}
+#crm .stat{border-top:3px solid #C5A15B}
+#crm [id^="tab-"] .stat{border-top-color:#C5A15B}
+#crm .stat b{color:#173F35;background:none;-webkit-text-fill-color:#173F35;animation:none;font-family:var(--font-serif);font-size:38px}
+#crm .stat span{color:#66716A}
+#crm .stat .pos{color:#26764D}#crm .stat .neg{color:#B83B3B}
+#crm .amt-in{color:#26764D}#crm .amt-out{color:#B83B3B}
+
+/* dark forest accent panels stay (hero-family contrast), text cream */
+#candidateScreen .apply-aside,#companyScreen .trust-panel,#companyScreen .apply-aside,#candidateScreen .cta-band,#companyScreen .cta-band{background:linear-gradient(155deg,#1B4A3C,#102F28);border:1px solid rgba(197,161,91,.55);color:#E9EDE4}
+#candidateScreen .apply-aside h3,#companyScreen .trust-panel h3,#companyScreen .apply-aside h3,#candidateScreen .cta-band h2,#companyScreen .cta-band h2{color:#fff}
+#candidateScreen .apply-aside p,#companyScreen .trust-panel p,#companyScreen .apply-aside p,#candidateScreen .cta-band p,#companyScreen .cta-band p{color:#C9D6CD}
+#candidateScreen .apply-points li,#companyScreen .apply-points li{color:#E9EDE4}
+
+/* forms */
+#candidateScreen label,#companyScreen label,#clientAccount label,#candidateAccount label,#crm label,dialog label{color:#173F35;font-weight:600}
+#candidateScreen input,#candidateScreen select,#candidateScreen textarea,
+#companyScreen input,#companyScreen select,#companyScreen textarea,
+#clientAccount input,#clientAccount select,#clientAccount textarea,
+#candidateAccount input,#candidateAccount select,#candidateAccount textarea,
+#crm input,#crm select,#crm textarea,dialog input,dialog select,dialog textarea{
+  background:#fff;border:1px solid #D8D2BE;color:#202923;border-radius:12px}
+#candidateScreen input::placeholder,#companyScreen input::placeholder,#clientAccount input::placeholder,
+#candidateAccount input::placeholder,#crm input::placeholder,#crm textarea::placeholder,dialog input::placeholder{color:#9AA39B}
+#candidateScreen input:focus,#candidateScreen select:focus,#candidateScreen textarea:focus,
+#companyScreen input:focus,#companyScreen select:focus,#companyScreen textarea:focus,
+#clientAccount input:focus,#clientAccount select:focus,#clientAccount textarea:focus,
+#candidateAccount input:focus,#candidateAccount select:focus,#candidateAccount textarea:focus,
+#crm input:focus,#crm select:focus,#crm textarea:focus,#crm [id^="tab-"] input:focus,#crm [id^="tab-"] select:focus,#crm [id^="tab-"] textarea:focus,
+dialog input:focus,dialog select:focus,dialog textarea:focus{
+  border-color:#C5A15B;box-shadow:0 0 0 3px rgba(197,161,91,.30);outline:none}
+#candidateScreen .form-card .form-sub,#companyScreen .form-card .form-sub{color:#66716A}
+#candidateScreen .form-foot .privacy,#companyScreen .form-foot .privacy{color:#66716A}
+#candidateScreen .msg.ok,#companyScreen .msg.ok,#clientAccount .msg.ok,#candidateAccount .msg.ok,#crm .msg.ok,dialog .msg.ok{background:#EAF4EC;border:1px solid #7FB894;color:#173F35}
+#candidateScreen .msg.bad,#companyScreen .msg.bad,#clientAccount .msg.bad,#candidateAccount .msg.bad,#crm .msg.bad,dialog .msg.bad{background:#FBEDEA;border:1px solid #D89A8E;color:#8F2F22}
+#crm .remark-chips button{background:#F7F3E8;color:#173F35;border-color:rgba(197,161,91,.55)}
+#crm .remark-chips button:hover:not(:disabled){background:#173F35;color:#F7F3E8;border-color:#173F35}
+
+/* buttons / tabs / pills / chips */
+#candidateScreen button,#companyScreen button,#clientAccount button,#candidateAccount button,#crm button,dialog button,
+#candidateScreen .btn,#companyScreen .btn,#clientAccount .btn,#candidateAccount .btn{
+  background:linear-gradient(180deg,#E9D9AE,#DCC38C 55%,#C5A15B);border-color:#C5A15B;color:#173F35;border-radius:10px}
+#candidateScreen button:hover:not(:disabled),#companyScreen button:hover:not(:disabled),
+#clientAccount button:hover:not(:disabled),#candidateAccount button:hover:not(:disabled),
+#crm button:hover:not(:disabled),dialog button:hover:not(:disabled){
+  background:linear-gradient(180deg,#F2E3B8,#E3CD96);border-color:#C5A15B;color:#173F35;transform:translateY(-2px);box-shadow:0 12px 28px rgba(16,47,40,.16)}
+#candidateScreen button.ghost,#companyScreen button.ghost,#clientAccount button.ghost,#candidateAccount button.ghost,#crm button.ghost,dialog button.ghost,
+#candidateScreen .btn.ghost,#companyScreen .btn.ghost,#clientAccount .btn.ghost,#candidateAccount .btn.ghost{
+  background:transparent;color:#173F35;border-color:rgba(23,63,53,.45)}
+#candidateScreen button.ghost:hover:not(:disabled),#companyScreen button.ghost:hover:not(:disabled),
+#clientAccount button.ghost:hover:not(:disabled),#candidateAccount button.ghost:hover:not(:disabled),
+#crm button.ghost:hover:not(:disabled),dialog button.ghost:hover:not(:disabled){
+  background:#173F35;color:#F7F3E8;border-color:#173F35}
+#crm .tabs{background:#fff;border:1px solid rgba(197,161,91,.5);box-shadow:0 14px 34px rgba(16,47,40,.10)}
+#crm .tabs button{background:transparent;color:#66716A;border-color:transparent;border-radius:999px}
+#crm .tabs button:hover:not(:disabled){background:rgba(197,161,91,.16);color:#173F35;transform:none;box-shadow:none}
+#crm .tabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;border-color:#C5A15B;box-shadow:0 10px 26px rgba(197,161,91,.35)}
+#crm .subtabs button{background:#fff;color:#66716A;border-color:rgba(197,161,91,.55);border-radius:999px}
+#crm .subtabs button:hover:not(:disabled){color:#173F35;border-color:#C5A15B}
+#crm .subtabs button.active{background:#173F35;color:#F7F3E8;border-color:#173F35}
+#clientAccount .portal-tabs a,#clientAccount .portal-tabs button,#candidateAccount .portal-tabs a,#candidateAccount .portal-tabs button{
+  background:#fff;color:#173F35;border:1px solid rgba(197,161,91,.55)}
+#clientAccount .portal-tabs a:hover,#clientAccount .portal-tabs button:hover,
+#candidateAccount .portal-tabs a:hover,#candidateAccount .portal-tabs button:hover{
+  color:#9A7B3F;border-color:#C5A15B;background:#FBF8F0}
+#crm .pill,#clientAccount .pill,#candidateAccount .pill,#candidateScreen .pill,#companyScreen .pill,#crm [id^="tab-"] .pill{
+  background:#F7F3E8;border:1px solid rgba(197,161,91,.65);color:#173F35}
+#clientAccount .chip,#candidateAccount .chip,#crm .chip{background:#fff;border-color:rgba(197,161,91,.65);color:#173F35}
+#clientAccount .chip button,#candidateAccount .chip button{background:none;border:none;color:#9A7B3F;box-shadow:none}
+#crm .act-mail{border-color:#C5A15B;color:#9A7B3F;background:#fff}
+#crm .act-mail:hover{background:#F7F3E8}
+#crm .act-call{background:#EAF4EC;border-color:#7FB894;color:#173F35}
+#crm .act-call:hover{background:#DCEEE1}
+#crm .act-off{border-color:#D8D2BE;color:#9AA39B;background:#fff}
+
+/* tables — clean, scannable, forest header */
+#crm table,#clientAccount table,#candidateAccount table{background:#fff}
+#crm thead th,#crm [id^="tab-"] thead th,#clientAccount thead th,#candidateAccount thead th{
+  background:linear-gradient(180deg,#1B4A3C,#173F35);color:#E9D9AE;border-bottom:2px solid #C5A15B}
+#crm th,#crm td,#clientAccount th,#clientAccount td,#candidateAccount th,#candidateAccount td{
+  border-bottom-color:rgba(197,161,91,.28);color:#202923}
+#crm tbody tr:hover,#clientAccount tbody tr:hover,#candidateAccount tbody tr:hover{background:#FBF8F0}
+#crm tfoot td,#clientAccount tfoot td{background:rgba(197,161,91,.16);color:#173F35}
+#crm [id^="tab-"] .toolbar h3::after{background:linear-gradient(90deg,#C5A15B,transparent);background-size:160% 100%}
+
+/* message box */
+#crm .mb-item{color:#202923;border-bottom-color:rgba(197,161,91,.28)}
+#crm .mb-item:hover{background:#FBF8F0}
+#crm .mb-item.active{background:rgba(197,161,91,.18);box-shadow:inset 3px 0 0 #C5A15B}
+#crm .mb-item-name{color:#173F35}
+#crm .mb-item-time{color:#9A7B3F}
+#crm .mb-item-sub{color:#66716A}
+#crm .mb-thread-head{background:#F7F3E8;border-bottom-color:rgba(197,161,91,.45)}
+#crm .mb-row.out .mb-bubble{background:linear-gradient(155deg,#1B4A3C,#173F35);color:#F7F3E8}
+#crm .mb-row.in .mb-bubble{background:#F7F3E8;color:#202923;border:1px solid rgba(197,161,91,.45)}
+#crm .mb-row.sys .mb-bubble{border-color:rgba(197,161,91,.55);color:#66716A}
+#crm .mb-empty{color:#66716A}
+
+/* locked candidate cards + plans (EMP) */
+#companyScreen .locked-card,#clientAccount .locked-card{background:#fff;border:1px solid rgba(197,161,91,.5);box-shadow:0 16px 40px rgba(16,47,40,.08)}
+#companyScreen .locked-card h3,#clientAccount .locked-card h3{color:#173F35}
+#companyScreen .locked-card .cand-code,#clientAccount .locked-card .cand-code{color:#9A7B3F}
+#companyScreen .locked-card .cand-meta,#clientAccount .locked-card .cand-meta{color:#66716A}
+#companyScreen .locked-rows,#clientAccount .locked-rows{border-top-color:rgba(197,161,91,.4)}
+#companyScreen .locked-rows div,#clientAccount .locked-rows div{border-bottom-color:rgba(197,161,91,.3);color:#3E4A42}
+#companyScreen .locked-rows .masked,#clientAccount .locked-rows .masked{color:#173F35}
+#companyScreen .locked-note,#clientAccount .locked-note{color:#66716A}
+#companyScreen .plan-card,#clientAccount .plan-card,#clientAccount .wallet-plan{background:#fff;border:1px solid rgba(197,161,91,.5);box-shadow:0 16px 40px rgba(16,47,40,.08)}
+#companyScreen .plan-card:hover,#clientAccount .plan-card:hover,#clientAccount .wallet-plan:hover{border-color:#C5A15B;box-shadow:0 24px 54px rgba(16,47,40,.14)}
+#companyScreen .plan-name,#clientAccount .plan-name{color:#173F35}
+#companyScreen .plan-kicker,#clientAccount .plan-kicker{color:#9A7B3F}
+#companyScreen .plan-features li,#clientAccount .plan-features li{color:#3E4A42}
+#companyScreen .plan-features b,#clientAccount .plan-features b{color:#173F35}
+#companyScreen .plan-note,#clientAccount .plan-note{color:#66716A}
+#clientAccount .wallet-plan .plan-price{color:#173F35}
+/* featured plan = forest accent card, cream text (hero family) */
+#companyScreen .plan-card.featured,#clientAccount .plan-card.featured,#clientAccount .wallet-plan.featured{
+  background:radial-gradient(circle at 88% 0,rgba(220,195,140,.30),transparent 46%),linear-gradient(155deg,#1B4A3C,#102F28);border-color:#C5A15B}
+#companyScreen .plan-card.featured .plan-name,#clientAccount .plan-card.featured .plan-name,
+#clientAccount .wallet-plan.featured .plan-price{color:#F7F3E8}
+#companyScreen .plan-card.featured .plan-features li,#clientAccount .plan-card.featured .plan-features li,
+#clientAccount .wallet-plan.featured .plan-features li{color:#E9EDE4}
+#companyScreen .plan-card.featured .plan-features b,#clientAccount .plan-card.featured .plan-features b{color:#fff}
+#companyScreen .plan-card.featured .plan-note,#clientAccount .plan-card.featured .plan-note{color:#C9D6CD}
+#companyScreen .plan-card.featured p,#clientAccount .plan-card.featured p{color:#E9EDE4}
+
+/* dialogs: team login + edit */
+dialog{background:#FBF8F0;border:1px solid rgba(197,161,91,.6);color:#202923;box-shadow:0 30px 72px rgba(16,47,40,.28)}
+dialog h3{font-family:var(--font-serif);color:#173F35;font-size:27px}
+dialog .dialog-sub{color:#66716A}
+dialog::backdrop{background:rgba(16,47,40,.55)}
+
+/* responsive + motion safety */
+@media(max-width:640px){#crm,#clientAccount,#candidateAccount{padding:22px 16px 28px;border-radius:18px}
+#crm .tabs{border-radius:16px}#crm .tabs button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){#crm::before,#clientAccount::before,#candidateAccount::before{animation:none}}
 </style>
 </head>
 <body>
