@@ -1512,6 +1512,27 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 #tab-commandcentre .stats .stat{animation:ccIn .5s ease both}
 @keyframes ccIn{from{transform:translateY(10px)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#tab-commandcentre .stats .stat{animation:none}}
+
+/* ===== Candidate application status timeline ===== */
+.app-timeline-card{grid-column:1/-1;animation:appCardIn .55s ease both}
+@keyframes appCardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.app-progress{height:8px;border-radius:99px;background:#E8E1CC;overflow:hidden;margin:10px 0 4px}
+.app-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#285647,#C5A15B);transition:width 1s ease}
+.app-timeline{list-style:none;margin:14px 0 4px;padding:0;position:relative}
+.app-timeline:before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#E2D9BE}
+.app-step{position:relative;padding:7px 0 7px 42px;min-height:34px}
+.app-step .dot{position:absolute;left:2px;top:6px;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#fff;border:2px solid #D8D2BE;color:#9AA39B;z-index:1}
+.app-step.done .dot{background:#173F35;border-color:#C5A15B;color:#DCC38C;animation:dotPop .45s ease both}
+.app-step.current .dot{background:#C5A15B;border-color:#173F35;color:#173F35;animation:dotPulse 1.4s ease-in-out infinite}
+.app-step.bad .dot{background:#B83B3B;border-color:#B83B3B;color:#fff}
+.app-step.hold .dot{background:#E8A33D;border-color:#B97A1E;color:#fff}
+@keyframes dotPop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(197,161,91,.55)}50%{box-shadow:0 0 0 9px rgba(197,161,91,0)}}
+.app-step b{color:#173F35}
+.app-step.pending b{color:#8A948C}
+.app-step .when{display:block;font-size:12.5px;color:#66716A}
+.app-step .note{display:block;font-size:12.5px;color:#9A7B3F}
+@media (prefers-reduced-motion:reduce){.app-timeline-card,.app-step .dot{animation:none}.app-progress-fill{transition:none}}
 </style>
 </head>
 <body>
@@ -4227,11 +4248,19 @@ async function loadResponseQueue(){
   var rg=$("ownerRecentResponsesGrid");
   if(rg){var rec=d.recent||[];
    rg.innerHTML=rec.length?rec.map(function(a){
+    var ostages=["Applied","Under Review","Shortlisted","On Hold","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined","Rejected"];
     return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+'</b>'+
     '<br>'+pEsc(a.jobTitle)+' · '+pEsc(a.company||"")+
     '<br><span class="cand-job-meta">Client: '+pEsc(a.clientEmail||"HR World Prime")+
-    ' · Status: '+pEsc(a.status)+' · '+pEsc(String(a.createdAt||"").slice(0,10))+'</span></div>';
+    ' · Status: '+pEsc(a.status)+' · '+pEsc(String(a.createdAt||"").slice(0,10))+'</span>'+
+    '<br><select data-owner-app-stage="'+pEsc(a.id)+'" aria-label="Candidate status badlo">'+
+    ostages.map(function(s){return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+
+    '</select> <span class="cand-job-meta">Status badalte hi candidate ko timeline me dikhega</span></div>';
    }).join(""):'<p class="sub">Abhi koi response nahi aaya.</p>';}
+  grid.parentElement.querySelectorAll("[data-owner-app-stage]").forEach(function(sel){sel.onchange=async function(){
+   try{var r=await api("ownerUpdateApplicationStatus",{data:{id:sel.dataset.ownerAppStage,status:sel.value}});
+    showMsg($("ownerQueueMsg"),"Status "+r.status+" ho gaya — candidate ko timeline me dikhega.",true);loadResponseQueue();}
+   catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
  }catch(e){grid.innerHTML='<p class="sub">Response queue load nahi hui.</p>';}
 }
 async function loadOwnerJobs(){
@@ -7488,7 +7517,7 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   $("appFilterCount").textContent=rows.length+" application(s) (total "+portalState.apps.length+")."+
   (fr?" Free responses: "+fr.used+"/5 use hue, "+fr.remaining+" bache hain."+(fr.locked?" "+fr.locked+" response payment ke baad dikhenge.":""):"")+
   " Pipeline: New → Under Review → Shortlisted → Interview → Selected → Offer → Joined.";}
- var stages=["Applied","Under Review","Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined","Rejected","Withdrawn"];
+ var stages=["Applied","Under Review","Shortlisted","On Hold","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined","Rejected","Withdrawn"];
  $("clientAppsGrid").innerHTML=rows.length?rows.map(function(a){
   if(a.lockedResponse)return '<div class="dash-card"><b>🔒 Locked Response</b><br>'+pEsc(a.jobTitle)+
    '<br><span class="cand-job-meta">Free 5 responses pure ho gaye. Payment ke baad ye response dikhega.</span>'+
@@ -7634,6 +7663,41 @@ function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected",
 function profileCompletion(p){if(!p)return 0;
  var fields=["name","phone","email","location","profile","experience","expectedSalary","resumeLink","notes"];
  return Math.round(fields.filter(function(k){return String(p[k]||"").trim();}).length/fields.length*100);}
+
+function fmtWhen(v){if(!v)return "";var d=new Date(v);if(isNaN(d))return String(v).slice(0,16).replace("T"," ");
+ return d.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function appTimeline(a){
+ var hist=[];try{hist=JSON.parse(a.statusHistory||"[]");}catch(e){}
+ function whenFor(steps,statuses){for(var i=hist.length-1;i>=0;i--){if(steps.indexOf(hist[i].step)>=0||statuses.indexOf(hist[i].status)>=0)return hist[i];}return null;}
+ var st=a.status||"Applied";
+ var rank={"Applied":1,"Pending Approval":1,"Under Review":2,"Shortlisted":3,"On Hold":3,"Interview Scheduled":4,"Interview Done":5,"Selected":6,"Offer Released":6,"Hired":6,"Joined":7,"Rejected":3,"Withdrawn":1};
+ var r=rank[st]||1;
+ var resumeLabel=st==="Rejected"?"Resume Rejected":st==="On Hold"?"Resume Hold (rukha hua)":"Resume Selected";
+ var defs=[
+  {label:"Job Apply Done",done:!!a.createdAt,ev:whenFor(["Job Apply Done"],["Applied"]),when:a.createdAt},
+  {label:"Mail Done",done:!!a.mailSentAt||!!whenFor(["Mail Done"],[]),ev:whenFor(["Mail Done"],[]),when:a.mailSentAt},
+  {label:"HR ne dekha",done:!!a.hrViewedAt||r>=2,ev:whenFor(["HR ne dekha"],["Under Review"]),when:a.hrViewedAt,pendingNote:"HR ne abhi nahi dekha"},
+  {label:resumeLabel,done:r>=3,ev:whenFor(["Resume Selected","Resume Rejected","Resume Hold"],["Shortlisted","Selected","Rejected","On Hold"]),cls:st==="Rejected"?"bad":st==="On Hold"?"hold":""},
+  {label:"Interview Call",done:r>=4,ev:whenFor(["Interview Call"],["Interview Scheduled"]),when:a.interviewDate,note:a.interviewDate?"Interview: "+a.interviewDate:""},
+  {label:"Interview Done",done:r>=5,ev:whenFor(["Interview Done"],["Interview Done"])},
+  {label:"Joining",done:st==="Joined",ev:whenFor(["Joining"],["Joined"]),when:a.joiningDate,note:a.joiningDate?"Joining date: "+a.joiningDate:""}
+ ];
+ var doneCount=defs.filter(function(d){return d.done;}).length;
+ var firstPending=defs.findIndex(function(d){return !d.done;});
+ var pct=Math.round(doneCount/defs.length*100);
+ var items=defs.map(function(d,i){
+  var cls=d.done?(d.cls||"done"):(i===firstPending&&st!=="Rejected"&&st!=="Withdrawn"?"current":"pending");
+  var icon=d.done?(cls==="bad"?"✕":cls==="hold"?"!":"✓"):(i+1);
+  var when=(d.ev&&d.ev.at)||d.when||"";
+  var note=d.note||(d.ev&&d.ev.note)||(!d.done&&d.pendingNote?d.pendingNote:"");
+  return '<li class="app-step '+cls+'"><span class="dot">'+icon+'</span><b>'+pEsc(d.label)+'</b>'+
+   (when?'<span class="when">'+pEsc(fmtWhen(when))+'</span>':"")+
+   (note?'<span class="note">'+pEsc(note)+'</span>':"")+'</li>';
+ }).join("");
+ return '<div class="app-progress"><div class="app-progress-fill" style="width:'+pct+'%"></div></div>'+
+  '<span class="cand-job-meta">'+doneCount+'/'+defs.length+' steps pure</span>'+
+  '<ol class="app-timeline">'+items+'</ol>';
+}
 async function loadCandidatePortal(){
  var apps=[],profile=null,appsErr=false;
  try{apps=(await api("listMyApplications")).applications||[];}catch(e){appsErr=true;}
@@ -7649,13 +7713,11 @@ async function loadCandidatePortal(){
  if($("candDashNote"))$("candDashNote").textContent=profile&&profile.name
   ?"Welcome, "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
   :"Complete your profile below so employers can review your locked preview.";
- $("myAppsGrid").innerHTML=apps.length?apps.slice().reverse().map(function(a){
+ $("myAppsGrid").innerHTML=apps.length?apps.slice().reverse().map(function(a,idx){
   var canWithdraw=["Withdrawn","Rejected","Hired","Joined"].indexOf(a.status)<0;
-  return '<div class="dash-card"><b>'+pEsc(a.jobTitle)+'</b><br>'+pEsc(a.company||"HR World Prime")+
+  return '<div class="dash-card app-timeline-card" style="animation-delay:'+(idx*0.08)+'s"><b>'+pEsc(a.jobTitle)+'</b> · '+pEsc(a.company||"HR World Prime")+
   '<br>'+statusPill(a.status)+
-  '<br><span class="cand-job-meta">Applied: '+pEsc(String(a.createdAt||"").slice(0,10))+
-  (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
-  (a.joiningDate?'<br>Joining date: '+pEsc(a.joiningDate):"")+'</span>'+
+  appTimeline(a)+
   (canWithdraw?'<br><button type="button" class="small ghost" data-withdraw-app="'+pEsc(a.id)+'">Withdraw Application</button>':"")+
   '</div>';}).join("")
   :'<p class="sub">'+(appsErr?"Your applications will appear here after the portal update is deployed."

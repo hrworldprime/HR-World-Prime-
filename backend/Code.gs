@@ -75,7 +75,7 @@ var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
 var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state','freeJob','expiresAt']; // additive: 1 free job post (7 days) per client
-var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId']; // additive owner-approval + CRM link fields
+var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId','mailSentAt','hrViewedAt','statusHistory']; // additive owner-approval + CRM link + candidate status timeline fields
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
 var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote',
   'invoiceNo','invoiceDate','clientId','company','confirmationStatus','confirmationSentAt','whatsappLink']; // additive payment-confirmation invoice fields
@@ -140,7 +140,7 @@ var ANALYTICS_FIELDS = ['id','createdAt','event','page','source','detail'];
 var SYSTEM_EVENT_FIELDS = ['id','createdAt','level','area','message','detail'];
 var BOOK_CATEGORY_SEED = ['HR & Human Resources','Recruitment & Talent Acquisition','Career Development','Business & Entrepreneurship','Leadership & Management','Psychology & Human Behaviour','Self-Development','Fiction & Novels','HWP Original Publications','Other Categories'];
 var OWN_BOOK_ID = 'hwp-own-the-real-side-of-hr';
-var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
+var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','On Hold','Interview Scheduled','Interview Done','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -455,7 +455,8 @@ function doPost(e) {
       case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
-      case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
+      case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}, false); }));
+      case 'ownerUpdateApplicationStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateApplicationStatus_(s, req.data || {}, true); logAudit_(s, 'ownerUpdateApplicationStatus', 'Applications', clean_((req.data||{}).id,80), clean_((req.data||{}).status,40)); return r; }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
       case 'listResponseQueue': return json_(withAuth_(req, ['owner'], function () { return listResponseQueue_(); }));
       case 'approveResponse': return json_(withAuth_(req, ['owner'], function (s) { var r = decideResponse_(s, validId_(req.id), true); logAudit_(s, 'approveResponse', 'Applications', r.id, ''); return r; }));
@@ -1678,6 +1679,45 @@ function saveApplicantToCrm_(s, prof, job) {
   return { candidateId: c.id, created: true };
 }
 
+
+/* ---- Candidate status timeline ----
+   Har application ka pura safar candidate ko dikhta hai:
+   Job Apply Done -> Mail Done -> HR ne dekha -> Resume Selected/Rejected/Hold
+   -> Interview Call -> Interview Done -> Joining. History JSON me date/time. */
+function appHistory_(raw) {
+  try { var h = JSON.parse(raw || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+}
+function recordAppEvent_(appId, step, status, note) {
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
+  var histIdx = APPLICATION_FIELDS.indexOf('statusHistory');
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === appId) {
+    var h = appHistory_(rows[i][histIdx]);
+    h.push({ step: step, status: status || '', at: new Date().toISOString(), note: clean_(note || '', 200) });
+    sh.getRange(i + 1, histIdx + 1).setValue(JSON.stringify(h).slice(0, 8000));
+    return true;
+  }
+  return false;
+}
+function setAppField_(appId, field, value) {
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
+  var idx = APPLICATION_FIELDS.indexOf(field);
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === appId) {
+    sh.getRange(i + 1, idx + 1).setValue(value); return true;
+  }
+  return false;
+}
+function markHrViewed_(appId) {
+  var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
+  var idx = APPLICATION_FIELDS.indexOf('hrViewedAt');
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === appId) {
+    if (!rows[i][idx]) {
+      sh.getRange(i + 1, idx + 1).setValue(new Date().toISOString());
+      recordAppEvent_(appId, 'HR ne dekha', '', '');
+    }
+    return true;
+  }
+  return false;
+}
 function applyJob_(s, jobId) {
   try { expireFreeJobs_(); } catch (e) {}
   var job = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return j.id===jobId && clean_(j.status,30)==='Open';})[0];
@@ -1696,11 +1736,31 @@ function applyJob_(s, jobId) {
   try { var pu = identityForEmail_(normEmail_(job.clientEmail)); posterRole = pu ? pu.role : ''; } catch (e2) {}
   var needsApproval = posterRole === 'client' &&
     !clientHasVerifiedPayment_(job.clientEmail);
-  appendRow_('Applications', APPLICATION_FIELDS, { id: Utilities.getUuid(), createdAt: now, jobId: jobId,
+  var appId = Utilities.getUuid();
+  appendRow_('Applications', APPLICATION_FIELDS, { id: appId, createdAt: now, jobId: jobId,
     jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email),
     candidateName: (prof && prof.name) || s.name || '',
     status: needsApproval ? 'Pending Approval' : 'Applied',
     updatedAt: now, source: 'Candidate Portal', candidateId: crmSave.candidateId });
+  try { recordAppEvent_(appId, 'Job Apply Done', 'Applied', job.title + ' at ' + (job.company || 'HR World Prime')); } catch (e) {}
+  // Mail Done: candidate ko confirmation + HR/client ko application mail.
+  try {
+    MailApp.sendEmail(normEmail_(s.email),
+      'Application received: ' + job.title + ' - HR World Prime',
+      'Namaste ' + ((prof && prof.name) || s.name || '') + ',\n\nAapki application ' +
+      job.title + ' (' + (job.company || 'HR World Prime') + ') ke liye mil gayi hai.\n' +
+      'Apna status AI Hub candidate dashboard me kabhi bhi dekhen: ' +
+      'https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html\n\nHR World Prime\nWhatsApp: 8700722831');
+    var hrMail = normEmail_(job.clientEmail);
+    if (hrMail && hrMail !== normEmail_(s.email)) {
+      MailApp.sendEmail(hrMail,
+        'New application: ' + job.title + ' - HR World Prime',
+        'Ek naye candidate ne ' + job.title + ' ke liye apply kiya hai.\n' +
+        'Response AI Hub dashboard me dekhen.\n\nHR World Prime\nWhatsApp: 8700722831');
+    }
+    setAppField_(appId, 'mailSentAt', new Date().toISOString());
+    recordAppEvent_(appId, 'Mail Done', '', 'Confirmation mail bhej diya gaya');
+  } catch (e) {}
   try { autoFollowUp_('Application screening: ' + job.title, 'Application', jobId, 'Job application'); } catch (e) {}
   return { applied: true, status: 'Applied', candidateId: crmSave.candidateId, crmSaved: true, message: 'Application submitted successfully for ' + job.title + ' at ' + (job.company || 'HR World Prime') + '.' };
 }
@@ -1761,6 +1821,7 @@ function withdrawApplication_(s, id) {
       throw new Error('This application can no longer be withdrawn (status: ' + st + ').');
     sh.getRange(i + 1, statusIdx + 1).setValue('Withdrawn');
     sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
+    try { recordAppEvent_(id, 'Application Withdrawn', 'Withdrawn', 'Candidate ne khud withdraw kiya'); } catch (e) {}
     return { withdrawn: true, status: 'Withdrawn' };
   }
   throw new Error('Application not found.');
@@ -1835,6 +1896,7 @@ function decideResponse_(s, id, approve) {
       .setValue(approve ? 'Applied' : 'Owner Rejected');
     sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1).setValue(now);
     if (approve) {
+      try { markHrViewed_(id); } catch (e) {}
       sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedAt') + 1).setValue(now);
       sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('approvedBy') + 1)
         .setValue(normEmail_(s.email));
@@ -1860,6 +1922,8 @@ function listJobApplications_(s) {
   var apps = readAll_('Applications', APPLICATION_FIELDS)
     .filter(function(a){ return myJobs[a.jobId] &&
       ['Pending Approval','Owner Rejected'].indexOf(clean_(a.status,30)) < 0; });
+  // Client ne applications kholi = HR ne dekha (candidate timeline me dikhega).
+  apps.forEach(function(a){ if (!a.hrViewedAt) { try { markHrViewed_(a.id); a.hrViewedAt = new Date().toISOString(); } catch (e) {} } });
   // Candidate city/skills (number kabhi nahi) applicant email se match.
   var candByEmail = {};
   if (apps.length) {
@@ -2043,20 +2107,38 @@ function updateMyClientProfile_(s,d){
   }
   throw new Error('Company profile nahi mili. Pehle company register karo.');
 }
-function updateApplicationStatus_(s,d){
+function updateApplicationStatus_(s,d,isOwner){
   var status=clean_(d.status,40);
-  if(APPLICATION_STATUSES.indexOf(status)<0 && status!=='Joined') throw new Error('Invalid application status.');
+  if(APPLICATION_STATUSES.indexOf(status)<0) throw new Error('Invalid application status.');
   var myJobs={}; readAll_('JobPostings',JOB_POSTING_FIELDS).forEach(function(j){ if(normEmail_(j.clientEmail)===normEmail_(s.email)) myJobs[j.id]=1; });
   var sh=sheet_('Applications'), rows=sh.getDataRange().getValues();
   for(var i=1;i<rows.length;i++) if(rows[i][0]===clean_(d.id,80)){
-    if(!myJobs[rows[i][2]]) throw new Error('Ye application aapki job ki nahi hai.');
+    if(!isOwner && !myJobs[rows[i][2]]) throw new Error('Ye application aapki job ki nahi hai.');
     var curSt = clean_(rows[i][APPLICATION_FIELDS.indexOf('status')],30);
-    if(curSt==='Pending Approval' || curSt==='Owner Rejected')
+    if(!isOwner && (curSt==='Pending Approval' || curSt==='Owner Rejected'))
       throw new Error('Ye response abhi available nahi hai.');
+    var nowIso = new Date().toISOString();
     sh.getRange(i+1,APPLICATION_FIELDS.indexOf('status')+1).setValue(status);
-    sh.getRange(i+1,APPLICATION_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    sh.getRange(i+1,APPLICATION_FIELDS.indexOf('updatedAt')+1).setValue(nowIso);
     if(d.interviewDate) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('interviewDate')+1).setValue(clean_(d.interviewDate,30));
+    if(d.joiningDate) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('joiningDate')+1).setValue(clean_(d.joiningDate,30));
+    if(status==='Joined' && !rows[i][APPLICATION_FIELDS.indexOf('joiningDate')] && !d.joiningDate)
+      sh.getRange(i+1,APPLICATION_FIELDS.indexOf('joiningDate')+1).setValue(nowIso.slice(0,10));
     if(d.feedback) sh.getRange(i+1,APPLICATION_FIELDS.indexOf('feedback')+1).setValue(clean_(d.feedback,500));
+    try { markHrViewed_(rows[i][0]); } catch (e) {}
+    // Candidate timeline step mapping
+    var step = status;
+    if (['Shortlisted','Selected','Offer Released','Hired'].indexOf(status) >= 0) step = 'Resume Selected';
+    else if (status === 'Rejected') step = 'Resume Rejected';
+    else if (status === 'On Hold') step = 'Resume Hold';
+    else if (status === 'Interview Scheduled') step = 'Interview Call';
+    else if (status === 'Interview Done') step = 'Interview Done';
+    else if (status === 'Joined') step = 'Joining';
+    else if (status === 'Under Review') step = 'HR ne dekha';
+    try { recordAppEvent_(rows[i][0], step, status,
+      (d.interviewDate ? 'Interview: ' + clean_(d.interviewDate,30) + ' ' : '') +
+      (d.joiningDate ? 'Joining: ' + clean_(d.joiningDate,30) + ' ' : '') +
+      clean_(d.feedback || '', 150)); } catch (e) {}
     return { updated:true, status:status };
   }
   throw new Error('Application nahi mili.');
