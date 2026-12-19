@@ -909,6 +909,70 @@ body.ref-first main{max-width:1280px;padding:0 24px 70px}
  body.ref-first #loginBtn{padding:9px 16px;font-size:13.5px}
 }
 @media(prefers-reduced-motion:reduce){.ref-arc,.rc-ico,.rd-lines path,.rd-orbit,.rd-pulse,.ref-network,.hn-lines path,.hn-orbit,.hn-orbit2,.hn-pulse{animation:none}}
+
+/* ===== Classic look + animation: ALL internal screens + client tab cards =====
+   Gehra forest green + soft cream + muted antique gold, har internal screen par.
+   Animation sirf halki smooth movement hai — words hamesha saaf dikhte hain,
+   opacity kabhi 0 nahi, kuch hide/fade nahi hota. Logo/frame/access same. */
+#companyScreen #companyServices .grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+#companyScreen #companyServices .card{background:linear-gradient(155deg,#17493A 0%,#103729 55%,#0B241B 100%);border:1px solid rgba(197,161,91,.45);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35),inset 0 1px 0 rgba(227,205,150,.18);animation:rise .8s ease both}
+#companyScreen #companyServices .card:nth-child(2){animation-delay:.08s}
+#companyScreen #companyServices .card:nth-child(3){animation-delay:.16s}
+#companyScreen #companyServices .card:nth-child(4){animation-delay:.24s}
+#companyScreen #companyServices .card:nth-child(5){animation-delay:.32s}
+#companyScreen #companyServices .card:nth-child(6){animation-delay:.4s}
+#companyScreen #companyServices .card:hover{transform:translateY(-5px);border-color:rgba(227,205,150,.8);box-shadow:0 26px 58px rgba(0,0,0,.42),0 0 34px rgba(191,160,90,.22)}
+#companyScreen #companyServices .svc-icon{background:rgba(197,161,91,.16);border:1px solid rgba(227,205,150,.55);color:#E3CD96;border-radius:14px}
+#companyScreen #companyServices .num{color:#E3CD96;letter-spacing:.24em}
+#companyScreen #companyServices h3{color:#F7F3E8}
+#companyScreen #companyServices p{color:#DCE6DF}
+#companyScreen #companyServices a{color:#E9D9AE}
+
+#crm,#clientAccount,#candidateAccount{position:relative;margin-top:34px;padding:30px 28px 36px;border-radius:22px;border:1px solid rgba(197,161,91,.42);background:radial-gradient(760px 420px at 88% -6%,rgba(197,161,91,.14),transparent 60%),radial-gradient(640px 520px at -8% 24%,rgba(40,86,71,.5),transparent 62%),linear-gradient(160deg,#12392C 0%,#0C251B 52%,#081B14 100%);box-shadow:0 30px 72px rgba(0,0,0,.42),inset 0 1px 0 rgba(227,205,150,.2);color:#F7F2E4}
+#crm::before,#clientAccount::before,#candidateAccount::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,transparent,#C5A15B 22%,#FFF0BE 50%,#C5A15B 78%,transparent);background-size:200% 100%;animation:crmGoldLine 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes crmGoldLine{from{background-position:0% 0}to{background-position:100% 0}}
+#crm h2,#crm h3,#crm h4,#clientAccount h2,#clientAccount h3,#candidateAccount h2,#candidateAccount h3{color:#F7F3E8}
+#crm .sub,#clientAccount .sub,#candidateAccount .sub{color:#B9C9BF}
+#crm .kicker,#clientAccount .kicker,#candidateAccount .kicker{color:#E3CD96}
+@keyframes crmIn{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}
+#crm [id^="tab-"]:not(.hidden),#clientAccount .pd-panel,#candidateAccount .pd-panel{animation:crmIn .55s cubic-bezier(.22,.61,.36,1) both}
+#crm .tabs{background:rgba(8,27,20,.72);border-color:rgba(197,161,91,.4);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#crm .tabs button{transition:background .3s ease,color .3s ease,transform .3s ease,box-shadow .3s ease}
+#crm .tabs button:hover:not(:disabled){background:rgba(197,161,91,.16);color:#F7F3E8;transform:translateY(-1px)}
+#crm .tabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;border-color:#C5A15B;box-shadow:0 10px 26px rgba(197,161,91,.35)}
+#crm .subtabs button,#clientAccount .portal-tabs a,#clientAccount .portal-tabs button,#candidateAccount .portal-tabs a,#candidateAccount .portal-tabs button{transition:background .3s ease,color .3s ease,border-color .3s ease,transform .3s ease}
+#crm .subtabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;border-color:#C5A15B}
+#crm .stat,#crm .panel,#crm .tablewrap,#crm .mb-list,#crm .mb-thread,#clientAccount .pd-panel,#candidateAccount .pd-panel,#clientAccount .card,#candidateAccount .card{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);box-shadow:0 16px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(227,205,150,.14);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+#crm .stat:hover,#crm .panel:hover,#clientAccount .pd-panel:hover,#candidateAccount .pd-panel:hover{transform:translateY(-3px);border-color:rgba(227,205,150,.75);box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 30px rgba(191,160,90,.18)}
+#crm .stat{border-top:3px solid #C5A15B;animation:crmIn .6s cubic-bezier(.22,.61,.36,1) both}
+#crm .stat:nth-child(2){animation-delay:.07s}#crm .stat:nth-child(3){animation-delay:.14s}
+#crm .stat:nth-child(4){animation-delay:.21s}#crm .stat:nth-child(5){animation-delay:.28s}
+#crm .stat:nth-child(6){animation-delay:.35s}
+#crm .stat b{color:#E3CD96;background:linear-gradient(100deg,#D9BE7E,#FFF0BE 50%,#E3CD96);background-size:160% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hwpGoldSoft 5s ease-in-out infinite alternate}
+#crm .stat span{color:#B9C9BF}
+#crm table{background:transparent}
+#crm thead th{background:linear-gradient(180deg,#1B4A3C,#12392C);color:#E3CD96;border-bottom:1px solid rgba(197,161,91,.5)}
+#crm th,#crm td{border-bottom-color:rgba(197,161,91,.18);color:#F7F2E4}
+#crm tbody tr{transition:background .25s ease}
+#crm tbody tr:hover{background:rgba(197,161,91,.12)}
+#crm tfoot td{background:rgba(197,161,91,.16);color:#F7F3E8}
+#crm input,#crm select,#crm textarea,#clientAccount input,#clientAccount select,#clientAccount textarea,#candidateAccount input,#candidateAccount select,#candidateAccount textarea{background:rgba(8,27,20,.72);border-color:rgba(197,161,91,.38);color:#F7F2E4;transition:border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+#crm input:focus,#crm select:focus,#crm textarea:focus,#clientAccount input:focus,#clientAccount select:focus,#clientAccount textarea:focus,#candidateAccount input:focus,#candidateAccount select:focus,#candidateAccount textarea:focus{border-color:#E3CD96;box-shadow:0 0 0 3px rgba(197,161,91,.32)}
+#crm .pill,#clientAccount .pill,#candidateAccount .pill{background:rgba(197,161,91,.16);border-color:rgba(227,205,150,.55);color:#E3CD96}
+#crm button,#clientAccount button,#candidateAccount button{transition:background .3s ease,color .3s ease,border-color .3s ease,transform .3s ease,box-shadow .3s ease}
+#crm button:hover:not(:disabled),#clientAccount button:hover:not(:disabled),#candidateAccount button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.32)}
+#crm .mb-item{transition:background .3s ease}
+#crm .mb-item:hover{background:rgba(197,161,91,.12)}
+#crm .mb-item.active{background:rgba(197,161,91,.2);box-shadow:inset 3px 0 0 #E3CD96}
+#crm .mb-thread-head{background:rgba(197,161,91,.14);border-bottom-color:rgba(197,161,91,.35)}
+#crm .mb-row{animation:crmIn .45s cubic-bezier(.22,.61,.36,1) both}
+#crm .mb-row.out .mb-bubble{background:linear-gradient(160deg,#E9D9AE,#C5A15B);color:#173F35}
+#crm .mb-row.in .mb-bubble{background:#17493A;color:#F7F2E4;border-color:rgba(197,161,91,.4)}
+#crm .job-card,#clientAccount .job-card,#candidateAccount .job-card{background:linear-gradient(155deg,#17493A,#0B241B);border-color:rgba(197,161,91,.4);animation:crmIn .55s cubic-bezier(.22,.61,.36,1) both}
+dialog{background:linear-gradient(160deg,#17493A,#0B241B);border-color:rgba(197,161,91,.5);color:#F7F2E4}
+dialog h3{color:#F7F3E8}dialog .dialog-sub{color:#B9C9BF}
+@media(max-width:640px){#crm,#clientAccount,#candidateAccount{padding:22px 16px 28px;border-radius:18px}}
+@media(prefers-reduced-motion:reduce){#crm::before,#clientAccount::before,#candidateAccount::before,#crm [id^="tab-"],#crm .stat,#crm .stat b,#crm .mb-row,#companyScreen #companyServices .card{animation:none}}
 </style>
 </head>
 <body>
@@ -1341,42 +1405,6 @@ body.ref-first main{max-width:1280px;padding:0 24px 70px}
       </aside>
     </div>
 
-    <section class="block" id="services">
-      <div class="section-head reveal">
-        <div class="kicker">What we do</div>
-        <h2>More than recruitment. <em>More than a service.</em></h2>
-        <p class="sub">HR World Prime brings people, hiring teams and business needs together through
-           practical, people-first solutions across India.</p>
-      </div>
-      <div class="grid">
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="num">01 / TALENT</div></div>
-          <h3>Recruitment &amp; Hiring</h3>
-          <p>Candidate sourcing, screening, hiring coordination and recruitment partnership for growing teams.</p></div>
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg></div><div class="num">02 / CAREER</div></div>
-          <h3>Career Consulting</h3>
-          <p>Practical career direction, resume guidance, interview preparation and professional development support.</p></div>
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num">03 / PEOPLE</div></div>
-          <h3>HR Solutions</h3>
-          <p>Hiring support and people-process assistance for businesses with or without an in-house HR team.</p></div>
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="num">04 / RESOURCES</div></div>
-          <h3>IT &amp; Non-IT Resources</h3>
-          <p>Full-time, part-time and project-based resource support aligned to your business requirements.</p></div>
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div><div class="num">05 / BUSINESS</div></div>
-          <h3>Business &amp; Technology</h3>
-          <p>Connected professional solutions designed around operational needs, talent and business growth.</p></div>
-        <div class="card reveal">
-          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><div class="num">06 / CONNECT</div></div>
-          <h3>Talk to Our Team</h3>
-          <p>Questions about a role or a hiring need? Message us on WhatsApp
-             <a href="https://wa.me/918700722831"><b>8700722831</b></a> and we will guide you.</p></div>
-      </div>
-    </section>
-
     <section class="block" id="how">
       <div class="section-head center reveal">
         <div class="kicker center">How it works</div>
@@ -1539,31 +1567,41 @@ body.ref-first main{max-width:1280px;padding:0 24px 70px}
         </aside>
       </div>
 
-      <section class="block" id="companyServices">
-        <div class="section-head ds-reveal">
-          <div class="kicker">Hiring services</div>
-          <h2>Staff for every <em>stage of growth.</em></h2>
-          <p class="sub">One partner for urgent requirements, bulk fresher hiring and ongoing
-             recruitment support.</p>
-        </div>
-        <div class="grid">
-          <div class="card ds-reveal">
-            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="num">01 / HIRING</div></div>
-            <h3>Recruitment &amp; Hiring</h3>
-            <p>Sourcing and screening for sales, HR, operations, backend, MIS, AI-related and
-               IT / non-IT profiles, with interview coordination till joining.</p></div>
-          <div class="card ds-reveal">
-            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/></svg></div><div class="num">02 / CAMPUS</div></div>
-            <h3>Campus &amp; Fresher Hiring</h3>
-            <p>BA, BCom, MBA and MCom freshers for sales and internship roles through our institute
-               network across Delhi NCR, UP and Haryana.</p></div>
-          <div class="card ds-reveal">
-            <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num">03 / HR</div></div>
-            <h3>Outsourcing HR Services</h3>
-            <p>Complete HR support with budget-friendly charges — useful when you need hiring help
-               without building a full in-house HR team.</p></div>
-        </div>
-      </section>
+    <section class="block" id="companyServices">
+      <div class="section-head reveal">
+        <div class="kicker">What we do</div>
+        <h2>More than recruitment. <em>More than a service.</em></h2>
+        <p class="sub">HR World Prime brings people, hiring teams and business needs together through
+           practical, people-first solutions across India.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="num">01 / TALENT</div></div>
+          <h3>Recruitment &amp; Hiring</h3>
+          <p>Candidate sourcing, screening, hiring coordination and recruitment partnership for growing teams.</p></div>
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg></div><div class="num">02 / CAREER</div></div>
+          <h3>Career Consulting</h3>
+          <p>Practical career direction, resume guidance, interview preparation and professional development support.</p></div>
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num">03 / PEOPLE</div></div>
+          <h3>HR Solutions</h3>
+          <p>Hiring support and people-process assistance for businesses with or without an in-house HR team.</p></div>
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="num">04 / RESOURCES</div></div>
+          <h3>IT &amp; Non-IT Resources</h3>
+          <p>Full-time, part-time and project-based resource support aligned to your business requirements.</p></div>
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div><div class="num">05 / BUSINESS</div></div>
+          <h3>Business &amp; Technology</h3>
+          <p>Connected professional solutions designed around operational needs, talent and business growth.</p></div>
+        <div class="card reveal">
+          <div class="svc-top"><div class="svc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><div class="num">06 / CONNECT</div></div>
+          <h3>Talk to Our Team</h3>
+          <p>Questions about a role or a hiring need? Message us on WhatsApp
+             <a href="https://wa.me/918700722831"><b>8700722831</b></a> and we will guide you.</p></div>
+      </div>
+    </section>
 
       <section class="block" id="requestStaff">
         <div class="section-head ds-reveal">
