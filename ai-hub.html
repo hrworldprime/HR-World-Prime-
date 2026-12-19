@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
+<title>AI Hub Jobs Portal | Find Jobs &amp; Hire Staff in India – HR World Prime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="HR World Prime helps companies hire staff and candidates find jobs in India, including fresher, campus, sales, HR, IT and non-IT roles across India.">
@@ -23,13 +23,13 @@
 <link rel="apple-touch-icon" href="favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HR World Prime">
-<meta property="og:title" content="HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs">
+<meta property="og:title" content="AI Hub Jobs Portal | Find Jobs &amp; Hire Staff in India – HR World Prime">
 <meta property="og:description" content="Companies hire staff, candidates find jobs. Fresher, campus, sales, IT &amp; non-IT recruitment across India.">
 <meta property="og:url" content="https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html">
 <meta property="og:image" content="https://hrworldprime.github.io/HR-World-Prime-/og-image.svg">
 <meta property="og:image:alt" content="HR World Prime — Hire staff and find jobs in India">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="HR World Prime | Recruitment Consultancy in India">
+<meta name="twitter:title" content="AI Hub Jobs Portal | Find Jobs &amp; Hire Staff in India – HR World Prime">
 <meta name="twitter:description" content="Hire staff and find jobs with HR World Prime — recruitment, fresher &amp; campus placement across India.">
 <meta name="twitter:image" content="https://hrworldprime.github.io/HR-World-Prime-/og-image.svg">
 <script type="application/ld+json">
@@ -3345,6 +3345,17 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <li><a href="hr-internship.html">HR Internship</a></li>
         <li><a href="the-real-side-of-hr-book.html">The Real Side of HR Book</a></li>
         <li><a href="#books" data-public-screen="books" data-anchor="booksScreen">HWP Books</a></li>
+        <li><a href="telecaller-jobs-delhi.html">Telecaller Jobs in Delhi</a></li>
+        <li><a href="telecaller-jobs-noida.html">Telecaller Jobs in Noida</a></li>
+        <li><a href="bde-jobs-delhi-ncr.html">BDE Jobs in Delhi NCR</a></li>
+        <li><a href="field-sales-jobs-gurugram.html">Field Sales Jobs in Gurugram</a></li>
+        <li><a href="hr-executive-jobs-delhi.html">HR Executive Jobs in Delhi</a></li>
+        <li><a href="fresher-jobs-delhi.html">Fresher Jobs in Delhi</a></li>
+        <li><a href="fresher-jobs-noida.html">Fresher Jobs in Noida</a></li>
+        <li><a href="sales-jobs-delhi.html">Sales Jobs in Delhi</a></li>
+        <li><a href="fresher-resume-guide.html">Fresher Resume Guide</a></li>
+        <li><a href="sales-interview-questions.html">Sales Interview Questions</a></li>
+        <li><a href="hr-career-guide-freshers.html">HR Career Guide for Freshers</a></li>
       </ul>
     </div>
     <div>
@@ -7119,24 +7130,45 @@ function jobMatchesProfile(j){
   return words.some(function(w){return hay.indexOf(w)>=0;});
  }catch(e){return false;}}
 function injectJobPostingSchema(jobs){
- try{
-  var old=document.getElementById("jobPostingSchema"); if(old)old.remove();
-  if(!jobs||!jobs.length)return;
-  var items=jobs.slice(0,20).map(function(j){
-   var o={"@type":"JobPosting",title:j.title||"Job Opening",
-    description:String(j.description||j.title||"").replace(/\\n/g," ").slice(0,2000),
-    datePosted:String(j.createdAt||new Date().toISOString()).slice(0,10),
-    hiringOrganization:{"@type":"Organization",name:j.company||"HR World Prime"},
-    jobLocation:{"@type":"Place",address:{"@type":"PostalAddress",addressLocality:j.location||"India",addressCountry:"IN"}},
-    employmentType:String(j.employmentType||"FULL_TIME").toUpperCase().replace(/[^A-Z]/g,"_"),
-    directApply:true,
-    url:location.origin+location.pathname+"?job="+encodeURIComponent(j.id)};
-   if(j.deadline)o.validThrough=String(j.deadline).slice(0,10);
-   return o;});
-  var sc=document.createElement("script");sc.type="application/ld+json";sc.id="jobPostingSchema";
-  sc.textContent=JSON.stringify(items.length===1?items[0]:items);
-  document.head.appendChild(sc);
- }catch(e){}}
+  try{
+   var old=document.getElementById("jobPostingSchema"); if(old)old.remove();
+   if(!jobs||!jobs.length)return;
+   function empType(v){var s=String(v||"").toLowerCase();
+     if(/intern/.test(s))return "INTERN";
+     if(/part/.test(s))return "PART_TIME";
+     if(/contract|freelance/.test(s))return "CONTRACTOR";
+     if(/tempor/.test(s))return "TEMPORARY";
+     if(/volunteer/.test(s))return "VOLUNTEER";
+     if(/per.?diem/.test(s))return "PER_DIEM";
+     return "FULL_TIME";}
+   function validDate(v){if(!v)return null;var d=new Date(v);return isNaN(d.getTime())?null:d;}
+   var items=jobs.slice(0,20).map(function(j){
+    var posted=validDate(j.createdAt||j.datePosted||j.postedAt);
+    if(!posted)return null; /* datePosted missing/invalid: schema skip, aaj ki date fake nahi */
+    var deadline=validDate(j.deadline||j.validThrough);
+    if(deadline&&deadline.getTime()<Date.now())return null; /* expired posting schema me nahi */
+    var company=j.company||"HR World Prime";
+    var remote=/remote|work\s*from\s*home|wfh|telecommute/i.test([j.workMode,j.location].filter(Boolean).join(" "));
+    var o={"@context":"https://schema.org","@type":"JobPosting",title:j.title||"Job Opening",
+     description:String(j.description||((j.title||"Job opening")+" at "+company+(j.location?" in "+j.location:"")+". Apply through HR World Prime AI Hub.")).replace(/\\n/g," ").slice(0,2000),
+     datePosted:posted.toISOString().slice(0,10),
+     identifier:{"@type":"PropertyValue",name:company,value:String(j.id||j.code||j.title||"")},
+     hiringOrganization:{"@type":"Organization",name:company},
+     employmentType:empType(j.employmentType),
+     directApply:true,
+     url:location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"")};
+    if(company==="HR World Prime"){o.hiringOrganization.sameAs=location.origin+location.pathname;o.hiringOrganization.logo=location.origin+location.pathname.replace(/[^/]*$/,"logo.svg");}
+    if(remote){o.jobLocationType="TELECOMMUTE";o.applicantLocationRequirements={"@type":"Country",name:"India"};}
+    else{var parts=String(j.location||"India").split(",").map(function(x){return x.trim();}).filter(Boolean);
+     o.jobLocation={"@type":"Place",address:{"@type":"PostalAddress",addressLocality:parts[0]||"India",addressCountry:"IN"}};
+     if(parts[1])o.jobLocation.address.addressRegion=parts[1];}
+    if(deadline)o.validThrough=deadline.toISOString();
+    return o;}).filter(Boolean);
+   if(!items.length)return;
+   var sc=document.createElement("script");sc.type="application/ld+json";sc.id="jobPostingSchema";
+   sc.textContent=JSON.stringify(items.length===1?items[0]:items);
+   document.head.appendChild(sc);
+  }catch(e){}}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary,j.experience].filter(Boolean).join(" · ");
