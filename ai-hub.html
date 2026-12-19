@@ -973,6 +973,48 @@ dialog{background:linear-gradient(160deg,#17493A,#0B241B);border-color:rgba(197,
 dialog h3{color:#F7F3E8}dialog .dialog-sub{color:#B9C9BF}
 @media(max-width:640px){#crm,#clientAccount,#candidateAccount{padding:22px 16px 28px;border-radius:18px}}
 @media(prefers-reduced-motion:reduce){#crm::before,#clientAccount::before,#candidateAccount::before,#crm [id^="tab-"],#crm .stat,#crm .stat b,#crm .mb-row,#companyScreen #companyServices .card{animation:none}}
+
+/* ===== Classic colour + animation: PURA CRM, har tab ke hisaab se accent =====
+   Public screens (Home/Jobs/Candidate/Client) + owner sab tabs + team screens.
+   Har tab ka halka accent farak uske kaam ke mutabiq, lekin poora CRM ek hi
+   classic premium family me: gehra forest green, soft cream, antique gold.
+   Animation sirf smooth movement — words hamesha saaf, opacity kabhi 0 nahi. */
+#candidateScreen .card,#candidateScreen .step,#candidateScreen .job-card{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.4);box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(227,205,150,.14);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+#candidateScreen .card:hover,#candidateScreen .step:hover,#candidateScreen .job-card:hover{transform:translateY(-4px);border-color:rgba(227,205,150,.8);box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 30px rgba(191,160,90,.18)}
+#candidateScreen .svc-icon,#candidateScreen .step-no{color:#E3CD96}
+#candidateScreen .num{color:#E3CD96}
+#companyScreen .card,#companyScreen .trust-panel,#companyScreen .form-card,#companyScreen .apply-aside{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+#companyScreen .trust-panel:hover,#companyScreen .form-card:hover{border-color:rgba(227,205,150,.7);box-shadow:0 26px 58px rgba(0,0,0,.42)}
+#choiceScreen .card,#choiceScreen .choice-card{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+
+/* har internal tab ka apna accent (classic family ke andar hi) */
+#crm #tab-dashboard{--tab-accent:#E3CD96;--tab-glow:rgba(227,205,150,.22)}
+#crm #tab-candidates{--tab-accent:#7FD6A4;--tab-glow:rgba(127,214,164,.18)}
+#crm #tab-jobs{--tab-accent:#9AD6C2;--tab-glow:rgba(154,214,194,.18)}
+#crm #tab-clients{--tab-accent:#E9D9AE;--tab-glow:rgba(233,217,174,.22)}
+#crm #tab-institutes{--tab-accent:#B7D8A8;--tab-glow:rgba(183,216,168,.18)}
+#crm #tab-statewise{--tab-accent:#A8C8D8;--tab-glow:rgba(168,200,216,.18)}
+#crm #tab-msgbox{--tab-accent:#F0C8A0;--tab-glow:rgba(240,200,160,.2)}
+#crm #tab-accounts{--tab-accent:#D9BE7E;--tab-glow:rgba(217,190,126,.22)}
+#crm #tab-reports{--tab-accent:#C8B8E0;--tab-glow:rgba(200,184,224,.18)}
+#crm #tab-documents{--tab-accent:#E0D0B0;--tab-glow:rgba(224,208,176,.2)}
+#crm #tab-team{--tab-accent:#A8D8B8;--tab-glow:rgba(168,216,184,.18)}
+#crm #tab-teams{--tab-accent:#A8D8B8;--tab-glow:rgba(168,216,184,.18)}
+#crm #tab-report{--tab-accent:#9AD6C2;--tab-glow:rgba(154,214,194,.18)}
+#crm #tab-attendance{--tab-accent:#F0D8A0;--tab-glow:rgba(240,216,160,.2)}
+#crm #tab-incentives{--tab-accent:#FFF0BE;--tab-glow:rgba(255,240,190,.24)}
+#crm #tab-teamdash{--tab-accent:#E3CD96;--tab-glow:rgba(227,205,150,.22)}
+#crm [id^="tab-"] .stat{border-top-color:var(--tab-accent,#C5A15B)}
+#crm [id^="tab-"] .panel:hover,#crm [id^="tab-"] .stat:hover{border-color:var(--tab-accent,#E3CD96);box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 30px var(--tab-glow,rgba(191,160,90,.18))}
+#crm [id^="tab-"] thead th{color:var(--tab-accent,#E3CD96);border-bottom-color:var(--tab-accent,#C5A15B)}
+#crm [id^="tab-"] .pill{border-color:var(--tab-accent,#E3CD96);color:var(--tab-accent,#E3CD96)}
+#crm [id^="tab-"] .kicker{color:var(--tab-accent,#E3CD96)}
+#crm [id^="tab-"] input:focus,#crm [id^="tab-"] select:focus,#crm [id^="tab-"] textarea:focus{border-color:var(--tab-accent,#E3CD96);box-shadow:0 0 0 3px var(--tab-glow,rgba(197,161,91,.32))}
+#crm [id^="tab-"] .toolbar h3::after{content:"";display:block;width:54px;height:2px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--tab-accent,#C5A15B),transparent);background-size:160% 100%;animation:crmGoldLine 5s ease-in-out infinite alternate}
+#clientAccount{--tab-accent:#E9D9AE;--tab-glow:rgba(233,217,174,.22)}
+#candidateAccount{--tab-accent:#7FD6A4;--tab-glow:rgba(127,214,164,.18)}
+#clientAccount .pd-panel:hover,#candidateAccount .pd-panel:hover{border-color:var(--tab-accent);box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 30px var(--tab-glow)}
+@media(prefers-reduced-motion:reduce){#crm [id^="tab-"] .toolbar h3::after{animation:none}}
 </style>
 </head>
 <body>
