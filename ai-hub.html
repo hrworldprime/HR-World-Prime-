@@ -281,6 +281,9 @@ tfoot td{font-weight:700;background:var(--primary-tint)}
 .mb-when{font-size:12px;margin-top:6px;opacity:.75;text-align:right}
 .mb-row.in .mb-when{text-align:left}
 .mb-empty{padding:28px 20px;color:var(--muted);font-size:15px}
+.pill.mb-company{background:var(--primary-tint)}
+.pill.mb-institute{background:rgba(197,162,83,.22)}
+.pill.mb-candidate{background:var(--cream-deep)}
 @media(max-width:860px){.mb-wrap{grid-template-columns:1fr}.mb-list{max-height:320px}.mb-bubble{max-width:92%}}
 
 /* ---------- footer ---------- */
@@ -1926,14 +1929,15 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div id="tab-msgbox" class="hidden">
       <div class="toolbar"><h3>Message Box</h3>
         <span><button class="small ghost" id="msgboxRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — chat ki tarah: left me company/institute ki list, kisi par click karo to right me poori conversation khulegi — hamara mail gaya, unka reply aaya, hamara reply gaya, sab time order me. Naya reply aane par wo chat sabse upar aa jayegi. Team ko ye tab nahi dikhta.</p>
+      <p class="sub">Owner only — chat ki tarah: left me company, institute aur candidate ki list, kisi par click karo to right me poori conversation khulegi — hamara mail/message gaya, unka reply aaya, hamara reply gaya, sab time order me. Har bubble par dikhega kaam kahan gaya — Mail, WhatsApp, Call ya CRM Add — aur kisne kiya (team member + Emp Code, Nidhi ya Baby). Naya reply aane par wo chat sabse upar aa jayegi. Team ko ye tab nahi dikhta.</p>
       <div class="stats" id="msgboxStats" style="margin-bottom:20px"></div>
       <div class="filters">
-        <input id="msgboxSearch" placeholder="Search company, institute, person, reply…">
+        <input id="msgboxSearch" placeholder="Search company, institute, candidate, person, reply…">
         <select id="msgboxType" aria-label="Filter by type">
-          <option value="">Company + Institute dono</option>
+          <option value="">Sab — Company + Institute + Candidate</option>
           <option value="company">Sirf Companies</option>
           <option value="institute">Sirf Institutes</option>
+          <option value="candidate">Sirf Candidates</option>
         </select>
         <select id="msgboxStatus" aria-label="Filter by status"><option value="">Sab statuses</option></select>
         <select id="msgboxDate" aria-label="Filter by reply date">
@@ -3589,7 +3593,11 @@ $("candClearFiltersBtn").addEventListener("click", () => {
 });
 
 /* ===== Message Box (chat) — owner only =====
-   Data CRM Clients/Institutes ke notes se banta hai:
+   Company + Institute + Candidate teeno ki chat. Data CRM notes,
+   addedBy/addedAt, mailSentDate aur team Activity (pichhle 7 din
+   teamReport) se banta hai — har bubble par channel (Mail / WhatsApp /
+   Call / CRM Add) aur kisne kiya, jahan record me hai wahi dikhta hai.
+   Clients/Institutes/Candidates ke notes se:
    "Reply: 19 Dec 2026, 4:04 PM IST — kya reply aaya" aur
    "Hamara reply: 18 Dec 2026, 2:46 PM IST — ..." lines.
    Backend/Sheet structure change nahi hota. Jo parse na ho wo bhi
@@ -3619,6 +3627,21 @@ function mbFmtTs(ts) {
 function mbIstDate(ts) {
   return ts ? new Date(ts).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) : "";
 }
+const MB_TYPE_LABEL = { company: "Company", institute: "Institute", candidate: "Candidate" };
+function mbActor(addedBy) {
+  const a = String(addedBy || "").trim();
+  if (!a) return "";
+  if (/^don$/i.test(a)) return "Baby";
+  if (/^nidhi/i.test(a)) return "Nidhi";
+  return a; /* team: "Name (HWP0065, HR)" jaisa record me hai waisa hi */
+}
+function mbChannelOf(text, mailbox) {
+  const t = String(text || "");
+  if (/whatsapp/i.test(t)) return "WhatsApp";
+  if (/\bcall\b|telephonic|phone par/i.test(t)) return "Call";
+  if (mailbox === "Gmail" || mailbox === "Outlook" || /\bmail\b|email/i.test(t)) return "Mail";
+  return "";
+}
 function mbSegments(notes) {
   const parts = String(notes || "").split(/\r?\n|\s\|\s/)
     .flatMap(part => part.split(/(?<!hamara )(?<!our )(?=(?:hamara reply|our reply|reply|bounce|delivery fail(?:ure)?)\s*:)/i))
@@ -3633,64 +3656,170 @@ function mbSegments(notes) {
     if (!isReply && !isBounce && !isAuto) return;
     const mailbox = /whatsapp/i.test(part) ? "WhatsApp"
       : /outlook/i.test(part) ? "Outlook" : /gmail/i.test(part) ? "Gmail" : "";
+    const actorM = part.match(/([A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s*\(HWP\d+[^)]*\))/);
     segs.push({
       dir: isBounce ? "sys" : isOut ? "out" : "in",
       kind: isBounce ? "Bounce" : isAuto ? "Auto-reply" : isOut ? "Hamara reply" : "Reply",
       text: part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?)\s*:\s*/i, "").trim(),
-      ts: mbParseWhen(part), mailbox
+      ts: mbParseWhen(part), mailbox,
+      channel: isBounce ? "Mail" : mbChannelOf(part, mailbox),
+      actor: actorM ? actorM[1] : ""
     });
+  });
+  return segs;
+}
+/* Team Activity (pichhle 7 din) — team ne kya add kiya, WhatsApp/Call
+   connect kahan hua. teamReport se aata hai, guess kuch nahi. */
+let mbActivity = [], mbActLoaded = false, mbActLoading = false;
+function mbActTs(date, time) {
+  const dm = String(date || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (!dm) return null;
+  const tm = String(time || "").match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+  return mbTs(+dm[3], +dm[2] - 1, +dm[1], tm ? +tm[1] : 0, tm ? +tm[2] : 0, tm && tm[3]);
+}
+async function mbLoadActivity() {
+  if (mbActLoaded || mbActLoading || !isOwner()) return;
+  mbActLoading = true;
+  const acts = [];
+  try {
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(Date.now() - i * 86400000)
+        .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const data = await api("teamReport", { date: d });
+      (data.members || []).forEach(m => (m.activities || []).forEach(a => {
+        if (!["candidate_add","institute_add","whatsapp_click","call_click"].includes(a.type)) return;
+        acts.push({ type: a.type, detail: a.detail || "", ts: mbActTs(d, a.time),
+          actor: m.name + (m.empCode ? " (" + m.empCode + ")" : "") });
+      }));
+    }
+    mbActivity = acts;
+  } catch (e) { mbActivity = []; }
+  mbActLoaded = true; mbActLoading = false;
+  renderMsgbox();
+}
+function mbActivityFor(name, phone, deep) {
+  const digits = String(phone || "").replace(/\D/g, "").slice(-10);
+  const nm = String(name || "").trim().toLowerCase();
+  return mbActivity.filter(a => {
+    const det = String(a.detail || "");
+    if (digits && det.replace(/\D/g, "").includes(digits)) return true;
+    return !!(deep && nm.length >= 4 && det.toLowerCase().includes(nm));
+  }).map(a => ({
+    dir: "out", ts: a.ts, mailbox: "", actor: a.actor,
+    channel: a.type === "whatsapp_click" ? "WhatsApp"
+      : a.type === "call_click" ? "Call" : "CRM Add",
+    kind: a.type === "whatsapp_click" ? "WhatsApp connect"
+      : a.type === "call_click" ? "Call connect"
+      : a.type === "candidate_add" ? "Candidate add" : "Institute add",
+    text: a.detail || "Team activity"
+  }));
+}
+const MB_REMARK_PRESETS = ["Interested","Not interested","Call later","No response",
+  "Follow-up pending","Requirement shared","Interview scheduled","Profile shared",
+  "Negotiation","Closed - Won","Closed - Lost"];
+function mbCandidateSegs(r) {
+  const segs = mbSegments(r.notes);
+  const parts = String(r.notes || "").split(/\r?\n|\s\|\s/).map(x => x.trim()).filter(Boolean);
+  parts.forEach(part => {
+    if (segs.some(sg => sg.text && part.includes(sg.text.slice(0, 40)))) return;
+    const isApp = /^(application|applied|apply|resume|cv)\b/i.test(part) &&
+      /(aayi|aaya|received|submit|bheja|mila|form)/i.test(part);
+    const isAct = /^(call|chat|interview|follow[- ]?up|baat|whatsapp)\s*[:\-]/i.test(part) ||
+      /interview (scheduled|hua|done)/i.test(part) ||
+      MB_REMARK_PRESETS.some(pr => part === pr || part.startsWith(pr + " ") ||
+        part.startsWith(pr + ":") || part.startsWith(pr + " -"));
+    if (!isApp && !isAct) return;
+    segs.push({ dir: isApp ? "in" : "sys", kind: isApp ? "Application" : "Activity",
+      text: part, ts: mbParseWhen(part), mailbox: "",
+      channel: mbChannelOf(part, ""), actor: "" });
   });
   return segs;
 }
 function mbChats() {
   const chats = [];
   const add = (r, type) => {
-    const name = type === "company" ? (r.company || "") : (r.institute || "");
+    const name = type === "company" ? (r.company || "")
+      : type === "institute" ? (r.institute || "") : (r.name || "");
     if (!name) return;
-    const status = r.status || "Lead";
-    const segs = mbSegments(r.notes);
-    const interesting = segs.length > 0 || status === "Discussion" || status === "Tie-up Done";
-    if (!interesting) return;
+    const status = r.status || (type === "candidate" ? "New" : "Lead");
+    const segs = type === "candidate" ? mbCandidateSegs(r) : mbSegments(r.notes);
+    const actMsgs = mbActivityFor(name, r.phone, segs.length > 0);
+    const srcApp = type === "candidate" &&
+      /candidate form|google form|resume|applicant|application/i.test(r.source || "");
+    const placed = type === "candidate" && r.placedCompany;
+    const interesting = segs.length > 0 || actMsgs.length > 0 || srcApp || placed ||
+      status === "Discussion" || status === "Tie-up Done";
+    if (!interesting) return; /* bina reply/application/activity wala list me nahi */
     const msgs = [];
+    const addedTs = mbParseWhen(r.addedAt || r.createdAt || "");
+    const actor = mbActor(r.addedBy);
+    if (addedTs || actor) msgs.push({ dir: "sys", kind: "CRM Add", ts: addedTs,
+      mailbox: "", channel: "CRM Add", actor,
+      text: "CRM me add kiya" + (actor ? " — by " + actor : "") +
+        (r.source ? " · Source: " + r.source : "") });
     const mailTs = r.mailSentDate ? mbParseWhen(r.mailSentDate) : null;
     if (mailTs) msgs.push({ dir: "out", kind: "Hamara mail", ts: mailTs, mailbox: "",
+      channel: "Mail", actor: "",
       text: (type === "company" ? "Hiring Collaboration Proposal" : "Placement Collaboration") +
         " mail bheja" + (r.requirement ? " — requirement: " + r.requirement : "") +
         (r.courses ? " — courses: " + r.courses : "") });
-    segs.forEach(sg => msgs.push(sg));
-    if (!segs.length) msgs.push({ dir: "sys", kind: "CRM note", ts: null, mailbox: "",
-      text: "Reply ki detail CRM notes me abhi nahi likhi hai." +
-        (r.notes ? " CRM note: " + String(r.notes).trim() : "") });
-    msgs.sort((a, b) => (a.ts || Infinity) - (b.ts || Infinity));
-    const replyTs = segs.map(sg => sg.ts).filter(Boolean);
-    const lastTs = replyTs.length ? Math.max(...replyTs) : (mailTs || mbParseWhen(r.updatedAt || r.createdAt || ""));
+    if (srcApp && !segs.some(sg => sg.kind === "Application"))
+      msgs.push({ dir: "in", kind: "Application", ts: addedTs, mailbox: "",
+        channel: /whatsapp/i.test(r.source) ? "WhatsApp" : "Mail", actor: "",
+        text: "Application aayi — Source: " + r.source +
+          (r.profile ? " · Profile: " + r.profile : "") });
+    segs.forEach(sg => { if (type !== "candidate" && !sg.channel &&
+      ["Reply","Hamara reply","Auto-reply"].includes(sg.kind)) sg.channel = "Mail";
+      msgs.push(sg); });
+    actMsgs.forEach(m => msgs.push(m));
+    if (placed) msgs.push({ dir: "sys", kind: "Placed",
+      ts: mbParseWhen(r.joiningDate || ""), mailbox: "", channel: "CRM Add", actor: "",
+      text: "Placed — " + r.placedCompany +
+        (r.joiningDate ? " · Joining: " + String(r.joiningDate).slice(0, 10) : "") });
+    if (!segs.length && !actMsgs.length && !srcApp && !placed)
+      msgs.push({ dir: "sys", kind: "CRM note", ts: null, mailbox: "", channel: "", actor: "",
+        text: "Reply ki detail CRM notes me abhi nahi likhi hai." +
+          (r.notes ? " CRM note: " + String(r.notes).trim() : "") });
+    msgs.sort((a, b) => ((a.ts || (a.kind === "CRM Add" ? -Infinity : Infinity)) -
+      (b.ts || (b.kind === "CRM Add" ? -Infinity : Infinity))));
+    const replyTs = msgs.filter(m => m.kind !== "CRM Add").map(m => m.ts).filter(Boolean);
+    const lastTs = replyTs.length ? Math.max(...replyTs) : (addedTs || mbParseWhen(r.updatedAt || ""));
     const lastSeg = segs.length ? segs[segs.length - 1] : null;
     chats.push({
       key: type + ":" + (r.id || name), type, name, status,
-      person: type === "company" ? (r.contactPerson || "") : (r.placementPerson || ""),
+      person: type === "company" ? (r.contactPerson || "")
+        : type === "institute" ? (r.placementPerson || "") : (r.profile || ""),
       location: r.location || "", phone: r.phone || "", email: r.email || "",
       msgs, segs, lastTs,
-      preview: lastSeg ? lastSeg.text : (r.notes ? String(r.notes).trim() : "Status: " + status),
+      preview: lastSeg ? lastSeg.text
+        : actMsgs.length ? actMsgs[actMsgs.length - 1].kind + " — " + actMsgs[actMsgs.length - 1].actor
+        : srcApp ? "Application — " + r.source
+        : placed ? "Placed — " + r.placedCompany
+        : (r.notes ? String(r.notes).trim() : "Status: " + status),
       bounces: segs.filter(sg => sg.kind === "Bounce").length
     });
   };
   (clients || []).forEach(c => add(c, "company"));
   (institutes || []).forEach(i => add(i, "institute"));
+  (candidates || []).forEach(c => add(c, "candidate"));
   return chats;
 }
 function renderMsgbox() {
   if (!isOwner() || !$("msgboxList")) return;
+  mbLoadActivity(); /* team activity background me load, phir re-render */
   const all = mbChats();
   const today = todayIst();
   const totalReplies = all.reduce((n, c) => n + c.segs.length, 0);
   const todayReplies = all.reduce((n, c) =>
     n + c.segs.filter(sg => mbIstDate(sg.ts) === today).length, 0);
   const discussion = all.filter(c => c.status === "Discussion").length;
+  const candChats = all.filter(c => c.type === "candidate").length;
   const bounces = all.reduce((n, c) => n + c.bounces, 0);
   $("msgboxStats").innerHTML =
     `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses</span></div>
      <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Aaj ke Responses</span></div>
      <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
+     <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>
      <div class="stat"><b>${bounces.toLocaleString("en-IN")}</b><span>Bounce</span></div>`;
   const statusMap = new Map();
   all.forEach(c => statusMap.set(c.status, (statusMap.get(c.status) || 0) + 1));
@@ -3706,16 +3835,20 @@ function renderMsgbox() {
     (!dateF || (c.lastTs && (dateF === "today"
       ? mbIstDate(c.lastTs) === today
       : now - c.lastTs <= Number(dateF) * 86400000))) &&
-    (!q || [c.name, c.person, c.status, c.location, c.preview,
-      c.msgs.map(m => m.text).join(" ")].join(" ").toLowerCase().includes(q)));
+    (!q || [c.name, c.person, c.status, c.location, c.preview, c.phone, c.email,
+      MB_TYPE_LABEL[c.type],
+      c.msgs.map(m => m.text + " " + (m.channel || "") + " " + (m.actor || "")).join(" ")]
+      .join(" ").toLowerCase().includes(q)));
   if (sort === "name") rows.sort((a, b) => a.name.localeCompare(b.name));
   else if (sort === "oldest") rows.sort((a, b) => (a.lastTs || Infinity) - (b.lastTs || Infinity));
   else rows.sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0)); /* naya reply sabse upar */
+  const MB_CAP = 300;
   $("msgboxCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
-    all.length.toLocaleString("en-IN") + " chats dikh rahi hain";
+    all.length.toLocaleString("en-IN") + " chats dikh rahi hain" +
+    (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "");
   if (!rows.some(c => c.key === msgboxSelected))
     msgboxSelected = rows.length ? rows[0].key : "";
-  $("msgboxList").innerHTML = rows.length ? rows.map(c => {
+  $("msgboxList").innerHTML = rows.length ? rows.slice(0, MB_CAP).map(c => {
     const when = !c.lastTs ? "" : mbIstDate(c.lastTs) === today
       ? new Date(c.lastTs).toLocaleTimeString("en-IN",
           { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true })
@@ -3725,7 +3858,7 @@ function renderMsgbox() {
       <span class="mb-item-top"><span class="mb-item-name">${esc(c.name)}</span>
       <span class="mb-item-time">${esc(when)}</span></span>
       <span class="mb-item-sub">${esc(c.preview)}</span>
-      <span class="mb-item-meta"><span class="pill">${c.type === "company" ? "Company" : "Institute"}</span>
+      <span class="mb-item-meta"><span class="pill mb-${c.type}">${MB_TYPE_LABEL[c.type]}</span>
       <span class="pill">${esc(c.status)}</span>${c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
     </button>`;
   }).join("") : '<div class="mb-empty">Abhi koi response nahi hai. Reply aate hi chat yahan sabse upar dikhegi.</div>';
@@ -3733,17 +3866,21 @@ function renderMsgbox() {
   $("msgboxThread").innerHTML = !chat
     ? '<div class="mb-empty">Left list se koi chat select karo, poori conversation yahan khulegi.</div>'
     : `<div class="mb-thread-head"><h4>${esc(chat.name)}</h4>
-       <p class="sub">${chat.type === "company" ? "Company" : "Institute"} · Status: ${esc(chat.status)}` +
+       <p class="sub">${MB_TYPE_LABEL[chat.type]} · Status: ${esc(chat.status)}` +
        (chat.person ? " · " + esc(chat.person) : "") +
        (chat.location ? " · " + esc(fmtLocation(chat.location)) : "") +
        (chat.phone ? " · " + esc(chat.phone) : "") +
        (chat.email ? " · " + esc(chat.email) : "") + `</p></div>
        <div class="mb-msgs">` + chat.msgs.map(m => {
-        const who = m.dir === "out" ? "HR World Prime"
-          : m.dir === "in" ? (chat.person || chat.name) : "System";
+        const who = m.actor ? m.actor
+          : m.dir === "out" ? "HR World Prime"
+          : m.dir === "in" ? (chat.type === "candidate" ? chat.name : (chat.person || chat.name))
+          : "System";
         const when = m.ts ? mbFmtTs(m.ts) : "";
+        const src = [m.channel, m.mailbox && m.mailbox !== m.channel ? m.mailbox : ""]
+          .filter(Boolean).join(" · ");
         return `<div class="mb-row ${m.dir}"><div class="mb-bubble">
-          <div class="mb-who">${esc(who)} · ${esc(m.kind)}${m.mailbox ? " · " + esc(m.mailbox) : ""}</div>
+          <div class="mb-who">${esc(who)} · ${esc(m.kind)}${src ? " · " + esc(src) : ""}</div>
           ${esc(m.text)}${when ? `<div class="mb-when">${esc(when)}</div>` : ""}
         </div></div>`;
       }).join("") + `</div>`;
@@ -3757,7 +3894,7 @@ $("msgboxClearBtn").addEventListener("click", () => {
   $("msgboxSort").value = "newest";
   renderMsgbox();
 });
-$("msgboxRefreshBtn").onclick = () => refreshAll();
+$("msgboxRefreshBtn").onclick = () => { mbActLoaded = false; refreshAll(); };
 $("msgboxList").addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-mb-key]");
   if (b) { msgboxSelected = b.dataset.mbKey; renderMsgbox(); }
