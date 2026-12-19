@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- ai-hub-build:2026-12-19-jobs-card-v2 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -165,6 +166,7 @@ h1{font-size:clamp(40px,5.6vw,64px);line-height:1.1;font-weight:700;margin:20px 
 /* job card short + click-to-open detail (formatted JD inside) */
 .job-card .job-short{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
 .job-card .job-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.job-detail[hidden]{display:none!important}
 .job-detail{margin-top:10px;border-top:1px solid var(--border);padding-top:12px;text-align:left}
 .job-detail h4{font-size:14px;margin:14px 0 6px;color:var(--accent-ink);letter-spacing:.02em}
 .job-detail h4:first-child{margin-top:0}
@@ -2624,12 +2626,11 @@ function renderJobs() {
       <h3>${esc(j.profile)}</h3>
       <span class="pill">${esc(j.category)}</span>
       <p class="job-short">${esc(jobShortLine(j))}</p>
-      ${j.addedAt ? `<p class="sub" style="margin:0">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}
       <div class="job-actions">
         <button type="button" class="small ghost" data-view-job="${esc(j.code)}" aria-expanded="false">View Details</button>
         <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
       </div>
-      <div class="job-detail" id="job-detail-${esc(j.code)}" hidden>${formatJobDetail(jobDescription(j))}</div>
+      <div class="job-detail" id="job-detail-${esc(j.code)}" hidden>${formatJobDetail(jobDescription(j))}${j.addedAt ? `<p class="sub" style="margin:8px 0 0">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}</div>
     </article>`).join("")
     : '<p class="sub">No profile matches this filter. Please try another keyword.</p>';
   grid.querySelectorAll("[data-apply-job]").forEach(btn =>
@@ -5876,17 +5877,17 @@ function liveJobCard(j,applied){
   +(j.benefits?section("Benefits",jobBullets(j.benefits)):"")
   +section("How to Apply",'<p>Click Apply Now and submit your application with your updated resume.'
     +(j.company==="HR World Prime"?' You can also apply on WhatsApp: 8700722831 or email: careers.hrworldprime@outlook.in.':"")+'</p>'
-    +row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents))
+    +row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+row("Posted by",j.postedBy||"HR World Prime"))
+  +'<div class="job-actions" style="margin-top:10px"><span class="job-share">'+shareJobButtons(j)+'</span></div>'
   +'</div>';
  return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'
- +'<h3>'+pEsc(j.title)+'</h3><div class="cand-job-meta">📍 '+pEsc(meta)
- +(pay?'<br>💼 '+pEsc(pay):"")+(j.workingDays?'<br>🕘 '+pEsc(j.workingDays):"")
- +'<br>Posted by: '+pEsc(j.postedBy||"HR World Prime")+'</div>'
+ +'<h3>'+pEsc(j.title)+'</h3>'
+ +(j.location?'<span class="pill">📍 '+pEsc(j.location)+'</span>':"")
  +(short?'<p class="job-short">'+pEsc(short)+'</p>':"")
  +'<div class="job-actions"><button type="button" class="small ghost" data-view-live-job="'+pEsc(j.id)+'" aria-expanded="false">View Details</button>'
  +(applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
  :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')
- +' <span class="job-share">'+shareJobButtons(j)+'</span></div>'+detail+'</article>';}
+ +'</div>'+detail+'</article>';}
 document.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest("[data-view-live-job]"); if(!b)return;
  var box=document.getElementById("live-job-detail-"+b.dataset.viewLiveJob); if(!box)return;
