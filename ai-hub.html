@@ -1785,20 +1785,23 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
     <div id="tab-statewise" class="hidden">
       <div class="toolbar"><h3>State-wise Data</h3>
         <span><button class="small ghost" id="statewiseRefreshBtn">Refresh</button></span></div>
-      <p class="sub">Owner only — state select karo, us state ke andar ka data neeche dikhega: Candidates, Clients aur Institutes alag-alag. Team ko ye tab nahi dikhta.</p>
+      <p class="sub">Owner only — pehle state select karo, phir us state ki cities dikhengi, phir city select karke us city ka data dekho: Students, Companies aur Institutes alag-alag. Team ko ye tab nahi dikhta.</p>
       <div class="stats" id="statewiseStats" style="margin-bottom:20px"></div>
       <div class="filters">
-        <input id="statewiseSearch" placeholder="Search state…">
+        <input id="statewiseSearch" placeholder="Search — state, city, naam, profile, company, status…">
         <select id="statewiseSelect" aria-label="Select state"><option value="">Sab states</option></select>
-        <select id="statewiseCategory" aria-label="Select category">
-          <option value="">Candidates + Clients + Institutes</option>
-          <option value="candidates">Sirf Candidates</option>
-          <option value="clients">Sirf Clients</option>
+        <select id="statewiseCitySelect" aria-label="Select city"><option value="">Sab cities</option></select>
+        <select id="statewiseCategory" aria-label="Select type">
+          <option value="">Students + Companies + Institutes</option>
+          <option value="candidates">Sirf Students</option>
+          <option value="clients">Sirf Companies</option>
           <option value="institutes">Sirf Institutes</option>
         </select>
+        <select id="statewiseStatus" aria-label="Select status"><option value="">Sab statuses</option></select>
+        <button class="small ghost" id="statewiseClearBtn" type="button">Filters Clear Karo</button>
       </div>
       <div class="tablewrap"><table><thead><tr>
-        <th>State</th><th>Candidates</th><th>Clients</th><th>Institutes</th><th>Total</th><th>Data Dekho</th>
+        <th>State</th><th>Cities</th><th>Students</th><th>Companies</th><th>Institutes</th><th>Total</th><th>Data Dekho</th>
       </tr></thead><tbody id="statewiseRows"></tbody></table></div>
       <div id="statewiseDetail" style="margin-top:24px"></div>
     </div>
@@ -2916,9 +2919,11 @@ function bindLocationFilters(prefix, renderFn){
   $(prefix+"City").addEventListener("change", renderFn);
 }
 
-/* ===== State-wise tab — owner only, state select karke andar ka data ===== */
+/* ===== State-wise tab — owner only, state -> cities -> city ka data, advance filters ===== */
 let statewiseSelected = "";
+let statewiseCity = "";
 function stateOfRow(r){ return parseLocation(r && r.location).state || "State nahi mila"; }
+function cityOfRow(r){ return parseLocation(r && r.location).city || "City nahi mili"; }
 function statewiseGroups(){
   const map = new Map();
   const add = (rows, key) => (rows||[]).forEach(r => {
@@ -2930,72 +2935,169 @@ function statewiseGroups(){
   return [...map.values()].map(g => ({...g, total:g.candidates.length+g.clients.length+g.institutes.length}))
     .sort((a,b)=>b.total-a.total || a.state.localeCompare(b.state));
 }
+function statewiseCityGroups(g){
+  const map = new Map();
+  const add = (rows, key) => (rows||[]).forEach(r => {
+    const ct = cityOfRow(r);
+    if(!map.has(ct)) map.set(ct, {city:ct, candidates:[], clients:[], institutes:[]});
+    map.get(ct)[key].push(r);
+  });
+  add(g.candidates, "candidates"); add(g.clients, "clients"); add(g.institutes, "institutes");
+  return [...map.values()].map(c => ({...c, total:c.candidates.length+c.clients.length+c.institutes.length}))
+    .sort((a,b)=>b.total-a.total || a.city.localeCompare(b.city));
+}
+function statewiseFilters(){
+  return {
+    q: ($("statewiseSearch").value || "").trim().toLowerCase(),
+    cat: $("statewiseCategory").value,
+    status: $("statewiseStatus").value
+  };
+}
+function statewiseRowMatch(r, f){
+  if(f.status && String(r.status||"") !== f.status) return false;
+  if(f.q && !JSON.stringify(r).toLowerCase().includes(f.q)) return false;
+  return true;
+}
+function statewiseFillStatus(groups){
+  const cat = $("statewiseCategory").value;
+  const keys = cat ? [cat] : ["candidates","clients","institutes"];
+  const set = new Set();
+  groups.forEach(g => keys.forEach(k => g[k].forEach(r => { if(r.status) set.add(String(r.status)); })));
+  const sel = $("statewiseStatus"), cur = sel.value;
+  sel.innerHTML = '<option value="">Sab statuses</option>' + [...set].sort().map(s =>
+    `<option value="${esc(s)}" ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  if(cur && !set.has(cur)) sel.value = "";
+}
+function statewiseFillCities(groups){
+  const sel = $("statewiseCitySelect");
+  const g = groups.find(x => x.state === statewiseSelected);
+  if(!g){
+    sel.innerHTML = '<option value="">Pehle state select karo</option>';
+    sel.value = ""; statewiseCity = "";
+    return;
+  }
+  const cities = statewiseCityGroups(g);
+  sel.innerHTML = `<option value="">Sab cities (${cities.length})</option>` + cities.map(c =>
+    `<option value="${esc(c.city)}" ${c.city===statewiseCity?"selected":""}>${esc(c.city)} (${c.total.toLocaleString("en-IN")})</option>`).join("");
+  if(statewiseCity && !cities.some(c => c.city === statewiseCity)){ statewiseCity = ""; sel.value = ""; }
+}
 function renderStatewise(){
   if(!session || session.role!=="owner") return;
   const groups = statewiseGroups();
+  if(statewiseSelected && !groups.some(g => g.state === statewiseSelected)){ statewiseSelected = ""; statewiseCity = ""; }
   const tot = k => groups.reduce((s,g)=>s+g[k].length,0);
+  const cityCount = groups.reduce((s,g)=>s+statewiseCityGroups(g).length,0);
   $("statewiseStats").innerHTML =
     `<div class="stat"><b>${groups.length}</b><span>States</span></div>` +
+    `<div class="stat"><b>${cityCount.toLocaleString("en-IN")}</b><span>Cities</span></div>` +
     `<div class="stat"><b>${tot("candidates").toLocaleString("en-IN")}</b><span>Students (Candidates)</span></div>` +
     `<div class="stat"><b>${tot("clients").toLocaleString("en-IN")}</b><span>Companies (Clients)</span></div>` +
     `<div class="stat"><b>${tot("institutes").toLocaleString("en-IN")}</b><span>Institutes</span></div>` +
     `<div class="stat"><b>${(tot("candidates")+tot("clients")+tot("institutes")).toLocaleString("en-IN")}</b><span>Total Data</span></div>`;
-  const sel = $("statewiseSelect"), cur = statewiseSelected || sel.value;
+  const sel = $("statewiseSelect");
   sel.innerHTML = '<option value="">Sab states</option>' + groups.map(g =>
-    `<option value="${esc(g.state)}" ${g.state===cur?"selected":""}>${esc(g.state)} (${g.total.toLocaleString("en-IN")})</option>`).join("");
-  const q = $("statewiseSearch").value.toLowerCase();
-  const shown = groups.filter(g => !q || g.state.toLowerCase().includes(q));
-  $("statewiseRows").innerHTML = shown.map(g =>
-    `<tr><td><b>${esc(g.state)}</b></td><td>${g.candidates.length.toLocaleString("en-IN")}</td>` +
-    `<td>${g.clients.length.toLocaleString("en-IN")}</td><td>${g.institutes.length.toLocaleString("en-IN")}</td>` +
-    `<td><b>${g.total.toLocaleString("en-IN")}</b></td>` +
-    `<td><button class="small" data-statewise-view="${esc(g.state)}">Data Dekho</button></td></tr>`).join("")
-    || '<tr><td colspan="6">Koi state nahi mila.</td></tr>';
+    `<option value="${esc(g.state)}" ${g.state===statewiseSelected?"selected":""}>${esc(g.state)} (${g.total.toLocaleString("en-IN")})</option>`).join("");
+  statewiseFillStatus(groups);
+  statewiseFillCities(groups);
+  const f = statewiseFilters();
+  const shown = groups.filter(g => {
+    if(statewiseSelected && g.state !== statewiseSelected) return false;
+    if(!f.q) return true;
+    if(g.state.toLowerCase().includes(f.q)) return true;
+    return statewiseCityGroups(g).some(c => c.city.toLowerCase().includes(f.q));
+  });
+  $("statewiseRows").innerHTML = shown.map(g => {
+    const cnt = k => f.status ? g[k].filter(r => String(r.status||"")===f.status).length : g[k].length;
+    const total = cnt("candidates")+cnt("clients")+cnt("institutes");
+    const cities = statewiseCityGroups(g).length;
+    const isSel = g.state === statewiseSelected;
+    return `<tr><td><b>${esc(g.state)}</b></td><td>${cities.toLocaleString("en-IN")}</td>` +
+      `<td>${cnt("candidates").toLocaleString("en-IN")}</td>` +
+      `<td>${cnt("clients").toLocaleString("en-IN")}</td><td>${cnt("institutes").toLocaleString("en-IN")}</td>` +
+      `<td><b>${total.toLocaleString("en-IN")}</b></td>` +
+      `<td><button class="small${isSel?"":" ghost"}" data-statewise-view="${esc(g.state)}">${isSel?"Selected ✓":"Cities Dekho"}</button></td></tr>`;
+  }).join("") || '<tr><td colspan="7">Koi state nahi mila — search ya filter badal kar dekho.</td></tr>';
   document.querySelectorAll("[data-statewise-view]").forEach(b => b.onclick = () => {
+    if(statewiseSelected !== b.dataset.statewiseView) statewiseCity = "";
     statewiseSelected = b.dataset.statewiseView;
-    $("statewiseSelect").value = statewiseSelected;
-    renderStatewiseDetail(groups);
+    renderStatewise();
     $("statewiseDetail").scrollIntoView({behavior:"smooth"});
   });
   renderStatewiseDetail(groups);
 }
-function statewiseSection(title, rows, cols, rowFn, q){
-  const filtered = q ? rows.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+function statewiseSection(title, rows, cols, rowFn){
   const LIMIT = 200;
-  const body = filtered.slice(0, LIMIT).map(rowFn).join("");
-  return `<h3 style="margin:20px 0 8px">${esc(title)} — ${filtered.length.toLocaleString("en-IN")}</h3>` +
-    (filtered.length > LIMIT ? `<p class="sub">Pehle ${LIMIT} dikh rahe hain — upar search karke baaki dekho.</p>` : "") +
+  const body = rows.slice(0, LIMIT).map(rowFn).join("");
+  return `<h3 style="margin:20px 0 8px">${esc(title)} — ${rows.length.toLocaleString("en-IN")}</h3>` +
+    (rows.length > LIMIT ? `<p class="sub">Pehle ${LIMIT} dikh rahe hain — upar search ya filter karke baaki dekho.</p>` : "") +
     `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>` +
-    `<tbody>${body || `<tr><td colspan="${cols.length}">Is state me koi data nahi.</td></tr>`}</tbody></table></div>`;
+    `<tbody>${body || `<tr><td colspan="${cols.length}">Is filter me koi data nahi.</td></tr>`}</tbody></table></div>`;
 }
 function renderStatewiseDetail(groups){
   const box = $("statewiseDetail");
-  const st = statewiseSelected || $("statewiseSelect").value;
-  if(!st){ box.innerHTML = '<p class="sub">Upar kisi state par <b>Data Dekho</b> dabao ya dropdown se state select karo — us state ka pura data yahan dikhega.</p>'; return; }
-  const g = (groups || statewiseGroups()).find(x => x.state === st);
+  if(!statewiseSelected){ box.innerHTML = '<p class="sub">Upar kisi state par <b>Cities Dekho</b> dabao ya dropdown se state select karo — pehle us state ki cities dikhengi, phir city select karke us city ka pura data.</p>'; return; }
+  const g = (groups || statewiseGroups()).find(x => x.state === statewiseSelected);
   if(!g){ box.innerHTML = '<p class="sub">Is state ka data nahi mila.</p>'; return; }
-  const cat = $("statewiseCategory").value;
-  const q = ($("statewiseDetailSearch") ? $("statewiseDetailSearch").value : "").toLowerCase();
-  let html = `<div class="toolbar"><h3>${esc(g.state)} — Total ${g.total.toLocaleString("en-IN")} ` +
-    `(Students ${g.candidates.length.toLocaleString("en-IN")} · Companies ${g.clients.length.toLocaleString("en-IN")} · Institutes ${g.institutes.length.toLocaleString("en-IN")})</h3></div>` +
-    `<div class="filters"><input id="statewiseDetailSearch" placeholder="Is state ke andar search — naam, profile, company, status…" value="${esc(q)}"></div>`;
-  if(!cat || cat==="candidates") html += statewiseSection("Students (Candidates)", g.candidates,
-    ["Candidate","Profile","Location","Status","Added"],
-    c => `<tr><td><b>${esc(c.name||"—")}</b></td><td>${esc(c.profile||"—")}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`, q);
-  if(!cat || cat==="clients") html += statewiseSection("Companies (Clients)", g.clients,
-    ["Company","Requirement","Location","Status","Added"],
-    c => `<tr><td><b>${esc(c.company||"—")}</b></td><td>${esc(c.requirement||"—")}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`, q);
-  if(!cat || cat==="institutes") html += statewiseSection("Institutes", g.institutes,
-    ["Institute","Courses","Location","Status","Added"],
-    i => `<tr><td><b>${esc(i.institute||"—")}</b></td><td>${esc(i.courses||"—")}</td><td>${esc(fmtLocation(i.location))}</td><td>${esc(i.status||"—")}</td><td>${esc(addedInfo(i, true))}</td></tr>`, q);
+  const f = statewiseFilters();
+  const cities = statewiseCityGroups(g);
+  const cityRows = cities.map(c => {
+    const cnt = k => c[k].filter(r => statewiseRowMatch(r, f)).length;
+    return {city:c.city, candidates:cnt("candidates"), clients:cnt("clients"), institutes:cnt("institutes"),
+      total:cnt("candidates")+cnt("clients")+cnt("institutes")};
+  }).filter(c => !f.q || c.city.toLowerCase().includes(f.q) || c.total > 0);
+  const active = [];
+  if(statewiseCity) active.push("City: " + statewiseCity);
+  if(f.cat) active.push("Type: " + ({candidates:"Students",clients:"Companies",institutes:"Institutes"}[f.cat]));
+  if(f.status) active.push("Status: " + f.status);
+  if(f.q) active.push('Search: "' + f.q + '"');
+  let html = `<div class="toolbar"><h3>${esc(g.state)}${statewiseCity ? " &gt; " + esc(statewiseCity) : ""} — Total ${g.total.toLocaleString("en-IN")} ` +
+    `(Students ${g.candidates.length.toLocaleString("en-IN")} · Companies ${g.clients.length.toLocaleString("en-IN")} · Institutes ${g.institutes.length.toLocaleString("en-IN")})</h3>` +
+    (statewiseCity ? `<span><button class="small ghost" id="statewiseAllCitiesBtn">Sab Cities</button></span>` : "") + `</div>` +
+    (active.length ? `<p class="sub">Lage hue filters — ${esc(active.join(" · "))}</p>` : "") +
+    `<h3 style="margin:16px 0 8px">${esc(g.state)} ki Cities — ${cities.length.toLocaleString("en-IN")}</h3>` +
+    `<div class="tablewrap"><table><thead><tr><th>City</th><th>Students</th><th>Companies</th><th>Institutes</th><th>Total</th><th>Data Dekho</th></tr></thead><tbody>` +
+    (cityRows.map(c => {
+      const isSel = c.city === statewiseCity;
+      return `<tr><td><b>${esc(c.city)}</b></td><td>${c.candidates.toLocaleString("en-IN")}</td>` +
+        `<td>${c.clients.toLocaleString("en-IN")}</td><td>${c.institutes.toLocaleString("en-IN")}</td>` +
+        `<td><b>${c.total.toLocaleString("en-IN")}</b></td>` +
+        `<td><button class="small${isSel?"":" ghost"}" data-statewise-city="${esc(c.city)}">${isSel?"Selected ✓":"Data Dekho"}</button></td></tr>`;
+    }).join("") || '<tr><td colspan="6">Is filter me koi city nahi mili.</td></tr>') +
+    `</tbody></table></div>`;
+  const pick = rows => rows.filter(r => (!statewiseCity || cityOfRow(r) === statewiseCity) && statewiseRowMatch(r, f));
+  const where = statewiseCity ? statewiseCity + ", " + g.state : g.state;
+  if(!f.cat || f.cat==="candidates") html += statewiseSection("Students (Candidates) — " + where, pick(g.candidates),
+    ["Candidate","Profile","City","Location","Status","Added"],
+    c => `<tr><td><b>${esc(c.name||"—")}</b></td><td>${esc(c.profile||"—")}</td><td>${esc(cityOfRow(c))}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`);
+  if(!f.cat || f.cat==="clients") html += statewiseSection("Companies (Clients) — " + where, pick(g.clients),
+    ["Company","Requirement","City","Location","Status","Added"],
+    c => `<tr><td><b>${esc(c.company||"—")}</b></td><td>${esc(c.requirement||"—")}</td><td>${esc(cityOfRow(c))}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.status||"—")}</td><td>${esc(addedInfo(c, true))}</td></tr>`);
+  if(!f.cat || f.cat==="institutes") html += statewiseSection("Institutes — " + where, pick(g.institutes),
+    ["Institute","Courses","City","Location","Status","Added"],
+    i => `<tr><td><b>${esc(i.institute||"—")}</b></td><td>${esc(i.courses||"—")}</td><td>${esc(cityOfRow(i))}</td><td>${esc(fmtLocation(i.location))}</td><td>${esc(i.status||"—")}</td><td>${esc(addedInfo(i, true))}</td></tr>`);
   box.innerHTML = html;
-  const s = $("statewiseDetailSearch");
-  if(s) s.addEventListener("input", () => { const v=s.value; renderStatewiseDetail(groups);
-    const n=$("statewiseDetailSearch"); if(n){ n.focus(); n.setSelectionRange(v.length, v.length); } });
+  document.querySelectorAll("[data-statewise-city]").forEach(b => b.onclick = () => {
+    statewiseCity = b.dataset.statewiseCity;
+    renderStatewise();
+    $("statewiseDetail").scrollIntoView({behavior:"smooth"});
+  });
+  const allBtn = $("statewiseAllCitiesBtn");
+  if(allBtn) allBtn.onclick = () => { statewiseCity = ""; renderStatewise(); };
 }
 $("statewiseSearch").addEventListener("input", renderStatewise);
-$("statewiseSelect").addEventListener("change", () => { statewiseSelected = $("statewiseSelect").value; renderStatewise(); });
-$("statewiseCategory").addEventListener("change", () => renderStatewiseDetail());
+$("statewiseSelect").addEventListener("change", () => {
+  if(statewiseSelected !== $("statewiseSelect").value) statewiseCity = "";
+  statewiseSelected = $("statewiseSelect").value;
+  renderStatewise();
+});
+$("statewiseCitySelect").addEventListener("change", () => { statewiseCity = $("statewiseCitySelect").value; renderStatewise(); });
+$("statewiseCategory").addEventListener("change", renderStatewise);
+$("statewiseStatus").addEventListener("change", renderStatewise);
+$("statewiseClearBtn").onclick = () => {
+  statewiseSelected = ""; statewiseCity = "";
+  $("statewiseSearch").value = ""; $("statewiseCategory").value = ""; $("statewiseStatus").value = "";
+  renderStatewise();
+};
 $("statewiseRefreshBtn").onclick = () => refreshAll();
 
 /* candidates */
