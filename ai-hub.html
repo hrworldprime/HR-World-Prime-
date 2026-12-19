@@ -1958,7 +1958,13 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <div class="dash-card"><b id="sumUnlock">–</b><br>Unlocked profiles</div>
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
         <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
-      </div><p class="sub" id="clientDashNote"></p></div>
+      </div><p class="sub" id="clientDashNote"></p>
+      <div class="form-foot">
+      <a class="btn small" href="#postJobPanel">Post a Job</a>
+      <a class="btn ghost small" href="#candSearchPanel">Search Candidates</a>
+      <a class="btn ghost small" href="#walletPanel">Hiring Plans</a>
+      <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20I%20need%20staff.%20Please%20guide%20me.">WhatsApp par madad lein</a>
+      </div></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
       <form id="clientProfileForm"><h4>Update company profile</h4>
@@ -2139,6 +2145,16 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       </form>
       <p class="sub" id="candLiveJobsCount"></p><div class="msg" id="candApplyMsg"></div>
       <div class="jobs-grid" id="candLiveJobsGrid"></div></div>
+    <div class="pd-panel" id="candAlertPanel"><h3>Job Alerts</h3>
+      <p class="sub">Get new matching openings on email and WhatsApp. Nayi job ki khabar sabse pehle aapko milegi.</p>
+      <form id="jobAlertForm"><div class="row">
+      <div><label>Job role</label><input name="role" maxlength="80" placeholder="e.g. Sales, Telecaller, HR"></div>
+      <div><label>City</label><input name="city" maxlength="60" placeholder="e.g. Gurugram"></div></div>
+      <div class="row"><div><label>Email *</label><input name="email" type="email" required maxlength="120"></div>
+      <div><label>WhatsApp number</label><input name="phone" maxlength="20" inputmode="tel"></div></div>
+      <div class="form-foot"><button type="submit" class="small">Subscribe Job Alerts</button>
+      <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20send%20me%20job%20alerts.%20My%20role%20and%20city%3A%20">Get Alerts on WhatsApp</a></div>
+      <div class="msg" id="jobAlertMsg"></div></form></div>
     <div class="pd-panel" id="candAppsPanel"><h3>My Applications / Application Status</h3>
       <div class="dash-grid" id="myAppsGrid"></div></div>
     <div class="pd-panel" id="candProfilePanel"><h3>My Profile</h3>
@@ -2151,6 +2167,9 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <div><label>Experience</label><input name="experience" maxlength="60" placeholder="e.g. 2 years / Fresher"></div></div>
         <div class="row"><div><label>Current salary</label><input name="currentSalary" maxlength="40"></div>
         <div><label>Expected salary</label><input name="expectedSalary" maxlength="40"></div></div>
+        <label>Upload resume (PDF / Word, under 3 MB)</label>
+        <input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <p class="sub">Your resume stays private and secure with HR World Prime.</p>
         <label>Resume link (Google Drive / LinkedIn)</label><input name="resumeLink" maxlength="300" placeholder="https://…">
         <label>Skills, qualification, preferred location, notice period and summary</label>
         <textarea name="notes" rows="4" maxlength="1500" placeholder="Skills: …&#10;Qualification: …&#10;Preferred location: …&#10;Notice/Joining: …"></textarea>
@@ -2179,6 +2198,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
       <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
       <button data-tab="msgbox" id="msgboxTab" class="hidden">Message Box</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
+      <button data-tab="payroll" id="payrollTab" class="hidden">Payroll</button>
       <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="documents" id="documentsTab" class="hidden">Company Documents</button>
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
@@ -2594,6 +2614,34 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
           <th>Date</th><th>Particulars</th><th>Debit (Paid)</th><th>Credit (Received)</th><th>Running Balance</th>
         </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
       </div>
+        <div id="tab-payroll" class="hidden">
+      <div class="toolbar"><h3>Payroll</h3></div>
+      <div class="panel"><h3>Monthly Salary</h3>
+      <form id="payrollForm"><input type="hidden" name="id">
+      <div class="row"><div><label>Month *</label><input name="month" type="month" required></div>
+      <div><label>Employee name *</label><input name="employeeName" required maxlength="80"></div></div>
+      <div class="row"><div><label>Emp Code</label><input name="empCode" maxlength="30"></div>
+      <div><label>Email</label><input name="email" type="email" maxlength="120"></div></div>
+      <div class="row"><div><label>Monthly salary ₹ *</label><input name="monthlySalary" type="number" min="0" step="1" required></div>
+      <div><label>Working days</label><input name="workingDays" type="number" min="1" max="31" value="26"></div></div>
+      <div class="row"><div><label>Present days</label><input name="presentDays" type="number" min="0" max="31" value="26"></div>
+      <div><label>Paid leave days</label><input name="leaveDays" type="number" min="0" max="31" value="0"></div></div>
+      <div class="row"><div><label>Allowances / bonus ₹</label><input name="allowances" type="number" min="0" step="1" value="0"></div>
+      <div><label>Other deduction ₹</label><input name="otherDeduction" type="number" min="0" step="1" value="0"></div></div>
+      <div class="row"><div><label>PF ₹ (as applicable)</label><input name="pf" type="number" min="0" step="1" value="0"></div>
+      <div><label>ESI ₹ (as applicable)</label><input name="esi" type="number" min="0" step="1" value="0"></div></div>
+      <div class="row"><div><label>TDS ₹ (as applicable)</label><input name="tds" type="number" min="0" step="1" value="0"></div>
+      <div><label>Status</label><select name="status"><option>Pending</option><option>Paid</option></select></div></div>
+      <div class="row"><div><label>Paid date</label><input name="paidDate" type="date"></div>
+      <div><label>Notes</label><input name="notes" maxlength="300"></div></div>
+      <p class="sub" id="payrollNetPreview"></p>
+      <div class="form-foot"><button type="submit" class="small">Save Payroll</button>
+      <button type="button" class="small ghost" id="payrollAttendanceBtn">Fill Present Days from Attendance</button></div>
+      <div class="msg" id="payrollMsg"></div></form></div>
+      <div class="panel"><h3>Payroll Records</h3>
+      <div class="tablewrap"><table><thead><tr><th>Month</th><th>Employee</th><th>Salary</th><th>Present</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="payrollRows"><tr><td colspan="8">Loading payroll…</td></tr></tbody></table></div></div>
+    </div>
     <div id="tab-report" class="hidden">
       <div class="toolbar"><h3 id="reportTitle">My Report</h3>
         <span><input type="date" id="reportDate" aria-label="Report date">
@@ -3180,6 +3228,7 @@ async function enterCrm() {
   $("statewiseTab").classList.toggle("hidden", !isOwner);
   $("msgboxTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
+  if($("payrollTab"))$("payrollTab").classList.toggle("hidden", !isOwner);
   $("reportsTab").classList.toggle("hidden", !isOwner);
   $("documentsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
@@ -3453,7 +3502,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","msgbox","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -3474,6 +3523,7 @@ function showTab(tab) {
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
   if (tab === "statewise") renderStatewise();
   if (tab === "msgbox") renderMsgbox();
+  if (tab === "payroll") loadPayroll();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -4624,7 +4674,8 @@ function printReport(title, subtitle, bodyHtml) {
     `<h2>HR World Prime</h2><p><b>${esc(title)}</b></p><p>${esc(subtitle)}</p><div class="gold"></div>` +
     bodyHtml +
     `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
-    `</body></html>`);
+    `
+</body></html>`);
   w.document.close(); w.focus(); w.print();
 }
 function reportTable(head, obj, totalLabel, total) {
@@ -6292,6 +6343,34 @@ document.addEventListener("click",function(e){
 function jobBullets(text){
  var items=String(text||"").replace(/\\n/g,"\n").split(/\n|;/).map(function(x){return x.trim().replace(/^[-•]\s+/,"");}).filter(Boolean);
  return items.length?'<ul>'+items.map(function(x){return '<li>'+pEsc(x)+'</li>';}).join("")+'</ul>':"";}
+
+function jobMatchesProfile(j){
+ try{
+  var prof=(typeof portalState!=='undefined'&&portalState.candProfile)||{};
+  var words=[prof.profile,prof.location,prof.notes].join(" ").toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>3;});
+  if(!words.length)return false;
+  var hay=[j.title,j.location,j.skills,j.department].join(" ").toLowerCase();
+  return words.some(function(w){return hay.indexOf(w)>=0;});
+ }catch(e){return false;}}
+function injectJobPostingSchema(jobs){
+ try{
+  var old=document.getElementById("jobPostingSchema"); if(old)old.remove();
+  if(!jobs||!jobs.length)return;
+  var items=jobs.slice(0,20).map(function(j){
+   var o={"@type":"JobPosting",title:j.title||"Job Opening",
+    description:String(j.description||j.title||"").replace(/\\n/g," ").slice(0,2000),
+    datePosted:String(j.createdAt||new Date().toISOString()).slice(0,10),
+    hiringOrganization:{"@type":"Organization",name:j.company||"HR World Prime"},
+    jobLocation:{"@type":"Place",address:{"@type":"PostalAddress",addressLocality:j.location||"India",addressCountry:"IN"}},
+    employmentType:String(j.employmentType||"FULL_TIME").toUpperCase().replace(/[^A-Z]/g,"_"),
+    directApply:true,
+    url:location.origin+location.pathname+"?job="+encodeURIComponent(j.id)};
+   if(j.deadline)o.validThrough=String(j.deadline).slice(0,10);
+   return o;});
+  var sc=document.createElement("script");sc.type="application/ld+json";sc.id="jobPostingSchema";
+  sc.textContent=JSON.stringify(items.length===1?items[0]:items);
+  document.head.appendChild(sc);
+ }catch(e){}}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary,j.experience].filter(Boolean).join(" · ");
@@ -6317,7 +6396,9 @@ function liveJobCard(j,applied){
  +'<h3>'+pEsc(j.title)+'</h3>'
  +(j.location?'<span class="pill">'+pEsc(j.location)+'</span>':"")
  +(short?'<p class="job-short">'+pEsc(short)+'</p>':"")
+ +(jobMatchesProfile(j)?'<span class="pill">Matches your profile</span>':"")
  +'<div class="job-actions"><button type="button" class="small ghost" data-view-live-job="'+pEsc(j.id)+'" aria-expanded="false">View Details</button>'
+ +'<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text='+encodeURIComponent("Hi HR World Prime, I want to apply for "+(j.title||"this job")+(j.location?" in "+j.location:"")+". Please guide me.")+'">Apply on WhatsApp</a>'
  +(applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
  :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')
  +'</div>'+detail+'</article>';}
@@ -6354,7 +6435,7 @@ function renderLivePostings(){var box=$("livePostings");if(!box)return;
  box.innerHTML=jobs.length?'<h3 style="color:#F7F3E8">Live Job Openings</h3><div class="jobs-grid">'+
   jobs.map(function(j){return liveJobCard(j,applied[j.id]);}).join("")+'</div>'
   :(liveJobsCache.length?'<p class="sub">No live job matches this filter. Please clear the filters and try again.</p>':"");
- bindApplyButtons(box,null);}
+ bindApplyButtons(box,null);injectJobPostingSchema(jobs);}
 function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
  var f=$("candJobFilterForm"),d=f?Object.fromEntries(new FormData(f)):{};
  var jobs=filterLiveJobs(String(d.q||"").toLowerCase(),String(d.location||"").toLowerCase(),d.workMode||"",d.employmentType||"");
@@ -6656,5 +6737,87 @@ document.addEventListener("DOMContentLoaded",function(){});
 })();
 </script>
 <script>document.querySelectorAll('[data-copyright-year]').forEach(function(el){el.textContent=new Date().getFullYear();});</script>
+<script>
+(function(){
+ var f=document.getElementById("jobAlertForm");
+ if(f)f.addEventListener("submit",async function(e){e.preventDefault();
+  var d=Object.fromEntries(new FormData(f));
+  try{var r=await api("jobAlertSubscribe",{data:d});
+   showMsg(document.getElementById("jobAlertMsg"),r.message||"Job alert subscribed.",true);f.reset();
+  }catch(err){showMsg(document.getElementById("jobAlertMsg"),err.message,false);}});
+ var fi=document.getElementById("resumeFileInput");
+ if(fi)fi.addEventListener("change",function(){
+  var file=fi.files&&fi.files[0]; if(!file)return;
+  if(file.size>3*1024*1024){alert("Resume file is too large. Please upload a file under 3 MB.");fi.value="";return;}
+  var reader=new FileReader();
+  reader.onload=async function(){
+   try{var b64=String(reader.result).split(",")[1]||"";
+    var r=await api("uploadResume",{data:{fileName:file.name,mimeType:file.type,base64:b64}});
+    var link=document.querySelector('#candProfileForm [name="resumeLink"]');
+    if(link&&r.resumeLink)link.value=r.resumeLink;
+    showMsg(document.getElementById("candProfileMsg"),r.message||"Resume uploaded securely.",true);
+   }catch(err){showMsg(document.getElementById("candProfileMsg"),err.message,false);}};
+  reader.readAsDataURL(file);});
+})();
+</script>
+
+<script>
+var _payrollRows=[];
+function payrollNet(d){var n=function(v){return Math.max(0,Number(v)||0);};
+ var working=n(d.workingDays)||26,payable=Math.min(working,n(d.presentDays)+n(d.leaveDays));
+ var earned=Math.round(n(d.monthlySalary)*payable/working);
+ return Math.max(0,earned+n(d.allowances)-n(d.pf)-n(d.esi)-n(d.tds)-n(d.otherDeduction));}
+async function loadPayroll(){var tb=document.getElementById("payrollRows");if(!tb)return;
+ try{var r=await api("listPayroll");_payrollRows=r.payroll||[];
+  tb.innerHTML=_payrollRows.length?_payrollRows.map(function(x,i){
+   var ded=(Number(x.pf)||0)+(Number(x.esi)||0)+(Number(x.tds)||0)+(Number(x.otherDeduction)||0);
+   return "<tr><td>"+pEsc(x.month)+"</td><td>"+pEsc(x.employeeName)+"<br>"+pEsc(x.empCode||"")+"</td><td>₹"+pEsc(x.monthlySalary)+
+   "</td><td>"+pEsc(x.presentDays)+"/"+pEsc(x.workingDays)+"</td><td>₹"+ded+"</td><td><b>₹"+pEsc(x.netSalary)+"</b></td><td>"+pEsc(x.status)+
+   '</td><td><button type="button" class="small ghost" onclick="printPayslip('+i+')">Payslip</button> '+
+   '<button type="button" class="small ghost" onclick="deletePayrollRow(\''+pEsc(x.id)+'\')">Delete</button></td></tr>';}).join("")
+  :'<tr><td colspan="8">No payroll records yet.</td></tr>';
+ }catch(e){tb.innerHTML='<tr><td colspan="8">Payroll will appear after the portal update is deployed.</td></tr>';}}
+async function deletePayrollRow(id){if(!confirm("Delete this payroll record?"))return;
+ try{await api("deletePayroll",{id:id});loadPayroll();}catch(e){alert(e.message);}}
+function printPayslip(i){var x=_payrollRows[i];if(!x)return;
+ var ded=(Number(x.pf)||0)+(Number(x.esi)||0)+(Number(x.tds)||0)+(Number(x.otherDeduction)||0);
+ var w=window.open("","_blank");
+ w.document.write("<html><head><title>Payslip - "+pEsc(x.employeeName)+"</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#202923}h1{color:#173F35}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:9px;text-align:left}.net{font-size:20px;font-weight:bold;color:#173F35}</style></head><body>"+
+ "<h1>HR World Prime</h1><h2>Salary Payslip — "+pEsc(x.month)+"</h2>"+
+ "<p>Employee: <b>"+pEsc(x.employeeName)+"</b> "+(x.empCode?"("+pEsc(x.empCode)+")":"")+"<br>Present days: "+pEsc(x.presentDays)+" / "+pEsc(x.workingDays)+" · Paid leave: "+pEsc(x.leaveDays)+"</p>"+
+ "<table><tr><th>Particulars</th><th>Amount ₹</th></tr>"+
+ "<tr><td>Monthly salary</td><td>"+pEsc(x.monthlySalary)+"</td></tr>"+
+ "<tr><td>Allowances / bonus</td><td>"+pEsc(x.allowances||0)+"</td></tr>"+
+ "<tr><td>PF</td><td>"+pEsc(x.pf||0)+"</td></tr><tr><td>ESI</td><td>"+pEsc(x.esi||0)+"</td></tr>"+
+ "<tr><td>TDS</td><td>"+pEsc(x.tds||0)+"</td></tr><tr><td>Other deduction</td><td>"+pEsc(x.otherDeduction||0)+"</td></tr>"+
+ "<tr><td>Total deductions</td><td>"+ded+"</td></tr></table>"+
+ "<p class='net'>Net Salary: ₹"+pEsc(x.netSalary)+"</p><p>Status: "+pEsc(x.status)+(x.paidDate?" · Paid on "+pEsc(x.paidDate):"")+"</p>"+
+ "<p>HR World Prime · WhatsApp 8700722831 · careers.hrworldprime@outlook.in</p></body></html>");
+ w.document.close();w.focus();w.print();}
+(function(){var f=document.getElementById("payrollForm");if(!f)return;
+ function preview(){var d=Object.fromEntries(new FormData(f));
+  document.getElementById("payrollNetPreview").textContent="Net salary preview: ₹"+payrollNet(d);}
+ f.addEventListener("input",preview);
+ f.addEventListener("submit",async function(e){e.preventDefault();
+  var d=Object.fromEntries(new FormData(f));
+  try{var r=await api("savePayroll",{data:d});
+   showMsg(document.getElementById("payrollMsg"),"Payroll saved. Net salary ₹"+r.payroll.netSalary,true);
+   f.reset();loadPayroll();
+  }catch(err){showMsg(document.getElementById("payrollMsg"),err.message,false);}});
+ var ab=document.getElementById("payrollAttendanceBtn");
+ if(ab)ab.addEventListener("click",async function(){
+  var d=Object.fromEntries(new FormData(f));
+  try{var r=await api("attendanceList",{month:d.month});
+   var member=(r.members||[]).filter(function(m){
+    return (d.email&&String(m.email||"").toLowerCase()===String(d.email).toLowerCase())
+     ||(d.empCode&&String(m.empCode||"")===String(d.empCode))
+     ||(d.employeeName&&String(m.name||"").toLowerCase()===String(d.employeeName).toLowerCase());})[0];
+   if(!member)throw new Error("Attendance me ye employee nahi mila. Email ya Emp Code check karo.");
+   f.elements.presentDays.value=member.counts.present;preview();
+   showMsg(document.getElementById("payrollMsg"),"Present days filled from attendance: "+member.counts.present,true);
+  }catch(err){showMsg(document.getElementById("payrollMsg"),err.message,false);}});
+})();
+</script>
 </body>
+
 </html>

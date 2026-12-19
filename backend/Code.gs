@@ -90,6 +90,8 @@ var INTERNAL_WALLET_RESERVE = 1000;
 var BOOK_TITLE = 'The Real Side of HR - My HR Journey';
 var BOOK_PRICE = 399;
 var BOOK_ORDER_FIELDS = ['id','createdAt','name','email','phone','country','format','amount','status','utr','proofNote','downloadToken','tokenExpiresAt','verifiedAt','updatedAt','confirmationStatus'];
+var PAYROLL_FIELDS = ['id','createdAt','month','empCode','employeeName','email','monthlySalary','workingDays','presentDays','leaveDays','allowances','pf','esi','tds','otherDeduction','netSalary','status','paidDate','notes','addedBy'];
+var JOB_ALERT_FIELDS = ['id','createdAt','name','email','phone','role','city','status','source'];
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -112,7 +114,9 @@ function setup() {
   ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
   ensureSheet_(ss, 'TeamTasks', TEAM_TASK_FIELDS); // individual task/checklist/progress
   ensureSheet_(ss, 'InternalWallet', INTERNAL_WALLET_FIELDS); // owner-only petty cash / internal wallet
-  ensureSheet_(ss, 'BookOrders', BOOK_ORDER_FIELDS); // book sale orders Rs399, owner-verified download
+  ensureSheet_(ss, 'BookOrders', BOOK_ORDER_FIELDS);
+  ensureSheet_(ss, 'JobAlerts', JOB_ALERT_FIELDS);
+  ensureSheet_(ss, 'Payroll', PAYROLL_FIELDS); // owner-only payroll // candidate job-alert subscriptions // book sale orders Rs399, owner-verified download
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -202,7 +206,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -220,6 +224,7 @@ function doPost(e) {
     var action = String(req.action || '');
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
+      case 'jobAlertSubscribe': return json_(jobAlertSubscribe_(req.data || {})); // public job alert
       case 'listJobs':        return json_(listJobs_());                            // public job profiles
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
@@ -336,6 +341,7 @@ function doPost(e) {
       case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
       case 'updateMyCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: updateMyCandidateProfile_(s, req.data || {}) }; }));
+      case 'uploadResume': return json_(withAuth_(req, ['candidate'], function (s) { return uploadResume_(s, req.data || {}); }));
       case 'withdrawApplication': return json_(withAuth_(req, ['candidate'], function (s) { return withdrawApplication_(s, req.id); }));
       case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { return listJobApplications_(s); }));
       case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}); }));
@@ -355,6 +361,9 @@ function doPost(e) {
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
       case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
+      case 'listPayroll': return json_(withAuth_(req, ['owner'], function () { return { payroll: readAll_('Payroll', PAYROLL_FIELDS) }; }));
+      case 'savePayroll': return json_(withAuth_(req, ['owner'], function (s) { return savePayroll_(s, req.data || {}); }));
+      case 'deletePayroll': return json_(withAuth_(req, ['owner'], function () { deleteRow_('Payroll', req.id); return { ok: true }; }));
       case 'internalWallet': return json_(withAuth_(req, ['owner'], function () { return internalWallet_(); }));
       case 'addInternalWalletEntry': return json_(withAuth_(req, ['owner'], function (s) { return addInternalWalletEntry_(s, req.data || {}); }));
       default: return json_({ ok: false, error: 'Unknown action' });
@@ -910,6 +919,12 @@ function submitCompanyRegistration_(d) {
     c.verificationStatus = existingRow.verificationStatus || 'Pending HWP review';
     c.requirement = existingRow.requirement || '';
     c.servicesRequired = existingRow.servicesRequired || '';
+    // Re-registration must never wipe internal CRM history.
+    c.ownerName = existingRow.ownerName || '';
+    c.mailSentDate = existingRow.mailSentDate || '';
+    c.notes = existingRow.notes
+      ? existingRow.notes + '\n---\n' + notes
+      : notes;
     var shC = sheet_('Clients'), rowsC = shC.getDataRange().getValues();
     for (var iC = 1; iC < rowsC.length; iC++) if (rowsC[iC][0] === c.id) {
       shC.getRange(iC + 1, 1, 1, CLIENT_FIELDS.length)
@@ -2344,4 +2359,85 @@ function cleanInstitute_(d) {
     placementPerson: clean_(d.placementPerson, 100),
     status: clean_(d.status, 30) || 'Lead', notes: clean_(d.notes, 1000)
   };
+}
+
+/* ---- Job alerts (candidate): free email/WhatsApp alert subscription ---- */
+function jobAlertSubscribe_(d) {
+  var email = normEmail_(d.email);
+  if (!email || email.indexOf('@') < 1) throw new Error('Please enter a valid email for job alerts.');
+  var role = String(d.role || '').trim().slice(0, 80);
+  var city = String(d.city || '').trim().slice(0, 60);
+  var existing = readAll_('JobAlerts', JOB_ALERT_FIELDS).filter(function (a) {
+    return normEmail_(a.email) === email && String(a.role || '').toLowerCase() === role.toLowerCase()
+      && String(a.city || '').toLowerCase() === city.toLowerCase() && a.status === 'Active';
+  });
+  if (existing.length) return { ok: true, message: 'You are already subscribed for these job alerts.' };
+  appendRow_('JobAlerts', JOB_ALERT_FIELDS, {
+    id: Utilities.getUuid(), createdAt: new Date().toISOString(), name: String(d.name || '').trim().slice(0, 80),
+    email: email, phone: String(d.phone || '').trim().slice(0, 20),
+    role: role, city: city, status: 'Active', source: 'AI Hub Job Alert'
+  });
+  return { ok: true, message: 'Job alert subscribed. New matching openings will be shared with you.' };
+}
+
+/* ---- Resume upload (candidate): private Drive storage, never public ---- */
+function uploadResume_(s, d) {
+  var name = String(d.fileName || 'resume.pdf').replace(/[^\w.\- ]/g, '').slice(0, 80) || 'resume.pdf';
+  var mime = String(d.mimeType || '');
+  var allowed = ['application/pdf', 'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  if (allowed.indexOf(mime) < 0) throw new Error('Please upload a PDF or Word resume.');
+  var b64 = String(d.base64 || '');
+  if (!b64 || b64.length > 4200000) throw new Error('Resume file is too large. Please upload a file under 3 MB.');
+  var bytes = Utilities.base64Decode(b64);
+  var folders = DriveApp.getFoldersByName('HR World Prime Resumes');
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('HR World Prime Resumes');
+  var blob = Utilities.newBlob(bytes, mime, normEmail_(s.email) + ' - ' + name);
+  var file = folder.createFile(blob); // private by default; no public sharing
+  var link = file.getUrl();
+  var sh = sheet_('Candidates');
+  var rows = sh.getDataRange().getValues();
+  var emailCol = CANDIDATE_FIELDS.indexOf('email');
+  for (var i = 1; i < rows.length; i++) {
+    if (normEmail_(rows[i][emailCol]) === normEmail_(s.email)) {
+      sh.getRange(i + 1, CANDIDATE_FIELDS.indexOf('resumeLink') + 1).setValue(link);
+      sh.getRange(i + 1, CANDIDATE_FIELDS.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
+      break;
+    }
+  }
+  return { ok: true, resumeLink: link, message: 'Resume uploaded securely. It stays private with HR World Prime.' };
+}
+
+/* ---- Payroll (owner-only): PF/ESI/TDS amounts are owner-entered, no legal rate assumed ---- */
+function savePayroll_(s, d) {
+  var num = function (v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; };
+  var salary = num(d.monthlySalary), working = num(d.workingDays) || 26;
+  var present = num(d.presentDays), leave = num(d.leaveDays);
+  var payableDays = Math.min(working, present + leave);
+  var earned = working > 0 ? Math.round(salary * payableDays / working) : salary;
+  var deductions = num(d.pf) + num(d.esi) + num(d.tds) + num(d.otherDeduction);
+  var net = Math.max(0, earned + num(d.allowances) - deductions);
+  var row = {
+    id: clean_(d.id, 60) || Utilities.getUuid(), createdAt: new Date().toISOString(),
+    month: clean_(d.month, 10), empCode: clean_(d.empCode, 30),
+    employeeName: clean_(d.employeeName, 80), email: normEmail_(d.email),
+    monthlySalary: salary, workingDays: working, presentDays: present, leaveDays: leave,
+    allowances: num(d.allowances), pf: num(d.pf), esi: num(d.esi), tds: num(d.tds),
+    otherDeduction: num(d.otherDeduction), netSalary: net,
+    status: clean_(d.status, 20) === 'Paid' ? 'Paid' : 'Pending',
+    paidDate: clean_(d.paidDate, 20), notes: clean_(d.notes, 300),
+    addedBy: actorLabel_(s)
+  };
+  if (!row.employeeName || !row.month) throw new Error('Employee name and month are required.');
+  var sh = sheet_('Payroll'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === row.id) {
+      row.createdAt = rows[i][1];
+      sh.getRange(i + 1, 1, 1, PAYROLL_FIELDS.length)
+        .setValues([PAYROLL_FIELDS.map(function (f) { return safeCell_(row[f]); })]);
+      return { ok: true, payroll: row };
+    }
+  }
+  appendRow_('Payroll', PAYROLL_FIELDS, row);
+  return { ok: true, payroll: row };
 }
