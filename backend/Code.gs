@@ -1562,14 +1562,21 @@ function candidatePreview_(c) {
   function pick(label){ var m = notes.match(new RegExp(label + ':[ ]*([^\\n]+)')); return m ? clean_(m[1],160) : ''; }
   var skills = pick('Skills') || pick('Key Skills') || pick('Skill Set') || pick('Skills & Expertise') || pick('Skill');
   if (!skills) { var sm = notes.match(/skill[^:\n]*:[ ]*([^\n]+)/i); if (sm) skills = clean_(sm[1],160); }
+  var edu = pick('Qualification') || pick('Education');
+  var upd = c.updatedAt || c.addedAt || c.createdAt || '';
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
     name: clean_(c.name,100),
     profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
-    expectedSalary: clean_(c.expectedSalary,40), skills: skills || clean_(c.profile,120), qualification: pick('Qualification'),
-    workMode: pick('Work mode'), notice: pick('Notice/Joining'), languages: pick('Languages'),
+    currentCompany: pick('Current company') || pick('Current Company') || pick('Company'),
+    currentSalary: clean_(c.currentSalary,40),
+    expectedSalary: clean_(c.expectedSalary,40), skills: skills || clean_(c.profile,120),
+    qualification: edu, education: edu,
+    headline: pick('Headline') || pick('Profile headline') || pick('Summary'),
+    workMode: pick('Work mode'), notice: pick('Notice/Joining') || pick('Notice period') || pick('Notice Period'),
+    languages: pick('Languages'),
     availability: pick('Availability'), preferredLocation: pick('Preferred location'),
     industry: pick('Industry'), resumeAvailable: !!clean_(c.resumeLink,10),
-    updatedAt: c.updatedAt || c.addedAt || c.createdAt || '', locked: true,
+    updatedAt: upd, lastActive: String(upd).slice(0,10), locked: true,
     phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
 }
 /* Real candidates shown ONLY in the company-registration response,

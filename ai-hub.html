@@ -1224,7 +1224,7 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{
 
 
 /* ===== Naukri-style advance candidate cards (20 Dec) ===== */
-#candPreviewGrid,#candidatePreviewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:22px;margin-top:26px;perspective:1200px}
+#candPreviewGrid,#candidatePreviewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:22px;margin-top:26px;perspective:1200px}
 @media(max-width:640px){#candPreviewGrid,#candidatePreviewGrid{grid-template-columns:1fr}}
 #companyScreen .locked-card,#clientAccount .locked-card{position:relative;overflow:hidden;border-radius:20px;padding:28px;background:linear-gradient(165deg,#FFFDF6,#fff 55%,#F7F3E8);border:1px solid rgba(197,161,91,.55);box-shadow:0 18px 44px rgba(16,47,40,.10);transition:transform .4s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease,border-color .4s ease;animation:candCardIn .6s cubic-bezier(.22,.61,.36,1) both}
 #companyScreen .locked-card:nth-child(2),#clientAccount .locked-card:nth-child(2){animation-delay:.07s}
@@ -1243,6 +1243,17 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{
 #companyScreen .locked-card h3,#clientAccount .locked-card h3{font-family:var(--font-serif);font-size:26px;line-height:1.15;margin:2px 0 3px;color:#173F35}
 .cand-profile{color:#9A7B3F;font-weight:700;font-size:15px}
 .cand-meta-line{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;color:#3E4A42;font-size:14.5px;font-weight:600}
+.cand-headline{color:#3E4A42;font-size:14.5px;line-height:1.45;margin-top:4px}
+.cand-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.cand-detail{background:#F7F3E8;border:1px solid rgba(197,161,91,.45);border-radius:12px;padding:10px 12px;animation:candCardIn .5s ease both}
+.cand-detail small{display:block;color:#9A7B3F;font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.cand-detail b{color:#173F35;font-size:14.5px}
+.cand-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cand-actions .unlock-btn{flex:1 1 220px}
+@media(min-width:1100px){#candPreviewGrid,#candidatePreviewGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+#companyScreen .locked-card,#clientAccount .locked-card{padding:32px}
+.cand-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.cand-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cand-meta-line span::before{content:"◆ ";color:#C5A15B;font-size:11px}
 .cand-skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;padding:0;list-style:none}
 .cand-skill-tags li{background:#F7F3E8;border:1px solid rgba(197,161,91,.6);color:#173F35;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;animation:hwpBookBob 4s ease-in-out infinite}
@@ -7110,6 +7121,17 @@ if (session && BACKEND_URL) {
   window.hwpInitials=function(name){var p=String(name||'H W').trim().split(/\s+/);return ((p[0]||'H')[0]+((p[1]||'')[0]||'')).toUpperCase();};
   window.hwpSkillTags=function(skills,escFn){var list=String(skills||'').split(/[,/|]/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);
     return list.length?'<ul class="cand-skill-tags">'+list.map(function(x){return '<li>'+escFn(x)+'</li>';}).join('')+'</ul>':'';};
+  window.hwpCandFields=function(c,escFn){
+    var rows=[['Location',c.location],['Experience',c.experience],['Current Company',c.currentCompany],
+      ['Current Salary',c.currentSalary],['Expected Salary',c.expectedSalary],['Notice Period',c.notice],
+      ['Education',c.education||c.qualification],['Languages',c.languages],['Preferred Location',c.preferredLocation],
+      ['Work Mode',c.workMode],['Industry',c.industry],['Availability',c.availability],
+      ['Profile Updated',c.lastActive||String(c.updatedAt||'').slice(0,10)]]
+      .filter(function(r){return r[1]&&String(r[1]).trim();});
+    return rows.length?'<div class="cand-detail-grid">'+rows.map(function(r){
+      return '<div class="cand-detail"><small>'+escFn(r[0])+'</small><b>'+escFn(r[1])+'</b></div>';}).join('')+'</div>':'';};
+  window.hwpCandHeadline=function(c,escFn){
+    return (c.headline&&c.headline!==c.profile)?'<div class="cand-headline">'+escFn(c.headline)+'</div>':'';};
   window.revealCandidatePreview=function(candidates,total){
     var gate=document.getElementById('candidatePreviewGate');
     if(gate)gate.classList.add('hidden');
@@ -7129,16 +7151,20 @@ if (session && BACKEND_URL) {
         var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, I would like to connect with candidate '+c.code+' ('+(c.name||'')+', '+(c.profile||'')+', '+(c.location||'')+'). Please guide me.');
         return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></div>'
           +'<div class="cand-head"><div class="cand-avatar">'+esc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+esc(c.name||c.profile)+'</h3>'
-          +'<div class="cand-profile">'+esc(c.profile)+'</div></div></div>'
-          +'<div class="cand-meta-line"><span>'+esc(c.location||'India')+'</span>'+(c.experience?'<span>'+esc(c.experience)+'</span>':'')
-          +(c.qualification?'<span>'+esc(c.qualification)+'</span>':'')
-          +(c.expectedSalary?'<span>Expected: '+esc(c.expectedSalary)+'</span>':'')+'</div>'
+          +'<div class="cand-profile">'+esc(c.profile)+'</div>'+window.hwpCandHeadline(c,esc)+'</div></div>'
+          +window.hwpCandFields(c,esc)
           +window.hwpSkillTags(c.skills||c.profile,esc)
           +'<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'
           +'<div><span>Email</span><span class="masked">••••••@••••</span></div>'
           +'<div><span>Resume</span><span class="masked">Locked</span></div></div>'
-          +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">Connect with Candidate</a></article>';
+          +'<div class="cand-actions"><a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">Unlock / Connect with Candidate</a>'
+          +'<button type="button" class="small ghost" data-save-preview="'+esc(c.candidateId)+'|'+esc(c.code)+'|'+esc(c.profile)+'|'+esc(c.location)+'">☆ Shortlist / Save</button></div></article>';
       }).join('');
+      box.querySelectorAll('[data-save-preview]').forEach(function(b){b.onclick=function(){
+        var p=b.dataset.savePreview.split('|');var sv=[];
+        try{sv=JSON.parse(localStorage.getItem('hwpSavedCandidates')||'[]');}catch(e){}
+        sv=sv.filter(function(x){return x.id!==p[0];});sv.unshift({id:p[0],code:p[1],profile:p[2],location:p[3]});
+        localStorage.setItem('hwpSavedCandidates',JSON.stringify(sv.slice(0,100)));b.textContent='Shortlisted ✓';};});
     });
     var sec=document.getElementById('clientPreview');
     if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
@@ -7525,16 +7551,14 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></span>'+
    '<div class="cand-head"><div class="cand-avatar">'+pEsc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+pEsc(c.name||c.profile)+'</h3>'+
-   '<div class="cand-profile">'+pEsc(c.profile)+'</div></div></div>'+
-   '<div class="cand-meta-line"><span>'+pEsc(c.location)+'</span>'+(c.experience?'<span>'+pEsc(c.experience)+'</span>':"")+
-   (c.qualification?'<span>'+pEsc(c.qualification)+'</span>':"")+(c.expectedSalary?'<span>Expected: '+pEsc(c.expectedSalary)+'</span>':"")+
-   (c.notice?'<span>Notice: '+pEsc(c.notice)+'</span>':"")+(c.languages?'<span>'+pEsc(c.languages)+'</span>':"")+'</div>'+
+   '<div class="cand-profile">'+pEsc(c.profile)+'</div>'+window.hwpCandHeadline(c,pEsc)+'</div></div>'+
+   window.hwpCandFields(c,pEsc)+
    window.hwpSkillTags(c.skills,pEsc)+
    '<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'+
    '<div><span>Email</span><span class="masked">••••••@••••</span></div>'+
    '<div><span>Resume</span><span class="masked">'+(c.resumeAvailable?"Available · Locked":"Not uploaded")+'</span></div></div>'+
    '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">Unlock Resume &amp; Number — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> '+
-   '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">Save</button></article>';}).join("")
+   '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">☆ Shortlist / Save</button></div></article>';}).join("")
    :'<p class="sub">No candidate matches this filter. Reduce the filters or clear all and search again.</p>';
   document.querySelectorAll("[data-unlock]").forEach(function(b){b.onclick=async function(){
    if(!confirm(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?"1 candidate unlock credit will be used to unlock this candidate\u2019s resume and number. Continue?":"1 resume unlock = 100 tokens. 100 tokens will be deducted from your wallet. Continue?"))return;
