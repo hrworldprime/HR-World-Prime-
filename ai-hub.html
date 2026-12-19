@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-real-candidate-preview-after-registration-v6 -->
+<!-- ai-hub-build:2026-12-19-basic-company-registration-v7 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -1854,17 +1854,16 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <div class="section-head ds-reveal">
           <div class="kicker">Company registration</div>
           <h2>Register your company <em>with us.</em></h2>
-          <p class="sub">Share your company and hiring details. Your client account will be created
-             with your phone and email for OTP login, and our team will connect with screened
-             profiles aligned to the role, location and salary budget.</p>
+          <p class="sub">Share your basic company details to create your client account.
+             Your account will be created with your phone and email for OTP login.
+             Job details can be added later from Post a Job in your Client Portal.</p>
         </div>
         <div class="apply-wrap">
           <aside class="apply-aside ds-reveal">
             <h3>What happens next?</h3>
-            <p>Your company account is created and your requirement reaches the HR World Prime
-               team directly. You will be able to login later with OTP on your registered email.
-               The client dashboard and candidate unlock are coming in the full system; for now,
-               our team will connect with you personally.</p>
+            <p>Your company account is created with your basic company details. You can login
+               with OTP on your registered email, view candidates in your Client Portal,
+               and add job details anytime from Post a Job.</p>
             <ul class="apply-points">
               <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Screened profiles</b> — relevant candidates, not bulk lists.</span></li>
               <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Budget-friendly charges</b> for all profiles.</span></li>
@@ -1886,7 +1885,7 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
                 <div><label>Industry *</label><input name="industry" required maxlength="100" placeholder="e.g. Real Estate, Fintech, Edtech"></div>
               </div>
               <div class="row">
-                <div><label>Company / job location *</label><input name="location" required maxlength="100" placeholder="City"></div>
+                <div><label>Company location *</label><input name="location" required maxlength="100" placeholder="City"></div>
                 <div><label>Company website</label><input name="website" maxlength="200" inputmode="url" placeholder="https://…"></div>
               </div>
               <label>Company address</label>
@@ -1899,42 +1898,10 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
                 <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
                 <div><label>Email for OTP login *</label><input name="email" type="email" required maxlength="120" autocomplete="email"></div>
               </div>
-              <label>Profiles needed *</label>
-              <input name="requirement" required maxlength="200" placeholder="e.g. Sales Executive, HR Intern, Backend Executive">
-              <div class="row">
-                <div><label>Number of staff needed</label><input name="staffCount" maxlength="40" inputmode="numeric" placeholder="e.g. 5"></div>
-                <div><label>Salary budget</label><input name="salaryBudget" maxlength="80" placeholder="e.g. ₹15,000–₹25,000/month"></div>
-              </div>
-              <label>Hiring mode</label>
-              <select name="hiringMode">
-                <option value="">Select hiring mode</option>
-                <option>On-site</option><option>Hybrid</option><option>Remote</option><option>Multiple modes</option>
-              </select>
-              <div class="row"><div><label>Company size</label><input name="companySize" maxlength="60" placeholder="e.g. 11-50"></div>
-              <div><label>Company type</label><input name="companyType" maxlength="60" placeholder="Private / Startup / Proprietorship"></div></div>
-              <div class="row"><div><label>Hiring locations</label><input name="hiringLocations" maxlength="160"></div>
-              <div><label>Verification detail (optional)</label><input name="verification" maxlength="160" placeholder="GST / CIN / website proof"></div></div>
-              <div class="row"><div><label>Brand / trading name</label><input name="brandName" maxlength="120"></div>
-              <div><label>Company logo URL (optional)</label><input name="logoUrl" maxlength="300" placeholder="https://…"></div></div>
-              <label>Company description</label><textarea name="description" rows="2" maxlength="800"></textarea>
-              <div class="row"><div><label>Recruiter email</label><input name="recruiterEmail" type="email" maxlength="120"></div>
-              <div><label>Recruiter phone</label><input name="recruiterPhone" maxlength="30" inputmode="tel"></div></div>
-              <div class="row"><div><label>Services required</label><select name="servicesRequired">
-                <option value="">Select service</option><option>Recruitment</option><option>Bulk Hiring</option>
-                <option>HR Outsourcing</option><option>Payroll</option><option>HR Documentation</option><option>Other</option></select></div>
-              <div><label>Hiring volume</label><input name="hiringVolume" maxlength="80" placeholder="e.g. 10 candidates"></div></div>
-              <div class="row"><div><label>Hiring urgency</label><select name="hiringUrgency"><option value="">Select</option>
-                <option>Immediate</option><option>Within 7 days</option><option>Within 30 days</option><option>Planning ahead</option></select></div>
-              <div><label>Monthly / annual hiring</label><input name="monthlyAnnual" maxlength="120"></div></div>
-              <div class="row"><div><label>Budget range</label><input name="budgetRange" maxlength="80"></div>
-              <div><label>Preferred communication</label><select name="preferredCommunication"><option value="">Select</option>
-                <option>WhatsApp</option><option>Call</option><option>Email</option></select></div></div>
-              <label>Anything else we should know?</label>
-              <textarea name="notes" rows="3" maxlength="800" placeholder="Experience, joining timeline, urgency…"></textarea>
               <label class="check-line"><input type="checkbox" name="termsAccepted" value="yes" required> I accept the terms &amp; privacy acknowledgement. Company verification status will stay pending till HWP review.</label>
               <div class="form-foot">
                 <button type="submit" id="companySubmitBtn">Register company</button>
-                <span class="privacy">By registering, you agree to be contacted by HR World Prime about your hiring requirement. Your account login will use OTP sent to your registered email.</span>
+                <span class="privacy">By registering, you agree to be contacted by HR World Prime about your company account and hiring needs. Your account login will use OTP sent to your registered email.</span>
               </div>
               <div class="msg" id="companyFormMsg"></div>
             </form>
@@ -1947,12 +1914,12 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         <div class="section-head ds-reveal">
           <div class="kicker">Client dashboard preview</div>
           <h2>Register. View Candidates. <em>Pay to Unlock.</em></h2>
-          <p class="sub">After submitting your company details, you will see candidate profiles matching
-             your requirement. Numbers and resumes remain locked for privacy — one payment unlocks
-             one candidate.</p>
+          <p class="sub">After submitting your basic company details, you will see real candidate profiles.
+             Numbers, email and resumes remain locked for privacy — one payment unlocks
+             one candidate. Job details are added separately from Post a Job.</p>
         </div>
         <div class="client-flow">
-          <div class="flow-step"><div class="flow-num">1</div><b>Register Company</b><span>Company, contact person, phone, email and hiring requirement.</span></div>
+          <div class="flow-step"><div class="flow-num">1</div><b>Register Company</b><span>Basic company details, contact person, phone and email.</span></div>
           <div class="flow-step"><div class="flow-num">2</div><b>View Candidates</b><span>Real matching candidates with original name, location, skills, profile and experience.</span></div>
           <div class="flow-step"><div class="flow-num">3</div><b>Number / Resume Hidden</b><span>Phone number, email and resume stay hidden until paid unlock.</span></div>
           <div class="flow-step"><div class="flow-num">4</div><b>Pay &amp; Unlock</b><span>One payment unlocks one candidate. Details appear after payment verification.</span></div>

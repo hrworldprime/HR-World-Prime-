@@ -846,14 +846,13 @@ function submitCompanyRegistration_(d) {
   var email = normEmail_(d.email);
   if (!clean_(d.company, 120)) throw new Error('Company name is required.');
   if (!clean_(d.industry, 100)) throw new Error('Industry is required.');
-  if (!clean_(d.location, 100)) throw new Error('Company / job location is required.');
+  if (!clean_(d.location, 100)) throw new Error('Company location is required.');
   if (!clean_(d.contactPerson, 100)) throw new Error('Contact person is required.');
   if (!clean_(d.designation, 80)) throw new Error('Designation is required.');
   if (!phone) throw new Error('Enter a valid 10-digit phone / WhatsApp number.');
   if (!isEmail_(email)) throw new Error('Enter a valid email for OTP login.');
-  if (!clean_(d.requirement, 200)) throw new Error('Profiles needed are required.');
-  var hiringMode = ['On-site','Hybrid','Remote','Multiple modes'].indexOf(clean_(d.hiringMode, 30)) >= 0
-    ? clean_(d.hiringMode, 30) : '';
+  // Basic company registration only: job/profile details are collected
+  // later in Post a Job, not at registration.
   // Account identity must be unambiguous: an exact existing Client
   // account (same email + phone) is reused; any other clash with an
   // owner/HR/client identity is rejected without creating records.
@@ -871,27 +870,8 @@ function submitCompanyRegistration_(d) {
     'Designation: ' + clean_(d.designation, 80),
     clean_(d.address, 300) ? 'Address: ' + clean_(d.address, 300) : '',
     clean_(d.website, 200) ? 'Website: ' + clean_(d.website, 200) : '',
-    clean_(d.staffCount, 40) ? 'Number of staff needed: ' + clean_(d.staffCount, 40) : '',
-    clean_(d.salaryBudget, 80) ? 'Salary budget: ' + clean_(d.salaryBudget, 80) : '',
-    hiringMode ? 'Hiring mode: ' + hiringMode : '',
-    clean_(d.companySize, 60) ? 'Company size: ' + clean_(d.companySize, 60) : '',
-    clean_(d.companyType, 60) ? 'Company type: ' + clean_(d.companyType, 60) : '',
-    clean_(d.hiringLocations, 160) ? 'Hiring locations: ' + clean_(d.hiringLocations, 160) : '',
-    clean_(d.verification, 160) ? 'Verification detail: ' + clean_(d.verification, 160) : '',
-    clean_(d.brandName,120)?'Brand/trading name: '+clean_(d.brandName,120):'',
-    clean_(d.logoUrl,300)?'Logo URL: '+clean_(d.logoUrl,300):'',
-    clean_(d.description,800)?'Company description: '+clean_(d.description,800):'',
-    clean_(d.recruiterEmail,120)?'Recruiter email: '+clean_(d.recruiterEmail,120):'',
-    clean_(d.recruiterPhone,30)?'Recruiter phone: '+clean_(d.recruiterPhone,30):'',
-    clean_(d.servicesRequired,120)?'Services required: '+clean_(d.servicesRequired,120):'',
-    clean_(d.hiringVolume,80)?'Hiring volume: '+clean_(d.hiringVolume,80):'',
-    clean_(d.hiringUrgency,60)?'Hiring urgency: '+clean_(d.hiringUrgency,60):'',
-    clean_(d.monthlyAnnual,120)?'Monthly/annual hiring: '+clean_(d.monthlyAnnual,120):'',
-    clean_(d.budgetRange,80)?'Budget range: '+clean_(d.budgetRange,80):'',
-    clean_(d.preferredCommunication,60)?'Preferred communication: '+clean_(d.preferredCommunication,60):'',
     'Verification status: Pending HWP review',
     clean_(d.termsAccepted,20)?'Terms/privacy acknowledged: Yes':'',
-    clean_(d.notes, 800)
   ].filter(function (x) { return x; }).join('\n');
   var c = cleanClient_({
     company: d.company,
@@ -899,14 +879,14 @@ function submitCompanyRegistration_(d) {
     phone: phone,
     email: email,
     location: d.location,
-    requirement: d.requirement,
+    requirement: '',
     status: 'Lead',
     notes: notes,
     industry: d.industry,
     ownerName: '',
     mailSentDate: '',
     companyType: 'Company',
-    website: d.website, servicesRequired: d.servicesRequired,
+    website: d.website, servicesRequired: '',
     verificationStatus: 'Pending HWP review', syncStatus: 'Synced',
     registrationSource: 'Client Portal'
   });
@@ -928,6 +908,8 @@ function submitCompanyRegistration_(d) {
     c.lastPaymentAt = existingRow.lastPaymentAt || '';
     c.purchaseHistory = existingRow.purchaseHistory || '';
     c.verificationStatus = existingRow.verificationStatus || 'Pending HWP review';
+    c.requirement = existingRow.requirement || '';
+    c.servicesRequired = existingRow.servicesRequired || '';
     var shC = sheet_('Clients'), rowsC = shC.getDataRange().getValues();
     for (var iC = 1; iC < rowsC.length; iC++) if (rowsC[iC][0] === c.id) {
       shC.getRange(iC + 1, 1, 1, CLIENT_FIELDS.length)
@@ -946,13 +928,12 @@ function submitCompanyRegistration_(d) {
   }
   try {
     MailApp.sendEmail(NOTIFY_EMAIL,
-      'New company registration: ' + c.company + ' (' + c.requirement + ')',
+      'New company registration: ' + c.company,
       'A company registered on HR World Prime AI Hub.\n\nCompany: ' + c.company +
       '\nIndustry: ' + c.industry +
       '\nLocation: ' + c.location +
       '\nContact person: ' + c.contactPerson + ' (' + clean_(d.designation, 80) + ')' +
       '\nPhone: ' + c.phone + '\nEmail: ' + c.email +
-      '\nProfiles needed: ' + c.requirement +
       '\nClient account: ' + (existingClient ? 'already existed' : 'created (role Client)') +
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
