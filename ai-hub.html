@@ -252,6 +252,37 @@ tbody tr:last-child td{border-bottom:none}
 @media(max-width:760px){.pl-grid{grid-template-columns:1fr}}
 tfoot td{font-weight:700;background:var(--primary-tint)}
 
+
+/* ---------- Message Box (chat) — owner only ---------- */
+.mb-wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.mb-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-sm);overflow:hidden;max-height:640px;overflow-y:auto}
+.mb-item{display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:14px 16px;cursor:pointer;color:var(--text);box-shadow:none}
+.mb-item:hover{background:var(--cream-deep);transform:none;box-shadow:none}
+.mb-item.active{background:var(--primary-tint);box-shadow:inset 3px 0 0 var(--accent)}
+.mb-item-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mb-item-name{font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-item-time{color:var(--accent-ink);font-size:12px;font-weight:600;white-space:nowrap}
+.mb-item-sub{color:var(--muted);font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-item-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mb-thread{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-sm);overflow:hidden}
+.mb-thread-head{padding:16px 20px;border-bottom:1px solid var(--border);background:var(--primary-tint)}
+.mb-thread-head h4{font-size:17px}
+.mb-thread-head .sub{margin:4px 0 0}
+.mb-msgs{padding:20px;display:flex;flex-direction:column;gap:14px;max-height:560px;overflow-y:auto}
+.mb-row{display:flex}
+.mb-row.out{justify-content:flex-end}
+.mb-row.in{justify-content:flex-start}
+.mb-row.sys{justify-content:center}
+.mb-bubble{max-width:78%;padding:12px 16px;border-radius:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.mb-row.out .mb-bubble{background:var(--primary);color:var(--on-primary);border-bottom-right-radius:4px}
+.mb-row.in .mb-bubble{background:var(--cream-deep);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px}
+.mb-row.sys .mb-bubble{background:transparent;border:1px dashed var(--border);color:var(--muted);font-size:13px;text-align:center;border-radius:999px;padding:6px 16px}
+.mb-who{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;opacity:.85}
+.mb-when{font-size:12px;margin-top:6px;opacity:.75;text-align:right}
+.mb-row.in .mb-when{text-align:left}
+.mb-empty{padding:28px 20px;color:var(--muted);font-size:15px}
+@media(max-width:860px){.mb-wrap{grid-template-columns:1fr}.mb-list{max-height:320px}.mb-bubble{max-width:92%}}
+
 /* ---------- footer ---------- */
 footer{background:#071711;border-top:3px solid var(--accent);color:#B9C9BF}
 .footer-in{max-width:var(--wrap);margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
@@ -1688,6 +1719,7 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
       <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
+      <button data-tab="msgbox" id="msgboxTab" class="hidden">Message Box</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
       <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="documents" id="documentsTab" class="hidden">Company Documents</button>
@@ -1889,6 +1921,39 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <th>State</th><th>Cities</th><th>Students</th><th>Companies</th><th>Institutes</th><th>Total</th><th>Data Dekho</th>
       </tr></thead><tbody id="statewiseRows"></tbody></table></div>
       <div id="statewiseDetail" style="margin-top:24px"></div>
+    </div>
+
+    <div id="tab-msgbox" class="hidden">
+      <div class="toolbar"><h3>Message Box</h3>
+        <span><button class="small ghost" id="msgboxRefreshBtn">Refresh</button></span></div>
+      <p class="sub">Owner only — chat ki tarah: left me company/institute ki list, kisi par click karo to right me poori conversation khulegi — hamara mail gaya, unka reply aaya, hamara reply gaya, sab time order me. Naya reply aane par wo chat sabse upar aa jayegi. Team ko ye tab nahi dikhta.</p>
+      <div class="stats" id="msgboxStats" style="margin-bottom:20px"></div>
+      <div class="filters">
+        <input id="msgboxSearch" placeholder="Search company, institute, person, reply…">
+        <select id="msgboxType" aria-label="Filter by type">
+          <option value="">Company + Institute dono</option>
+          <option value="company">Sirf Companies</option>
+          <option value="institute">Sirf Institutes</option>
+        </select>
+        <select id="msgboxStatus" aria-label="Filter by status"><option value="">Sab statuses</option></select>
+        <select id="msgboxDate" aria-label="Filter by reply date">
+          <option value="">Kabhi bhi reply aaya</option>
+          <option value="today">Aaj reply aaya</option>
+          <option value="7">Pichhle 7 din</option>
+          <option value="30">Pichhle 30 din</option>
+        </select>
+        <select id="msgboxSort" aria-label="Sort chats">
+          <option value="newest">Sort: naya reply pehle</option>
+          <option value="oldest">Sort: purana reply pehle</option>
+          <option value="name">Sort: naam A–Z</option>
+        </select>
+        <button type="button" class="small ghost" id="msgboxClearBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="msgboxCount"></p>
+      <div class="mb-wrap">
+        <div class="mb-list" id="msgboxList"></div>
+        <div class="mb-thread" id="msgboxThread"></div>
+      </div>
     </div>
 
     <div id="tab-reports" class="hidden">
@@ -2618,6 +2683,7 @@ async function enterCrm() {
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   $("statewiseTab").classList.toggle("hidden", !isOwner);
+  $("msgboxTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
   $("reportsTab").classList.toggle("hidden", !isOwner);
   $("documentsTab").classList.toggle("hidden", !isOwner);
@@ -2738,6 +2804,7 @@ async function refreshAll() {
       fillInstituteFilters();
       renderInstitutes();
       renderStatewise();
+      renderMsgbox();
       users = (await api("listUsers")).users;
       renderUsers();
       loadTeams();
@@ -2896,7 +2963,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","msgbox","accounts","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -2916,6 +2983,7 @@ function showTab(tab) {
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
   if (tab === "statewise") renderStatewise();
+  if (tab === "msgbox") renderMsgbox();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -3518,6 +3586,181 @@ $("candClearFiltersBtn").addEventListener("click", () => {
     .forEach(id => { $(id).value = ""; });
   fillLocationFilters("cand", candidates);
   renderCandidates();
+});
+
+/* ===== Message Box (chat) — owner only =====
+   Data CRM Clients/Institutes ke notes se banta hai:
+   "Reply: 19 Dec 2026, 4:04 PM IST — kya reply aaya" aur
+   "Hamara reply: 18 Dec 2026, 2:46 PM IST — ..." lines.
+   Backend/Sheet structure change nahi hota. Jo parse na ho wo bhi
+   naam/status ke saath dikhta hai, kuch guess nahi kiya jata. */
+let msgboxSelected = "";
+const MB_MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+function mbTs(day, mon, year, hh, mm, ap) {
+  hh = hh || 0; mm = mm || 0;
+  if (ap) { hh = hh % 12; if (/pm/i.test(ap)) hh += 12; }
+  return Date.UTC(year, mon, day, hh - 5, mm - 30); /* IST wall time -> epoch */
+}
+function mbParseWhen(text) {
+  const t = String(text || "");
+  let m = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
+  if (m) return mbTs(+m[1], MB_MONTHS[m[2].toLowerCase()], +m[3], +(m[4] || 0), +(m[5] || 0), m[6]);
+  m = t.match(/(\d{4})-(\d{2})-(\d{2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+  if (m) return mbTs(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), null);
+  m = t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/);
+  if (m) return mbTs(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), m[6]);
+  return null;
+}
+function mbFmtTs(ts) {
+  if (!ts) return "";
+  return new Date(ts).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric",
+    month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) + " IST";
+}
+function mbIstDate(ts) {
+  return ts ? new Date(ts).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) : "";
+}
+function mbSegments(notes) {
+  const parts = String(notes || "").split(/\r?\n|\s\|\s/)
+    .flatMap(part => part.split(/(?<!hamara )(?<!our )(?=(?:hamara reply|our reply|reply|bounce|delivery fail(?:ure)?)\s*:)/i))
+    .map(x => x.trim()).filter(Boolean);
+  const segs = [];
+  parts.forEach(part => {
+    const isOut = /^(hamara reply|our reply|hamara mail|mail bheja|reply bheja)\b/i.test(part);
+    const isBounce = /bounce|delivery fail|undeliver|address not found|inbox full|message blocked/i.test(part);
+    const isAuto = /auto[- ]?reply|acknowledg|automated (reply|response|message)/i.test(part);
+    const isReply = isOut || /^(reply|bounce|delivery fail)/i.test(part) ||
+      /reply aaya|replied|response aaya|whatsapp par (baat|discussion|reply)/i.test(part);
+    if (!isReply && !isBounce && !isAuto) return;
+    const mailbox = /whatsapp/i.test(part) ? "WhatsApp"
+      : /outlook/i.test(part) ? "Outlook" : /gmail/i.test(part) ? "Gmail" : "";
+    segs.push({
+      dir: isBounce ? "sys" : isOut ? "out" : "in",
+      kind: isBounce ? "Bounce" : isAuto ? "Auto-reply" : isOut ? "Hamara reply" : "Reply",
+      text: part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?)\s*:\s*/i, "").trim(),
+      ts: mbParseWhen(part), mailbox
+    });
+  });
+  return segs;
+}
+function mbChats() {
+  const chats = [];
+  const add = (r, type) => {
+    const name = type === "company" ? (r.company || "") : (r.institute || "");
+    if (!name) return;
+    const status = r.status || "Lead";
+    const segs = mbSegments(r.notes);
+    const interesting = segs.length > 0 || status === "Discussion" || status === "Tie-up Done";
+    if (!interesting) return;
+    const msgs = [];
+    const mailTs = r.mailSentDate ? mbParseWhen(r.mailSentDate) : null;
+    if (mailTs) msgs.push({ dir: "out", kind: "Hamara mail", ts: mailTs, mailbox: "",
+      text: (type === "company" ? "Hiring Collaboration Proposal" : "Placement Collaboration") +
+        " mail bheja" + (r.requirement ? " — requirement: " + r.requirement : "") +
+        (r.courses ? " — courses: " + r.courses : "") });
+    segs.forEach(sg => msgs.push(sg));
+    if (!segs.length) msgs.push({ dir: "sys", kind: "CRM note", ts: null, mailbox: "",
+      text: "Reply ki detail CRM notes me abhi nahi likhi hai." +
+        (r.notes ? " CRM note: " + String(r.notes).trim() : "") });
+    msgs.sort((a, b) => (a.ts || Infinity) - (b.ts || Infinity));
+    const replyTs = segs.map(sg => sg.ts).filter(Boolean);
+    const lastTs = replyTs.length ? Math.max(...replyTs) : (mailTs || mbParseWhen(r.updatedAt || r.createdAt || ""));
+    const lastSeg = segs.length ? segs[segs.length - 1] : null;
+    chats.push({
+      key: type + ":" + (r.id || name), type, name, status,
+      person: type === "company" ? (r.contactPerson || "") : (r.placementPerson || ""),
+      location: r.location || "", phone: r.phone || "", email: r.email || "",
+      msgs, segs, lastTs,
+      preview: lastSeg ? lastSeg.text : (r.notes ? String(r.notes).trim() : "Status: " + status),
+      bounces: segs.filter(sg => sg.kind === "Bounce").length
+    });
+  };
+  (clients || []).forEach(c => add(c, "company"));
+  (institutes || []).forEach(i => add(i, "institute"));
+  return chats;
+}
+function renderMsgbox() {
+  if (!isOwner() || !$("msgboxList")) return;
+  const all = mbChats();
+  const today = todayIst();
+  const totalReplies = all.reduce((n, c) => n + c.segs.length, 0);
+  const todayReplies = all.reduce((n, c) =>
+    n + c.segs.filter(sg => mbIstDate(sg.ts) === today).length, 0);
+  const discussion = all.filter(c => c.status === "Discussion").length;
+  const bounces = all.reduce((n, c) => n + c.bounces, 0);
+  $("msgboxStats").innerHTML =
+    `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses</span></div>
+     <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Aaj ke Responses</span></div>
+     <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
+     <div class="stat"><b>${bounces.toLocaleString("en-IN")}</b><span>Bounce</span></div>`;
+  const statusMap = new Map();
+  all.forEach(c => statusMap.set(c.status, (statusMap.get(c.status) || 0) + 1));
+  fillCountSelect("msgboxStatus", "Sab statuses",
+    [...statusMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+  const q = ($("msgboxSearch").value || "").trim().toLowerCase();
+  const type = $("msgboxType").value, st = $("msgboxStatus").value;
+  const dateF = $("msgboxDate").value, sort = $("msgboxSort").value || "newest";
+  const now = Date.now();
+  let rows = all.filter(c =>
+    (!type || c.type === type) &&
+    (!st || c.status === st) &&
+    (!dateF || (c.lastTs && (dateF === "today"
+      ? mbIstDate(c.lastTs) === today
+      : now - c.lastTs <= Number(dateF) * 86400000))) &&
+    (!q || [c.name, c.person, c.status, c.location, c.preview,
+      c.msgs.map(m => m.text).join(" ")].join(" ").toLowerCase().includes(q)));
+  if (sort === "name") rows.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === "oldest") rows.sort((a, b) => (a.lastTs || Infinity) - (b.lastTs || Infinity));
+  else rows.sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0)); /* naya reply sabse upar */
+  $("msgboxCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
+    all.length.toLocaleString("en-IN") + " chats dikh rahi hain";
+  if (!rows.some(c => c.key === msgboxSelected))
+    msgboxSelected = rows.length ? rows[0].key : "";
+  $("msgboxList").innerHTML = rows.length ? rows.map(c => {
+    const when = !c.lastTs ? "" : mbIstDate(c.lastTs) === today
+      ? new Date(c.lastTs).toLocaleTimeString("en-IN",
+          { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true })
+      : new Date(c.lastTs).toLocaleDateString("en-IN",
+          { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+    return `<button type="button" class="mb-item${c.key === msgboxSelected ? " active" : ""}" data-mb-key="${esc(c.key)}">
+      <span class="mb-item-top"><span class="mb-item-name">${esc(c.name)}</span>
+      <span class="mb-item-time">${esc(when)}</span></span>
+      <span class="mb-item-sub">${esc(c.preview)}</span>
+      <span class="mb-item-meta"><span class="pill">${c.type === "company" ? "Company" : "Institute"}</span>
+      <span class="pill">${esc(c.status)}</span>${c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
+    </button>`;
+  }).join("") : '<div class="mb-empty">Abhi koi response nahi hai. Reply aate hi chat yahan sabse upar dikhegi.</div>';
+  const chat = rows.find(c => c.key === msgboxSelected);
+  $("msgboxThread").innerHTML = !chat
+    ? '<div class="mb-empty">Left list se koi chat select karo, poori conversation yahan khulegi.</div>'
+    : `<div class="mb-thread-head"><h4>${esc(chat.name)}</h4>
+       <p class="sub">${chat.type === "company" ? "Company" : "Institute"} · Status: ${esc(chat.status)}` +
+       (chat.person ? " · " + esc(chat.person) : "") +
+       (chat.location ? " · " + esc(fmtLocation(chat.location)) : "") +
+       (chat.phone ? " · " + esc(chat.phone) : "") +
+       (chat.email ? " · " + esc(chat.email) : "") + `</p></div>
+       <div class="mb-msgs">` + chat.msgs.map(m => {
+        const who = m.dir === "out" ? "HR World Prime"
+          : m.dir === "in" ? (chat.person || chat.name) : "System";
+        const when = m.ts ? mbFmtTs(m.ts) : "";
+        return `<div class="mb-row ${m.dir}"><div class="mb-bubble">
+          <div class="mb-who">${esc(who)} · ${esc(m.kind)}${m.mailbox ? " · " + esc(m.mailbox) : ""}</div>
+          ${esc(m.text)}${when ? `<div class="mb-when">${esc(when)}</div>` : ""}
+        </div></div>`;
+      }).join("") + `</div>`;
+  const box = $("msgboxThread").querySelector(".mb-msgs");
+  if (box) box.scrollTop = box.scrollHeight;
+}
+["msgboxSearch", "msgboxType", "msgboxStatus", "msgboxDate", "msgboxSort"]
+  .forEach(id => $(id).addEventListener("input", renderMsgbox));
+$("msgboxClearBtn").addEventListener("click", () => {
+  ["msgboxSearch", "msgboxType", "msgboxStatus", "msgboxDate"].forEach(id => { $(id).value = ""; });
+  $("msgboxSort").value = "newest";
+  renderMsgbox();
+});
+$("msgboxRefreshBtn").onclick = () => refreshAll();
+$("msgboxList").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-mb-key]");
+  if (b) { msgboxSelected = b.dataset.mbKey; renderMsgbox(); }
 });
 
 /* clients (owner only; backend also enforces this) */
