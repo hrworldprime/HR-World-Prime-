@@ -3671,7 +3671,7 @@ $("companyForm").addEventListener("submit", async e => {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
     showMsg($("companyFormMsg"), "Welcome to HR World Prime! Your employer account is ready. Explore your matched candidates below, or sign in anytime to your employer dashboard. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
-    if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || []);
+    if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || [], res.candidatePreviewTotal);
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
   } finally { btn.disabled = false; }
@@ -7056,11 +7056,14 @@ if (session && BACKEND_URL) {
      response — nothing is shown before registration is done.
      Original name, location and skills are visible; phone number,
      email and resume stay hidden until paid unlock. */
-  window.revealCandidatePreview=function(candidates){
+  window.revealCandidatePreview=function(candidates,total){
     var gate=document.getElementById('candidatePreviewGate');
     if(gate)gate.classList.add('hidden');
     var note=document.getElementById('candidatePreviewNote');
-    if(note)note.classList.remove('hidden');
+    if(note){note.classList.remove('hidden');
+      if(total)note.innerHTML='<b>Total '+Number(total).toLocaleString('en-IN')+' candidates available.</b> '+
+        'Ye pehla page hai (12 candidate). Sign in karke employer dashboard par Next dabakar pura data dekho — '+
+        'search aur filter ke saath. Sirf phone, email aur resume locked hai.';}
     var list=Array.isArray(candidates)?candidates:[];
     document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
       box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
@@ -7068,7 +7071,7 @@ if (session && BACKEND_URL) {
         box.innerHTML='<p class="locked-note">Welcome aboard. Sign in to your employer dashboard to explore matched candidate profiles.</p>';
         return;
       }
-      box.innerHTML=list.slice(0,6).map(function(c){
+      box.innerHTML=list.map(function(c){
         var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, I would like to connect with candidate '+c.code+' ('+(c.name||'')+', '+(c.profile||'')+', '+(c.location||'')+'). Please guide me.');
         return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+' · <span class="cand-locked-tag">LOCKED</span></div>'
           +'<h3>'+esc(c.name||c.profile)+'</h3>'

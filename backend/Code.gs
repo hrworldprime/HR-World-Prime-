@@ -1336,9 +1336,11 @@ function submitCompanyRegistration_(d) {
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
-  var preview = [];
-  try { preview = registrationCandidatePreview_(c.requirement, c.location, c.industry); } catch (e3) { preview = []; }
-  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus, candidatePreview: preview, candidatePreviewCount: preview.length };
+  var preview = { candidates: [], total: 0, page: 1, pageSize: 12 };
+  try { preview = registrationCandidatePreview_(c.requirement, c.location, c.industry); } catch (e3) {}
+  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus,
+    candidatePreview: preview.candidates, candidatePreviewCount: preview.candidates.length,
+    candidatePreviewTotal: preview.total, candidatePreviewPage: 1, candidatePreviewPageSize: 12 };
 }
 
 
@@ -1604,11 +1606,13 @@ function registrationCandidatePreview_(requirement, location, industry) {
     if (b.score !== a.score) return b.score - a.score;
     return b.upd.localeCompare(a.upd);
   });
-  return scored.slice(0,6).map(function(x){
+  // Pura data: pehla page 12, total pura count. Baki pages client
+  // dashboard par Next/Previous se (login ke baad, search pagination).
+  return { candidates: scored.slice(0,12).map(function(x){
     var pv = candidatePreview_(x.c);
     if (!pv.location) pv.location = 'India';
     return pv;
-  });
+  }), total: scored.length, page: 1, pageSize: 12 };
 }
 function expYears_(v){ var t=String(v||'').toLowerCase(); if(t.indexOf('fresher')>=0) return 0; var m=t.match(/([0-9]+(\.[0-9]+)?)/); return m?parseFloat(m[1]):null; }
 function salaryNum_(v){ var t=String(v||'').toLowerCase().replace(/,/g,''); var m=t.match(/([0-9]+(\.[0-9]+)?)\s*(k|lakh|lac|l)?/); if(!m) return null; var n=parseFloat(m[1]); if(m[3]==='k') n*=1000; if(m[3]&&m[3]!=='k') n*=100000; return n; }
