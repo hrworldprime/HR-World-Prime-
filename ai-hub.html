@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-inner-premium-v3 -->
+<!-- ai-hub-build:2026-12-19-sample-after-registration-v4 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -1452,11 +1452,10 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
               <article class="locked-card"><h3>₹999</h3><div class="cand-meta"><b>299 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs999">Pay ₹999 via UPI</a></p><img alt="UPI QR for ₹999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs999"></article>
               <article class="locked-card"><h3>₹1,999</h3><div class="cand-meta"><b>699 tokens</b></div><p><a class="btn ref-btn ref-btn-gold" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=1999.00&amp;cu=INR&amp;tn=HWP%20token%20plan%20Rs1999">Pay ₹1,999 via UPI</a></p><img alt="UPI QR for ₹1,999 token plan" width="150" height="150" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=upi%3A%2F%2Fpay%3Fpa%3D8700722831%40nyes%26pn%3DHR%2520World%2520Prime%26am%3D1999.00%26cu%3DINR%26tn%3DHWP%2520token%2520plan%2520Rs1999"></article>
             </div>
-            <div class="locked-grid" data-locked-candidates data-limit="3"></div>
-            <p class="locked-note">Sample preview only — real candidate numbers and resumes are never shown publicly.
-               After company registration and login, you can view profile, location and experience while the
+            <p class="locked-note">Candidate profiles are shown only after company registration is completed.
+               Register your company first, then login with OTP to view profile, location and experience while the
                number and resume remain locked. With 100 tokens in your wallet, one unlock opens one candidate.</p>
-            <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="clientPreview">View Client Preview ↗</a>
+            <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="companyScreen">Register Company to View Candidates ↗</a>
             <a class="btn ref-btn ref-btn-outline" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20candidate%20unlock.">WhatsApp for Unlock</a>
           </div>
         </div>
@@ -1956,8 +1955,11 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
           <div class="flow-step"><div class="flow-num">3</div><b>Number / Resume Locked</b><span>Contact details stay masked for privacy and are never shown publicly.</span></div>
           <div class="flow-step"><div class="flow-num">4</div><b>Pay &amp; Unlock</b><span>One payment unlocks one candidate. Details appear after payment verification.</span></div>
         </div>
-        <div class="locked-grid" data-locked-candidates></div>
-        <p class="locked-note"><b>Note:</b> This is a sample preview, not real candidate data.
+        <p class="locked-note" id="samplePreviewGate"><b>Complete your company registration above first.</b>
+           Candidate profiles will be shown only after registration is done. Then login with OTP on your
+           registered email/phone to open your Client Portal and view candidates.</p>
+        <div class="locked-grid hidden" id="samplePreviewGrid" data-locked-candidates aria-hidden="true"></div>
+        <p class="locked-note hidden" id="samplePreviewNote"><b>Note:</b> This is a sample preview, not real candidate data.
            Once the payment gateway (UPI / Razorpay) is live, unlock will happen here directly.
            Until then, share the candidate code on WhatsApp and, after payment verification,
            we will share the number and resume manually.</p>
@@ -3017,8 +3019,9 @@ $("companyForm").addEventListener("submit", async e => {
   const btn = $("companySubmitBtn"); btn.disabled = true;
   try {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("companyFormMsg"), "Thank you! Your company account is created and synced to HR World Prime CRM" + (res.clientId ? " (Client ID: " + res.clientId + ")" : "") + ". Login with OTP on your registered email/phone to open the Client Portal. Verification status: Pending HWP review. For urgent hiring, WhatsApp or call 8700722831.", true);
+    showMsg($("companyFormMsg"), "Thank you! Your company registration is done and synced to HR World Prime CRM" + (res.clientId ? " (Client ID: " + res.clientId + ")" : "") + ". Candidate preview is now shown below. Next step: login with OTP on your registered email/phone to open the Client Portal. Verification status: Pending HWP review. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
+    if (window.revealLockedSamplePreview) window.revealLockedSamplePreview();
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
   } finally { btn.disabled = false; }
@@ -6285,7 +6288,15 @@ if (session && BACKEND_URL) {
     {code:'HWP-CAND-005',profile:'Operations Executive',location:'Ghaziabad',exp:'3 years',salary:'₹25k–32k/month'},
     {code:'HWP-CAND-006',profile:'Backend / MIS Executive',location:'Faridabad',exp:'1.5 years · Excel',salary:'₹16k–20k/month'}
   ];
+  var rendered=false;
+  window.revealLockedSamplePreview=function(){
+    if(rendered)return; rendered=true;
+    var gate=document.getElementById('samplePreviewGate');
+    if(gate)gate.classList.add('hidden');
+    var note=document.getElementById('samplePreviewNote');
+    if(note)note.classList.remove('hidden');
   document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
+    box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
     var limit=parseInt(box.getAttribute('data-limit')||sample.length,10);
     box.innerHTML=sample.slice(0,limit).map(function(c){
       var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, mujhe candidate '+c.code+' ('+c.profile+', '+c.location+') unlock karna hai. Payment details bhej dijiye.');
@@ -6297,6 +6308,9 @@ if (session && BACKEND_URL) {
         +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Candidate</a></article>';
     }).join('');
   });
+    var sec=document.getElementById('clientPreview');
+    if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+  };
 })();
 </script>
 <script>
