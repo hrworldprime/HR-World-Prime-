@@ -1727,6 +1727,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <label>Job description</label><textarea name="description" rows="3" maxlength="1500"></textarea>
           <div class="form-foot"><button type="submit" id="ownerPostJobBtn">Publish Job — Live for Candidates</button></div>
         </form>
+        <div class="filters" style="margin-top:20px">
+          <input id="myJobSearch" placeholder="Search job, company, location…">
+          <select id="myJobState" aria-label="Filter jobs by state"><option value="">All states</option></select>
+          <select id="myJobCity" aria-label="Filter jobs by city"><option value="">All cities</option></select>
+          <select id="myJobStatus" aria-label="Filter jobs by status"><option value="">All statuses</option></select>
+          <button type="button" class="small ghost" id="myJobClearFiltersBtn">Filters Clear</button>
+        </div>
+        <p class="sub" id="myJobFilterCount"></p>
         <div id="ownerPendingJobsWrap"><h4 style="margin:20px 0 8px">Client Jobs Pending Payment (Hidden from Candidates)</h4>
         <div class="dash-grid" id="ownerPendingJobsGrid"></div></div>
         <h4 style="margin:20px 0 8px" id="ownerMyJobsTitle">Jobs Posted by HR World Prime</h4>
@@ -1742,8 +1750,31 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <input id="candSearch" placeholder="Search name, phone, profile…">
         <select id="candState" aria-label="Filter by state"><option value="">All states</option></select>
         <select id="candCity" aria-label="Filter by city"><option value="">All cities</option></select>
+        <select id="candProfile" aria-label="Filter by profile"><option value="">All profiles</option></select>
+        <select id="candSalary" aria-label="Filter by salary range">
+          <option value="">All salary ranges</option>
+          <option value="0-15000">₹15,000 tak / month</option>
+          <option value="15000-25000">₹15,000 – ₹25,000 / month</option>
+          <option value="25000-40000">₹25,000 – ₹40,000 / month</option>
+          <option value="40000-60000">₹40,000 – ₹60,000 / month</option>
+          <option value="60000-">₹60,000 se zyada / month</option>
+          <option value="none">Salary nahi likhi</option>
+        </select>
+        <select id="candExperience" aria-label="Filter by experience">
+          <option value="">All experience</option>
+          <option value="fresher">Fresher</option>
+          <option value="0-1">0 – 1 saal</option>
+          <option value="1-3">1 – 3 saal</option>
+          <option value="3-5">3 – 5 saal</option>
+          <option value="5-10">5 – 10 saal</option>
+          <option value="10-">10 saal se zyada</option>
+          <option value="none">Experience nahi likha</option>
+        </select>
+        <select id="candSource" aria-label="Filter by source"><option value="">All sources</option></select>
         <select id="candStatus"><option value="">All statuses</option></select>
+        <button type="button" class="small ghost" id="candClearFiltersBtn">Filters Clear</button>
       </div>
+      <p class="sub" id="candFilterCount"></p>
       <div class="tablewrap"><table><thead><tr id="candHead">
         <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
@@ -1757,9 +1788,26 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <input id="clientSearch" placeholder="Search company, contact, requirement…">
         <select id="clientState" aria-label="Filter by state"><option value="">All states</option></select>
         <select id="clientCity" aria-label="Filter by city"><option value="">All cities</option></select>
+        <select id="clientIndustry" aria-label="Filter by industry"><option value="">All industries</option></select>
+        <select id="clientRequirement" aria-label="Filter by requirement"><option value="">All requirements</option></select>
         <select id="clientStatus"><option value="">All statuses</option></select>
         <select id="clientType"><option value="">All types</option></select>
+        <select id="clientAdded" aria-label="Filter by added time">
+          <option value="">Kabhi bhi add hua</option>
+          <option value="today">Aaj add hua</option>
+          <option value="7">Pichhle 7 din</option>
+          <option value="30">Pichhle 30 din</option>
+          <option value="90">Pichhle 90 din</option>
+        </select>
+        <select id="clientSort" aria-label="Sort clients">
+          <option value="">Sort: Discussion / Active pehle</option>
+          <option value="new">Sort: Naya pehle</option>
+          <option value="old">Sort: Purana pehle</option>
+          <option value="name">Sort: Company naam A–Z</option>
+        </select>
+        <button type="button" class="small ghost" id="clientClearFiltersBtn">Filters Clear</button>
       </div>
+      <p class="sub" id="clientFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
         <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
@@ -1774,9 +1822,11 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <input id="instSearch" placeholder="Search institute, person, mail, number…">
         <select id="instState" aria-label="Filter by state"><option value="">All states</option></select>
         <select id="instCity" aria-label="Filter by city"><option value="">All cities</option></select>
-        <select id="instCourse"><option value="">All courses</option><option>BA</option><option>MBA</option><option>BCom</option><option>MCom</option></select>
+        <select id="instCourse" aria-label="Filter by course"><option value="">All courses</option></select>
         <select id="instStatus"><option value="">All statuses</option></select>
+        <button type="button" class="small ghost" id="instClearFiltersBtn">Filters Clear</button>
       </div>
+      <p class="sub" id="instFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
         <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="instRows"></tbody></table></div>
@@ -1864,6 +1914,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
       <p class="sub">Owner only — poori team ka overview ek jagah: HR Team aur Freelancer Team alag sections me, har member ki joining, internship, aaj ki attendance aur report summary ke saath. Jo Emp aayega details ke baad <b>Active</b> hoga; jo leave kar de use yahan se <b>Left</b> mark karo — uska Emp Code inactive ho jayega, login band, code dobara kisi aur ko assign nahi hoga, aur neeche uska <b>FNF (Full and Final)</b> incentives hisaab dikhega. Team ko ye tab bilkul nahi dikhta.</p>
       <div class="msg" id="teamsMsg"></div>
       <div class="stats" id="teamsStats" style="margin-bottom:20px"></div>
+      <div class="filters">
+        <input id="teamsSearch" placeholder="Search naam, Emp Code, email, position…">
+        <select id="teamsTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
+        <select id="teamsStatus" aria-label="Filter by status"><option value="">Active + Left dono</option><option value="Active">Active</option><option value="Left">Left</option></select>
+        <select id="teamsPosition" aria-label="Filter by position"><option value="">All positions</option></select>
+        <button type="button" class="small ghost" id="teamsClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="teamsFilterCount"></p>
       <div id="teamsBody"><p class="sub">Teams load ho raha hai…</p></div>
     </div>
 
@@ -2000,8 +2058,11 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <div class="filters">
           <input id="acctSearch" placeholder="Search party, category, reference, remarks…">
           <select id="acctCategory"><option value="">All categories</option></select>
+          <select id="acctType" aria-label="Filter by type"><option value="">All types</option><option value="Income">Received</option><option value="Expense">Paid / Expense</option><option value="Capital">Capital</option></select>
           <input id="acctMonth" type="month" aria-label="Filter by month">
+          <button type="button" class="small ghost" id="acctClearFiltersBtn">Filters Clear</button>
         </div>
+        <p class="sub" id="acctFilterCount"></p>
         <div class="tablewrap"><table><thead><tr>
           <th>Date</th><th>Type</th><th>Category</th><th>Party</th><th>Amount</th><th>Mode</th><th>Reference</th><th>Remarks</th><th></th>
         </tr></thead><tbody id="acctRows"></tbody></table></div>
@@ -2027,6 +2088,13 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <span><input type="date" id="reportDate" aria-label="Report date">
         <button class="small ghost" id="reportRefreshBtn">Refresh</button></span></div>
       <p class="sub" id="reportSub">Aaj ka kaam — login timing, kitne baje tak kaam, kitne candidate/institute add, kitno se WhatsApp/call connect. Ye report sirf dekh sakte ho, edit/change nahi hota.</p>
+      <div class="filters">
+        <input id="reportSearch" placeholder="Search naam, Emp Code, email…">
+        <select id="reportTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
+        <select id="reportActivity" aria-label="Filter by activity"><option value="">Sab activity</option></select>
+        <button type="button" class="small ghost" id="reportClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="reportFilterCount"></p>
       <div id="reportBody"><p class="sub">Report load ho rahi hai…</p></div>
     </div>
 
@@ -2043,6 +2111,16 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <button type="button" class="small ghost" id="checkOutBtn">Check-out</button></p>
         <div class="msg" id="attendanceMsg"></div>
       </div>
+      <div class="filters">
+        <input id="attendanceSearch" placeholder="Search naam, Emp Code, email…">
+        <select id="attendanceTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
+        <select id="attendanceStatus" aria-label="Filter by attendance status">
+          <option value="">Sab status</option><option value="Present">Present</option><option value="Absent">Absent</option>
+          <option value="Weekly Off">Weekly Off</option><option value="Late">Late</option><option value="Early Out">Early Out</option>
+        </select>
+        <button type="button" class="small ghost" id="attendanceClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="attendanceFilterCount"></p>
       <div id="attendanceBody"><p class="sub">Attendance load ho rahi hai…</p></div>
     </div>
 
@@ -2075,6 +2153,14 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <div class="msg" id="incentiveMsg"></div>
         </form>
       </div>
+      <div class="filters">
+        <input id="incentiveSearch" placeholder="Search candidate, client, invoice…">
+        <select id="incentiveMemberFilter" aria-label="Filter by member"><option value="">Sab members</option></select>
+        <select id="incentiveTypeFilter" aria-label="Filter by type"><option value="">Sab types</option><option value="candidate_joining">Candidate joining</option><option value="company_hiring">Company hiring start</option></select>
+        <select id="incentiveStatusFilter" aria-label="Filter by status"><option value="">Sab statuses</option><option value="Due">Due</option><option value="Replacement Active">Replacement Active</option><option value="Paid">Paid</option></select>
+        <button type="button" class="small ghost" id="incentiveClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="incentiveFilterCount"></p>
       <div id="incentivesBody"><p class="sub">Incentives load ho rahe hain…</p></div>
     </div>
 
@@ -2083,6 +2169,13 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
         <span><button class="small ghost" id="teamdashRefreshBtn">Refresh</button></span></div>
       <p class="sub">Emp Code wise dashboard — date of joining, task, progress, checklist, candidate placed aur incentives calculation
         (<b>Candidate joining ₹200</b> · <b>Company hiring ₹500</b>). <span id="teamdashWho"></span></p>
+      <div class="filters">
+        <input id="teamdashSearch" placeholder="Search naam, Emp Code, email, position…">
+        <select id="teamdashTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
+        <select id="teamdashTaskStatus" aria-label="Filter by task status"><option value="">Sab task status</option><option value="Pending">Pending task hai</option><option value="In Progress">In Progress task hai</option><option value="Done">Done task hai</option></select>
+        <button type="button" class="small ghost" id="teamdashClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="teamdashFilterCount"></p>
       <div id="teamTaskAssign"></div>
       <div id="teamdashBody"><p class="sub">Dashboard load ho raha hai…</p></div>
     </div>
@@ -2113,6 +2206,13 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
           <p style="margin-top:18px"><button type="submit" class="small">Add login</button></p>
         </form>
       </div>
+      <div class="filters">
+        <input id="userSearch" placeholder="Search naam, Emp Code, email, number…">
+        <select id="userTeam" aria-label="Filter by team"><option value="">HR + Freelancer dono</option><option value="hr">HR Team</option><option value="freelancer">Freelancer Team</option></select>
+        <select id="userPosition" aria-label="Filter by position"><option value="">All positions</option></select>
+        <button type="button" class="small ghost" id="userClearFiltersBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="userFilterCount"></p>
       <h4 style="margin:22px 0 10px">HR Team</h4>
       <div class="tablewrap"><table><thead><tr>
         <th>Name</th><th>Emp Code</th><th>Position</th><th>Date of Joining</th><th>WhatsApp</th><th>Email</th><th>Role</th><th>Added</th><th></th>
@@ -2558,16 +2658,69 @@ function fillStatusOptions() {
   $("instStatus").innerHTML = '<option value="">All statuses</option>' +
     INSTITUTE_STATUSES.map(s => `<option>${s}</option>`).join("");
 }
+/* Team tabs ke advance filters — sirf visible data se bante hain, count ke saath.
+   HR: Candidates + Institutes. Freelancer: sirf Candidates (institutes data load hi nahi hota).
+   Access change nahi hota — ye sirf dikhne wala data chhanta hai. */
+function fillCountSelect(id, allLabel, entries) {
+  const sel = $(id); if (!sel) return;
+  const cur = sel.value;
+  let opts = entries.map(([v,n]) =>
+    `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(v)} (${n.toLocaleString("en-IN")})</option>`).join("");
+  if (cur && !entries.some(([v]) => v === cur))
+    opts = `<option value="${esc(cur)}" selected>${esc(cur)}</option>` + opts;
+  sel.innerHTML = `<option value="">${esc(allLabel)}</option>` + opts;
+}
+function topFieldValues(rows, field, limit) {
+  const map = new Map();
+  (rows||[]).forEach(r => {
+    const v = String((r && r[field]) || "").trim();
+    if (v) map.set(v, (map.get(v)||0)+1);
+  });
+  return [...map.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, limit);
+}
+function fillCandidateFilters() {
+  fillCountSelect("candProfile", "All profiles", topFieldValues(candidates, "profile", 100));
+  fillCountSelect("candSource", "All sources", topFieldValues(candidates, "source", 50));
+  fillCountSelect("candStatus", "All statuses",
+    CANDIDATE_STATUSES.map(st => [st, candidates.filter(c => c.status === st).length]));
+}
+function instituteCourseTokens(i) {
+  return String((i && i.courses) || "").split(/[;,]/).map(x => x.trim()).filter(Boolean);
+}
+function fillInstituteFilters() {
+  const map = new Map();
+  (institutes||[]).forEach(i => [...new Set(instituteCourseTokens(i))].forEach(v =>
+    map.set(v, (map.get(v)||0)+1)));
+  const courses = [...map.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, 100);
+  fillCountSelect("instCourse", "All courses", courses);
+  fillCountSelect("instStatus", "All statuses",
+    INSTITUTE_STATUSES.map(st => [st, institutes.filter(i => (i.status || "Lead") === st).length]));
+}
+function memberFilterMatch(m, q, team) {
+  if (team && String(m.role || "").toLowerCase() !== team) return false;
+  if (!q) return true;
+  return [m.name, m.empCode, m.email, m.phone, m.position].join(" ").toLowerCase().includes(q);
+}
+function fillClientFilters() {
+  fillCountSelect("clientIndustry", "All industries", topFieldValues(clients, "industry", 100));
+  fillCountSelect("clientRequirement", "All requirements", topFieldValues(clients, "requirement", 100));
+  fillCountSelect("clientStatus", "All statuses",
+    CLIENT_STATUSES.map(st => [st, clients.filter(c => c.status === st).length]));
+  fillCountSelect("clientType", "All types",
+    CLIENT_TYPES.map(ty => [ty, clients.filter(c => (c.companyType || "Company") === ty).length]));
+}
 async function refreshAll() {
   try {
     const dash = await api("dashboard");
     renderStats(dash);
     candidates = (await api("listCandidates")).candidates;
     fillLocationFilters("cand", candidates);
+    fillCandidateFilters();
     renderCandidates();
     if (session.role === "hr") {
       try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
       fillLocationFilters("inst", institutes);
+      fillInstituteFilters();
       renderInstitutes();
     }
     loadReport();
@@ -2578,9 +2731,11 @@ async function refreshAll() {
     if (session.role === "owner") {
       clients = (await api("listClients")).clients;
       fillLocationFilters("client", clients);
+      fillClientFilters();
       renderClients();
       try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
       fillLocationFilters("inst", institutes);
+      fillInstituteFilters();
       renderInstitutes();
       renderStatewise();
       users = (await api("listUsers")).users;
@@ -2625,6 +2780,47 @@ async function loadOwnerTokenPayments(){
   }catch(e){$("ownerTokenGrid").innerHTML='<p class="sub">Pending token payments will appear after backend redeploy.</p>';}
 }
 
+let ownerPendingJobsCache = [], ownerMyJobsCache = [], ownerJobsLoaded = false;
+function ownerJobMatch(j) {
+  const q = ($("myJobSearch").value || "").toLowerCase(), st = $("myJobStatus").value;
+  return (!q || [j.title,j.company,j.location,j.salary,j.experience,j.status,j.clientEmail].join(" ").toLowerCase().includes(q)) &&
+    locMatch(j.location, $("myJobState").value, $("myJobCity").value) &&
+    (!st || String(j.status || "") === st);
+}
+function renderOwnerJobGrids() {
+  if (!ownerJobsLoaded) return;
+  const isOwn = session && session.role === "owner";
+  const pending = ownerPendingJobsCache.filter(ownerJobMatch);
+  const mine = ownerMyJobsCache.filter(ownerJobMatch);
+  $("myJobFilterCount").textContent =
+    (mine.length + (isOwn ? pending.length : 0)) + " / " +
+    (ownerMyJobsCache.length + (isOwn ? ownerPendingJobsCache.length : 0)) + " jobs dikh rahi hain";
+  if (isOwn) {
+    $("ownerPendingJobsGrid").innerHTML = pending.length ? pending.map(function(j){
+      return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"")+' \u00b7 '+pEsc(j.location)+
+      '<br>'+pEsc(j.salary||"Salary not disclosed")+' \u00b7 '+pEsc(j.experience||"")+
+      '<br><span class="cand-job-meta">Posted by: '+pEsc(j.clientEmail||"")+' \u00b7 Status: '+pEsc(j.status||"")+' (not visible to candidates)</span>'+
+      '<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
+      '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Reject / Close</button> '+
+      shareJobButtons(j)+'</div>';}).join("")
+      : '<p class="sub">No client jobs are pending payment.</p>';
+  }
+  $("ownerMyJobsGrid").innerHTML = mine.length ? mine.slice().reverse().map(function(j){
+    var acts="";
+    if(j.status==="Open")acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
+      '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button> ';
+    else if(isOwn)acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button> ';
+    else if(j.status==="Draft"||j.status==="Paused"||j.status==="Pending Review"||j.status==="Pending Payment")acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> ';
+    return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' \u00b7 '+pEsc(j.location)+
+    '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+acts+shareJobButtons(j)+'</div>';}).join("")
+    : '<p class="sub">No jobs match this filter.</p>';
+  document.querySelectorAll("[data-owner-job-status]").forEach(function(b){b.onclick=async function(){
+    var parts=b.dataset.ownerJobStatus.split("|");
+    try{await api("updateJobPostingStatus",{id:parts[0],status:parts[1]});
+      showMsg($("ownerJobMsg"),"Job status updated to "+parts[1]+".",true);
+      loadOwnerJobs();loadLivePostings();
+    }catch(err){showMsg($("ownerJobMsg"),err.message,false);}};});
+}
 async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
@@ -2638,36 +2834,25 @@ async function loadOwnerJobs(){
  if($("ownerPendingJobsWrap"))$("ownerPendingJobsWrap").classList.toggle("hidden",!isOwn);
  if(isOwn){
   try{
-   var d=await api("portalAdmin"); var pending=d.pendingJobs||[];
-   $("ownerPendingJobsGrid").innerHTML=pending.length?pending.map(function(j){
-    return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"")+' \u00b7 '+pEsc(j.location)+
-    '<br>'+pEsc(j.salary||"Salary not disclosed")+' \u00b7 '+pEsc(j.experience||"")+
-    '<br><span class="cand-job-meta">Posted by: '+pEsc(j.clientEmail||"")+' \u00b7 Status: '+pEsc(j.status||"")+' (not visible to candidates)</span>'+
-    '<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
-    '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Reject / Close</button> '+
-    shareJobButtons(j)+'</div>';}).join("")
-    :'<p class="sub">No client jobs are pending payment.</p>';
-  }catch(e){$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending jobs will appear after backend redeploy.</p>';}
+   var d=await api("portalAdmin"); ownerPendingJobsCache=d.pendingJobs||[];
+  }catch(e){ownerPendingJobsCache=[];$("ownerPendingJobsGrid").innerHTML='<p class="sub">Pending jobs will appear after backend redeploy.</p>';}
  }
  try{
-  var mine=(await api("listMyJobPostings")).jobs||[];
-  $("ownerMyJobsGrid").innerHTML=mine.length?mine.slice().reverse().map(function(j){
-   var acts="";
-   if(j.status==="Open")acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
-     '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button> ';
-   else if(isOwn)acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button> ';
-   else if(j.status==="Draft"||j.status==="Paused"||j.status==="Pending Review"||j.status==="Pending Payment")acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> ';
-   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' \u00b7 '+pEsc(j.location)+
-   '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+acts+shareJobButtons(j)+'</div>';}).join("")
-   :'<p class="sub">No jobs posted yet. Post the first job above.</p>';
- }catch(e){$("ownerMyJobsGrid").innerHTML='<p class="sub">Your posted jobs will appear after backend redeploy.</p>';}
- document.querySelectorAll("[data-owner-job-status]").forEach(function(b){b.onclick=async function(){
-  var p=b.dataset.ownerJobStatus.split("|");
-  try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});
-   showMsg($("ownerJobMsg"),"Job status updated to "+p[1]+".",true);
-   loadOwnerJobs();loadLivePostings();
-  }catch(err){showMsg($("ownerJobMsg"),err.message,false);}};});
+  ownerMyJobsCache=(await api("listMyJobPostings")).jobs||[];
+ }catch(e){ownerMyJobsCache=[];$("ownerMyJobsGrid").innerHTML='<p class="sub">Your posted jobs will appear after backend redeploy.</p>';}
+ ownerJobsLoaded=true;
+ fillLocationFilters("myJob", ownerMyJobsCache.concat(isOwn?ownerPendingJobsCache:[]));
+ fillCountSelect("myJobStatus","All statuses",
+   topFieldValues(ownerMyJobsCache.concat(isOwn?ownerPendingJobsCache:[]),"status",20));
+ renderOwnerJobGrids();
 }
+["myJobSearch","myJobStatus"].forEach(id => $(id).addEventListener("input", renderOwnerJobGrids));
+bindLocationFilters("myJob", renderOwnerJobGrids);
+$("myJobClearFiltersBtn").addEventListener("click", () => {
+  ["myJobSearch","myJobState","myJobCity","myJobStatus"].forEach(id => { $(id).value = ""; });
+  fillLocationFilters("myJob", ownerMyJobsCache.concat(session && session.role==="owner" ? ownerPendingJobsCache : []));
+  renderOwnerJobGrids();
+});
 async function loadInternalWallet(){
   var panel=$("internalWalletPanel"); if(!panel) return;
   if(!session||session.role!=="owner"){panel.classList.add("hidden");return;}
@@ -3282,13 +3467,23 @@ function fmtSalary(v) {
 }
 function renderCandidates() {
   const q = $("candSearch").value.toLowerCase(),
-        st = $("candStatus").value;
+        st = $("candStatus").value,
+        profile = $("candProfile").value,
+        salary = $("candSalary").value,
+        experience = $("candExperience").value,
+        source = $("candSource").value;
   const placedView = st === "Placed";
   const rows = candidates.filter(c =>
-    (!q || [c.name,c.phone,c.email,c.profile,c.location,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
+    (!q || [c.name,c.phone,c.email,c.profile,c.location,c.experience,c.source,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
     locMatch(c.location, $("candState").value, $("candCity").value) &&
+    (!profile || String(c.profile || "").trim() === profile) &&
+    (!salary || statewiseSalaryMatch(c, salary)) &&
+    (!experience || statewiseExpMatch(c, experience)) &&
+    (!source || String(c.source || "").trim() === source) &&
     (!st || c.status === st));
   filteredCandidates = rows;
+  $("candFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
+    candidates.length.toLocaleString("en-IN") + " candidates dikh rahe hain";
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
     ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
@@ -3315,8 +3510,15 @@ function renderCandidates() {
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
     : `<tr><td colspan="${placedView ? 11 : 10}">No candidates yet.</td></tr>`;
 }
-["candSearch","candStatus"].forEach(id => $(id).addEventListener("input", renderCandidates));
+["candSearch","candStatus","candProfile","candSalary","candExperience","candSource"]
+  .forEach(id => $(id).addEventListener("input", renderCandidates));
 bindLocationFilters("cand", renderCandidates);
+$("candClearFiltersBtn").addEventListener("click", () => {
+  ["candSearch","candState","candCity","candProfile","candSalary","candExperience","candSource","candStatus"]
+    .forEach(id => { $(id).value = ""; });
+  fillLocationFilters("cand", candidates);
+  renderCandidates();
+});
 
 /* clients (owner only; backend also enforces this) */
 /* Discussion/active rows always on top, Closed at the bottom (Nidhi, 2026-12-18) */
@@ -3331,13 +3533,25 @@ function sortByStatusPriority(rows, priority) {
 }
 function renderClients() {
   const q = $("clientSearch").value.toLowerCase(),
-        st = $("clientStatus").value, ty = $("clientType").value;
-  const rows = sortByStatusPriority(clients.filter(c =>
+        st = $("clientStatus").value, ty = $("clientType").value,
+        industry = $("clientIndustry").value, requirement = $("clientRequirement").value,
+        added = $("clientAdded").value, sort = $("clientSort").value;
+  let rows = clients.filter(c =>
     (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.location,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
     locMatch(c.location, $("clientState").value, $("clientCity").value) &&
+    (!industry || String(c.industry || "").trim() === industry) &&
+    (!requirement || String(c.requirement || "").trim() === requirement) &&
+    (!added || statewiseAddedMatch(c, added)) &&
     (!st || c.status === st) &&
-    (!ty || (c.companyType || "Company") === ty)), CLIENT_STATUS_PRIORITY);
+    (!ty || (c.companyType || "Company") === ty));
+  const when = c => String(c.addedAt || c.createdAt || c.updatedAt || "");
+  if (sort === "new") rows = rows.slice().sort((a,b) => when(b).localeCompare(when(a)));
+  else if (sort === "old") rows = rows.slice().sort((a,b) => when(a).localeCompare(when(b)));
+  else if (sort === "name") rows = rows.slice().sort((a,b) => String(a.company||"").localeCompare(String(b.company||"")));
+  else rows = sortByStatusPriority(rows, CLIENT_STATUS_PRIORITY);
   filteredClients = rows;
+  $("clientFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
+    clients.length.toLocaleString("en-IN") + " companies dikh rahi hain";
   $("exportClientsBtn").textContent = `Export CSV (${rows.length})`;
   $("clientRows").innerHTML = rows.length ? rows.map(c => {
     const phoneCell = waCell(c.phone, clientWaMsg(c));
@@ -3359,8 +3573,15 @@ function renderClients() {
   }).join("")
     : '<tr><td colspan="14">No clients yet.</td></tr>';
 }
-["clientSearch","clientStatus","clientType"].forEach(id => $(id).addEventListener("input", renderClients));
+["clientSearch","clientStatus","clientType","clientIndustry","clientRequirement","clientAdded","clientSort"]
+  .forEach(id => $(id).addEventListener("input", renderClients));
 bindLocationFilters("client", renderClients);
+$("clientClearFiltersBtn").addEventListener("click", () => {
+  ["clientSearch","clientState","clientCity","clientIndustry","clientRequirement","clientStatus","clientType","clientAdded","clientSort"]
+    .forEach(id => { $(id).value = ""; });
+  fillLocationFilters("client", clients);
+  renderClients();
+});
 
 /* campus placement institutes (owner sab; HR sirf list + add; freelancer blocked — backend bhi enforce karta hai) */
 function renderInstitutes() {
@@ -3369,9 +3590,11 @@ function renderInstitutes() {
   const rows = sortByStatusPriority(institutes.filter(i =>
     (!q || [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.notes].join(" ").toLowerCase().includes(q)) &&
     locMatch(i.location, $("instState").value, $("instCity").value) &&
-    (!course || String(i.courses).split(/[;,]/).map(x => x.trim()).includes(course)) &&
-    (!st || i.status === st)), INSTITUTE_STATUS_PRIORITY);
+    (!course || instituteCourseTokens(i).some(v => v.toLowerCase() === course.toLowerCase())) &&
+    (!st || (i.status || "Lead") === st)), INSTITUTE_STATUS_PRIORITY);
   filteredInstitutes = rows;
+  $("instFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
+    institutes.length.toLocaleString("en-IN") + " institutes dikh rahe hain";
   $("exportInstitutesBtn").textContent = `Export CSV (${rows.length})`;
   $("instRows").innerHTML = rows.length ? rows.map(i => `<tr>
     <td><b>${esc(i.institute)}</b></td>
@@ -3388,6 +3611,12 @@ function renderInstitutes() {
 }
 ["instSearch","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
 bindLocationFilters("inst", renderInstitutes);
+$("instClearFiltersBtn").addEventListener("click", () => {
+  ["instSearch","instState","instCity","instCourse","instStatus"]
+    .forEach(id => { $(id).value = ""; });
+  fillLocationFilters("inst", institutes);
+  renderInstitutes();
+});
 
 /* accounts department (owner only; backend also enforces this) */
 function inr(v) {
@@ -3411,10 +3640,7 @@ function renderAccounts() {
      <div class="stat"><b class="${(sm.netProfit || 0) < 0 ? "neg" : "pos"}">${inr(sm.netProfit)}</b><span>Net P&amp;L</span></div>`;
   renderPL();
   renderBalanceSheet();
-  const cats = [...new Set(accounts.map(a => a.category).filter(Boolean))].sort();
-  const cur = $("acctCategory").value;
-  $("acctCategory").innerHTML = '<option value="">All categories</option>' +
-    cats.map(c => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+  fillCountSelect("acctCategory", "All categories", topFieldValues(accounts, "category", 100));
   const parties = [...new Set(accounts.map(a => (a.party || "").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
   const curParty = $("ledgerParty").value;
   $("ledgerParty").innerHTML = '<option value="">All Parties (Company Ledger)</option>' +
@@ -3641,13 +3867,15 @@ $("shareBsBtn").onclick = () => { const d = bsShareData(); shareReport(d.title, 
 $("waBsBtn").onclick = () => whatsAppReport(bsShareData().summary);
 function renderAccountRows() {
   const q = $("acctSearch").value.toLowerCase(), cat = $("acctCategory").value,
-        month = $("acctMonth").value;
+        month = $("acctMonth").value, type = $("acctType").value;
   const rows = accounts.filter(a => acctViewFilter(a) &&
     (!q || [a.party,a.category,a.reference,a.notes,a.paymentMode].join(" ").toLowerCase().includes(q)) &&
     (!cat || a.category === cat) &&
+    (!type || a.type === type) &&
     (!month || String(a.date).slice(0, 7) === month))
     .slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
   filteredAccounts = rows;
+  $("acctFilterCount").textContent = rows.length + " / " + accounts.length + " entries dikh rahi hain";
   $("exportAccountsBtn").textContent = `Export CSV (${rows.length})`;
   $("acctRows").innerHTML = rows.length ? rows.map(a => `<tr>
     <td>${esc(String(a.date).slice(0, 10))}</td>
@@ -3774,7 +4002,11 @@ document.querySelectorAll(".subtabs button").forEach(b => b.onclick = () => {
   else if (acctView === "invoice") { initInvoice(); renderInvoicePreview(); }
   else renderAccountRows();
 });
-["acctSearch","acctCategory","acctMonth"].forEach(id => $(id).addEventListener("input", renderAccountRows));
+["acctSearch","acctCategory","acctMonth","acctType"].forEach(id => $(id).addEventListener("input", renderAccountRows));
+$("acctClearFiltersBtn").addEventListener("click", () => {
+  ["acctSearch","acctCategory","acctMonth","acctType"].forEach(id => { $(id).value = ""; });
+  renderAccountRows();
+});
 $("exportAccountsBtn").onclick = () => {
   if (!session || session.role !== "owner") return;
   if (acctView === "ledger") { exportLedgerCsv(); return; }
@@ -4187,11 +4419,13 @@ $("saveLoiBtn").onclick=async()=>{
 const ACTIVITY_LABELS = { login: "Login", candidate_add: "Candidate add",
   institute_add: "Institute add", whatsapp_click: "WhatsApp connect", call_click: "Call connect",
   check_in: "Check-in", check_out: "Check-out" };
+let reportCache = null;
 async function loadReport() {
   if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
   const date = $("reportDate").value || todayIst();
   try {
     const data = await api("teamReport", { date });
+    reportCache = data;
     renderReport(data);
   } catch (err) {
     $("reportBody").innerHTML = `<p class="sub">Report load nahi hui: ${esc(err.message)}</p>`;
@@ -4208,7 +4442,9 @@ function memberReportHtml(m) {
     [(m.checkInTime || "—") + (m.lateMinutes ? ` (Late ${m.lateMinutes} min)` : ""), "Check-in (9 AM)"],
     [(m.checkOutTime || "—") + (m.earlyOutMinutes ? ` (Early Out ${m.earlyOutMinutes} min)` : ""), "Check-out (5 PM)"]
   ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
-  const rows = m.activities.length ? m.activities.map(a => `<tr>
+  const actType = $("reportActivity") ? $("reportActivity").value : "";
+  const acts = (m.activities || []).filter(a => !actType || a.type === actType);
+  const rows = acts.length ? acts.map(a => `<tr>
       <td>${esc(a.time)}</td><td><span class="pill">${esc(ACTIVITY_LABELS[a.type] || a.type)}</span></td>
       <td>${esc(a.detail || "—")}</td></tr>`).join("")
     : '<tr><td colspan="3">Is date par koi activity nahi hai.</td></tr>';
@@ -4220,7 +4456,16 @@ function memberReportHtml(m) {
     <tbody>${rows}</tbody></table></div></div>`;
 }
 function renderReport(data) {
-  const members = data.members || [];
+  const allMembers = data.members || [];
+  const q = ($("reportSearch").value || "").toLowerCase(), team = $("reportTeam").value;
+  const members = allMembers.filter(m => memberFilterMatch(m, q, team));
+  const actSel = $("reportActivity"), curAct = actSel.value;
+  const actCounts = {};
+  allMembers.forEach(m => (m.activities || []).forEach(a => { actCounts[a.type] = (actCounts[a.type]||0)+1; }));
+  actSel.innerHTML = '<option value="">Sab activity</option>' + Object.keys(ACTIVITY_LABELS)
+    .filter(t => actCounts[t]).map(t =>
+      `<option value="${t}" ${t===curAct?"selected":""}>${esc(ACTIVITY_LABELS[t])} (${actCounts[t]})</option>`).join("");
+  $("reportFilterCount").textContent = members.length + " / " + allMembers.length + " members dikh rahe hain";
   if (!isOwner()) {
     $("reportBody").innerHTML = members.length ? members.map(memberReportHtml).join("")
       : '<p class="sub">Is date par aapki koi activity nahi hai.</p>';
@@ -4235,6 +4480,12 @@ function renderReport(data) {
     (fr.length ? fr.map(memberReportHtml).join("") : '<p class="sub">Freelancer Team me abhi koi member nahi hai.</p>');
 }
 $("reportRefreshBtn").onclick = loadReport;
+["reportSearch","reportTeam","reportActivity"].forEach(id =>
+  $(id).addEventListener("input", () => { if (reportCache) renderReport(reportCache); }));
+$("reportClearFiltersBtn").addEventListener("click", () => {
+  ["reportSearch","reportTeam","reportActivity"].forEach(id => { $(id).value = ""; });
+  if (reportCache) renderReport(reportCache);
+});
 $("reportDate").addEventListener("change", loadReport);
 
 /* attendance (team sirf apni; owner sabki — backend enforce karta hai) */
@@ -4244,18 +4495,23 @@ function fmtTimeIst(v) {
   return isNaN(d) ? "—" : d.toLocaleTimeString("en-IN",
     { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
 }
+let attendanceCache = null;
 async function loadAttendance() {
   if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
   const month = $("attendanceMonth").value || todayIst().slice(0, 7);
   try {
     const data = await api("attendanceList", { month });
+    attendanceCache = data;
     renderAttendance(data);
   } catch (err) {
     $("attendanceBody").innerHTML = `<p class="sub">Attendance load nahi hui: ${esc(err.message)}</p>`;
   }
 }
 function memberAttendanceHtml(m, today) {
-  const rows = m.days.filter(d => d.date <= today || d.status === "Weekly Off").slice().reverse()
+  const stF = $("attendanceStatus") ? $("attendanceStatus").value : "";
+  const rows = m.days.filter(d => (d.date <= today || d.status === "Weekly Off") &&
+    (!stF || d.status === stF || (stF === "Late" && d.lateMinutes > 0) ||
+     (stF === "Early Out" && d.earlyOutMinutes > 0))).slice().reverse()
     .map(d => `<tr><td>${esc(d.date)}</td><td>${esc(d.day)}</td>
       <td><span class="pill">${esc(d.status)}</span>${d.lateMinutes ? ` <span class="pill">Late ${d.lateMinutes} min</span>` : ""}${d.earlyOutMinutes ? ` <span class="pill">Early Out ${d.earlyOutMinutes} min</span>` : ""}</td>
       <td>${fmtTimeIst(d.checkIn)}</td><td>${fmtTimeIst(d.checkOut)}</td></tr>`).join("");
@@ -4271,10 +4527,14 @@ function memberAttendanceHtml(m, today) {
     <tbody>${rows || '<tr><td colspan="5">Is month me koi record nahi hai.</td></tr>'}</tbody></table></div></div>`;
 }
 function renderAttendance(data) {
-  const members = data.members || [];
+  const allMembers = data.members || [];
+  const q = ($("attendanceSearch").value || "").toLowerCase(), team = $("attendanceTeam").value;
+  const members = allMembers.filter(m => memberFilterMatch(m, q, team));
+  $("attendanceFilterCount").textContent = members.length + " / " + allMembers.length + " members dikh rahe hain";
   if (!isOwner()) {
     const me = members[0];
-    const todayRec = me && me.days.find(d => d.date === data.today);
+    const meAll = allMembers[0];
+    const todayRec = meAll && meAll.days.find(d => d.date === data.today);
     $("attendanceToday").textContent = !todayRec ? ""
       : todayRec.status === "Weekly Off" ? "Aaj weekly off hai (Saturday/Sunday)."
       : todayRec.checkIn ? `Check-in: ${fmtTimeIst(todayRec.checkIn)}` +
@@ -4307,6 +4567,12 @@ async function markAttendance(action, label) {
 $("checkInBtn").onclick = () => markAttendance("attendanceCheckIn", "Check-in");
 $("checkOutBtn").onclick = () => markAttendance("attendanceCheckOut", "Check-out");
 $("attendanceRefreshBtn").onclick = loadAttendance;
+["attendanceSearch","attendanceTeam","attendanceStatus"].forEach(id =>
+  $(id).addEventListener("input", () => { if (attendanceCache) renderAttendance(attendanceCache); }));
+$("attendanceClearFiltersBtn").addEventListener("click", () => {
+  ["attendanceSearch","attendanceTeam","attendanceStatus"].forEach(id => { $(id).value = ""; });
+  if (attendanceCache) renderAttendance(attendanceCache);
+});
 $("attendanceMonth").addEventListener("change", loadAttendance);
 
 /* incentives (owner fill karti hai; team ko sirf apna dikhta hai, read-only) */
@@ -4377,11 +4643,26 @@ function incentivePanelHtml(title, rows, ownerView) {
     <div class="tablewrap"><table><thead><tr>${ownerView ? "<th>Date</th><th>Type</th><th>Candidate / Company</th><th>Client</th><th>Invoice No.</th><th>Replacement Active Till</th><th>Amount</th><th>Status</th><th>Notes</th><th></th>" : "<th>Date</th><th>Candidate</th><th>Client</th><th>Invoice No.</th><th>Replacement Active Till</th><th>Status</th>"}</tr></thead>
     <tbody>${incentiveRowsHtml(rows, ownerView)}</tbody></table></div></div>`;
 }
+function incentiveFilterMatch(r) {
+  const q = ($("incentiveSearch").value || "").toLowerCase(),
+        member = $("incentiveMemberFilter").value,
+        type = $("incentiveTypeFilter").value,
+        st = $("incentiveStatusFilter").value;
+  return (!q || [r.candidateOrCompany, r.clientName, r.invoiceNo, r.memberName, r.empCode, r.notes]
+      .join(" ").toLowerCase().includes(q)) &&
+    (!member || String(r.memberEmail || "").toLowerCase() === member.toLowerCase() ||
+      String(r.empCode || "").toLowerCase() === member.toLowerCase()) &&
+    (!type || r.type === type) &&
+    (!st || incentiveStatus(r) === st);
+}
 function renderIncentives() {
+  const filtered = incentives.filter(incentiveFilterMatch);
+  $("incentiveFilterCount").textContent = filtered.length + " / " + incentives.length + " incentive entries dikh rahi hain";
+  $("incentiveMemberFilter").classList.toggle("hidden", !isOwner());
   if (!isOwner()) {
     const who = (session.empCode ? session.empCode + " · " : "") + session.email;
     $("incentivesBody").innerHTML =
-      incentivePanelHtml(`Mera incentive <span class="pill">${esc(who)}</span>`, incentives, false) +
+      incentivePanelHtml(`Mera incentive <span class="pill">${esc(who)}</span>`, filtered, false) +
       '<p class="sub">Ye sirf aapka apna incentive hai. Details owner fill karti hain — kuch galat lage to owner ko batao.</p>';
     return;
   }
@@ -4392,11 +4673,14 @@ function renderIncentives() {
   sel.innerHTML = '<option value="">— Team member choose karo —</option>' + team.map(u =>
     `<option value="${esc(u.email)}">${esc(u.name || u.email)}${u.empCode ? " (" + esc(u.empCode) + ")" : ""} — ${String(u.role).toLowerCase() === "hr" ? "HR Team" : "Freelancer Team"}</option>`).join("");
   if (current) sel.value = current;
+  const mf = $("incentiveMemberFilter"), curMf = mf.value;
+  mf.innerHTML = '<option value="">Sab members</option>' + team.map(u =>
+    `<option value="${esc(u.email)}" ${u.email===curMf?"selected":""}>${esc(u.name || u.email)}${u.empCode ? " (" + esc(u.empCode) + ")" : ""}</option>`).join("");
   const section = (label, role) => {
     const members = team.filter(u => String(u.role || "").toLowerCase() === role);
     if (!members.length) return `<h4 style="margin:6px 0 12px">${label}</h4><p class="sub">${label} me abhi koi member nahi hai.</p>`;
     return `<h4 style="margin:6px 0 12px">${label}</h4>` + members.map(u => {
-      const rows = incentives.filter(r =>
+      const rows = filtered.filter(r =>
         String(r.memberEmail || "").toLowerCase() === String(u.email).toLowerCase() ||
         (u.empCode && String(r.empCode || "").toLowerCase() === String(u.empCode).toLowerCase()));
       return incentivePanelHtml(
@@ -4461,6 +4745,13 @@ async function deleteIncentive(id) {
   catch (err) { showMsg($("incentiveMsg"), err.message, false); }
 }
 $("incentivesRefreshBtn").onclick = loadIncentives;
+["incentiveSearch","incentiveMemberFilter","incentiveTypeFilter","incentiveStatusFilter"]
+  .forEach(id => $(id).addEventListener("input", renderIncentives));
+$("incentiveClearFiltersBtn").addEventListener("click", () => {
+  ["incentiveSearch","incentiveMemberFilter","incentiveTypeFilter","incentiveStatusFilter"]
+    .forEach(id => { $(id).value = ""; });
+  renderIncentives();
+});
 
 
 /* team dashboard Emp Code wise (team sirf apna; owner sabka — backend filter) */
@@ -4634,12 +4925,17 @@ function memberDashHtml(m) {
 }
 function renderTeamDashboard(data) {
   teamDashCache = data;
-  const members = data.members || [];
+  const allMembers = data.members || [];
+  const q = ($("teamdashSearch").value || "").toLowerCase(), teamF = $("teamdashTeam").value,
+        taskSt = $("teamdashTaskStatus").value;
+  const members = allMembers.filter(m => memberFilterMatch(m, q, teamF) &&
+    (!taskSt || (m.tasks || []).some(t => t.status === taskSt)));
+  $("teamdashFilterCount").textContent = members.length + " / " + allMembers.length + " members dikh rahe hain";
   const assign = $("teamTaskAssign");
-  if (isOwner() && members.length) {
+  if (isOwner() && allMembers.length) {
     assign.innerHTML = `<div class="panel" style="margin-bottom:18px"><h3>Assign Task to Team Member</h3>
       <form id="assignTaskForm"><div class="row">
-      <div><label>Team member *</label><select name="memberEmail" required>${members.map(m=>`<option value="${esc(m.email)}">${esc(m.empCode||"")} ${esc(m.name)} (${m.role==="hr"?"HR":"Freelancer"})</option>`).join("")}</select></div>
+      <div><label>Team member *</label><select name="memberEmail" required>${allMembers.map(m=>`<option value="${esc(m.email)}">${esc(m.empCode||"")} ${esc(m.name)} (${m.role==="hr"?"HR":"Freelancer"})</option>`).join("")}</select></div>
       <div><label>Task title *</label><input name="title" required maxlength="160" placeholder="e.g. 20 candidate add karo"></div>
       <div><label>Due date</label><input name="dueDate" type="date"></div>
       <div><label>Priority</label><select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div>
@@ -4654,7 +4950,7 @@ function renderTeamDashboard(data) {
       catch(err){ showMsg($("assignTaskMsg"), err.message, false); }
     });
   } else assign.innerHTML = "";
-  if (!members.length) { $("teamdashBody").innerHTML = '<p class="sub">Team me abhi koi member nahi hai.</p>'; return; }
+  if (!allMembers.length) { $("teamdashBody").innerHTML = '<p class="sub">Team me abhi koi member nahi hai.</p>'; return; }
   let head = "";
   if (isOwner()) {
     const c = data.commonReport || {};
@@ -4679,6 +4975,12 @@ function renderTeamDashboard(data) {
   $("teamdashBody").innerHTML = head + members.map(memberDashHtml).join("");
 }
 $("teamdashRefreshBtn").onclick = loadTeamDashboard;
+["teamdashSearch","teamdashTeam","teamdashTaskStatus"].forEach(id =>
+  $(id).addEventListener("input", () => { if (teamDashCache) renderTeamDashboard(teamDashCache); }));
+$("teamdashClearFiltersBtn").addEventListener("click", () => {
+  ["teamdashSearch","teamdashTeam","teamdashTaskStatus"].forEach(id => { $(id).value = ""; });
+  if (teamDashCache) renderTeamDashboard(teamDashCache);
+});
 async function editJoiningDate(email, current) {
   if (!session || session.role !== "owner") return;
   const doj = prompt("Date of joining for " + email + " (YYYY-MM-DD, khaali = hata do):", current || "");
@@ -4690,12 +4992,14 @@ async function editJoiningDate(email, current) {
 
 /* Teams tab — owner only poora team overview (team ko tab hi nahi dikhta) */
 let teamsIncentives = [];
+let teamsCache = null;
 async function loadTeams() {
   if (!session || session.role !== "owner") return;
   let report = { members: [] }, attendance = { members: [], today: todayIst() };
   try { report = await api("teamReport", { date: todayIst() }); } catch (e) {}
   try { attendance = await api("attendanceList", { month: todayIst().slice(0, 7) }); } catch (e) {}
   try { teamsIncentives = (await api("listIncentives")).incentives || []; } catch (e) { teamsIncentives = incentives || []; }
+  teamsCache = { report, attendance };
   renderTeams(report, attendance);
 }
 function empStatusOf(u) { return String((u && u.empStatus) || "").toLowerCase() === "left" ? "Left" : "Active"; }
@@ -4751,18 +5055,26 @@ function renderTeams(report, attendance) {
     const k = String(m.email || "").toLowerCase();
     byEmail[k] = byEmail[k] || {}; byEmail[k].att = m;
   });
-  const team = (users || []).filter(u => ["hr","freelancer"].includes(String(u.role || "").toLowerCase()));
+  const allTeam = (users || []).filter(u => ["hr","freelancer"].includes(String(u.role || "").toLowerCase()));
+  fillCountSelect("teamsPosition", "All positions", topFieldValues(allTeam, "position", 50));
+  const tq = ($("teamsSearch").value || "").toLowerCase(), tTeam = $("teamsTeam").value,
+        tStatus = $("teamsStatus").value, tPos = $("teamsPosition").value;
+  const team = allTeam.filter(u => memberFilterMatch(u, tq, tTeam) &&
+    (!tStatus || empStatusOf(u) === tStatus) &&
+    (!tPos || String(u.position || "").trim() === tPos));
+  $("teamsFilterCount").textContent = team.length + " / " + allTeam.length + " members dikh rahe hain";
   const hr = team.filter(u => String(u.role).toLowerCase() === "hr");
   const fr = team.filter(u => String(u.role).toLowerCase() === "freelancer");
-  const presentToday = team.filter(u => {
+  const presentToday = allTeam.filter(u => {
     const att = (byEmail[String(u.email || "").toLowerCase()] || {}).att;
     return att && (att.days.find(d => d.date === today) || {}).status === "Present";
   }).length;
-  const activeCount = team.filter(u => empStatusOf(u) === "Active").length;
+  const activeCount = allTeam.filter(u => empStatusOf(u) === "Active").length;
   $("teamsStats").innerHTML = [
-    [team.length, "Total team members"], [activeCount, "Active"], [team.length - activeCount, "Left"],
-    [hr.length, "HR Team"], [fr.length, "Freelancer Team"],
-    [presentToday + " / " + team.length, "Aaj present (" + today + ")"]
+    [allTeam.length, "Total team members"], [activeCount, "Active"], [allTeam.length - activeCount, "Left"],
+    [allTeam.filter(u => String(u.role).toLowerCase() === "hr").length, "HR Team"],
+    [allTeam.filter(u => String(u.role).toLowerCase() === "freelancer").length, "Freelancer Team"],
+    [presentToday + " / " + allTeam.length, "Aaj present (" + today + ")"]
   ].map(([v, label]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(label)}</span></div>`).join("");
   const row = u => {
     const x = byEmail[String(u.email || "").toLowerCase()] || {};
@@ -4812,6 +5124,12 @@ function renderTeams(report, attendance) {
     (left.length ? left.map(fnfHtml).join("") : '<p class="sub">Abhi koi Left member nahi hai. Jo leave karega uska FNF hisaab yahan dikhega.</p>');
 }
 $("teamsRefreshBtn").onclick = loadTeams;
+["teamsSearch","teamsTeam","teamsStatus","teamsPosition"].forEach(id =>
+  $(id).addEventListener("input", () => { if (teamsCache) renderTeams(teamsCache.report, teamsCache.attendance); }));
+$("teamsClearFiltersBtn").addEventListener("click", () => {
+  ["teamsSearch","teamsTeam","teamsStatus","teamsPosition"].forEach(id => { $(id).value = ""; });
+  if (teamsCache) renderTeams(teamsCache.report, teamsCache.attendance);
+});
 
 /* team */
 function renderUsers() {
@@ -4821,13 +5139,25 @@ function renderUsers() {
     <td><button class="small ghost" onclick="editEmpCode('${esc(u.email)}','${esc(u.empCode || "")}')">Emp Code</button>
     <button class="small ghost" onclick="editJoiningDate('${esc(u.email)}','${esc(String(u.joiningDate || "").slice(0,10))}')">Joining Date</button>
     <button class="small ghost" onclick="removeUser('${esc(u.email)}')">Remove</button></td></tr>`;
-  const hrUsers = users.filter(u => String(u.role || "").toLowerCase() === "hr");
-  const frUsers = users.filter(u => String(u.role || "").toLowerCase() === "freelancer");
+  const allUsers = users.filter(u => ["hr","freelancer"].includes(String(u.role || "").toLowerCase()));
+  fillCountSelect("userPosition", "All positions", topFieldValues(allUsers, "position", 50));
+  const uq = ($("userSearch").value || "").toLowerCase(), uTeam = $("userTeam").value,
+        uPos = $("userPosition").value;
+  const shownUsers = allUsers.filter(u => memberFilterMatch(u, uq, uTeam) &&
+    (!uPos || String(u.position || "").trim() === uPos));
+  $("userFilterCount").textContent = shownUsers.length + " / " + allUsers.length + " team logins dikh rahe hain";
+  const hrUsers = shownUsers.filter(u => String(u.role || "").toLowerCase() === "hr");
+  const frUsers = shownUsers.filter(u => String(u.role || "").toLowerCase() === "freelancer");
   $("userRowsHr").innerHTML = hrUsers.length ? hrUsers.map(u => row(u, "HR")).join("")
     : '<tr><td colspan="9">No HR logins yet. Add your team above.</td></tr>';
   $("userRowsFreelancer").innerHTML = frUsers.length ? frUsers.map(u => row(u, "Freelancer")).join("")
     : '<tr><td colspan="9">No freelancer logins yet. Add above, Team type me Freelancer choose karke.</td></tr>';
 }
+["userSearch","userTeam","userPosition"].forEach(id => $(id).addEventListener("input", renderUsers));
+$("userClearFiltersBtn").addEventListener("click", () => {
+  ["userSearch","userTeam","userPosition"].forEach(id => { $(id).value = ""; });
+  renderUsers();
+});
 $("addUserForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!session || session.role !== "owner") return;
