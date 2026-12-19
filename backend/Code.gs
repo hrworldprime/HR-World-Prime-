@@ -81,17 +81,43 @@ var TOKEN_LEDGER_FIELDS = ['id','createdAt','clientEmail','type','tokens','balan
    Reserve note: keep up to Rs 1,000 reserve in wallet when client payments start. */
 var INTERNAL_WALLET_FIELDS = ['id','createdAt','date','type','category','amount','balanceAfter','party','reference','note','addedBy'];
 var INTERNAL_WALLET_RESERVE = 1000;
-/* Book sale (additive): The Real Side of HR, Rs399, India + worldwide.
+/* Book sale (additive): The Real Side of HR, Rs299, India + worldwide.
    Download is NEVER public: buyer pays UPI 8700722831@nyes, submits UTR,
    owner verifies, only then a private download token is emailed.
    The actual file link lives ONLY in Script Properties
    (BOOK_DOWNLOAD_URL_PDF / BOOK_DOWNLOAD_URL_EPUB, private Drive links
    set by owner) - never in GitHub code or the public page. */
 var BOOK_TITLE = 'The Real Side of HR - My HR Journey';
-var BOOK_PRICE = 399;
+var BOOK_PRICE = 299;
 var BOOK_ORDER_FIELDS = ['id','createdAt','name','email','phone','country','format','amount','status','utr','proofNote','downloadToken','tokenExpiresAt','verifiedAt','updatedAt','confirmationStatus'];
 var PAYROLL_FIELDS = ['id','createdAt','month','empCode','employeeName','email','monthlySalary','workingDays','presentDays','leaveDays','allowances','pf','esi','tds','otherDeduction','netSalary','status','paidDate','notes','addedBy'];
 var JOB_ALERT_FIELDS = ['id','createdAt','name','email','phone','role','city','status','source'];
+/* HWP Books public authors (additive): Sell Your Book form -> CRM BookAuthors.
+   Owner-only list; duplicate WhatsApp number + book title is not saved twice. */
+var BOOK_AUTHOR_FIELDS = ['id','createdAt','authorName','bookTitle','whatsapp','status','source','addedBy','updatedAt','notes','price','description','bookFileName','bookFileLink','coverFileName','coverFileLink','listedAt'];
+var BOOK_AUTHOR_STATUSES = ['New','Under Review','Connected','Listed','Closed'];
+
+/* HWP Books store (additive only): separate tabs, existing CRM tabs untouched.
+   Price lives ONLY in these backend sheets / owner responses. Public book
+   responses never carry price, payLink or bookFileLink. Payment is manual
+   UPI + owner verification; nothing is marked paid before verifyStorePayment.
+   Bookstore login reuses the existing email OTP system with role 'bookuser'
+   (no password is ever accepted or stored). Author books: 70% author /
+   30% HWP. Own (shelf=ours) books: 100% HWP. */
+var BOOK_FIELDS = ['id','createdAt','updatedAt','title','authorName','authorEmail','authorPhone','shelf','category','categoryId','description','language','format','price','mrp','stock','inventory','salesCount','rating','coverFileName','coverFileLink','bookFileName','bookFileLink','status','active','source','sourceAuthorId','addedBy','publishedAt'];
+var BOOK_CATEGORY_FIELDS = ['id','createdAt','updatedAt','name','slug','description','status','active','sortOrder','addedBy'];
+var BOOKSTORE_USER_FIELDS = ['id','createdAt','updatedAt','name','email','mobile','phone','country','city','address','termsAcceptedAt','privacyAcceptedAt','status','addedBy'];
+var BOOK_CART_FIELDS = ['id','createdAt','updatedAt','userEmail','email','bookId','qty','quantity','status'];
+var STORE_ORDER_FIELDS = ['id','createdAt','updatedAt','orderNo','userEmail','email','name','mobile','phone','addressId','addressJson','subtotal','total','amount','currency','status','paymentStatus','clientOrderKey','authorShare','hwpShare','notes','verifiedAt','cancelledAt','refundedAt'];
+var STORE_ORDER_ITEM_FIELDS = ['id','createdAt','orderId','bookId','title','authorName','shelf','format','qty','quantity','unitPrice','price','lineTotal','authorShare','hwpShare'];
+var STORE_PAYMENT_FIELDS = ['id','createdAt','updatedAt','orderId','userEmail','email','amount','method','status','utr','proofNote','proofSubmittedAt','paymentRef','verifiedAt','verifiedBy'];
+var BOOK_ACCESS_FIELDS = ['id','createdAt','updatedAt','userEmail','email','bookId','orderId','status','grantedAt','revokedAt','source'];
+var BOOK_WISHLIST_FIELDS = ['id','createdAt','updatedAt','userEmail','email','bookId','status'];
+var BOOK_ADDRESS_FIELDS = ['id','createdAt','updatedAt','userEmail','email','name','mobile','phone','addressLine1','addressLine2','city','state','pinCode','country','isDefault','status'];
+var BOOK_SUPPORT_FIELDS = ['id','createdAt','updatedAt','userEmail','email','name','mobile','subject','message','orderId','bookId','status'];
+var BOOK_AUDIT_FIELDS = ['id','createdAt','actorEmail','actorRole','action','entityType','entityId','detail'];
+var BOOK_CATEGORY_SEED = ['HR & Human Resources','Recruitment & Talent Acquisition','Career Development','Business & Entrepreneurship','Leadership & Management','Psychology & Human Behaviour','Self-Development','Fiction & Novels','HWP Original Publications','Other Categories'];
+var OWN_BOOK_ID = 'hwp-own-the-real-side-of-hr';
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -116,7 +142,21 @@ function setup() {
   ensureSheet_(ss, 'InternalWallet', INTERNAL_WALLET_FIELDS); // owner-only petty cash / internal wallet
   ensureSheet_(ss, 'BookOrders', BOOK_ORDER_FIELDS);
   ensureSheet_(ss, 'JobAlerts', JOB_ALERT_FIELDS);
-  ensureSheet_(ss, 'Payroll', PAYROLL_FIELDS); // owner-only payroll // candidate job-alert subscriptions // book sale orders Rs399, owner-verified download
+  ensureSheet_(ss, 'Payroll', PAYROLL_FIELDS); // owner-only payroll // candidate job-alert subscriptions // book sale orders Rs299, owner-verified download
+  ensureSheet_(ss, 'BookAuthors', BOOK_AUTHOR_FIELDS); // HWP Books public author submissions, owner-only in CRM
+  ensureSheet_(ss, 'Books', BOOK_FIELDS);
+  ensureSheet_(ss, 'BookCategories', BOOK_CATEGORY_FIELDS);
+  ensureSheet_(ss, 'BookstoreUsers', BOOKSTORE_USER_FIELDS);
+  ensureSheet_(ss, 'BookCarts', BOOK_CART_FIELDS);
+  ensureSheet_(ss, 'StoreOrders', STORE_ORDER_FIELDS);
+  ensureSheet_(ss, 'StoreOrderItems', STORE_ORDER_ITEM_FIELDS);
+  ensureSheet_(ss, 'StorePayments', STORE_PAYMENT_FIELDS);
+  ensureSheet_(ss, 'BookAccess', BOOK_ACCESS_FIELDS);
+  ensureSheet_(ss, 'BookWishlists', BOOK_WISHLIST_FIELDS);
+  ensureSheet_(ss, 'BookAddresses', BOOK_ADDRESS_FIELDS);
+  ensureSheet_(ss, 'BookSupport', BOOK_SUPPORT_FIELDS);
+  ensureSheet_(ss, 'BookAudit', BOOK_AUDIT_FIELDS);
+  try { ensureBookStoreSeed_(); } catch (e) { /* seeded lazily on first store call too */ }
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -206,7 +246,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -225,13 +265,18 @@ function doPost(e) {
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
       case 'jobAlertSubscribe': return json_(jobAlertSubscribe_(req.data || {})); // public job alert
+      case 'submitBookAuthor': return json_(submitBookAuthor_(req.data || {})); // public HWP Books author form
+      case 'listStoreBooks': return json_(listStoreBooks_()); // public: owner-approved (Listed) books only
+      case 'listBookAuthors': return json_(withAuth_(req, ['owner'], function () { return { bookAuthors: readAll_('BookAuthors', BOOK_AUTHOR_FIELDS) }; }));
+      case 'updateBookAuthorStatus': return json_(withAuth_(req, ['owner'], function () { return updateBookAuthorStatus_(req.id, req.status); }));
+      case 'deleteBookAuthor': return json_(withAuth_(req, ['owner'], function () { return deleteBookAuthor_(req.id); }));
       case 'listJobs':        return json_(listJobs_());                            // public job profiles
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
       case 'requestOtp':      return json_(requestOtp_(req.identifier || req.phone || req.email));
       case 'verifyOtp':       return json_(verifyOtp_(req.identifier || req.phone || req.email, req.otp));
       case 'logout':          return json_(logout_(req.token));
-      case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client','candidate'], function (s) {
+      case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client','candidate','bookuser'], function (s) {
                                 return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function () {
@@ -352,7 +397,7 @@ function doPost(e) {
       case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
       case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { return submitTokenPaymentProof_(s, req.id, req.utr); }));
       case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyTokenPayment_(req.id, req.paymentRef); }));
-      case 'requestBookOrder': return json_(requestBookOrder_(req.data || {}));       // public book order Rs399
+      case 'requestBookOrder': return json_(requestBookOrder_(req.data || {}));       // public book order Rs299
       case 'submitBookPaymentProof': return json_(submitBookPaymentProof_(req.id, req.email, req.utr)); // public, order+email must match
       case 'bookDownload': return json_(bookDownload_(req.id, req.email, req.token)); // verified order + private token only
       case 'verifyBookPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyBookPayment_(req.id, req.paymentRef); }));
@@ -366,6 +411,35 @@ function doPost(e) {
       case 'deletePayroll': return json_(withAuth_(req, ['owner'], function () { deleteRow_('Payroll', req.id); return { ok: true }; }));
       case 'internalWallet': return json_(withAuth_(req, ['owner'], function () { return internalWallet_(); }));
       case 'addInternalWalletEntry': return json_(withAuth_(req, ['owner'], function (s) { return addInternalWalletEntry_(s, req.data || {}); }));
+      /* HWP Books store: public catalogue (no price/file link), bookuser
+         account/cart/order/library, owner catalogue + manual UPI verify. */
+      case 'listBooksPublic': return json_(listBooksPublic_(req.data || req));
+      case 'getBookPublic': return json_(getBookPublic_(req.id || req.bookId || (req.data && (req.data.id || req.data.bookId))));
+      case 'listBookCategories': return json_(listBookCategories_());
+      case 'registerBookUser': return json_(registerBookUser_(req.data || {})); // public, OTP login after
+      case 'myBookProfile': return json_(withAuth_(req, ['bookuser'], function (s) { return myBookProfile_(s); }));
+      case 'updateMyBookProfile': return json_(withAuth_(req, ['bookuser'], function (s) { return updateMyBookProfile_(s, req.data || {}); }));
+      case 'cartList': return json_(withAuth_(req, ['bookuser'], function (s) { return cartList_(s); }));
+      case 'cartAdd': return json_(withAuth_(req, ['bookuser'], function (s) { return cartAdd_(s, req.data || req); }));
+      case 'cartRemove': return json_(withAuth_(req, ['bookuser'], function (s) { return cartRemove_(s, req.data || req); }));
+      case 'cartUpdateQty': return json_(withAuth_(req, ['bookuser'], function (s) { return cartUpdateQty_(s, req.data || req); }));
+      case 'checkoutStoreOrder': return json_(withAuth_(req, ['bookuser'], function (s) { return checkoutStoreOrder_(s, req.data || req); }));
+      case 'submitStorePaymentProof': return json_(withAuth_(req, ['bookuser'], function (s) { return submitStorePaymentProof_(s, req.data || req); }));
+      case 'myStoreOrders': return json_(withAuth_(req, ['bookuser'], function (s) { return myStoreOrders_(s); }));
+      case 'myLibrary': return json_(withAuth_(req, ['bookuser'], function (s) { return myLibrary_(s); }));
+      case 'bookAccessDownload': return json_(withAuth_(req, ['bookuser'], function (s) { return bookAccessDownload_(s, req.data || req); }));
+      case 'wishlistToggle': return json_(withAuth_(req, ['bookuser'], function (s) { return wishlistToggle_(s, req.data || req); }));
+      case 'wishlistList': return json_(withAuth_(req, ['bookuser'], function (s) { return wishlistList_(s); }));
+      case 'addressSave': return json_(withAuth_(req, ['bookuser'], function (s) { return addressSave_(s, req.data || {}); }));
+      case 'addressList': return json_(withAuth_(req, ['bookuser'], function (s) { return addressList_(s); }));
+      case 'supportSubmit':
+      case 'bookSupportSubmit': return json_(withAuth_(req, ['bookuser'], function (s) { return bookSupportSubmit_(s, req.data || {}); }));
+      case 'adminBooks': return json_(withAuth_(req, ['owner'], function () { return adminBooks_(); }));
+      case 'saveStoreBook': return json_(withAuth_(req, ['owner'], function (s) { return saveStoreBook_(s, req.data || {}); }));
+      case 'saveBookCategory': return json_(withAuth_(req, ['owner'], function (s) { return saveBookCategory_(s, req.data || {}); }));
+      case 'verifyStorePayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyStorePayment_(s, req.data || req); }));
+      case 'updateStoreOrderStatus': return json_(withAuth_(req, ['owner'], function (s) { return updateStoreOrderStatus_(s, req.data || req); }));
+      case 'listStoreOrdersAdmin': return json_(withAuth_(req, ['owner'], function () { return listStoreOrdersAdmin_(); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -387,7 +461,7 @@ function roleForEmail_(email) {
 }
 function storedRole_(value) {
   var role = clean_(value, 20).toLowerCase();
-  return (role === 'hr' || role === 'freelancer' || role === 'client' || role === 'candidate') ? role : null; // fail closed on unknown roles
+  return (role === 'hr' || role === 'freelancer' || role === 'client' || role === 'candidate' || role === 'bookuser') ? role : null; // fail closed on unknown roles
 }
 function empStatusOf_(u) {
   return clean_(u && u.empStatus, 20).toLowerCase() === 'left' ? 'Left' : 'Active'; // blank = Active (purane members)
@@ -824,11 +898,13 @@ function submitCandidate_(d) {
   c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = ''; c.invoiceNo = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
   // Additive: candidate OTP account (role candidate) if identity is free/exact.
+  var accountCreated = false;
   try {
     var cEmail = normEmail_(c.email), cPhone = normPhone_(c.phone);
     if (isEmail_(cEmail) && cPhone) {
       var be = identityForEmail_(cEmail), bp = identityForPhone_(cPhone);
-      if (!be && !bp) sheet_('Users').appendRow([cEmail, 'candidate', clean_(c.name,80), c.createdAt, cPhone, '', clean_(c.profile,80)]);
+      if (!be && !bp) { sheet_('Users').appendRow([cEmail, 'candidate', clean_(c.name,80), c.createdAt, cPhone, '', clean_(c.profile,80)]); accountCreated = true; }
+      else if (be && be.role === 'candidate') accountCreated = true;
     }
   } catch (e2) {}
   try {
@@ -838,7 +914,10 @@ function submitCandidate_(d) {
       '\nProfile: ' + c.profile + '\nExperience: ' + c.experience +
       '\n\nLogin to the AI Hub to view full details.');
   } catch (e) { /* notification is best-effort; data is already saved */ }
-  return { submitted: true };
+  return { submitted: true, accountCreated: accountCreated,
+    message: accountCreated
+      ? 'Your profile is saved and your candidate login is ready. Login with your WhatsApp number, OTP will come on your email.'
+      : 'Your profile is saved. For candidate login and direct apply, please register with a valid email and 10-digit WhatsApp number, or WhatsApp your resume to 8700722831.' };
 }
 
 /* ---------------- public company registration ----------------
@@ -853,6 +932,7 @@ function submitCompanyRegistration_(d) {
   if (clean_(d.companyWebsiteTrap, 200)) return { submitted: true }; // honeypot: silently drop bots
   var phone = normPhone_(d.phone);
   var email = normEmail_(d.email);
+  if (!d.termsAccepted) throw new Error('Please accept the terms and privacy policy to create your account.');
   if (!clean_(d.company, 120)) throw new Error('Company name is required.');
   if (!clean_(d.industry, 100)) throw new Error('Industry is required.');
   if (!clean_(d.location, 100)) throw new Error('Company location is required.');
@@ -1629,7 +1709,7 @@ function creditInternalWalletFromClientPayment_(payment){
     'System (verified client payment)');
 }
 
-/* ---------------- Book sale: Rs399, India + worldwide ---------------- */
+/* ---------------- Book sale: Rs299, India + worldwide ---------------- */
 function requestBookOrder_(d){
   if(clean_(d.website,100)) return {orderId:'',message:'Order received.'}; // honeypot: silently drop bots
   var name=clean_(d.name,100), email=normEmail_(d.email), phone=clean_(d.phone,20), country=clean_(d.country,60);
@@ -1642,12 +1722,12 @@ function requestBookOrder_(d){
   appendRow_('BookOrders',BOOK_ORDER_FIELDS,{id:id,createdAt:now,name:name,email:email,phone:phone,country:country,
     format:format,amount:BOOK_PRICE,status:'Pending',utr:'',proofNote:'',downloadToken:'',tokenExpiresAt:'',
     verifiedAt:'',updatedAt:now,confirmationStatus:''});
-  try{ MailApp.sendEmail(NOTIFY_EMAIL,'New book order Rs399: '+name+' ('+country+')',
+  try{ MailApp.sendEmail(NOTIFY_EMAIL,'New book order Rs299: '+name+' ('+country+')',
     'Book: '+BOOK_TITLE+'\nAmount: Rs'+BOOK_PRICE+'\nName: '+name+'\nEmail: '+email+'\nPhone: '+phone+
     '\nCountry: '+country+'\nFormat: '+format+'\nOrder ID: '+id+
     '\n\nBuyer pays UPI '+UPI_ID+', submits UTR + WhatsApp screenshot. Verify in AI Hub owner dashboard > Book Orders. No download before verification.');
   }catch(e){}
-  return {orderId:id,amount:BOOK_PRICE,upiId:UPI_ID,upiLink:upiLink_(BOOK_PRICE,'HWP Book Rs399 '+id.slice(0,8)),
+  return {orderId:id,amount:BOOK_PRICE,upiId:UPI_ID,upiLink:upiLink_(BOOK_PRICE,'HWP Book Rs299 '+id.slice(0,8)),
     message:'Order placed. Pay Rs'+BOOK_PRICE+' via UPI to '+UPI_ID+', submit your UTR and send the payment screenshot on WhatsApp 8700722831. Your private download token will be emailed only after HR World Prime verifies the payment.'};
 }
 function findBookOrderRow_(id){
@@ -2319,7 +2399,7 @@ function cleanCandidate_(d) {
     location: clean_(d.location, 80), profile: clean_(d.profile, 100),
     experience: clean_(d.experience, 60), currentSalary: clean_(d.currentSalary, 40),
     expectedSalary: clean_(d.expectedSalary, 40), resumeLink: clean_(d.resumeLink, 300),
-    notes: clean_(d.notes, 1000), status: clean_(d.status, 30) || 'New',
+    notes: clean_(d.notes, 3000), status: clean_(d.status, 30) || 'New',
     source: clean_(d.source, 40) || 'AI Hub',
     placedCompany: clean_(d.placedCompany, 120),
     joiningDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '',
@@ -2361,6 +2441,158 @@ function cleanInstitute_(d) {
   };
 }
 
+/* ---- HWP Books authors: public Sell Your Book form -> CRM BookAuthors ---- */
+function bookUploadFolder_() {
+  var folders = DriveApp.getFoldersByName('HWP Books Uploads');
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder('HWP Books Uploads');
+}
+/* Validate + save one author upload. Book file stays private; only the
+   cover is link-viewable so the store listing can show it after approval. */
+function checkBookUpload_(file, kind) {
+  if (!file || !file.base64) return;
+  var name = String(file.fileName || '').replace(/[^\w.\- ]/g, '').slice(0, 90);
+  var mime = String(file.mimeType || '').toLowerCase();
+  var ext = (name.split('.').pop() || '').toLowerCase();
+  var b64 = String(file.base64 || '');
+  if (kind === 'book') {
+    var bookOk = ['application/pdf', 'application/epub+zip', 'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].indexOf(mime) >= 0
+      || ['pdf', 'epub', 'doc', 'docx'].indexOf(ext) >= 0;
+    if (!bookOk) throw new Error('Book file must be PDF, EPUB or Word (DOC/DOCX). Please choose the correct file.');
+    if (b64.length > 14000000) throw new Error('Book file is too large. Please upload a file under 10 MB, or send it on WhatsApp 8700722831.');
+  } else {
+    var coverOk = ['image/jpeg', 'image/png', 'image/webp'].indexOf(mime) >= 0
+      || ['jpg', 'jpeg', 'png', 'webp'].indexOf(ext) >= 0;
+    if (!coverOk) throw new Error('Cover image must be JPG, PNG or WEBP. Please choose the correct image.');
+    if (b64.length > 4200000) throw new Error('Cover image is too large. Please upload an image under 3 MB.');
+  }
+}
+function saveBookUpload_(file, kind, authorName, bookTitle) {
+  if (!file || !file.base64) return null;
+  checkBookUpload_(file, kind);
+  var name = String(file.fileName || '').replace(/[^\w.\- ]/g, '').slice(0, 90);
+  var mime = String(file.mimeType || '').toLowerCase();
+  var b64 = String(file.base64 || '');
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); }
+  catch (e) { throw new Error('The ' + kind + ' file could not be read. Please choose it again.'); }
+  var safeMime = mime || (kind === 'book' ? 'application/pdf' : 'image/jpeg');
+  var blob = Utilities.newBlob(bytes, safeMime,
+    authorName + ' - ' + bookTitle + ' - ' + kind + (name ? ' - ' + name : ''));
+  var saved = bookUploadFolder_().createFile(blob);
+  if (kind === 'cover') {
+    try { saved.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    return { fileName: name, link: 'https://drive.google.com/thumbnail?id=' + saved.getId() + '&sz=w600' };
+  }
+  return { fileName: name, link: saved.getUrl() }; // private: owner-only in CRM
+}
+function submitBookAuthor_(d) {
+  var authorName = clean_(d.authorName || d.name, 80);
+  var bookTitle = clean_(d.bookTitle || d.title, 160);
+  var whatsapp = normPhone_(d.whatsapp || d.phone);
+  if (!authorName) throw new Error('Please enter your name.');
+  if (!bookTitle) throw new Error('Please enter your book title.');
+  if (!whatsapp) throw new Error('Please enter a valid 10-digit WhatsApp number.');
+  var price = Number(d.price) || 0;
+  if (price < 0 || price > 100000) throw new Error('Please enter a valid book price.');
+  var description = clean_(d.description, 500);
+  // Validate files before saving anything, so a bad file saves nothing.
+  checkBookUpload_(d.bookFile, 'book');
+  checkBookUpload_(d.coverFile, 'cover');
+  var bookFile = saveBookUpload_(d.bookFile, 'book', authorName, bookTitle);
+  var coverFile = saveBookUpload_(d.coverFile, 'cover', authorName, bookTitle);
+  var titleKey = bookTitle.toLowerCase().replace(/\s+/g, ' ');
+  var existing = readAll_('BookAuthors', BOOK_AUTHOR_FIELDS).filter(function (a) {
+    return normPhone_(a.whatsapp) === whatsapp &&
+      clean_(a.bookTitle, 160).toLowerCase().replace(/\s+/g, ' ') === titleKey;
+  });
+  var now = new Date().toISOString();
+  if (existing.length) {
+    var ex = existing[0];
+    if (bookFile || coverFile || price || description) {
+      var sh = sheet_('BookAuthors'), rows = sh.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        if (rows[i][0] === ex.id) {
+          var set = function (field, value) {
+            if (value) sh.getRange(i + 1, BOOK_AUTHOR_FIELDS.indexOf(field) + 1).setValue(value);
+          };
+          if (bookFile) { set('bookFileName', bookFile.fileName); set('bookFileLink', bookFile.link); }
+          if (coverFile) { set('coverFileName', coverFile.fileName); set('coverFileLink', coverFile.link); }
+          set('price', price); set('description', description); set('updatedAt', now);
+          break;
+        }
+      }
+      return { ok: true, duplicate: true, id: ex.id,
+        message: 'Your book details are updated with HWP Books. Our team will review it and connect with you on WhatsApp.' };
+    }
+    return { ok: true, duplicate: true, id: ex.id,
+      message: 'Your book is already shared with HWP Books. Our team will connect with you on WhatsApp.' };
+  }
+  var row = {
+    id: Utilities.getUuid(), createdAt: now, authorName: authorName,
+    bookTitle: bookTitle, whatsapp: whatsapp, status: 'New',
+    source: 'HWP Books - Sell Your Book', addedBy: 'Author (self)',
+    updatedAt: now, notes: clean_(d.notes, 500),
+    price: price || '', description: description,
+    bookFileName: bookFile ? bookFile.fileName : '',
+    bookFileLink: bookFile ? bookFile.link : '',
+    coverFileName: coverFile ? coverFile.fileName : '',
+    coverFileLink: coverFile ? coverFile.link : '',
+    listedAt: ''
+  };
+  appendRow_('BookAuthors', BOOK_AUTHOR_FIELDS, row);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'New HWP Books author: ' + authorName + ' (' + bookTitle + ')',
+      'A new author shared a book on HWP Books.\n\nAuthor: ' + authorName +
+      '\nBook title: ' + bookTitle + '\nWhatsApp: ' + whatsapp +
+      '\nBook file uploaded: ' + (bookFile ? 'Yes' : 'No') +
+      '\nCover uploaded: ' + (coverFile ? 'Yes' : 'No') +
+      '\n\nLogin to the AI Hub CRM > Book Authors to review and approve listing.');
+  } catch (err) { /* notification is best-effort; data is already saved */ }
+  return { ok: true, duplicate: false, id: row.id,
+    message: bookFile
+      ? 'Thank you. Your book is uploaded and saved with HWP Books. Our team will review it and connect with you on WhatsApp.'
+      : 'Thank you. Your book is saved with HWP Books. Please also send the book file on WhatsApp.' };
+}
+/* Public store: ONLY owner-approved (Listed) books. Book file link and
+   author WhatsApp are never sent to the public page. */
+function listStoreBooks_() {
+  var books = readAll_('BookAuthors', BOOK_AUTHOR_FIELDS)
+    .filter(function (a) { return a.status === 'Listed'; })
+    .map(function (a) {
+      var amount = Number(a.price) > 0 ? Number(a.price) : BOOK_PRICE;
+      return { id: a.id, authorName: a.authorName, bookTitle: a.bookTitle,
+        description: a.description || '', coverFileLink: a.coverFileLink || '',
+        payLink: upiLink_(amount, 'HWP Books - ' + String(a.bookTitle || 'book').slice(0, 40)) };
+    });
+  return { ok: true, books: books };
+}
+function deleteBookAuthor_(id) {
+  var exists = readAll_('BookAuthors', BOOK_AUTHOR_FIELDS).some(function (a) { return a.id === id; });
+  if (!exists) throw new Error('Book author record not found.');
+  deleteRow_('BookAuthors', id);
+  return { ok: true };
+}
+function updateBookAuthorStatus_(id, status) {
+  status = clean_(status, 30);
+  if (BOOK_AUTHOR_STATUSES.indexOf(status) < 0) throw new Error('Invalid book author status.');
+  var sh = sheet_('BookAuthors'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === id) {
+      if (status === 'Listed' && !rows[i][BOOK_AUTHOR_FIELDS.indexOf('bookFileLink')]) {
+        throw new Error('Book file is not uploaded yet. Ask the author to upload the book file before listing it on the store.');
+      }
+      sh.getRange(i + 1, BOOK_AUTHOR_FIELDS.indexOf('status') + 1).setValue(status);
+      sh.getRange(i + 1, BOOK_AUTHOR_FIELDS.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
+      if (status === 'Listed') {
+        sh.getRange(i + 1, BOOK_AUTHOR_FIELDS.indexOf('listedAt') + 1).setValue(new Date().toISOString());
+      }
+      return { ok: true, id: id, status: status };
+    }
+  }
+  throw new Error('Book author record not found.');
+}
+
 /* ---- Job alerts (candidate): free email/WhatsApp alert subscription ---- */
 function jobAlertSubscribe_(d) {
   var email = normEmail_(d.email);
@@ -2386,7 +2618,10 @@ function uploadResume_(s, d) {
   var mime = String(d.mimeType || '');
   var allowed = ['application/pdf', 'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-  if (allowed.indexOf(mime) < 0) throw new Error('Please upload a PDF or Word resume.');
+  var ext = (name.split('.').pop() || '').toLowerCase();
+  if (allowed.indexOf(mime) < 0 && ['pdf', 'doc', 'docx'].indexOf(ext) < 0)
+    throw new Error('Please upload a PDF or Word resume.');
+  if (allowed.indexOf(mime) < 0) mime = ext === 'pdf' ? 'application/pdf' : 'application/msword';
   var b64 = String(d.base64 || '');
   if (!b64 || b64.length > 4200000) throw new Error('Resume file is too large. Please upload a file under 3 MB.');
   var bytes = Utilities.base64Decode(b64);
@@ -2440,4 +2675,907 @@ function savePayroll_(s, d) {
   }
   appendRow_('Payroll', PAYROLL_FIELDS, row);
   return { ok: true, payroll: row };
+}
+
+/* ================= HWP Books store =================
+ * Additive only. Existing CRM data is never deleted/overwritten here;
+ * cart/wishlist rows are status-marked, not deleted. No password anywhere:
+ * registerBookUser only creates a Users row with role 'bookuser' plus a
+ * BookstoreUsers profile, and login reuses requestOtp/verifyOtp as-is.
+ * Manual UPI: checkout creates Pending order+payment and returns a UPI
+ * link (amount exists only inside that link). Access is granted only by
+ * owner verifyStorePayment. Public responses never include price, mrp,
+ * payLink, bookFileLink or author contact details. */
+function bookNow_() { return new Date().toISOString(); }
+function bookRound2_(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function bookSlug_(v) { return clean_(v, 120).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+function bookTruthy_(v) { return v === true || v === 1 || ['true','yes','1','accepted','on'].indexOf(clean_(v, 20).toLowerCase()) >= 0; }
+function bookAudit_(actor, action, entityType, entityId, detail) {
+  try {
+    appendRow_('BookAudit', BOOK_AUDIT_FIELDS, { id: Utilities.getUuid(), createdAt: bookNow_(),
+      actorEmail: actor ? normEmail_(actor.email) : '', actorRole: actor ? clean_(actor.role, 30) : '',
+      action: clean_(action, 60), entityType: clean_(entityType, 60),
+      entityId: clean_(entityId, 120), detail: clean_(detail, 500) });
+  } catch (e) { /* audit is best-effort; the store action itself must not fail on it */ }
+}
+function findSheetRow_(sheetName, fields, id) {
+  id = clean_(id, 120); if (!id) return null;
+  var sh = sheet_(sheetName), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === id) {
+      var obj = {}; fields.forEach(function (f, j) { obj[f] = rows[i][j]; });
+      return { sh: sh, row: i + 1, obj: obj };
+    }
+  }
+  return null;
+}
+function setSheetFields_(found, fields, values) {
+  Object.keys(values).forEach(function (f) {
+    var idx = fields.indexOf(f);
+    if (idx >= 0) { found.sh.getRange(found.row, idx + 1).setValue(safeCell_(values[f])); found.obj[f] = values[f]; }
+  });
+  return found.obj;
+}
+function ensureBookStoreSeed_() {
+  var now = bookNow_();
+  var cats = readAll_('BookCategories', BOOK_CATEGORY_FIELDS);
+  var haveSlug = {};
+  cats.forEach(function (c) { haveSlug[bookSlug_(c.slug || c.name)] = 1; });
+  BOOK_CATEGORY_SEED.forEach(function (name, i) {
+    if (haveSlug[bookSlug_(name)]) return; // additive: never overwrite owner edits
+    appendRow_('BookCategories', BOOK_CATEGORY_FIELDS, { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      name: name, slug: bookSlug_(name), description: '', status: 'Active', active: 'Active',
+      sortOrder: i + 1, addedBy: 'System (seed)' });
+  });
+  var books = readAll_('Books', BOOK_FIELDS);
+  if (!books.length) {
+    appendRow_('Books', BOOK_FIELDS, { id: OWN_BOOK_ID, createdAt: now, updatedAt: now,
+      title: BOOK_TITLE, authorName: 'HR World Prime', authorEmail: '', authorPhone: '',
+      shelf: 'ours', category: 'HWP Original Publications', categoryId: '',
+      description: 'The real, practical side of HR - lessons from the HR journey, for HR professionals, students and job seekers.',
+      language: 'English', format: 'PDF + EPUB', price: BOOK_PRICE, mrp: '', stock: 'Unlimited',
+      inventory: 'Unlimited', salesCount: 0, rating: '', coverFileName: '', coverFileLink: '',
+      bookFileName: '', bookFileLink: '', status: 'Published', active: 'Active',
+      source: 'HWP Books (own book)', sourceAuthorId: '', addedBy: 'System (seed)', publishedAt: now });
+  }
+}
+function isPublicBook_(b) {
+  return clean_(b.status, 30) === 'Published' && clean_(b.active, 30) === 'Active';
+}
+function publicBook_(b) {
+  /* Deliberately no price/mrp/payLink/bookFileLink/author contact/stock. */
+  return { id: b.id, title: clean_(b.title, 200), bookTitle: clean_(b.title, 200),
+    authorName: clean_(b.authorName, 120), author: clean_(b.authorName, 120),
+    shelf: clean_(b.shelf, 20) || 'ours', category: clean_(b.category, 120),
+    categoryId: clean_(b.categoryId, 80), description: clean_(b.description, 2000),
+    language: clean_(b.language, 60), format: clean_(b.format, 60) || 'Ebook',
+    coverFileLink: clean_(b.coverFileLink, 500), coverUrl: clean_(b.coverFileLink, 500),
+    rating: b.rating === '' || b.rating == null ? '' : Number(b.rating) || '',
+    salesCount: Number(b.salesCount) || 0, status: 'Published', active: 'Active',
+    createdAt: b.createdAt || '', updatedAt: b.updatedAt || '', publishedAt: b.publishedAt || '' };
+}
+function authorListedBook_(a) {
+  var amount = Number(a.price) > 0 ? Number(a.price) : BOOK_PRICE;
+  return { id: 'author:' + a.id, createdAt: a.createdAt || '', updatedAt: a.updatedAt || a.listedAt || '',
+    title: clean_(a.bookTitle, 200), authorName: clean_(a.authorName, 120),
+    authorEmail: '', authorPhone: normPhone_(a.whatsapp), shelf: 'authors',
+    category: clean_(a.category, 120), categoryId: '', description: clean_(a.description, 2000),
+    language: clean_(a.language, 60), format: clean_(a.format, 60) || 'Ebook',
+    price: amount, mrp: '', stock: 'Unlimited', inventory: 'Unlimited',
+    salesCount: Number(a.salesCount) || 0, rating: '',
+    coverFileName: a.coverFileName || '', coverFileLink: a.coverFileLink || '',
+    bookFileName: a.bookFileName || '', bookFileLink: a.bookFileLink || '',
+    status: 'Published', active: 'Active', source: 'BookAuthors (Listed)',
+    sourceAuthorId: a.id, addedBy: '', publishedAt: a.listedAt || '' };
+}
+function allPublicBooksInternal_() {
+  ensureBookStoreSeed_();
+  var books = readAll_('Books', BOOK_FIELDS).filter(isPublicBook_);
+  var seen = {}, linkedAuthor = {};
+  books.forEach(function (b) {
+    seen[clean_(b.title, 200).toLowerCase() + '|' + clean_(b.authorName, 120).toLowerCase()] = 1;
+    if (clean_(b.sourceAuthorId, 120)) linkedAuthor[clean_(b.sourceAuthorId, 120)] = 1;
+  });
+  readAll_('BookAuthors', BOOK_AUTHOR_FIELDS)
+    .filter(function (a) { return clean_(a.status, 30) === 'Listed'; })
+    .forEach(function (a) {
+      var key = clean_(a.bookTitle, 200).toLowerCase() + '|' + clean_(a.authorName, 120).toLowerCase();
+      if (seen[key] || linkedAuthor[a.id]) return; // merge without duplicates
+      seen[key] = 1;
+      books.push(authorListedBook_(a));
+    });
+  return books;
+}
+function listBooksPublic_(d) {
+  d = d || {};
+  var search = clean_(d.search || d.q || d.query, 120).toLowerCase();
+  var category = clean_(d.category, 120).toLowerCase();
+  var format = clean_(d.format, 60).toLowerCase();
+  var shelf = clean_(d.shelf, 20).toLowerCase();
+  var books = allPublicBooksInternal_().filter(function (b) {
+    if (shelf && clean_(b.shelf, 20).toLowerCase() !== shelf) return false;
+    if (category && clean_(b.category, 120).toLowerCase() !== category &&
+        bookSlug_(b.category) !== bookSlug_(category) && clean_(b.categoryId, 80) !== clean_(d.category, 120)) return false;
+    if (format && clean_(b.format, 60).toLowerCase().indexOf(format) < 0) return false;
+    if (search) {
+      var hay = (clean_(b.title, 200) + ' ' + clean_(b.authorName, 120) + ' ' +
+        clean_(b.category, 120) + ' ' + clean_(b.description, 2000)).toLowerCase();
+      if (hay.indexOf(search) < 0) return false;
+    }
+    return true;
+  });
+  var sort = clean_(d.sort, 30).toLowerCase();
+  books.sort(function (x, y) {
+    if (sort === 'title' || sort === 'title_asc') return clean_(x.title, 200).localeCompare(clean_(y.title, 200));
+    if (sort === 'author') return clean_(x.authorName, 120).localeCompare(clean_(y.authorName, 120));
+    if (sort === 'popular' || sort === 'bestselling' || sort === 'sales')
+      return (Number(y.salesCount) || 0) - (Number(x.salesCount) || 0);
+    if (sort === 'rating') return (Number(y.rating) || 0) - (Number(x.rating) || 0);
+    if (sort === 'oldest') return String(x.createdAt || '').localeCompare(String(y.createdAt || ''));
+    return String(y.publishedAt || y.createdAt || '').localeCompare(String(x.publishedAt || x.createdAt || '')); // newest
+  });
+  return { books: books.map(publicBook_), categories: listBookCategories_().categories };
+}
+function resolvePublicBookInternal_(bookId) {
+  bookId = clean_(bookId, 160);
+  if (!bookId) return null;
+  var all = allPublicBooksInternal_();
+  for (var i = 0; i < all.length; i++) if (String(all[i].id) === bookId) return all[i];
+  /* Also accept a raw BookAuthors id for a Listed author book. */
+  for (var j = 0; j < all.length; j++)
+    if (clean_(all[j].sourceAuthorId, 120) && clean_(all[j].sourceAuthorId, 120) === bookId) return all[j];
+  return null;
+}
+function getBookPublic_(bookId) {
+  var b = resolvePublicBookInternal_(bookId);
+  if (!b) throw new Error('Book not found.');
+  return { book: publicBook_(b) };
+}
+function listBookCategories_() {
+  ensureBookStoreSeed_();
+  var cats = readAll_('BookCategories', BOOK_CATEGORY_FIELDS)
+    .filter(function (c) { return clean_(c.status, 30) === 'Active' && clean_(c.active, 30) !== 'Inactive'; })
+    .sort(function (x, y) { return (Number(x.sortOrder) || 999) - (Number(y.sortOrder) || 999); })
+    .map(function (c) { return { id: c.id, name: clean_(c.name, 120), slug: clean_(c.slug, 120) || bookSlug_(c.name),
+      description: clean_(c.description, 500), sortOrder: Number(c.sortOrder) || '' }; });
+  return { categories: cats };
+}
+/* ---- bookstore account (OTP only, no password) ---- */
+function registerBookUser_(d) {
+  if (clean_(d.password, 200)) throw new Error('Password is not used on HWP Books. Login is by email OTP only.');
+  var name = clean_(d.name || d.fullName, 100), email = normEmail_(d.email);
+  var mobile = normPhone_(d.mobile || d.phone || d.whatsapp);
+  if (!name) throw new Error('Please enter your name.');
+  if (!isEmail_(email)) throw new Error('Please enter a valid email for OTP login.');
+  if (!mobile) throw new Error('Please enter a valid 10-digit mobile number.');
+  if (!bookTruthy_(d.termsAccepted != null ? d.termsAccepted : d.terms))
+    throw new Error('Please accept the Terms to create your bookstore account.');
+  if (!bookTruthy_(d.privacyAccepted != null ? d.privacyAccepted : d.privacy))
+    throw new Error('Please accept the Privacy Policy to create your bookstore account.');
+  if (OWNER_EMAILS.indexOf(email) >= 0 || mobile === OWNER_PHONE)
+    throw new Error('This email/mobile is already registered. Please login with OTP.');
+  var dupEmail = false, dupMobile = false;
+  readAll_('Users', USER_FIELDS).forEach(function (u) {
+    if (normEmail_(u.email) === email) dupEmail = true;
+    if (normPhone_(u.phone) === mobile) dupMobile = true;
+  });
+  readAll_('BookstoreUsers', BOOKSTORE_USER_FIELDS).forEach(function (u) {
+    if (normEmail_(u.email) === email) dupEmail = true;
+    if (normPhone_(u.mobile || u.phone) === mobile) dupMobile = true;
+  });
+  if (dupEmail) throw new Error('This email is already registered. Please login with OTP.');
+  if (dupMobile) throw new Error('This mobile number is already registered. Please login with OTP.');
+  var now = bookNow_();
+  appendRow_('Users', USER_FIELDS, { email: email, role: 'bookuser', name: name, addedAt: now,
+    phone: mobile, empCode: '', position: 'Bookstore User', empStatus: 'Active' });
+  var profile = { id: Utilities.getUuid(), createdAt: now, updatedAt: now, name: name, email: email,
+    mobile: mobile, phone: mobile, country: clean_(d.country, 60) || 'India',
+    city: clean_(d.city, 80), address: clean_(d.address, 300),
+    termsAcceptedAt: now, privacyAcceptedAt: now, status: 'Active', addedBy: 'Bookstore user (self)' };
+  appendRow_('BookstoreUsers', BOOKSTORE_USER_FIELDS, profile);
+  bookAudit_({ email: email, role: 'bookuser' }, 'registerBookUser', 'BookstoreUsers', profile.id, name);
+  return { registered: true, email: email, mobile: mobile, role: 'bookuser',
+    message: 'Account created. Please login with the OTP sent to your email - no password is needed.' };
+}
+function myBookstoreProfileRow_(s) {
+  var rows = readAll_('BookstoreUsers', BOOKSTORE_USER_FIELDS)
+    .filter(function (u) { return normEmail_(u.email) === normEmail_(s.email); });
+  return rows[0] || null;
+}
+function publicBookProfile_(s, p) {
+  p = p || {};
+  return { name: clean_(p.name, 100) || clean_(s.name, 100), email: normEmail_(s.email),
+    mobile: normPhone_(p.mobile || p.phone) || phoneForEmail_(s.email),
+    phone: normPhone_(p.mobile || p.phone) || phoneForEmail_(s.email),
+    country: clean_(p.country, 60), city: clean_(p.city, 80), address: clean_(p.address, 300),
+    role: 'bookuser', status: clean_(p.status, 30) || 'Active',
+    createdAt: p.createdAt || '', termsAcceptedAt: p.termsAcceptedAt || '', privacyAcceptedAt: p.privacyAcceptedAt || '' };
+}
+function myBookProfile_(s) { return { profile: publicBookProfile_(s, myBookstoreProfileRow_(s)) }; }
+function updateMyBookProfile_(s, d) {
+  if (clean_(d.password, 200)) throw new Error('Password is not used on HWP Books. Login is by email OTP only.');
+  var name = clean_(d.name, 100);
+  var mobile = (d.mobile != null || d.phone != null) ? normPhone_(d.mobile || d.phone) : '';
+  if ((d.mobile != null || d.phone != null) && !mobile) throw new Error('Please enter a valid 10-digit mobile number.');
+  if (mobile) {
+    var taken = readAll_('Users', USER_FIELDS).some(function (u) {
+      return normPhone_(u.phone) === mobile && normEmail_(u.email) !== normEmail_(s.email); }) ||
+      readAll_('BookstoreUsers', BOOKSTORE_USER_FIELDS).some(function (u) {
+        return normPhone_(u.mobile || u.phone) === mobile && normEmail_(u.email) !== normEmail_(s.email); });
+    if (taken) throw new Error('This mobile number is already registered with another account.');
+  }
+  var now = bookNow_(), existing = myBookstoreProfileRow_(s), profile;
+  if (existing) {
+    var found = findSheetRow_('BookstoreUsers', BOOKSTORE_USER_FIELDS, existing.id);
+    var vals = { updatedAt: now };
+    if (name) vals.name = name;
+    if (mobile) { vals.mobile = mobile; vals.phone = mobile; }
+    if (d.country != null) vals.country = clean_(d.country, 60);
+    if (d.city != null) vals.city = clean_(d.city, 80);
+    if (d.address != null) vals.address = clean_(d.address, 300);
+    profile = setSheetFields_(found, BOOKSTORE_USER_FIELDS, vals);
+  } else {
+    profile = { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      name: name || clean_(s.name, 100), email: normEmail_(s.email),
+      mobile: mobile || phoneForEmail_(s.email), phone: mobile || phoneForEmail_(s.email),
+      country: clean_(d.country, 60) || 'India', city: clean_(d.city, 80), address: clean_(d.address, 300),
+      termsAcceptedAt: '', privacyAcceptedAt: '', status: 'Active', addedBy: 'Bookstore user (self)' };
+    appendRow_('BookstoreUsers', BOOKSTORE_USER_FIELDS, profile);
+  }
+  /* Keep the login identity row in sync for this user only. */
+  var ush = sheet_('Users'), urows = ush.getDataRange().getValues();
+  for (var i = 1; i < urows.length; i++) {
+    if (normEmail_(urows[i][USER_FIELDS.indexOf('email')]) === normEmail_(s.email)) {
+      if (name) ush.getRange(i + 1, USER_FIELDS.indexOf('name') + 1).setValue(name);
+      if (mobile) ush.getRange(i + 1, USER_FIELDS.indexOf('phone') + 1).setValue(mobile);
+      break;
+    }
+  }
+  bookAudit_(s, 'updateMyBookProfile', 'BookstoreUsers', profile.id, '');
+  return { profile: publicBookProfile_(s, profile) };
+}
+/* ---- cart (bookuser; no price in response) ---- */
+function activeCartRows_(s) {
+  return readAll_('BookCarts', BOOK_CART_FIELDS).filter(function (c) {
+    return normEmail_(c.userEmail || c.email) === normEmail_(s.email) && clean_(c.status, 30) === 'Active'; });
+}
+function cartView_(s) {
+  var items = [];
+  activeCartRows_(s).forEach(function (c) {
+    var b = resolvePublicBookInternal_(c.bookId);
+    items.push({ id: c.id, cartId: c.id, bookId: clean_(c.bookId, 160),
+      qty: Number(c.qty || c.quantity) || 1, quantity: Number(c.qty || c.quantity) || 1,
+      available: !!b, book: b ? publicBook_(b) : null });
+  });
+  return { items: items, cart: items, count: items.reduce(function (a, x) { return a + x.qty; }, 0) };
+}
+function cartList_(s) { return cartView_(s); }
+function bookQty_(v, fallback) {
+  var q = Math.floor(Number(v));
+  if (!isFinite(q) || q < 1) q = fallback || 1;
+  return Math.min(q, 10);
+}
+function validateBookInventory_(b, qty) {
+  var stock = clean_(b.stock, 40) || clean_(b.inventory, 40);
+  if (!stock || stock.toLowerCase() === 'unlimited') return;
+  var n = Number(stock);
+  if (isFinite(n) && qty > n) throw new Error('Only ' + n + ' copy/copies available for "' + clean_(b.title, 120) + '".');
+}
+function cartAdd_(s, d) {
+  var bookId = clean_(d.bookId || d.id, 160);
+  var b = resolvePublicBookInternal_(bookId);
+  if (!b) throw new Error('Book not found or not available.');
+  var qty = bookQty_(d.qty != null ? d.qty : d.quantity, 1);
+  validateBookInventory_(b, qty);
+  var now = bookNow_();
+  var existing = activeCartRows_(s).filter(function (c) { return clean_(c.bookId, 160) === String(b.id); })[0];
+  if (existing) {
+    var newQty = bookQty_((Number(existing.qty || existing.quantity) || 1) + qty, 1);
+    validateBookInventory_(b, newQty);
+    setSheetFields_(findSheetRow_('BookCarts', BOOK_CART_FIELDS, existing.id), BOOK_CART_FIELDS,
+      { qty: newQty, quantity: newQty, updatedAt: now });
+  } else {
+    appendRow_('BookCarts', BOOK_CART_FIELDS, { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      userEmail: normEmail_(s.email), email: normEmail_(s.email), bookId: String(b.id),
+      qty: qty, quantity: qty, status: 'Active' });
+  }
+  return cartView_(s);
+}
+function cartRemove_(s, d) {
+  var bookId = clean_(d.bookId || d.id, 160), cartId = clean_(d.cartId, 120);
+  activeCartRows_(s).forEach(function (c) {
+    if ((cartId && c.id === cartId) || (bookId && clean_(c.bookId, 160) === bookId))
+      setSheetFields_(findSheetRow_('BookCarts', BOOK_CART_FIELDS, c.id), BOOK_CART_FIELDS,
+        { status: 'Removed', updatedAt: bookNow_() });
+  });
+  return cartView_(s);
+}
+function cartUpdateQty_(s, d) {
+  var bookId = clean_(d.bookId || d.id, 160), cartId = clean_(d.cartId, 120);
+  var qty = Math.floor(Number(d.qty != null ? d.qty : d.quantity));
+  if (!isFinite(qty) || qty < 0) throw new Error('Please enter a valid quantity.');
+  if (qty === 0) return cartRemove_(s, d);
+  qty = Math.min(qty, 10);
+  var row = activeCartRows_(s).filter(function (c) {
+    return (cartId && c.id === cartId) || (bookId && clean_(c.bookId, 160) === bookId); })[0];
+  if (!row) throw new Error('This book is not in your cart.');
+  var b = resolvePublicBookInternal_(row.bookId);
+  if (!b) throw new Error('Book not found or not available.');
+  validateBookInventory_(b, qty);
+  setSheetFields_(findSheetRow_('BookCarts', BOOK_CART_FIELDS, row.id), BOOK_CART_FIELDS,
+    { qty: qty, quantity: qty, updatedAt: bookNow_() });
+  return cartView_(s);
+}
+/* ---- checkout + manual UPI proof (never auto-success) ---- */
+function storeOrderItems_(orderId) {
+  return readAll_('StoreOrderItems', STORE_ORDER_ITEM_FIELDS)
+    .filter(function (x) { return clean_(x.orderId, 120) === clean_(orderId, 120); });
+}
+function storeOrderPayment_(orderId) {
+  return readAll_('StorePayments', STORE_PAYMENT_FIELDS)
+    .filter(function (x) { return clean_(x.orderId, 120) === clean_(orderId, 120); })[0] || null;
+}
+function myStoreOrderView_(o) {
+  /* Buyer view carries no amount/price; amount appears only in the UPI link at checkout. */
+  var payment = storeOrderPayment_(o.id);
+  return { id: o.id, orderId: o.id, orderNo: clean_(o.orderNo, 60), createdAt: o.createdAt || '',
+    status: clean_(o.status, 40), paymentStatus: clean_(o.paymentStatus, 40),
+    paymentId: payment ? payment.id : '', utr: payment ? clean_(payment.utr, 60) : '',
+    items: storeOrderItems_(o.id).map(function (x) {
+      var b = resolvePublicBookInternal_(x.bookId);
+      return { id: x.id, bookId: clean_(x.bookId, 160), title: clean_(x.title, 200),
+        authorName: clean_(x.authorName, 120), shelf: clean_(x.shelf, 20), format: clean_(x.format, 60),
+        qty: Number(x.qty || x.quantity) || 1, book: b ? publicBook_(b) : null };
+    }) };
+}
+function checkoutStoreOrder_(s, d) {
+  d = d || {};
+  var clientOrderKey = clean_(d.clientOrderKey, 120);
+  if (clientOrderKey) {
+    var dup = readAll_('StoreOrders', STORE_ORDER_FIELDS).filter(function (o) {
+      return normEmail_(o.userEmail || o.email) === normEmail_(s.email) &&
+        clean_(o.clientOrderKey, 120) === clientOrderKey &&
+        ['Cancelled','Refunded'].indexOf(clean_(o.status, 40)) < 0; })[0];
+    if (dup) {
+      var dupPay = storeOrderPayment_(dup.id);
+      return { order: myStoreOrderView_(dup), orderId: dup.id, paymentId: dupPay ? dupPay.id : '',
+        status: clean_(dup.status, 40), paymentStatus: clean_(dup.paymentStatus, 40), duplicate: true,
+        upiId: UPI_ID, upiLink: upiLink_(Number(dup.total) || 0, 'HWP Books order ' + clean_(dup.orderNo, 60)),
+        message: 'This order is already placed. Please complete the UPI payment and submit your UTR - access unlocks only after HR World Prime verifies it.' };
+    }
+  }
+  var wanted = [];
+  if (Array.isArray(d.items) && d.items.length) wanted = d.items;
+  else if (d.bookId || d.id) wanted = [{ bookId: d.bookId || d.id, qty: d.qty || d.quantity || 1 }];
+  else wanted = activeCartRows_(s).map(function (c) { return { bookId: c.bookId, qty: c.qty || c.quantity || 1 }; });
+  if (!wanted.length) throw new Error('Your cart is empty. Please add a book first.');
+  var merged = {}, order = [];
+  wanted.forEach(function (w) {
+    var id = clean_(w.bookId || w.id, 160); if (!id) return;
+    if (!merged[id]) { merged[id] = { bookId: id, qty: 0 }; order.push(merged[id]); }
+    merged[id].qty += bookQty_(w.qty != null ? w.qty : w.quantity, 1);
+  });
+  var lines = [], total = 0, authorShare = 0, hwpShare = 0;
+  order.forEach(function (w) {
+    var b = resolvePublicBookInternal_(w.bookId); // server-side catalogue only
+    if (!b) throw new Error('One book in your cart is not available anymore. Please remove it and try again.');
+    var qty = Math.min(w.qty, 10);
+    validateBookInventory_(b, qty);
+    var unit = bookRound2_(Number(b.price) || 0); // server price, never client-sent price
+    if (!(unit > 0)) throw new Error('"' + clean_(b.title, 120) + '" is not available for purchase right now.');
+    var lineTotal = bookRound2_(unit * qty);
+    var lineAuthor = clean_(b.shelf, 20) === 'authors' ? bookRound2_(lineTotal * 0.70) : 0;
+    var lineHwp = bookRound2_(lineTotal - lineAuthor);
+    total = bookRound2_(total + lineTotal);
+    authorShare = bookRound2_(authorShare + lineAuthor);
+    hwpShare = bookRound2_(hwpShare + lineHwp);
+    lines.push({ book: b, qty: qty, unitPrice: unit, lineTotal: lineTotal,
+      authorShare: lineAuthor, hwpShare: lineHwp });
+  });
+  var profile = myBookstoreProfileRow_(s) || {};
+  var now = bookNow_(), orderId = Utilities.getUuid();
+  var orderNo = 'HWP-BOOK-' + orderId.replace(/-/g, '').slice(0, 10).toUpperCase();
+  var addressJson = '';
+  if (d.addressId) {
+    var addr = readAll_('BookAddresses', BOOK_ADDRESS_FIELDS).filter(function (a) {
+      return a.id === clean_(d.addressId, 120) && normEmail_(a.userEmail || a.email) === normEmail_(s.email); })[0];
+    if (addr) addressJson = JSON.stringify({ name: addr.name, mobile: addr.mobile, addressLine1: addr.addressLine1,
+      addressLine2: addr.addressLine2, city: addr.city, state: addr.state, pinCode: addr.pinCode, country: addr.country });
+  } else if (d.address) addressJson = clean_(typeof d.address === 'string' ? d.address : JSON.stringify(d.address), 1000);
+  appendRow_('StoreOrders', STORE_ORDER_FIELDS, { id: orderId, createdAt: now, updatedAt: now, orderNo: orderNo,
+    userEmail: normEmail_(s.email), email: normEmail_(s.email),
+    name: clean_(profile.name, 100) || clean_(s.name, 100),
+    mobile: normPhone_(profile.mobile || profile.phone) || phoneForEmail_(s.email),
+    phone: normPhone_(profile.mobile || profile.phone) || phoneForEmail_(s.email),
+    addressId: clean_(d.addressId, 120), addressJson: addressJson,
+    subtotal: total, total: total, amount: total, currency: 'INR',
+    status: 'Pending', paymentStatus: 'Pending',
+    clientOrderKey: clientOrderKey || Utilities.getUuid(),
+    authorShare: authorShare, hwpShare: hwpShare, notes: clean_(d.notes, 500),
+    verifiedAt: '', cancelledAt: '', refundedAt: '' });
+  lines.forEach(function (l) {
+    appendRow_('StoreOrderItems', STORE_ORDER_ITEM_FIELDS, { id: Utilities.getUuid(), createdAt: now,
+      orderId: orderId, bookId: String(l.book.id), title: clean_(l.book.title, 200),
+      authorName: clean_(l.book.authorName, 120), shelf: clean_(l.book.shelf, 20) || 'ours',
+      format: clean_(l.book.format, 60), qty: l.qty, quantity: l.qty,
+      unitPrice: l.unitPrice, price: l.unitPrice, lineTotal: l.lineTotal,
+      authorShare: l.authorShare, hwpShare: l.hwpShare });
+  });
+  var paymentId = Utilities.getUuid();
+  appendRow_('StorePayments', STORE_PAYMENT_FIELDS, { id: paymentId, createdAt: now, updatedAt: now,
+    orderId: orderId, userEmail: normEmail_(s.email), email: normEmail_(s.email), amount: total,
+    method: 'UPI (manual verification)', status: 'Pending', utr: '', proofNote: '',
+    proofSubmittedAt: '', paymentRef: '', verifiedAt: '', verifiedBy: '' });
+  activeCartRows_(s).forEach(function (c) {
+    if (lines.some(function (l) { return String(l.book.id) === clean_(c.bookId, 160); }))
+      setSheetFields_(findSheetRow_('BookCarts', BOOK_CART_FIELDS, c.id), BOOK_CART_FIELDS,
+        { status: 'Ordered', updatedAt: now });
+  });
+  bookAudit_(s, 'checkoutStoreOrder', 'StoreOrders', orderId, orderNo + ' items:' + lines.length);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'New HWP Books order ' + orderNo,
+      'Order: ' + orderNo + '\nBuyer: ' + (clean_(profile.name, 100) || s.email) + ' (' + normEmail_(s.email) + ')' +
+      '\nBooks: ' + lines.map(function (l) { return clean_(l.book.title, 120) + ' x' + l.qty; }).join(', ') +
+      '\nStatus: Pending payment. Buyer pays UPI ' + UPI_ID + ' and submits UTR. Verify in AI Hub owner dashboard > HWP Books. No access before verification.');
+  } catch (e) {}
+  return { order: myStoreOrderView_(findSheetRow_('StoreOrders', STORE_ORDER_FIELDS, orderId).obj),
+    orderId: orderId, orderNo: orderNo, paymentId: paymentId,
+    status: 'Pending', paymentStatus: 'Pending', duplicate: false,
+    upiId: UPI_ID, upiLink: upiLink_(total, 'HWP Books order ' + orderNo),
+    message: 'Order placed. Pay via UPI to ' + UPI_ID + ', submit your UTR and send the payment screenshot on WhatsApp 8700722831. Your book unlocks in My Library only after HR World Prime verifies the payment.' };
+}
+function submitStorePaymentProof_(s, d) {
+  d = d || {};
+  var orderId = clean_(d.orderId || d.id, 120), paymentId = clean_(d.paymentId, 120);
+  var utr = clean_(d.utr || d.paymentRef, 60).replace(/[^A-Za-z0-9]/g, '');
+  if (utr.length < 6) throw new Error('Please enter a valid UTR / transaction reference.');
+  var payment = null;
+  if (paymentId) { var pf = findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, paymentId); payment = pf ? pf.obj : null; }
+  if (!payment && orderId) payment = storeOrderPayment_(orderId);
+  if (!payment) throw new Error('Order/payment not found. Please check your order.');
+  if (normEmail_(payment.userEmail || payment.email) !== normEmail_(s.email))
+    throw new Error('This payment does not belong to your account.');
+  var orderFound = findSheetRow_('StoreOrders', STORE_ORDER_FIELDS, payment.orderId);
+  if (!orderFound) throw new Error('Order not found.');
+  if (['Cancelled','Refunded'].indexOf(clean_(orderFound.obj.status, 40)) >= 0)
+    throw new Error('This order is ' + clean_(orderFound.obj.status, 40).toLowerCase() + '. Payment proof cannot be submitted.');
+  if (clean_(payment.status, 40) === 'Verified')
+    return { submitted: true, already: true, status: 'Verified', paymentStatus: 'Verified',
+      message: 'Payment already verified. Your book is available in My Library.' };
+  var dupUtr = readAll_('StorePayments', STORE_PAYMENT_FIELDS).some(function (x) {
+    return x.id !== payment.id && clean_(x.utr, 60) && clean_(x.utr, 60) === utr; });
+  if (dupUtr) throw new Error('This UTR is already submitted for another order.');
+  var now = bookNow_();
+  setSheetFields_(findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, payment.id), STORE_PAYMENT_FIELDS,
+    { utr: utr, proofNote: clean_(d.proofNote, 300) || 'UTR submitted; screenshot via WhatsApp 8700722831',
+      proofSubmittedAt: now, updatedAt: now, status: 'Pending' });
+  setSheetFields_(orderFound, STORE_ORDER_FIELDS, { paymentStatus: 'Pending', updatedAt: now });
+  bookAudit_(s, 'submitStorePaymentProof', 'StorePayments', payment.id, 'UTR submitted for order ' + payment.orderId);
+  return { submitted: true, already: false, status: 'Pending', paymentStatus: 'Pending',
+    orderId: payment.orderId, paymentId: payment.id,
+    message: 'UTR submitted. Please also send the payment screenshot on WhatsApp 8700722831. Your book unlocks only after owner verification.' };
+}
+function myStoreOrders_(s) {
+  var orders = readAll_('StoreOrders', STORE_ORDER_FIELDS)
+    .filter(function (o) { return normEmail_(o.userEmail || o.email) === normEmail_(s.email); })
+    .map(myStoreOrderView_);
+  return { orders: orders };
+}
+/* ---- library / access (verified payment only) ---- */
+function activeAccessRows_(s) {
+  return readAll_('BookAccess', BOOK_ACCESS_FIELDS).filter(function (a) {
+    return normEmail_(a.userEmail || a.email) === normEmail_(s.email) && clean_(a.status, 30) === 'Active'; });
+}
+function myLibrary_(s) {
+  var seen = {}, library = [];
+  activeAccessRows_(s).forEach(function (a) {
+    if (seen[clean_(a.bookId, 160)]) return;
+    seen[clean_(a.bookId, 160)] = 1;
+    var b = resolvePublicBookInternal_(a.bookId);
+    library.push({ accessId: a.id, bookId: clean_(a.bookId, 160), orderId: clean_(a.orderId, 120),
+      grantedAt: a.grantedAt || a.createdAt || '', status: 'Active',
+      title: b ? clean_(b.title, 200) : '', book: b ? publicBook_(b) : null });
+  });
+  return { library: library, books: library };
+}
+function bookAccessDownload_(s, d) {
+  d = d || {};
+  var bookId = clean_(d.bookId || d.id, 160);
+  var access = activeAccessRows_(s).filter(function (a) {
+    return clean_(a.bookId, 160) === bookId || (d.accessId && a.id === clean_(d.accessId, 120)); })[0];
+  if (!access) throw new Error('This book is not in your library. Access unlocks only after payment verification.');
+  var b = resolvePublicBookInternal_(access.bookId);
+  var url = b ? clean_(b.bookFileLink, 500) : '';
+  if (!url && b && clean_(b.shelf, 20) === 'ours') {
+    var props = PropertiesService.getScriptProperties();
+    var pdf = clean_(props.getProperty('BOOK_DOWNLOAD_URL_PDF'), 500);
+    var epub = clean_(props.getProperty('BOOK_DOWNLOAD_URL_EPUB'), 500);
+    url = clean_(b.format, 60).toUpperCase().indexOf('EPUB') >= 0 && clean_(b.format, 60).toUpperCase().indexOf('PDF') < 0
+      ? (epub || pdf) : (pdf || epub);
+  }
+  bookAudit_(s, 'bookAccessDownload', 'BookAccess', access.id, clean_(access.bookId, 160));
+  if (!url) return { verified: true, downloadUrl: '', bookId: clean_(access.bookId, 160),
+    message: 'Your access is verified. Your book file is being prepared and will be sent to your email / WhatsApp shortly. For help, WhatsApp 8700722831.' };
+  return { verified: true, downloadUrl: url, bookId: clean_(access.bookId, 160),
+    title: b ? clean_(b.title, 200) : '',
+    message: 'Your book is ready - tap Download. Please do not share this private link.' };
+}
+/* ---- wishlist / addresses / support ---- */
+function wishlistList_(s) {
+  var items = readAll_('BookWishlists', BOOK_WISHLIST_FIELDS)
+    .filter(function (w) { return normEmail_(w.userEmail || w.email) === normEmail_(s.email) && clean_(w.status, 30) === 'Active'; })
+    .map(function (w) { var b = resolvePublicBookInternal_(w.bookId);
+      return { id: w.id, bookId: clean_(w.bookId, 160), book: b ? publicBook_(b) : null }; });
+  return { wishlist: items, items: items };
+}
+function wishlistToggle_(s, d) {
+  var bookId = clean_(d.bookId || d.id, 160);
+  var b = resolvePublicBookInternal_(bookId);
+  if (!b) throw new Error('Book not found or not available.');
+  var now = bookNow_();
+  var existing = readAll_('BookWishlists', BOOK_WISHLIST_FIELDS).filter(function (w) {
+    return normEmail_(w.userEmail || w.email) === normEmail_(s.email) && clean_(w.bookId, 160) === String(b.id); })[0];
+  var wishlisted;
+  if (existing && clean_(existing.status, 30) === 'Active') {
+    setSheetFields_(findSheetRow_('BookWishlists', BOOK_WISHLIST_FIELDS, existing.id), BOOK_WISHLIST_FIELDS,
+      { status: 'Removed', updatedAt: now });
+    wishlisted = false;
+  } else if (existing) {
+    setSheetFields_(findSheetRow_('BookWishlists', BOOK_WISHLIST_FIELDS, existing.id), BOOK_WISHLIST_FIELDS,
+      { status: 'Active', updatedAt: now });
+    wishlisted = true;
+  } else {
+    appendRow_('BookWishlists', BOOK_WISHLIST_FIELDS, { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      userEmail: normEmail_(s.email), email: normEmail_(s.email), bookId: String(b.id), status: 'Active' });
+    wishlisted = true;
+  }
+  var list = wishlistList_(s);
+  return { wishlisted: wishlisted, bookId: String(b.id), wishlist: list.wishlist, items: list.items };
+}
+function addressList_(s) {
+  var addresses = readAll_('BookAddresses', BOOK_ADDRESS_FIELDS)
+    .filter(function (a) { return normEmail_(a.userEmail || a.email) === normEmail_(s.email) && clean_(a.status, 30) !== 'Removed'; })
+    .map(function (a) { return { id: a.id, name: clean_(a.name, 100), mobile: normPhone_(a.mobile || a.phone),
+      phone: normPhone_(a.mobile || a.phone), addressLine1: clean_(a.addressLine1, 300),
+      addressLine2: clean_(a.addressLine2, 300), city: clean_(a.city, 80), state: clean_(a.state, 80),
+      pinCode: clean_(a.pinCode, 20), country: clean_(a.country, 60) || 'India',
+      isDefault: bookTruthy_(a.isDefault) }; });
+  return { addresses: addresses };
+}
+function addressSave_(s, d) {
+  var name = clean_(d.name, 100), mobile = normPhone_(d.mobile || d.phone);
+  var line1 = clean_(d.addressLine1 || d.address, 300), city = clean_(d.city, 80);
+  var state = clean_(d.state, 80), pin = clean_(d.pinCode || d.pincode, 20);
+  if (!name) throw new Error('Please enter the name for this address.');
+  if (!mobile) throw new Error('Please enter a valid 10-digit mobile number.');
+  if (!line1 || !city || !state || !pin) throw new Error('Please fill address, city, state and PIN code.');
+  var now = bookNow_(), vals = { updatedAt: now, name: name, mobile: mobile, phone: mobile,
+    addressLine1: line1, addressLine2: clean_(d.addressLine2, 300), city: city, state: state,
+    pinCode: pin, country: clean_(d.country, 60) || 'India',
+    isDefault: bookTruthy_(d.isDefault) ? 'Yes' : '', status: 'Active' };
+  var saved;
+  if (d.id) {
+    var found = findSheetRow_('BookAddresses', BOOK_ADDRESS_FIELDS, d.id);
+    if (!found || normEmail_(found.obj.userEmail || found.obj.email) !== normEmail_(s.email))
+      throw new Error('Address not found.');
+    saved = setSheetFields_(found, BOOK_ADDRESS_FIELDS, vals);
+  } else {
+    saved = { id: Utilities.getUuid(), createdAt: now, userEmail: normEmail_(s.email), email: normEmail_(s.email) };
+    Object.keys(vals).forEach(function (k) { saved[k] = vals[k]; });
+    appendRow_('BookAddresses', BOOK_ADDRESS_FIELDS, saved);
+  }
+  if (vals.isDefault === 'Yes') {
+    readAll_('BookAddresses', BOOK_ADDRESS_FIELDS).forEach(function (a) {
+      if (a.id !== saved.id && normEmail_(a.userEmail || a.email) === normEmail_(s.email) && bookTruthy_(a.isDefault))
+        setSheetFields_(findSheetRow_('BookAddresses', BOOK_ADDRESS_FIELDS, a.id), BOOK_ADDRESS_FIELDS,
+          { isDefault: '', updatedAt: now });
+    });
+  }
+  return { address: addressList_(s).addresses.filter(function (a) { return a.id === saved.id; })[0] || null,
+    addresses: addressList_(s).addresses };
+}
+function bookSupportSubmit_(s, d) {
+  var subject = clean_(d.subject || d.topic, 160), message = clean_(d.message, 2000);
+  if (!subject) throw new Error('Please enter a subject.');
+  if (!message) throw new Error('Please write your message.');
+  var profile = myBookstoreProfileRow_(s) || {};
+  var now = bookNow_(), row = { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+    userEmail: normEmail_(s.email), email: normEmail_(s.email),
+    name: clean_(profile.name, 100) || clean_(s.name, 100),
+    mobile: normPhone_(profile.mobile || profile.phone) || phoneForEmail_(s.email),
+    subject: subject, message: message, orderId: clean_(d.orderId, 120),
+    bookId: clean_(d.bookId, 160), status: 'New' };
+  appendRow_('BookSupport', BOOK_SUPPORT_FIELDS, row);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'HWP Books support: ' + subject,
+      'From: ' + row.name + ' (' + row.email + ', ' + row.mobile + ')\nOrder: ' + (row.orderId || '-') +
+      '\n\n' + message);
+  } catch (e) {}
+  return { submitted: true, id: row.id, status: 'New',
+    message: 'Support request received. HR World Prime will reply on your email / WhatsApp.' };
+}
+/* ---- owner: catalogue, categories, verification, orders ---- */
+function adminBookView_(b) {
+  var out = {}; BOOK_FIELDS.forEach(function (f) { out[f] = b[f] == null ? '' : b[f]; });
+  out.price = Number(b.price) || 0; out.salesCount = Number(b.salesCount) || 0;
+  return out;
+}
+function adminOrderView_(o) {
+  var out = {}; STORE_ORDER_FIELDS.forEach(function (f) { out[f] = o[f] == null ? '' : o[f]; });
+  out.items = storeOrderItems_(o.id);
+  out.payment = storeOrderPayment_(o.id);
+  return out;
+}
+function listStoreOrdersAdmin_() {
+  ensureBookStoreSeed_();
+  return { orders: readAll_('StoreOrders', STORE_ORDER_FIELDS).map(adminOrderView_) };
+}
+function adminBooks_() {
+  ensureBookStoreSeed_();
+  var books = readAll_('Books', BOOK_FIELDS);
+  var orders = readAll_('StoreOrders', STORE_ORDER_FIELDS);
+  var payments = readAll_('StorePayments', STORE_PAYMENT_FIELDS);
+  var users = readAll_('BookstoreUsers', BOOKSTORE_USER_FIELDS);
+  var verified = orders.filter(function (o) { return clean_(o.paymentStatus, 40) === 'Verified'; });
+  var stats = {
+    totalBooks: books.length,
+    publishedBooks: books.filter(isPublicBook_).length,
+    listedAuthorBooks: readAll_('BookAuthors', BOOK_AUTHOR_FIELDS)
+      .filter(function (a) { return clean_(a.status, 30) === 'Listed'; }).length,
+    totalCategories: readAll_('BookCategories', BOOK_CATEGORY_FIELDS).length,
+    totalUsers: users.length, totalOrders: orders.length,
+    pendingOrders: orders.filter(function (o) { return clean_(o.status, 40) === 'Pending'; }).length,
+    pendingPayments: payments.filter(function (p) { return clean_(p.status, 40) === 'Pending' && clean_(p.utr, 60); }).length,
+    verifiedOrders: verified.length,
+    grossVerified: bookRound2_(verified.reduce(function (a, o) { return a + (Number(o.total) || 0); }, 0)),
+    hwpShareVerified: bookRound2_(verified.reduce(function (a, o) { return a + (Number(o.hwpShare) || 0); }, 0)),
+    authorShareVerified: bookRound2_(verified.reduce(function (a, o) { return a + (Number(o.authorShare) || 0); }, 0)),
+    totalAccess: readAll_('BookAccess', BOOK_ACCESS_FIELDS)
+      .filter(function (a) { return clean_(a.status, 30) === 'Active'; }).length,
+    openSupport: readAll_('BookSupport', BOOK_SUPPORT_FIELDS)
+      .filter(function (x) { return clean_(x.status, 30) === 'New'; }).length
+  };
+  return { stats: stats, books: books.map(adminBookView_),
+    authorBooks: allPublicBooksInternal_().filter(function (b) { return clean_(b.shelf, 20) === 'authors'; }).map(adminBookView_),
+    categories: readAll_('BookCategories', BOOK_CATEGORY_FIELDS),
+    orders: orders.map(adminOrderView_), payments: payments, users: users,
+    support: readAll_('BookSupport', BOOK_SUPPORT_FIELDS) };
+}
+function saveStoreBook_(s, d) {
+  ensureBookStoreSeed_();
+  checkBookUpload_(d.coverFile || d.cover, 'cover');
+  checkBookUpload_(d.bookFile || d.book, 'book');
+  var existing = d.id ? findSheetRow_('Books', BOOK_FIELDS, d.id) : null;
+  if (d.id && !existing) throw new Error('Book not found.');
+  var ex = existing ? existing.obj : {};
+  var title = clean_(d.title || d.bookTitle, 200) || clean_(ex.title, 200);
+  var authorName = clean_(d.authorName || d.author, 120) || clean_(ex.authorName, 120);
+  if (!title) throw new Error('Book title is required.');
+  if (!authorName) throw new Error('Author name is required.');
+  var shelf = clean_(d.shelf, 20).toLowerCase() || clean_(ex.shelf, 20) || 'ours';
+  if (['ours','authors'].indexOf(shelf) < 0) throw new Error('Shelf must be ours or authors.');
+  var price = d.price != null && d.price !== '' ? Number(d.price) : Number(ex.price);
+  if (!isFinite(price) || price < 0 || price > 1000000) throw new Error('Please enter a valid book price.');
+  var rawStatus = clean_(d.status || d.action || d.publishStatus, 40).toLowerCase();
+  var status, active;
+  if (rawStatus === 'draft') { status = 'Draft'; active = 'Inactive'; }
+  else if (['publish','published','active'].indexOf(rawStatus) >= 0) { status = 'Published'; active = 'Active'; }
+  else if (['unpublish','unpublished','inactive'].indexOf(rawStatus) >= 0) { status = 'Unpublished'; active = 'Inactive'; }
+  else if (['archive','archived'].indexOf(rawStatus) >= 0) { status = 'Archived'; active = 'Inactive'; }
+  else if (rawStatus) throw new Error('Status must be draft, publish, unpublish or archive.');
+  else { status = clean_(ex.status, 30) || 'Draft'; active = clean_(ex.active, 30) || 'Inactive'; }
+  if (status === 'Published' && !(price > 0)) throw new Error('Price is required before publishing a book.');
+  var cover = saveBookUpload_(d.coverFile || d.cover, 'cover', authorName, title);
+  var bookFile = saveBookUpload_(d.bookFile || d.book, 'book', authorName, title);
+  var now = bookNow_();
+  var row = { id: existing ? ex.id : Utilities.getUuid(),
+    createdAt: existing ? ex.createdAt : now, updatedAt: now,
+    title: title, authorName: authorName,
+    authorEmail: d.authorEmail != null ? normEmail_(d.authorEmail) : (ex.authorEmail || ''),
+    authorPhone: d.authorPhone != null ? normPhone_(d.authorPhone) : (ex.authorPhone || ''),
+    shelf: shelf,
+    category: d.category != null ? clean_(d.category, 120) : (ex.category || ''),
+    categoryId: d.categoryId != null ? clean_(d.categoryId, 80) : (ex.categoryId || ''),
+    description: d.description != null ? clean_(d.description, 3000) : (ex.description || ''),
+    language: d.language != null ? clean_(d.language, 60) : (ex.language || ''),
+    format: d.format != null ? clean_(d.format, 60) : (ex.format || 'Ebook'),
+    price: price, mrp: d.mrp != null && d.mrp !== '' ? Number(d.mrp) || '' : (ex.mrp || ''),
+    stock: d.stock != null ? clean_(d.stock, 40) : (ex.stock || 'Unlimited'),
+    inventory: d.inventory != null ? clean_(d.inventory, 40) : (d.stock != null ? clean_(d.stock, 40) : (ex.inventory || 'Unlimited')),
+    salesCount: Number(ex.salesCount) || 0,
+    rating: d.rating != null && d.rating !== '' ? Number(d.rating) || '' : (ex.rating || ''),
+    coverFileName: cover ? cover.fileName : (d.coverFileName != null ? clean_(d.coverFileName, 120) : (ex.coverFileName || '')),
+    coverFileLink: cover ? cover.link : (d.coverFileLink != null ? clean_(d.coverFileLink, 500) : (ex.coverFileLink || '')),
+    bookFileName: bookFile ? bookFile.fileName : (d.bookFileName != null ? clean_(d.bookFileName, 120) : (ex.bookFileName || '')),
+    bookFileLink: bookFile ? bookFile.link : (d.bookFileLink != null ? clean_(d.bookFileLink, 500) : (ex.bookFileLink || '')),
+    status: status, active: active,
+    source: clean_(ex.source, 80) || 'HWP Books (owner)',
+    sourceAuthorId: d.sourceAuthorId != null ? clean_(d.sourceAuthorId, 120) : (ex.sourceAuthorId || ''),
+    addedBy: existing ? (ex.addedBy || '') : actorLabel_(s),
+    publishedAt: status === 'Published' ? (clean_(ex.status, 30) === 'Published' && ex.publishedAt ? ex.publishedAt : now) : (ex.publishedAt || '') };
+  if (existing) {
+    existing.sh.getRange(existing.row, 1, 1, BOOK_FIELDS.length)
+      .setValues([BOOK_FIELDS.map(function (f) { return safeCell_(row[f]); })]);
+  } else appendRow_('Books', BOOK_FIELDS, row);
+  bookAudit_(s, existing ? 'saveStoreBook:update' : 'saveStoreBook:create', 'Books', row.id,
+    title + ' [' + shelf + '/' + status + '/' + active + ']');
+  return { book: adminBookView_(row) };
+}
+function saveBookCategory_(s, d) {
+  ensureBookStoreSeed_();
+  var existing = d.id ? findSheetRow_('BookCategories', BOOK_CATEGORY_FIELDS, d.id) : null;
+  if (d.id && !existing) throw new Error('Category not found.');
+  var ex = existing ? existing.obj : {};
+  var name = clean_(d.name, 120) || clean_(ex.name, 120);
+  if (!name) throw new Error('Category name is required.');
+  var slug = bookSlug_(d.slug || name);
+  var dup = readAll_('BookCategories', BOOK_CATEGORY_FIELDS).some(function (c) {
+    return bookSlug_(c.slug || c.name) === slug && (!existing || c.id !== ex.id); });
+  if (dup) throw new Error('This category already exists.');
+  var rawStatus = clean_(d.status, 30).toLowerCase();
+  var status = rawStatus === 'inactive' ? 'Inactive' : (rawStatus === 'active' ? 'Active' : (clean_(ex.status, 30) || 'Active'));
+  var now = bookNow_();
+  var row = { id: existing ? ex.id : Utilities.getUuid(), createdAt: existing ? ex.createdAt : now,
+    updatedAt: now, name: name, slug: slug,
+    description: d.description != null ? clean_(d.description, 500) : (ex.description || ''),
+    status: status, active: status,
+    sortOrder: d.sortOrder != null && d.sortOrder !== '' ? Number(d.sortOrder) || '' : (ex.sortOrder || ''),
+    addedBy: existing ? (ex.addedBy || '') : actorLabel_(s) };
+  if (existing) {
+    existing.sh.getRange(existing.row, 1, 1, BOOK_CATEGORY_FIELDS.length)
+      .setValues([BOOK_CATEGORY_FIELDS.map(function (f) { return safeCell_(row[f]); })]);
+  } else appendRow_('BookCategories', BOOK_CATEGORY_FIELDS, row);
+  bookAudit_(s, existing ? 'saveBookCategory:update' : 'saveBookCategory:create', 'BookCategories', row.id, name);
+  return { category: row, categories: listBookCategories_().categories };
+}
+function grantBookAccess_(order, items) {
+  var now = bookNow_(), granted = [];
+  items.forEach(function (item) {
+    var existing = readAll_('BookAccess', BOOK_ACCESS_FIELDS).filter(function (a) {
+      return normEmail_(a.userEmail || a.email) === normEmail_(order.userEmail || order.email) &&
+        clean_(a.bookId, 160) === clean_(item.bookId, 160) &&
+        clean_(a.orderId, 120) === clean_(order.id, 120); })[0];
+    if (existing) {
+      if (clean_(existing.status, 30) !== 'Active')
+        setSheetFields_(findSheetRow_('BookAccess', BOOK_ACCESS_FIELDS, existing.id), BOOK_ACCESS_FIELDS,
+          { status: 'Active', grantedAt: now, revokedAt: '', updatedAt: now });
+      granted.push(existing.id);
+      return;
+    }
+    var row = { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      userEmail: normEmail_(order.userEmail || order.email), email: normEmail_(order.userEmail || order.email),
+      bookId: clean_(item.bookId, 160), orderId: order.id, status: 'Active',
+      grantedAt: now, revokedAt: '', source: 'Verified store payment' };
+    appendRow_('BookAccess', BOOK_ACCESS_FIELDS, row);
+    granted.push(row.id);
+  });
+  return granted;
+}
+function verifyStorePayment_(s, d) {
+  d = d || {};
+  var payment = null;
+  var paymentId = clean_(d.paymentId || d.id, 120), orderId = clean_(d.orderId, 120);
+  if (paymentId) { var pf = findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, paymentId); payment = pf ? pf.obj : null; }
+  if (!payment && orderId) payment = storeOrderPayment_(orderId);
+  if (!payment && paymentId) payment = storeOrderPayment_(paymentId); // id may be an order id
+  if (!payment) throw new Error('Store payment not found.');
+  var orderFound = findSheetRow_('StoreOrders', STORE_ORDER_FIELDS, payment.orderId);
+  if (!orderFound) throw new Error('Store order not found.');
+  var order = orderFound.obj;
+  if (clean_(payment.status, 40) === 'Verified' && clean_(order.paymentStatus, 40) === 'Verified')
+    return { verified: true, already: true, orderId: order.id, paymentId: payment.id,
+      status: clean_(order.status, 40), paymentStatus: 'Verified',
+      message: 'Payment already verified. No duplicate access, sales or wallet credit was made.' };
+  if (['Cancelled','Refunded'].indexOf(clean_(order.status, 40)) >= 0)
+    throw new Error('This order is ' + clean_(order.status, 40).toLowerCase() + ' and cannot be verified.');
+  var paymentRef = clean_(d.paymentRef || d.utr, 120) || clean_(payment.utr, 60);
+  if (!paymentRef) throw new Error('UTR / payment reference is required before verifying. Ask the buyer to submit the UTR first.');
+  var dupUtr = readAll_('StorePayments', STORE_PAYMENT_FIELDS).some(function (x) {
+    return x.id !== payment.id && clean_(x.utr, 60) === paymentRef && clean_(x.status, 40) === 'Verified'; });
+  if (dupUtr) throw new Error('This UTR is already verified for another order.');
+  var items = storeOrderItems_(order.id);
+  if (!items.length) throw new Error('This order has no items.');
+  /* Recompute the split from order items (server record), never from the request. */
+  var authorShare = 0, hwpShare = 0, gross = 0;
+  items.forEach(function (item) {
+    var line = bookRound2_(Number(item.lineTotal) || 0);
+    var lineAuthor = clean_(item.shelf, 20) === 'authors' ? bookRound2_(line * 0.70) : 0;
+    gross = bookRound2_(gross + line);
+    authorShare = bookRound2_(authorShare + lineAuthor);
+    hwpShare = bookRound2_(hwpShare + bookRound2_(line - lineAuthor));
+  });
+  var now = bookNow_();
+  setSheetFields_(findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, payment.id), STORE_PAYMENT_FIELDS,
+    { status: 'Verified', utr: clean_(payment.utr, 60) || paymentRef, paymentRef: paymentRef,
+      verifiedAt: now, verifiedBy: actorLabel_(s), updatedAt: now });
+  setSheetFields_(orderFound, STORE_ORDER_FIELDS,
+    { status: 'Paid', paymentStatus: 'Verified', authorShare: authorShare, hwpShare: hwpShare,
+      verifiedAt: now, updatedAt: now });
+  order.status = 'Paid'; order.paymentStatus = 'Verified';
+  order.authorShare = authorShare; order.hwpShare = hwpShare;
+  var granted = grantBookAccess_(order, items);
+  items.forEach(function (item) {
+    var bf = findSheetRow_('Books', BOOK_FIELDS, item.bookId);
+    if (!bf) return; // Listed author book merged from BookAuthors: sales stay on order items
+    var vals = { salesCount: (Number(bf.obj.salesCount) || 0) + (Number(item.qty || item.quantity) || 1),
+      updatedAt: now };
+    var stock = clean_(bf.obj.stock, 40);
+    if (stock && stock.toLowerCase() !== 'unlimited' && isFinite(Number(stock))) {
+      var left = Math.max(0, Number(stock) - (Number(item.qty || item.quantity) || 1));
+      vals.stock = left; vals.inventory = left;
+    }
+    setSheetFields_(bf, BOOK_FIELDS, vals);
+  });
+  /* Accounts + internal wallet credit the HWP share only (own book = 100%,
+     author book = 30%; the 70% author share is recorded on the order as
+     payable, not HWP income). Idempotent by store-order reference. */
+  var ref = 'store-order:' + order.id;
+  if (hwpShare > 0 && !readAll_('Accounts', ACCOUNT_FIELDS).some(function (r) { return clean_(r.reference, 120) === ref; }))
+    appendRow_('Accounts', ACCOUNT_FIELDS, { id: Utilities.getUuid(), createdAt: now,
+      date: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'), type: 'Income',
+      category: 'Book Sale', party: clean_(order.name, 120) || normEmail_(order.email),
+      amount: hwpShare, paymentMode: 'UPI', reference: ref,
+      notes: 'HWP Books order ' + clean_(order.orderNo, 60) + ' | gross ' + gross +
+        ' | authorShare payable ' + authorShare + ' | hwpShare ' + hwpShare + ' | UTR: ' + paymentRef,
+      updatedAt: now });
+  if (hwpShare > 0 && !internalWalletRows_().some(function (r) { return clean_(r.reference, 160) === ref; }))
+    appendInternalWallet_('Credit', 'Book Sale', hwpShare,
+      clean_(order.name, 160) || normEmail_(order.email), ref,
+      'HWP Books payment verified. Order ' + clean_(order.orderNo, 60) +
+      ' gross ' + gross + ', author share payable ' + authorShare + '. UTR: ' + paymentRef,
+      'System (verified store payment)');
+  bookAudit_(s, 'verifyStorePayment', 'StoreOrders', order.id,
+    clean_(order.orderNo, 60) + ' gross:' + gross + ' authorShare:' + authorShare + ' hwpShare:' + hwpShare);
+  try {
+    MailApp.sendEmail(normEmail_(order.email), 'Your HWP Books order is verified - ' + clean_(order.orderNo, 60),
+      'Hello ' + (clean_(order.name, 100) || 'Reader') + ',\n\nYour UPI payment for order ' +
+      clean_(order.orderNo, 60) + ' is verified.\nYour book(s) are now unlocked in My Library on HWP Books: ' +
+      items.map(function (x) { return clean_(x.title, 120); }).join(', ') +
+      '\n\nLogin with your email OTP to read/download. For help, WhatsApp 8700722831.\n\nHR World Prime');
+  } catch (e) {}
+  return { verified: true, already: false, orderId: order.id, paymentId: payment.id,
+    status: 'Paid', paymentStatus: 'Verified', accessGranted: granted.length,
+    authorShare: authorShare, hwpShare: hwpShare,
+    message: 'Payment verified. Book access granted in the buyer library; Accounts and internal wallet credited with the HWP share.' };
+}
+function updateStoreOrderStatus_(s, d) {
+  d = d || {};
+  var orderId = clean_(d.orderId || d.id, 120);
+  var raw = clean_(d.status, 40).toLowerCase();
+  var target = (raw === 'cancel' || raw === 'cancelled' || raw === 'canceled') ? 'Cancelled'
+    : (raw === 'refund' || raw === 'refunded') ? 'Refunded' : '';
+  if (!target) throw new Error('Only cancel or refund status can be set here.');
+  var found = findSheetRow_('StoreOrders', STORE_ORDER_FIELDS, orderId);
+  if (!found) throw new Error('Store order not found.');
+  var order = found.obj, now = bookNow_();
+  if (clean_(order.status, 40) === target)
+    return { updated: true, already: true, orderId: order.id, status: target,
+      paymentStatus: clean_(order.paymentStatus, 40) };
+  if (target === 'Cancelled' && clean_(order.paymentStatus, 40) === 'Verified')
+    throw new Error('This order is already paid and verified. Use refund instead of cancel.');
+  var payment = storeOrderPayment_(order.id);
+  if (target === 'Refunded') {
+    setSheetFields_(found, STORE_ORDER_FIELDS,
+      { status: 'Refunded', paymentStatus: 'Refunded', refundedAt: now, updatedAt: now });
+    if (payment) setSheetFields_(findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, payment.id),
+      STORE_PAYMENT_FIELDS, { status: 'Refunded', updatedAt: now });
+    readAll_('BookAccess', BOOK_ACCESS_FIELDS)
+      .filter(function (a) { return clean_(a.orderId, 120) === clean_(order.id, 120) && clean_(a.status, 30) === 'Active'; })
+      .forEach(function (a) {
+        setSheetFields_(findSheetRow_('BookAccess', BOOK_ACCESS_FIELDS, a.id), BOOK_ACCESS_FIELDS,
+          { status: 'Revoked', revokedAt: now, updatedAt: now });
+      });
+  } else {
+    setSheetFields_(found, STORE_ORDER_FIELDS,
+      { status: 'Cancelled', paymentStatus: 'Cancelled', cancelledAt: now, updatedAt: now });
+    if (payment && clean_(payment.status, 40) !== 'Verified')
+      setSheetFields_(findSheetRow_('StorePayments', STORE_PAYMENT_FIELDS, payment.id),
+        STORE_PAYMENT_FIELDS, { status: 'Cancelled', updatedAt: now });
+  }
+  bookAudit_(s, 'updateStoreOrderStatus:' + target, 'StoreOrders', order.id, clean_(order.orderNo, 60));
+  return { updated: true, already: false, orderId: order.id, status: target,
+    paymentStatus: target,
+    message: target === 'Refunded'
+      ? 'Order marked Refunded and book access for this order has been revoked.'
+      : 'Order marked Cancelled.' };
 }
