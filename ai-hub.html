@@ -3,6 +3,12 @@
 <head>
 <!-- ai-hub-build:2026-12-19-seo-visibility-v12 -->
 <meta charset="UTF-8">
+<!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
+     Page me inline script/style aur onclick handlers hain, isliye script/style me
+     'unsafe-inline' zaroori hai — iske bina page toot jayega.
+     connect-src me script.googleusercontent.com Apps Script redirect ke liye hai. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2569,6 +2575,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
     <div class="tabs">
       <button data-tab="dashboard" id="dashboardTab" class="active">Dashboard</button>
       <button data-tab="commandcentre" id="commandCentreTab" class="hidden">Command Centre</button>
+      <button data-tab="securitycentre" id="securityCentreTab" class="hidden">Security Centre</button>
       <button data-tab="candidates">Candidates</button>
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
@@ -2612,6 +2619,13 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <form id="ccMarketingForm"><div class="row"><input name="campaign" placeholder="Campaign"><select name="platform"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>WhatsApp Channel</option><option>Telegram</option></select><input name="scheduledDate" type="date"><select name="status"><option>Draft</option><option>Ready for Review</option><option>Approved</option><option>Scheduled</option><option>Published</option></select></div><textarea name="caption" required placeholder="Caption likho"></textarea><button class="small" type="submit">Save Content</button></form>
 <h4>System Health</h4><div id="ccHealth">Health check ke liye upar System Health dabao.</div>
 <h4>SEO & Google</h4><p>Sitemap aur Search Console verified hai. Hourly indexing check chal raha hai.</p>
+</div>
+<div id="tab-securitycentre" class="hidden">
+<div class="toolbar"><h3>Owner Security Centre</h3><span><button class="small" id="securityCentreRefreshBtn" type="button">Refresh</button></span></div>
+<p class="sub">Ye panel sirf Owner ke liye hai. Security ki jaankari backend se aayegi — yahan koi andaaza wala number nahi dikhaya jayega.</p>
+<div class="msg" id="secMsg"></div>
+<h4>Security Overview</h4><div class="stats" id="secSummary"></div>
+<div id="secDetails"><p class="sub">Security jaankari dekhne ke liye Refresh dabao.</p></div>
 </div>
 <div id="tab-jobs" class="hidden">
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
@@ -3869,6 +3883,7 @@ async function enterCrm() {
     if (session.role !== "hr") institutes = []; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
   if($("commandCentreTab"))$("commandCentreTab").classList.toggle("hidden", !isOwner);
+  if($("securityCentreTab"))$("securityCentreTab").classList.toggle("hidden", !isOwner);
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
@@ -4151,7 +4166,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","commandcentre","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -4174,10 +4189,71 @@ function showTab(tab) {
   if (tab === "msgbox") renderMsgbox();
   if (tab === "payroll") loadPayroll();
   if (tab === "commandcentre") loadCommandCentre();
+  if (tab === "securitycentre") loadSecurityCentre();
   if (tab === "bookauthors") loadBookAuthors();
   if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ===== Owner Security Centre (sirf owner; data backend action "securityCentre" se) ===== */
+function secLabel(key) {
+  return String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ")
+    .replace(/^\w/, c => c.toUpperCase());
+}
+function secValue(v) {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  return String(v);
+}
+async function loadSecurityCentre() {
+  const msg = $("secMsg"), summary = $("secSummary"), details = $("secDetails");
+  if (!msg || !summary || !details) return;
+  if (!isOwner()) {
+    summary.innerHTML = "";
+    details.innerHTML = "";
+    showMsg(msg, "Security Centre sirf Owner ke liye hai.", false);
+    return;
+  }
+  showMsg(msg, "Security jaankari load ho rahi hai…", true);
+  try {
+    const r = await api("securityCentre");
+    const data = (r && (r.securityCentre || r.security || r.data)) || {};
+    const cards = [], sections = [];
+    Object.keys(data).forEach(key => {
+      const v = data[key];
+      if (v === null || typeof v !== "object") {
+        cards.push(`<div class="stat"><span>${esc(secLabel(key))}</span><strong>${esc(secValue(v))}</strong></div>`);
+      } else if (Array.isArray(v)) {
+        const rows = v.map(item => {
+          if (item === null || typeof item !== "object")
+            return `<div class="panel">${esc(secValue(item))}</div>`;
+          const parts = Object.keys(item)
+            .filter(k => item[k] === null || typeof item[k] !== "object")
+            .map(k => `<b>${esc(secLabel(k))}:</b> ${esc(secValue(item[k]))}`);
+          return `<div class="panel">${parts.join(" · ") || "—"}</div>`;
+        }).join("");
+        sections.push(`<h4>${esc(secLabel(key))}</h4>` +
+          (rows || '<p class="sub">Is section me abhi koi record nahi hai.</p>'));
+      } else {
+        const inner = Object.keys(v)
+          .filter(k => v[k] === null || typeof v[k] !== "object")
+          .map(k => `<div class="stat"><span>${esc(secLabel(k))}</span><strong>${esc(secValue(v[k]))}</strong></div>`)
+          .join("");
+        if (inner) sections.push(`<h4>${esc(secLabel(key))}</h4><div class="stats">${inner}</div>`);
+      }
+    });
+    summary.innerHTML = cards.join("");
+    details.innerHTML = sections.join("") ||
+      '<p class="sub">Backend se abhi koi security detail nahi aayi hai.</p>';
+    showMsg(msg, "Security jaankari backend se load ho gayi hai.", true);
+  } catch (e) {
+    summary.innerHTML = "";
+    details.innerHTML = '<p class="sub">Jab backend live hoga, asli security jaankari yahin dikhegi.</p>';
+    showMsg(msg, "Security Centre ka backend abhi live nahi hai. Backend update ke baad yahan asli security jaankari dikhegi — tab tak koi number nahi dikhaya ja raha hai.", false);
+  }
+}
+if ($("securityCentreRefreshBtn"))
+  $("securityCentreRefreshBtn").addEventListener("click", loadSecurityCentre);
 
 /* click-to-reachout helpers */
 function waNumber(phone) {
@@ -5327,7 +5403,9 @@ function printReport(title, subtitle, bodyHtml) {
     bodyHtml +
     `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
     `
-<script>
+</body></html>`);
+  w.document.close(); w.focus(); w.print();
+}
 /* ===== Owner Command Centre ===== */
 function ccRange(kind){var t=new Date(),f=new Date();
  if(kind==='7')f.setDate(t.getDate()-6); if(kind==='30')f.setDate(t.getDate()-29);
@@ -5357,9 +5435,7 @@ document.addEventListener('submit',async function(ev){
   try{await api('saveMarketingContent',{data:d2});ev.target.reset();loadCommandCentre();}catch(e){alert(e.message);}}
 });
 try{api('trackEvent',{data:{event:'page_view',page:location.pathname,source:document.referrer||'direct'}}).catch(function(){});}catch(e){}
-</script></body></html>`);
-  w.document.close(); w.focus(); w.print();
-}
+
 function reportTable(head, obj, totalLabel, total) {
   const keys = Object.keys(obj).sort((x,y) => obj[y]-obj[x]);
   const rows = keys.length ? keys.map(k =>

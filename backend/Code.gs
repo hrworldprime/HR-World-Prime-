@@ -31,6 +31,18 @@ var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
 var MAX_OTP_ATTEMPTS = 5;
 var MAX_OTP_REQUESTS = 3;          // per email per 15 minutes
 var OTP_WINDOW_MS = 15 * 60 * 1000;
+/* Security Centre (additive): SecurityEvents = login/OTP/auth/upload
+   failures + rate-limit hits; AuditLog = owner sensitive actions.
+   OTP, session token, password ya payment reference kabhi in sheets me
+   nahi likha jata; identifier masked + hash prefix ke saath save hota hai.
+   Koi secret code me hardcode nahi hai (optional OTP pepper sirf Script
+   Properties se, owner set kare to). */
+var SECURITY_EVENT_FIELDS = ['id','createdAt','eventType','severity','actorEmail','actorRole','identifierMasked','identifierHash','action','detail'];
+var AUDIT_LOG_FIELDS = ['id','createdAt','actorEmail','actorRole','action','entityType','entityId','detail'];
+var MAX_OTP_REQUESTS_PER_IDENTIFIER = 5;  // CacheService, per identifier / 15 min (sheet wala 3/email limit alag se rehta hai)
+var MAX_OTP_VERIFY_PER_IDENTIFIER = 15;   // CacheService, per identifier / 15 min (per-OTP 5 attempts alag se rehta hai)
+var MAX_REQUEST_CHARS = 20 * 1024 * 1024; // book 10MB + cover 3MB base64 ke upar ki hard cap
+var CURRENT_ACTION_ = '';
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
@@ -161,6 +173,8 @@ function setup() {
   ensureSheet_(ss, 'BookSupport', BOOK_SUPPORT_FIELDS);
   ensureSheet_(ss, 'BookAudit', BOOK_AUDIT_FIELDS);
   try { ensureBookStoreSeed_(); } catch (e) { /* seeded lazily on first store call too */ }
+  ensureSheet_(ss, 'SecurityEvents', SECURITY_EVENT_FIELDS); // owner-only Security Centre
+  ensureSheet_(ss, 'AuditLog', AUDIT_LOG_FIELDS);           // owner sensitive actions
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
   ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
@@ -251,7 +265,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -265,16 +279,24 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    var action = String(req.action || '');
+    var rawBody = (e && e.postData && e.postData.contents) || '{}';
+    if (typeof rawBody !== 'string' || rawBody.length > MAX_REQUEST_CHARS)
+      throw new Error('Request too large.');
+    var req;
+    try { req = JSON.parse(rawBody); } catch (parseErr) { throw new Error('Invalid request.'); }
+    if (!validObject_(req)) throw new Error('Invalid request.');
+    if (req.data !== undefined && req.data !== null && !validObject_(req.data))
+      throw new Error('Invalid request data.');
+    var action = validString_(req.action, 60, 'action', true);
+    CURRENT_ACTION_ = action;
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
       case 'jobAlertSubscribe': return json_(jobAlertSubscribe_(req.data || {})); // public job alert
       case 'submitBookAuthor': return json_(submitBookAuthor_(req.data || {})); // public HWP Books author form
       case 'listStoreBooks': return json_(listStoreBooks_()); // public: owner-approved (Listed) books only
       case 'listBookAuthors': return json_(withAuth_(req, ['owner'], function () { return { bookAuthors: readAll_('BookAuthors', BOOK_AUTHOR_FIELDS) }; }));
-      case 'updateBookAuthorStatus': return json_(withAuth_(req, ['owner'], function () { return updateBookAuthorStatus_(req.id, req.status); }));
-      case 'deleteBookAuthor': return json_(withAuth_(req, ['owner'], function () { return deleteBookAuthor_(req.id); }));
+      case 'updateBookAuthorStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateBookAuthorStatus_(validId_(req.id), validString_(req.status, 30, 'status', true)); logAudit_(s, 'updateBookAuthorStatus', 'BookAuthors', r.id, 'status=' + r.status); return r; }));
+      case 'deleteBookAuthor': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = deleteBookAuthor_(id); logAudit_(s, 'deleteBookAuthor', 'BookAuthors', id, ''); return r; }));
       case 'listJobs':        return json_(listJobs_());                            // public job profiles
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
@@ -295,15 +317,19 @@ function doPost(e) {
                                 if (s.role !== 'owner' && !(req.data && req.data.id))
                                   logActivity_(s, 'candidate_add', savedCand.name + ' (' + savedCand.profile + ') — ' + savedCand.phone);
                                 return { candidate: savedCand }; }));
-      case 'deleteCandidate': return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('Candidates', req.id); return { deleted: true }; }));
+      case 'deleteCandidate': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('Candidates', id);
+                                if (done) logAudit_(s, 'deleteCandidate', 'Candidates', id, '');
+                                return { deleted: done }; }));
       // Clients: OWNER ONLY — enforced here, not just hidden in the UI.
       case 'listClients':     return json_(withAuth_(req, ['owner'], function () {
                                 return { clients: readAll_('Clients', CLIENT_FIELDS) }; }));
       case 'saveClient':      return json_(withAuth_(req, ['owner'], function (s) {
                                 return { client: saveRow_('Clients', CLIENT_FIELDS, req.data || {}, CLIENT_STATUSES, actorLabel_(s)) }; }));
-      case 'deleteClient':    return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('Clients', req.id); return { deleted: true }; }));
+      case 'deleteClient': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('Clients', id);
+                                if (done) logAudit_(s, 'deleteClient', 'Clients', id, '');
+                                return { deleted: done }; }));
       // Campus Placement Institutes: owner sab; internal HR team sirf list + naya ADD
       // (edit/delete/download nahi); Freelancer ko bilkul blocked — enforced here.
       case 'listInstitutes':  return json_(withAuth_(req, ['owner','hr'], function () {
@@ -319,34 +345,44 @@ function doPost(e) {
                                 return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
       case 'saveInstitute':   return json_(withAuth_(req, ['owner'], function (s) {
                                 return { institute: saveRow_('Institutes', INSTITUTE_FIELDS, req.data || {}, INSTITUTE_STATUSES, actorLabel_(s)) }; }));
-      case 'deleteInstitute': return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('Institutes', req.id); return { deleted: true }; }));
+      case 'deleteInstitute': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('Institutes', id);
+                                if (done) logAudit_(s, 'deleteInstitute', 'Institutes', id, '');
+                                return { deleted: done }; }));
       // Accounts (P&L / payments / expenses): OWNER ONLY — enforced here.
       case 'listAccounts':    return json_(withAuth_(req, ['owner'], function () {
                                 return { accounts: readAll_('Accounts', ACCOUNT_FIELDS) }; }));
-      case 'addAccount':      return json_(withAuth_(req, ['owner'], function () {
-                                return { account: saveAccount_(req.data || {}) }; }));
-      case 'updateAccount':   return json_(withAuth_(req, ['owner'], function () {
-                                return { account: saveAccount_(req.data || {}) }; }));
-      case 'deleteAccount':   return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('Accounts', req.id); return { deleted: true }; }));
+      case 'addAccount':      return json_(withAuth_(req, ['owner'], function (s) {
+                                var a = saveAccount_(req.data || {}); logAudit_(s, 'addAccount', 'Accounts', a.id, 'type=' + clean_(a.type, 30));
+                                return { account: a }; }));
+      case 'updateAccount':   return json_(withAuth_(req, ['owner'], function (s) {
+                                var a = saveAccount_(req.data || {}); logAudit_(s, 'updateAccount', 'Accounts', a.id, 'type=' + clean_(a.type, 30));
+                                return { account: a }; }));
+      case 'deleteAccount': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('Accounts', id);
+                                if (done) logAudit_(s, 'deleteAccount', 'Accounts', id, '');
+                                return { deleted: done }; }));
       case 'accountsSummary': return json_(withAuth_(req, ['owner'], function () {
                                 return accountsSummary_(); }));
       case 'listUsers':       return json_(withAuth_(req, ['owner'], function () {
                                 return { users: readAll_('Users', USER_FIELDS) }; }));
-      case 'addUser':         return json_(withAuth_(req, ['owner'], function () { return addUser_(req.data || {}); }));
-      case 'removeUser':      return json_(withAuth_(req, ['owner'], function () {
-                                deleteUser_(req.email); return { removed: true }; }));
-      case 'setEmpCode':      return json_(withAuth_(req, ['owner'], function () {
-                                return setEmpCode_(req.email, req.empCode); }));
+      case 'addUser':         return json_(withAuth_(req, ['owner'], function (s) { var r = addUser_(req.data || {}); logAudit_(s, 'addUser', 'Users', normEmail_((req.data || {}).email), 'role=' + clean_((req.data || {}).role, 20)); return r; }));
+      case 'removeUser':      return json_(withAuth_(req, ['owner'], function (s) {
+                                var em = validString_(req.email, 120, 'email', true); deleteUser_(em);
+                                logAudit_(s, 'removeUser', 'Users', normEmail_(em), ''); return { removed: true }; }));
+      case 'setEmpCode':      return json_(withAuth_(req, ['owner'], function (s) {
+                                var r = setEmpCode_(validString_(req.email, 120, 'email', true), validString_(req.empCode, 30, 'empCode'));
+                                logAudit_(s, 'setEmpCode', 'Users', r.email, 'empCode=' + r.empCode); return r; }));
       case 'setJoiningDate':  return json_(withAuth_(req, ['owner'], function () {
                                 return setJoiningDate_(req.email, req.joiningDate); }));
       // Emp Active/Left + FNF: sirf owner. Left par Emp Code inactive (login band),
       // data delete nahi hota, code dobara kisi aur ko assign nahi hota.
-      case 'setEmpStatus':    return json_(withAuth_(req, ['owner'], function () {
-                                return setEmpStatus_(req.email, req.empStatus, req.leaveDate); }));
+      case 'setEmpStatus':    return json_(withAuth_(req, ['owner'], function (s) {
+                                var r = setEmpStatus_(validString_(req.email, 120, 'email', true), validString_(req.empStatus, 20, 'empStatus', true), validString_(req.leaveDate, 20, 'leaveDate'));
+                                logAudit_(s, 'setEmpStatus', 'Users', r.email, 'empStatus=' + r.empStatus); return r; }));
       case 'markFnfPaid':     return json_(withAuth_(req, ['owner'], function (s) {
-                                return markFnfPaid_(s, req.email); }));
+                                var r = markFnfPaid_(s, validString_(req.email, 120, 'email', true));
+                                logAudit_(s, 'markFnfPaid', 'Users', r.email, 'entriesPaid=' + r.entriesPaid); return r; }));
       // Team dashboard Emp Code wise: team ko sirf apna, owner ko sabka.
       case 'teamDashboard':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return teamDashboard_(s); }));
@@ -355,8 +391,10 @@ function doPost(e) {
                                 return { task: saveTeamTask_(s, req.data || {}) }; }));
       case 'updateTeamTask':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return { task: updateTeamTask_(s, req.data || {}) }; }));
-      case 'deleteTeamTask':  return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('TeamTasks', req.id); return { deleted: true }; }));
+      case 'deleteTeamTask': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('TeamTasks', id);
+                                if (done) logAudit_(s, 'deleteTeamTask', 'TeamTasks', id, '');
+                                return { deleted: done }; }));
       // Activity log: WhatsApp/Call click (frontend fire-and-forget). Sirf click types
       // allowed hain taaki koi fake login/add event na bana sake.
       case 'logActivity':     return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
@@ -381,12 +419,14 @@ function doPost(e) {
                                 return listIncentives_(s); }));
       case 'saveIncentive':   return json_(withAuth_(req, ['owner'], function (s) {
                                 return { incentive: saveIncentive_(s, req.data || {}) }; }));
-      case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function () {
-                                deleteRow_('Incentives', req.id); return { deleted: true }; }));
+      case 'deleteIncentive': return json_(withAuth_(req, ['owner'], function (s) {
+                                var id = validId_(req.id); var done = deleteRow_('Incentives', id);
+                                if (done) logAudit_(s, 'deleteIncentive', 'Incentives', id, '');
+                                return { deleted: done }; }));
       case 'listJobPostings': return json_(listJobPostings_());
       case 'postJob': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return postJob_(s, req.data || {}); }));
       case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return normEmail_(j.clientEmail)===normEmail_(s.email);}) }; }));
-      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return updateJobPostingStatus_(s, req.id, req.status); }));
+      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { var id = validId_(req.id); var r = updateJobPostingStatus_(s, id, validString_(req.status, 30, 'status', true)); if (s.role === 'owner') logAudit_(s, 'updateJobPostingStatus', 'JobPostings', id, 'status=' + r.status); return r; }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
       case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
@@ -397,25 +437,25 @@ function doPost(e) {
       case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}); }));
       case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
       case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
-      case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { return verifyUnlock_(req.id, req.paymentRef); }));
+      case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyUnlock_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyUnlock', 'Unlocks', id, 'candidate unlock verified'); return r; }));
       case 'myTokenWallet': return json_(withAuth_(req, ['client'], function (s) { return myTokenWallet_(s); }));
       case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
       case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { return submitTokenPaymentProof_(s, req.id, req.utr); }));
-      case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyTokenPayment_(req.id, req.paymentRef); }));
+      case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyTokenPayment_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyTokenPayment', 'PortalPayments', id, 'already=' + !!r.already); return r; }));
       case 'requestBookOrder': return json_(requestBookOrder_(req.data || {}));       // public book order Rs299
       case 'submitBookPaymentProof': return json_(submitBookPaymentProof_(req.id, req.email, req.utr)); // public, order+email must match
       case 'bookDownload': return json_(bookDownload_(req.id, req.email, req.token)); // verified order + private token only
-      case 'verifyBookPayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyBookPayment_(req.id, req.paymentRef); }));
+      case 'verifyBookPayment': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyBookPayment_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyBookPayment', 'BookOrders', id, 'already=' + !!r.already); return r; }));
       case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
       case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
       case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}); }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
       case 'listPayroll': return json_(withAuth_(req, ['owner'], function () { return { payroll: readAll_('Payroll', PAYROLL_FIELDS) }; }));
-      case 'savePayroll': return json_(withAuth_(req, ['owner'], function (s) { return savePayroll_(s, req.data || {}); }));
-      case 'deletePayroll': return json_(withAuth_(req, ['owner'], function () { deleteRow_('Payroll', req.id); return { ok: true }; }));
+      case 'savePayroll': return json_(withAuth_(req, ['owner'], function (s) { var r = savePayroll_(s, req.data || {}); logAudit_(s, 'savePayroll', 'Payroll', clean_((r && r.payroll && r.payroll.id) || (req.data || {}).id, 80), 'month=' + clean_((req.data || {}).month, 10)); return r; }));
+      case 'deletePayroll': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var done = deleteRow_('Payroll', id); if (done) logAudit_(s, 'deletePayroll', 'Payroll', id, ''); return { ok: true, deleted: done }; }));
       case 'internalWallet': return json_(withAuth_(req, ['owner'], function () { return internalWallet_(); }));
-      case 'addInternalWalletEntry': return json_(withAuth_(req, ['owner'], function (s) { return addInternalWalletEntry_(s, req.data || {}); }));
+      case 'addInternalWalletEntry': return json_(withAuth_(req, ['owner'], function (s) { var r = addInternalWalletEntry_(s, req.data || {}); logAudit_(s, 'addInternalWalletEntry', 'InternalWallet', '', 'type=' + clean_((req.data || {}).type, 30) + ' category=' + clean_((req.data || {}).category, 60)); return r; }));
       /* HWP Books store: public catalogue (no price/file link), bookuser
          account/cart/order/library, owner catalogue + manual UPI verify. */
       case 'listBooksPublic': return json_(listBooksPublic_(req.data || req));
@@ -442,8 +482,8 @@ function doPost(e) {
       case 'adminBooks': return json_(withAuth_(req, ['owner'], function () { return adminBooks_(); }));
       case 'saveStoreBook': return json_(withAuth_(req, ['owner'], function (s) { return saveStoreBook_(s, req.data || {}); }));
       case 'saveBookCategory': return json_(withAuth_(req, ['owner'], function (s) { return saveBookCategory_(s, req.data || {}); }));
-      case 'verifyStorePayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyStorePayment_(s, req.data || req); }));
-      case 'updateStoreOrderStatus': return json_(withAuth_(req, ['owner'], function (s) { return updateStoreOrderStatus_(s, req.data || req); }));
+      case 'verifyStorePayment': return json_(withAuth_(req, ['owner'], function (s) { var r = verifyStorePayment_(s, req.data || req); logAudit_(s, 'verifyStorePayment', 'StoreOrders', clean_(r.orderId, 120), 'already=' + !!r.already); return r; }));
+      case 'updateStoreOrderStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateStoreOrderStatus_(s, req.data || req); logAudit_(s, 'updateStoreOrderStatus', 'StoreOrders', clean_(r.orderId, 120), 'status=' + clean_(r.status, 40)); return r; }));
       case 'listStoreOrdersAdmin': return json_(withAuth_(req, ['owner'], function () { return listStoreOrdersAdmin_(); }));
       case 'trackEvent': return json_(trackEvent_(req.data || {}));
       case 'commandCentre': return json_(withAuth_(req, ['owner'], function () { return commandCentre_(req.data || req); }));
@@ -451,7 +491,11 @@ function doPost(e) {
       case 'updateFollowUp': return json_(withAuth_(req, ['owner'], function () { return updateFollowUp_(req.data || req); }));
       case 'saveMarketingContent': return json_(withAuth_(req, ['owner'], function (s) { return saveMarketingContent_(s, req.data || {}); }));
       case 'systemHealth': return json_(withAuth_(req, ['owner'], function () { return systemHealth_(); }));
-      default: return json_({ ok: false, error: 'Unknown action' });
+      case 'securityCentre': return json_(withAuth_(req, ['owner'], function () { return securityCentre_(req); }));
+      default:
+        if (securityEventThrottled_('unknown:' + action, 60))
+          logSecurityEvent_('unknown_action', 'warning', null, '', 'Unknown action rejected: ' + action);
+        return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -547,10 +591,207 @@ function phoneForEmail_(email) {
   var id = identityForEmail_(email);
   return id ? id.phone : '';
 }
+
+/* ---------------- security helpers: validation, rate limit, logs ----------------
+ * Access isolation withAuth_ me hi enforce hoti hai (role CURRENT Users
+ * record se aata hai, session row par bharosa nahi; Left member ka purana
+ * session bhi band). Neeche ke helpers usi ke upar additive hain:
+ * failed auth/login SecurityEvents me, owner sensitive action AuditLog me.
+ * Apps Script web app me client IP nahi milta, isliye rate limit
+ * identifier / token-hash based hai, IP based nahi. */
+function validObject_(v) {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+/* Strict string: object/array/boolean chup-chaap "[object Object]" nahi
+   banega, aur limit se lambi value silently truncate hone ke bajaye
+   reject hogi. Number (phone/OTP JSON me number aaye to) accept hai. */
+function validString_(v, max, field, required) {
+  if (v === undefined || v === null || v === '') {
+    if (required) throw new Error('Invalid ' + (field || 'value') + '.');
+    return '';
+  }
+  if (typeof v === 'number') {
+    if (!isFinite(v)) throw new Error('Invalid ' + (field || 'value') + '.');
+    v = String(v);
+  }
+  if (typeof v !== 'string') throw new Error('Invalid ' + (field || 'value') + '.');
+  if (v.length > (max || 200)) throw new Error('Invalid ' + (field || 'value') + ': too long.');
+  var out = clean_(v, max || 200);
+  if (required && !out) throw new Error('Invalid ' + (field || 'value') + '.');
+  return out;
+}
+function validId_(v, field) { return validString_(v, 120, field || 'id', true); }
+function validEnum_(v, allowed, field) {
+  var out = validString_(v, 60, field || 'status', true);
+  if (allowed.indexOf(out) < 0) throw new Error('Invalid ' + (field || 'status') + '.');
+  return out;
+}
+function validNumber_(v, min, max, field, integer) {
+  if (typeof v !== 'number' && typeof v !== 'string')
+    throw new Error('Invalid ' + (field || 'number') + '.');
+  var n = Number(v);
+  if (!isFinite(n) || n < min || n > max || (integer && Math.floor(n) !== n))
+    throw new Error('Invalid ' + (field || 'number') + '.');
+  return n;
+}
+function maskIdentifier_(identifier) {
+  var v = clean_(identifier, 120);
+  if (!v) return '';
+  var at = v.indexOf('@');
+  if (at > 0) return v.charAt(0) + '***@' + v.slice(at + 1).toLowerCase();
+  var digits = v.replace(/\D/g, '');
+  if (digits.length >= 10) return '******' + digits.slice(-2);
+  if (v.length <= 4) return v.charAt(0) + '***';
+  return v.slice(0, 2) + '***' + v.slice(-2);
+}
+/* Best-effort: log fail ho to asal kaam kabhi nahi rukta. Detail me OTP,
+   token, password ya payment reference kabhi mat bhejo. */
+function logSecurityEvent_(eventType, severity, actor, identifier, detail) {
+  try {
+    appendRow_('SecurityEvents', SECURITY_EVENT_FIELDS, {
+      id: Utilities.getUuid(), createdAt: new Date().toISOString(),
+      eventType: clean_(eventType, 60), severity: clean_(severity, 20) || 'info',
+      actorEmail: actor ? normEmail_(actor.email) : '',
+      actorRole: actor ? clean_(actor.role, 20) : '',
+      identifierMasked: maskIdentifier_(identifier),
+      identifierHash: identifier ? hash_(clean_(identifier, 120).toLowerCase()).slice(0, 16) : '',
+      action: clean_(CURRENT_ACTION_, 60), detail: clean_(detail, 300)
+    });
+  } catch (e) { /* security log best-effort hai */ }
+}
+function logAudit_(session, action, entityType, entityId, detail) {
+  try {
+    if (!session) return;
+    appendRow_('AuditLog', AUDIT_LOG_FIELDS, {
+      id: Utilities.getUuid(), createdAt: new Date().toISOString(),
+      actorEmail: normEmail_(session.email), actorRole: clean_(session.role, 20),
+      action: clean_(action, 60), entityType: clean_(entityType, 60),
+      entityId: clean_(entityId, 160), detail: clean_(detail, 300)
+    });
+  } catch (e) { /* audit log best-effort hai; asal action ho chuka hota hai */ }
+}
+/* CacheService fixed-window counter. doPost poori request ko script lock
+   me rakhta hai, isliye read-modify-write yahan race-free hai. Cache fail
+   ho to fail-open: OTP ke sheet-based limits backup ke roop me rehte hain,
+   login cache ki wajah se band nahi hota. */
+function cacheRateLimit_(bucket, key, limit, windowSec) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cacheKey = 'rl_' + bucket + '_' + hash_(String(key || '')).slice(0, 40);
+    var now = Date.now();
+    var raw = cache.get(cacheKey);
+    var count = 0, start = now;
+    if (raw) {
+      var parts = String(raw).split('|');
+      count = Number(parts[0]) || 0; start = Number(parts[1]) || now;
+      if (now - start >= windowSec * 1000) { count = 0; start = now; }
+    }
+    count++;
+    var remainSec = Math.max(1, Math.ceil((start + windowSec * 1000 - now) / 1000));
+    cache.put(cacheKey, count + '|' + start, remainSec);
+    return count <= limit;
+  } catch (e) { return true; }
+}
+/* Sheet-flooding rokne ke liye: ek hi key ka event window me ek baar.
+   Login fail isse throttle nahi hota (wo OTP rate limit se bounded hai);
+   ye sirf bina-session wale auth fail / unknown action ke liye hai. */
+function securityEventThrottled_(key, windowSec) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cacheKey = 'sev_' + hash_(String(key || '')).slice(0, 40);
+    if (cache.get(cacheKey)) return false;
+    cache.put(cacheKey, '1', windowSec || 60);
+    return true;
+  } catch (e) { return true; }
+}
+/* Optional pepper: owner Script Properties me OTP_PEPPER set kare to OTP
+   hash usse banta hai. Property na ho to purana formula hi rehta hai, taaki
+   chal rahe OTP redeploy par na tootein. Secret code me kabhi nahi. */
+function otpHash_(email, otp) {
+  var pepper = '';
+  try { pepper = PropertiesService.getScriptProperties().getProperty('OTP_PEPPER') || ''; } catch (e) {}
+  return hash_((pepper ? pepper + ':' : '') + email + ':' + otp);
+}
+function resolveIdentityLogged_(identifier, phase) {
+  try { return resolveIdentity_(identifier); }
+  catch (err) {
+    logSecurityEvent_(phase === 'verify' ? 'login_fail' : 'otp_request_rejected',
+      'warning', null, identifier, String(err && err.message || err));
+    throw err;
+  }
+}
+/* Owner-only Security Centre. Backup ka status backend sach me verify
+   nahi kar sakta (Drive version history/copy yahan se dikhai nahi deta),
+   isliye status 'unknown' rehta hai jab tak owner Script Properties me
+   BACKUP_LAST_AT khud na likhe — tab bhi wo owner-reported hai, verified
+   nahi. Koi fake 'backup ok' nahi dikhaya jata. */
+function securityCentre_(req) {
+  var rawLimit = (req && req.limit !== undefined) ? req.limit
+    : (req && req.data && req.data.limit !== undefined) ? req.data.limit : 50;
+  var limit = validNumber_(rawLimit, 1, 200, 'limit', true);
+  var events = readAll_('SecurityEvents', SECURITY_EVENT_FIELDS); // newest first
+  var audit = readAll_('AuditLog', AUDIT_LOG_FIELDS);
+  var cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  function in24(row) { var t = Date.parse(row.createdAt); return isFinite(t) && t >= cutoff; }
+  var recent = events.filter(in24);
+  var byType = {};
+  recent.forEach(function (e) { var t = clean_(e.eventType, 60) || 'unknown'; byType[t] = (byType[t] || 0) + 1; });
+  function countType(t) { return byType[t] || 0; }
+  var backupAt = '', backupNote = '';
+  try {
+    var props = PropertiesService.getScriptProperties();
+    backupAt = clean_(props.getProperty('BACKUP_LAST_AT'), 60);
+    backupNote = clean_(props.getProperty('BACKUP_NOTE'), 200);
+  } catch (e) {}
+  return { securityCentre: {
+    generatedAt: new Date().toISOString(),
+    counts: {
+      totalEvents: events.length, eventsLast24h: recent.length,
+      loginFailures24h: countType('login_fail'),
+      loginSuccess24h: countType('login_success'),
+      otpRequests24h: countType('otp_requested'),
+      otpRateLimited24h: countType('otp_rate_limited'),
+      authFailed24h: countType('auth_failed'),
+      authForbidden24h: countType('auth_forbidden'),
+      uploadRejected24h: countType('upload_rejected'),
+      byTypeLast24h: byType,
+      auditTotal: audit.length, auditLast24h: audit.filter(in24).length
+    },
+    limits: {
+      otpRequestsPerEmail15Min: MAX_OTP_REQUESTS,
+      otpRequestsPerIdentifier15Min: MAX_OTP_REQUESTS_PER_IDENTIFIER,
+      otpVerifyPerIdentifier15Min: MAX_OTP_VERIFY_PER_IDENTIFIER,
+      otpAttemptsPerCode: MAX_OTP_ATTEMPTS,
+      otpExpiryMinutes: OTP_EXPIRY_MS / 60000,
+      sessionExpiryHours: SESSION_EXPIRY_MS / 3600000,
+      note: 'Rate limit identifier/token based hai; Apps Script web app me client IP nahi milta.'
+    },
+    backup: {
+      status: backupAt ? 'owner-reported' : 'unknown',
+      lastBackupAt: backupAt || null,
+      note: backupAt
+        ? ('Owner ne Script Properties me ye time likha hai; backend ne backup verify nahi kiya. ' + backupNote)
+        : 'Backup status backend se verify nahi hota. Google Sheet ki Drive version history / copy manually check karo; backup lene ke baad Script Properties me BACKUP_LAST_AT likhne se yahan owner-reported time dikhega.'
+    },
+    events: events.slice(0, limit),
+    auditLog: audit.slice(0, limit)
+  } };
+}
+
 function requestOtp_(identifier) {
-  var identity = resolveIdentity_(identifier);
+  identifier = validString_(identifier, 120, 'identifier', true);
+  if (!cacheRateLimit_('otp_req', identifier.toLowerCase(), MAX_OTP_REQUESTS_PER_IDENTIFIER, OTP_WINDOW_MS / 1000)) {
+    logSecurityEvent_('otp_rate_limited', 'warning', null, identifier,
+      'OTP request rate limit (per identifier) hit.');
+    throw new Error('Too many OTP requests. Try again after 15 minutes.');
+  }
+  var identity = resolveIdentityLogged_(identifier, 'request');
   // Same response either way, so outsiders cannot probe who is registered.
-  if (!identity) return { sent: true };
+  if (!identity) {
+    logSecurityEvent_('otp_request_unknown', 'warning', null, identifier,
+      'OTP requested for unregistered identifier; no OTP sent.');
+    return { sent: true };
+  }
   var email = identity.email;
   var sh = sheet_('Otps');
   var now = Date.now();
@@ -559,27 +800,56 @@ function requestOtp_(identifier) {
   for (var i = 1; i < rows.length; i++) {
     if (normEmail_(rows[i][0]) === email && now - Number(rows[i][4]) < OTP_WINDOW_MS) recent++;
   }
-  if (recent >= MAX_OTP_REQUESTS) throw new Error('Too many OTP requests. Try again after 15 minutes.');
-  var otp = String(Math.floor(100000 + Math.random() * 900000));
-  sh.appendRow([email, hash_(email + ':' + otp), now + OTP_EXPIRY_MS, 0, now]);
-  MailApp.sendEmail(email, 'HR World Prime AI Hub — your login OTP',
+  if (recent >= MAX_OTP_REQUESTS) {
+    logSecurityEvent_('otp_rate_limited', 'warning', identity, identifier,
+      'OTP request rate limit (per email) hit.');
+    throw new Error('Too many OTP requests. Try again after 15 minutes.');
+  }
+  // Math.random ke bajaye UUID ke random hex se OTP (Apps Script me
+  // crypto-random API nahi hai; UUID hi sabse majboot source hai).
+  var otp = String(100000 + (parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000));
+  sh.appendRow([email, otpHash_(email, otp), now + OTP_EXPIRY_MS, 0, now]);
+  MailApp.sendEmail(email, 'HR World Prime AI Hub \u2014 your login OTP',
     'Your one-time login code is: ' + otp + '\n\nIt expires in 10 minutes and can be used once.\n' +
     'If you did not request this, ignore this email.\n\nHR World Prime\nWhatsApp: 8700722831');
+  logSecurityEvent_('otp_requested', 'info', identity, identifier, 'OTP sent to registered inbox.');
   return { sent: true };
 }
 function verifyOtp_(identifier, otp) {
-  otp = String(otp || '').trim();
-  var identity = resolveIdentity_(identifier);
-  if (!identity) throw new Error('Login failed. Check your number and request a new OTP.');
+  identifier = validString_(identifier, 120, 'identifier', true);
+  otp = (typeof otp === 'number' && isFinite(otp)) ? String(Math.floor(otp))
+    : (typeof otp === 'string' ? otp.trim() : '');
+  if (!cacheRateLimit_('otp_verify', identifier.toLowerCase(), MAX_OTP_VERIFY_PER_IDENTIFIER, OTP_WINDOW_MS / 1000)) {
+    logSecurityEvent_('otp_rate_limited', 'warning', null, identifier,
+      'OTP verify rate limit (per identifier) hit.');
+    throw new Error('Too many login attempts. Try again after 15 minutes.');
+  }
+  if (!/^\d{6}$/.test(otp)) {
+    logSecurityEvent_('login_fail', 'warning', null, identifier, 'Malformed OTP submitted.');
+    throw new Error('Wrong OTP. Please check and try again.');
+  }
+  var identity = resolveIdentityLogged_(identifier, 'verify');
+  if (!identity) {
+    logSecurityEvent_('login_fail', 'warning', null, identifier, 'Login for unregistered identifier.');
+    throw new Error('Login failed. Check your number and request a new OTP.');
+  }
   var email = identity.email, role = identity.role;
   var sh = sheet_('Otps');
   var rows = sh.getDataRange().getValues();
   var now = Date.now();
   for (var i = rows.length - 1; i >= 1; i--) {           // newest first
     if (normEmail_(rows[i][0]) !== email) continue;
-    if (now > Number(rows[i][2])) { sh.deleteRow(i + 1); throw new Error('OTP expired. Request a new one.'); }
-    if (Number(rows[i][3]) >= MAX_OTP_ATTEMPTS) { sh.deleteRow(i + 1); throw new Error('Too many wrong attempts. Request a new OTP.'); }
-    if (rows[i][1] === hash_(email + ':' + otp)) {
+    if (now > Number(rows[i][2])) {
+      sh.deleteRow(i + 1);
+      logSecurityEvent_('login_fail', 'warning', identity, identifier, 'Expired OTP submitted.');
+      throw new Error('OTP expired. Request a new one.');
+    }
+    if (Number(rows[i][3]) >= MAX_OTP_ATTEMPTS) {
+      sh.deleteRow(i + 1);
+      logSecurityEvent_('login_fail', 'warning', identity, identifier, 'OTP attempts exhausted.');
+      throw new Error('Too many wrong attempts. Request a new OTP.');
+    }
+    if (rows[i][1] === otpHash_(email, otp)) {
       sh.deleteRow(i + 1);                                 // single-use
       var token = Utilities.getUuid() + Utilities.getUuid();
       sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
@@ -587,12 +857,16 @@ function verifyOtp_(identifier, otp) {
       var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
       if (role === 'hr' || role === 'freelancer')
         logActivity_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }, 'login',
-          'Login — ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
+          'Login \u2014 ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
+      logSecurityEvent_('login_success', 'info', identity, identifier, 'Login successful.');
       return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone, tokenGrant: tokenGrant };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
+    logSecurityEvent_('login_fail', 'warning', identity, identifier,
+      'Wrong OTP (attempt ' + (Number(rows[i][3]) + 1) + ' of ' + MAX_OTP_ATTEMPTS + ').');
     throw new Error('Wrong OTP. Please check and try again.');
   }
+  logSecurityEvent_('login_fail', 'warning', identity, identifier, 'Login without an active OTP.');
   throw new Error('No OTP found. Request a new one.');
 }
 function sessionFor_(token) {
@@ -611,9 +885,25 @@ function sessionFor_(token) {
   return null;
 }
 function withAuth_(req, allowedRoles, fn) {
-  var s = sessionFor_(req.token);
-  if (!s) throw new Error('Session expired. Please login again.');
-  if (allowedRoles.indexOf(s.role) < 0) throw new Error('Not allowed for your role.');
+  // Token type/length pehle: object/array token session lookup tak nahi jata.
+  var token = (req && typeof req.token === 'string' && req.token.length <= 200) ? req.token : '';
+  var s = token ? sessionFor_(token) : null;
+  if (!s) {
+    // Bina-session fail sheet-flood na kare, isliye record throttle hai;
+    // error hamesha ek hi rehta hai (valid/invalid token ka pata nahi chalta).
+    var failKey = token ? hash_(token).slice(0, 16) : 'missing-token';
+    if (securityEventThrottled_('authfail:' + failKey, 60))
+      logSecurityEvent_('auth_failed', 'warning', null, '',
+        'Invalid or expired session token for action: ' + clean_(CURRENT_ACTION_, 60));
+    throw new Error('Session expired. Please login again.');
+  }
+  if (allowedRoles.indexOf(s.role) < 0) {
+    if (securityEventThrottled_('forbidden:' + s.email + ':' + CURRENT_ACTION_, 60))
+      logSecurityEvent_('auth_forbidden', 'warning', s, s.email,
+        'Role ' + s.role + ' tried action ' + clean_(CURRENT_ACTION_, 60) +
+        ' (allowed: ' + allowedRoles.join(',') + ').');
+    throw new Error('Not allowed for your role.');
+  }
   return fn(s);
 }
 function actorLabel_(s) {
@@ -1904,7 +2194,10 @@ function saveRow_(sheetName, fields, data, statuses, addedBy) {
 function deleteRow_(sheetName, id) {
   var sh = sheet_(sheetName);
   var rows = sh.getDataRange().getValues();
-  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === id) sh.deleteRow(i + 1);
+  var deleted = false;
+  for (var i = rows.length - 1; i >= 1; i--)
+    if (rows[i][0] === id) { sh.deleteRow(i + 1); deleted = true; }
+  return deleted;
 }
 function addUser_(d) {
   var email = normEmail_(d.email);
@@ -2462,43 +2755,108 @@ function bookUploadFolder_() {
 }
 /* Validate + save one author upload. Book file stays private; only the
    cover is link-viewable so the store listing can show it after approval. */
-function checkBookUpload_(file, kind) {
-  if (!file || !file.base64) return;
-  var name = String(file.fileName || '').replace(/[^\w.\- ]/g, '').slice(0, 90);
-  var mime = String(file.mimeType || '').toLowerCase();
-  var ext = (name.split('.').pop() || '').toLowerCase();
-  var b64 = String(file.base64 || '');
-  if (kind === 'book') {
-    var bookOk = ['application/pdf', 'application/epub+zip', 'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].indexOf(mime) >= 0
-      || ['pdf', 'epub', 'doc', 'docx'].indexOf(ext) >= 0;
-    if (!bookOk) throw new Error('Book file must be PDF, EPUB or Word (DOC/DOCX). Please choose the correct file.');
-    if (b64.length > 14000000) throw new Error('Book file is too large. Please upload a file under 10 MB, or send it on WhatsApp 8700722831.');
-  } else {
-    var coverOk = ['image/jpeg', 'image/png', 'image/webp'].indexOf(mime) >= 0
-      || ['jpg', 'jpeg', 'png', 'webp'].indexOf(ext) >= 0;
-    if (!coverOk) throw new Error('Cover image must be JPG, PNG or WEBP. Please choose the correct image.');
-    if (b64.length > 4200000) throw new Error('Cover image is too large. Please upload an image under 3 MB.');
+/* Strict server-side upload check. Pehle mime OR extension me se ek sahi
+   hona kaafi tha (rename karke spoof ho sakta tha); ab:
+   - extension aur mime (agar bheja gaya) ek dusre se match karein,
+   - base64 sirf base64 alphabet me ho, decoded size byte-cap ke andar ho,
+   - file ke magic bytes usi type ke hon (PDF %PDF-, JPG/PNG/WEBP signature,
+     DOC OLE header), aur DOCX/EPUB asal ZIP package ho jisme expected
+     andar ki file ho — sirf .docx naam wala koi bhi ZIP nahi chalega.
+   Save hamesha canonical mime se hota hai, client ke bheje mime se nahi. */
+function validateUpload_(file, kind) {
+  var specs = {
+    book:   { label: 'Book file', maxBytes: 10 * 1024 * 1024, sizeMsg: 'Book file is too large. Please upload a file under 10 MB, or send it on WhatsApp 8700722831.',
+              typeMsg: 'Book file must be PDF, EPUB or Word (DOC/DOCX). Please choose the correct file.' },
+    cover:  { label: 'Cover image', maxBytes: 3 * 1024 * 1024, sizeMsg: 'Cover image is too large. Please upload an image under 3 MB.',
+              typeMsg: 'Cover image must be JPG, PNG or WEBP. Please choose the correct image.' },
+    resume: { label: 'Resume', maxBytes: 3 * 1024 * 1024, sizeMsg: 'Resume file is too large. Please upload a file under 3 MB.',
+              typeMsg: 'Please upload a PDF or Word resume.' }
+  };
+  var mimeByExt = {
+    pdf: 'application/pdf', epub: 'application/epub+zip',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'
+  };
+  var allowedExt = {
+    book: ['pdf', 'epub', 'doc', 'docx'],
+    cover: ['jpg', 'jpeg', 'png', 'webp'],
+    resume: ['pdf', 'doc', 'docx']
+  };
+  var spec = specs[kind];
+  try {
+    if (!validObject_(file)) throw new Error(spec.typeMsg);
+    var rawName = validString_(file.fileName, 120, 'fileName', true);
+    var name = rawName.replace(/[^\w.\- ]/g, '').slice(0, 90);
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    if (!name || name.indexOf('.') < 1 || allowedExt[kind].indexOf(ext) < 0)
+      throw new Error(spec.typeMsg);
+    var mime = validString_(file.mimeType, 100, 'mimeType').toLowerCase().split(';')[0].trim();
+    // Kuch browser EPUB/DOCX ka mime khaali bhejte hain: mime ho to pair
+    // match zaroori hai, na ho to extension + magic bytes decide karte hain.
+    if (mime && mime !== mimeByExt[ext] && !(ext === 'jpg' && mime === 'image/jpg'))
+      throw new Error(spec.typeMsg);
+    if (typeof file.base64 !== 'string' || !file.base64)
+      throw new Error(spec.label + ' could not be read. Please choose it again.');
+    var b64 = file.base64.replace(/\s/g, '');
+    if (b64.length > Math.ceil(spec.maxBytes * 4 / 3) + 4) throw new Error(spec.sizeMsg);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64) || b64.length % 4 === 1)
+      throw new Error(spec.label + ' could not be read. Please choose it again.');
+    var bytes;
+    try { bytes = Utilities.base64Decode(b64); }
+    catch (e) { throw new Error(spec.label + ' could not be read. Please choose it again.'); }
+    if (!bytes || bytes.length === 0) throw new Error(spec.label + ' is empty. Please choose it again.');
+    if (bytes.length > spec.maxBytes) throw new Error(spec.sizeMsg);
+    function byteAt(i) { return bytes[i] & 0xff; }
+    function startsWith(arr) {
+      if (bytes.length < arr.length) return false;
+      for (var i = 0; i < arr.length; i++) if (byteAt(i) !== arr[i]) return false;
+      return true;
+    }
+    var magicOk = false;
+    if (ext === 'pdf') magicOk = startsWith([0x25, 0x50, 0x44, 0x46, 0x2d]);            // %PDF-
+    else if (ext === 'jpg' || ext === 'jpeg') magicOk = startsWith([0xff, 0xd8, 0xff]);
+    else if (ext === 'png') magicOk = startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    else if (ext === 'webp') magicOk = bytes.length >= 12 && startsWith([0x52, 0x49, 0x46, 0x46]) &&
+      byteAt(8) === 0x57 && byteAt(9) === 0x45 && byteAt(10) === 0x42 && byteAt(11) === 0x50; // RIFF....WEBP
+    else if (ext === 'doc') magicOk = startsWith([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]); // OLE
+    else if (ext === 'docx' || ext === 'epub') {
+      magicOk = startsWith([0x50, 0x4b, 0x03, 0x04]);                                    // PK zip
+      if (magicOk) {
+        try {
+          var names = Utilities.unzip(Utilities.newBlob(bytes, 'application/zip', name))
+            .map(function (b) { return String(b.getName() || ''); });
+          magicOk = (ext === 'docx')
+            ? names.some(function (n) { return n === '[Content_Types].xml' || n.indexOf('word/') === 0; })
+            : names.some(function (n) { return n === 'META-INF/container.xml' || n === 'mimetype'; });
+        } catch (e) { magicOk = false; }
+      }
+    }
+    if (!magicOk) throw new Error(spec.typeMsg);
+    return { name: name, ext: ext, mime: mimeByExt[ext], bytes: bytes, size: bytes.length };
+  } catch (err) {
+    logSecurityEvent_('upload_rejected', 'warning', null, '',
+      kind + ' upload rejected: ' + String(err && err.message || err));
+    throw err;
   }
 }
+function checkBookUpload_(file, kind) {
+  if (!file) return null;
+  if (!validObject_(file)) throw new Error('Invalid file upload.');
+  if (!file.base64 && !file.fileName && !file.mimeType) return null; // optional upload, kuch bheja hi nahi
+  return validateUpload_(file, kind);
+}
 function saveBookUpload_(file, kind, authorName, bookTitle) {
-  if (!file || !file.base64) return null;
-  checkBookUpload_(file, kind);
-  var name = String(file.fileName || '').replace(/[^\w.\- ]/g, '').slice(0, 90);
-  var mime = String(file.mimeType || '').toLowerCase();
-  var b64 = String(file.base64 || '');
-  var bytes;
-  try { bytes = Utilities.base64Decode(b64); }
-  catch (e) { throw new Error('The ' + kind + ' file could not be read. Please choose it again.'); }
-  var safeMime = mime || (kind === 'book' ? 'application/pdf' : 'image/jpeg');
-  var blob = Utilities.newBlob(bytes, safeMime,
-    authorName + ' - ' + bookTitle + ' - ' + kind + (name ? ' - ' + name : ''));
+  var checked = checkBookUpload_(file, kind);
+  if (!checked) return null;
+  var blob = Utilities.newBlob(checked.bytes, checked.mime,
+    authorName + ' - ' + bookTitle + ' - ' + kind + (checked.name ? ' - ' + checked.name : ''));
   var saved = bookUploadFolder_().createFile(blob);
   if (kind === 'cover') {
     try { saved.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
-    return { fileName: name, link: 'https://drive.google.com/thumbnail?id=' + saved.getId() + '&sz=w600' };
+    return { fileName: checked.name, link: 'https://drive.google.com/thumbnail?id=' + saved.getId() + '&sz=w600' };
   }
-  return { fileName: name, link: saved.getUrl() }; // private: owner-only in CRM
+  return { fileName: checked.name, link: saved.getUrl() }; // private: owner-only in CRM
 }
 function submitBookAuthor_(d) {
   var authorName = clean_(d.authorName || d.name, 80);
@@ -2628,20 +2986,12 @@ function jobAlertSubscribe_(d) {
 
 /* ---- Resume upload (candidate): private Drive storage, never public ---- */
 function uploadResume_(s, d) {
-  var name = String(d.fileName || 'resume.pdf').replace(/[^\w.\- ]/g, '').slice(0, 80) || 'resume.pdf';
-  var mime = String(d.mimeType || '');
-  var allowed = ['application/pdf', 'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-  var ext = (name.split('.').pop() || '').toLowerCase();
-  if (allowed.indexOf(mime) < 0 && ['pdf', 'doc', 'docx'].indexOf(ext) < 0)
-    throw new Error('Please upload a PDF or Word resume.');
-  if (allowed.indexOf(mime) < 0) mime = ext === 'pdf' ? 'application/pdf' : 'application/msword';
-  var b64 = String(d.base64 || '');
-  if (!b64 || b64.length > 4200000) throw new Error('Resume file is too large. Please upload a file under 3 MB.');
-  var bytes = Utilities.base64Decode(b64);
+  if (!validObject_(d) || !d.base64)
+    throw new Error('Please choose a resume file under 3 MB.');
+  var checked = validateUpload_(d, 'resume');
   var folders = DriveApp.getFoldersByName('HR World Prime Resumes');
   var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('HR World Prime Resumes');
-  var blob = Utilities.newBlob(bytes, mime, normEmail_(s.email) + ' - ' + name);
+  var blob = Utilities.newBlob(checked.bytes, checked.mime, normEmail_(s.email) + ' - ' + checked.name);
   var file = folder.createFile(blob); // private by default; no public sharing
   var link = file.getUrl();
   var sh = sheet_('Candidates');
