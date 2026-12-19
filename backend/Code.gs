@@ -116,6 +116,10 @@ var BOOK_WISHLIST_FIELDS = ['id','createdAt','updatedAt','userEmail','email','bo
 var BOOK_ADDRESS_FIELDS = ['id','createdAt','updatedAt','userEmail','email','name','mobile','phone','addressLine1','addressLine2','city','state','pinCode','country','isDefault','status'];
 var BOOK_SUPPORT_FIELDS = ['id','createdAt','updatedAt','userEmail','email','name','mobile','subject','message','orderId','bookId','status'];
 var BOOK_AUDIT_FIELDS = ['id','createdAt','actorEmail','actorRole','action','entityType','entityId','detail'];
+var FOLLOWUP_FIELDS = ['id','createdAt','updatedAt','title','relatedType','relatedId','assignedTo','priority','dueDate','status','source','completedAt','createdBy'];
+var MARKETING_FIELDS = ['id','createdAt','updatedAt','campaign','platform','contentType','caption','audience','scheduledDate','status','destinationUrl','metrics','createdBy'];
+var ANALYTICS_FIELDS = ['id','createdAt','event','page','source','detail'];
+var SYSTEM_EVENT_FIELDS = ['id','createdAt','level','area','message','detail'];
 var BOOK_CATEGORY_SEED = ['HR & Human Resources','Recruitment & Talent Acquisition','Career Development','Business & Entrepreneurship','Leadership & Management','Psychology & Human Behaviour','Self-Development','Fiction & Novels','HWP Original Publications','Other Categories'];
 var OWN_BOOK_ID = 'hwp-own-the-real-side-of-hr';
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','Interview Scheduled','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
@@ -214,6 +218,7 @@ function onFormSubmit(e) {
     c.addedBy = 'Candidate (self)';
     c.status = 'New';
     appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Candidate registration'); } catch (e3) {}
     try {
       MailApp.sendEmail(NOTIFY_EMAIL, 'New candidate: ' + c.name + ' (' + c.profile + ')',
         'A new candidate registered via the Google Form.\n\nName: ' + c.name +
@@ -246,7 +251,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -440,6 +445,12 @@ function doPost(e) {
       case 'verifyStorePayment': return json_(withAuth_(req, ['owner'], function (s) { return verifyStorePayment_(s, req.data || req); }));
       case 'updateStoreOrderStatus': return json_(withAuth_(req, ['owner'], function (s) { return updateStoreOrderStatus_(s, req.data || req); }));
       case 'listStoreOrdersAdmin': return json_(withAuth_(req, ['owner'], function () { return listStoreOrdersAdmin_(); }));
+      case 'trackEvent': return json_(trackEvent_(req.data || {}));
+      case 'commandCentre': return json_(withAuth_(req, ['owner'], function () { return commandCentre_(req.data || req); }));
+      case 'saveFollowUp': return json_(withAuth_(req, ['owner'], function (s) { return saveFollowUp_(s, req.data || {}); }));
+      case 'updateFollowUp': return json_(withAuth_(req, ['owner'], function () { return updateFollowUp_(req.data || req); }));
+      case 'saveMarketingContent': return json_(withAuth_(req, ['owner'], function (s) { return saveMarketingContent_(s, req.data || {}); }));
+      case 'systemHealth': return json_(withAuth_(req, ['owner'], function () { return systemHealth_(); }));
       default: return json_({ ok: false, error: 'Unknown action' });
     }
   } catch (err) {
@@ -897,6 +908,7 @@ function submitCandidate_(d) {
   c.source = 'AI Hub';
   c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = ''; c.invoiceNo = '';
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Candidate registration'); } catch (e3) {}
   // Additive: candidate OTP account (role candidate) if identity is free/exact.
   var accountCreated = false;
   try {
@@ -1183,6 +1195,7 @@ function applyJob_(s, jobId) {
   appendRow_('Applications', APPLICATION_FIELDS, { id: Utilities.getUuid(), createdAt: now, jobId: jobId,
     jobTitle: job.title, company: job.company, candidateEmail: normEmail_(s.email),
     candidateName: (prof && prof.name) || s.name || '', status: 'Applied', updatedAt: now, source: 'Candidate Portal' });
+  try { autoFollowUp_('Application screening: ' + job.title, 'Application', jobId, 'Job application'); } catch (e) {}
   return { applied: true, status: 'Applied', message: 'Application submitted successfully for ' + job.title + ' at ' + (job.company || 'HR World Prime') + '.' };
 }
 /* Candidate profile: candidate sirf APNA record dekhe/edit kare (email match).
@@ -1216,6 +1229,7 @@ function updateMyCandidateProfile_(s, d) {
       source: 'Candidate Portal', placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
       addedAt: now, addedBy: 'Candidate (self)', invoiceNo: '' };
     appendRow_('Candidates', CANDIDATE_FIELDS, c);
+  try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Candidate registration'); } catch (e3) {}
     return myCandidateProfile_(s);
   }
   var sh = sheet_('Candidates'), rows = sh.getDataRange().getValues();
@@ -3578,4 +3592,79 @@ function updateStoreOrderStatus_(s, d) {
     message: target === 'Refunded'
       ? 'Order marked Refunded and book access for this order has been revoked.'
       : 'Order marked Cancelled.' };
+}
+
+/* ===== Owner Command Centre + automation + growth (additive) ===== */
+function inRange_(dateStr, from, to){ var d=String(dateStr||'').slice(0,10); if(!d) return false; return (!from||d>=from)&&(!to||d<=to); }
+function autoFollowUp_(title, type, relatedId, source){
+  var dup=readAll_('FollowUpTasks',FOLLOWUP_FIELDS).filter(function(x){return x.relatedType===type&&x.relatedId===relatedId&&x.status!=='Done';})[0];
+  if(dup) return dup;
+  var now=new Date(), due=new Date(now.getTime()+86400000);
+  var row={id:Utilities.getUuid(),createdAt:now.toISOString(),updatedAt:now.toISOString(),title:clean_(title,180),relatedType:type,relatedId:relatedId,assignedTo:'Owner',priority:'High',dueDate:due.toISOString().slice(0,10),status:'Pending',source:source,completedAt:'',createdBy:'Automation'};
+  appendRow_('FollowUpTasks',FOLLOWUP_FIELDS,row); return row;
+}
+function saveFollowUp_(s,d){
+  if(!clean_(d.title,180)) throw new Error('Follow-up title required hai.');
+  var now=new Date().toISOString();
+  var row={id:Utilities.getUuid(),createdAt:now,updatedAt:now,title:clean_(d.title,180),relatedType:clean_(d.relatedType,40)||'General',relatedId:clean_(d.relatedId,80),assignedTo:clean_(d.assignedTo,80)||'Owner',priority:clean_(d.priority,20)||'Medium',dueDate:clean_(d.dueDate,20)||now.slice(0,10),status:'Pending',source:'Owner',completedAt:'',createdBy:s.email};
+  appendRow_('FollowUpTasks',FOLLOWUP_FIELDS,row); return {followUp:row};
+}
+function updateFollowUp_(d){
+  var sh=sheet_('FollowUpTasks'), rows=sh.getDataRange().getValues();
+  for(var i=1;i<rows.length;i++){ if(rows[i][0]===d.id){
+    var status=clean_(d.status,30); if(['Pending','Done','Overdue'].indexOf(status)<0) throw new Error('Galat status.');
+    sh.getRange(i+1,FOLLOWUP_FIELDS.indexOf('status')+1).setValue(status);
+    sh.getRange(i+1,FOLLOWUP_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    if(status==='Done') sh.getRange(i+1,FOLLOWUP_FIELDS.indexOf('completedAt')+1).setValue(new Date().toISOString());
+    return {ok:true}; } }
+  throw new Error('Follow-up nahi mila.');
+}
+function saveMarketingContent_(s,d){
+  if(!clean_(d.caption,500)) throw new Error('Caption required hai.');
+  var now=new Date().toISOString();
+  var row={id:Utilities.getUuid(),createdAt:now,updatedAt:now,campaign:clean_(d.campaign,120),platform:clean_(d.platform,40)||'Instagram',contentType:clean_(d.contentType,60),caption:clean_(d.caption,1000),audience:clean_(d.audience,120),scheduledDate:clean_(d.scheduledDate,20),status:clean_(d.status,30)||'Draft',destinationUrl:clean_(d.destinationUrl,300),metrics:'',createdBy:s.email};
+  appendRow_('MarketingContent',MARKETING_FIELDS,row); return {content:row};
+}
+function trackEvent_(d){
+  var ev=clean_(d.event,60); if(!ev) return {ok:true};
+  appendRow_('AnalyticsEvents',ANALYTICS_FIELDS,{id:Utilities.getUuid(),createdAt:new Date().toISOString(),event:ev,page:clean_(d.page,120),source:clean_(d.source,80),detail:clean_(d.detail,200)});
+  return {ok:true};
+}
+function systemHealth_(){
+  var sheets=['Candidates','Clients','Institutes','Accounts','Books','StoreOrders','FollowUpTasks','MarketingContent','AnalyticsEvents'];
+  var checks=sheets.map(function(n){ try{ return {name:n,ok:true,rows:Math.max(0,sheet_(n).getLastRow()-1)}; }catch(e){ return {name:n,ok:false,error:String(e.message||e)}; } });
+  return {health:{backend:'running',checkedAt:new Date().toISOString(),sheets:checks,recentEvents:readAll_('SystemEvents',SYSTEM_EVENT_FIELDS).slice(0,10)}};
+}
+function commandCentre_(d){
+  var from=clean_(d.from,20), to=clean_(d.to,20);
+  var clients=readAll_('Clients',CLIENT_FIELDS), cands=readAll_('Candidates',CANDIDATE_FIELDS),
+      jobs=readAll_('JobPostings',JOB_POSTING_FIELDS), apps=readAll_('Applications',APPLICATION_FIELDS),
+      accounts=readAll_('Accounts',ACCOUNT_FIELDS), orders=readAll_('StoreOrders',STORE_ORDER_FIELDS),
+      follows=readAll_('FollowUpTasks',FOLLOWUP_FIELDS), marketing=readAll_('MarketingContent',MARKETING_FIELDS),
+      events=readAll_('AnalyticsEvents',ANALYTICS_FIELDS), users=readAll_('Users',USER_FIELDS);
+  function cnt(rows,field){ return rows.filter(function(x){return inRange_(x[field||'createdAt'],from,to);}).length; }
+  function money(rows){ return rows.reduce(function(a,x){return a+(Number(x.amount)||0);},0); }
+  var income=accounts.filter(function(x){return inRange_(x.date||x.createdAt,from,to)&&/income|received|credit/i.test(String(x.type||''));});
+  var today=new Date().toISOString().slice(0,10);
+  var pending=follows.filter(function(x){return x.status!=='Done';});
+  return { commandCentre:{
+    range:{from:from,to:to},
+    metrics:{ totalClients:clients.length, newClients:cnt(clients), activeClients:clients.filter(function(x){return /active|discussion/i.test(String(x.status||''));}).length,
+      totalCandidates:cands.length, newCandidates:cnt(cands), activeVacancies:jobs.filter(function(x){return clean_(x.status,30)==='Open';}).length,
+      screening:apps.filter(function(x){return /screen/i.test(String(x.status||''));}).length,
+      interviews:apps.filter(function(x){return /interview/i.test(String(x.status||''));}).length,
+      offers:apps.filter(function(x){return /offer|selected/i.test(String(x.status||''));}).length,
+      placements:cands.filter(function(x){return clean_(x.status,30)==='Placed';}).length,
+      teamMembers:users.filter(function(x){return x.role==='hr'||x.role==='freelancer';}).length,
+      pendingFollowUps:pending.length, overdueFollowUps:pending.filter(function(x){return x.dueDate&&x.dueDate<today;}).length,
+      paymentsReceived:money(income), bookOrders:cnt(orders), bookSales:orders.filter(function(x){return /verified|paid|successful/i.test(String(x.paymentStatus||x.status||''));}).length,
+      analyticsEvents:cnt(events) },
+    pendingActions:pending.slice(0,30),
+    marketing:marketing.slice(0,30),
+    briefing:{ date:today, newClients:clients.filter(function(x){return String(x.createdAt||'').slice(0,10)===today;}).length,
+      newCandidates:cands.filter(function(x){return String(x.createdAt||'').slice(0,10)===today;}).length,
+      followUpsDueToday:pending.filter(function(x){return x.dueDate===today;}).length,
+      overdue:pending.filter(function(x){return x.dueDate&&x.dueDate<today;}).length,
+      pendingBookOrders:orders.filter(function(x){return !/verified|paid|successful|cancel/i.test(String(x.paymentStatus||x.status||''));}).length }
+  }};
 }

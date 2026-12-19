@@ -1440,6 +1440,11 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 @media(max-width:900px){.hwp-catalog-tools{grid-template-columns:1fr 1fr}.hwp-detail-grid{grid-template-columns:1fr}.hwp-detail-grid img,.hwp-detail-grid .hwp-cover-fallback{margin:0 auto}}
 @media(max-width:640px){.hwp-catalog-tools{grid-template-columns:1fr}.hwp-dialog .hwp-form-row,.hwp-manage-grid{grid-template-columns:1fr}dialog.hwp-dialog{padding:24px 19px}.hwp-account-panel{padding:26px 21px}.hwp-line-item{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.hwp-store-bar,.hwp-store-bar button,.hwp-store-bar a,.hwp-cart-count,.hwp-catalog-tools,.hwp-catalog-tools::before,.hwp-cover-fallback,.hwp-catalog-empty,.hwp-account-panel,.hwp-account-panel::before,.hwp-account-policy,dialog.hwp-dialog,.hwp-detail-grid img,.hwp-line-item,.hwp-manage-stats .stat,.hwp-cat-chips span{animation:none}.hwp-store-bar button:hover,.hwp-card-btn:hover,.hwp-line-item:hover{transform:none}}
+.cc-filters,.cc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#tab-commandcentre h4{margin:22px 0 10px;color:#173F35}
+#tab-commandcentre .stats .stat{animation:ccIn .5s ease both}
+@keyframes ccIn{from{transform:translateY(10px)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#tab-commandcentre .stats .stat{animation:none}}
 </style>
 </head>
 <body>
@@ -2563,6 +2568,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
     </div>
     <div class="tabs">
       <button data-tab="dashboard" id="dashboardTab" class="active">Dashboard</button>
+      <button data-tab="commandcentre" id="commandCentreTab" class="hidden">Command Centre</button>
       <button data-tab="candidates">Candidates</button>
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
@@ -2592,7 +2598,22 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       </div>
 </div>
 
-    <div id="tab-jobs" class="hidden">
+    <div id="tab-commandcentre" class="hidden">
+<div class="toolbar"><h3>Owner Command Centre</h3></div>
+<div class="cc-filters"><button class="small" onclick="ccRange('today')">Today</button><button class="small" onclick="ccRange('7')">Last 7 days</button><button class="small" onclick="ccRange('30')">Last 30 days</button><button class="small" onclick="ccRange('month')">This month</button><input type="date" id="ccFrom"><input type="date" id="ccTo"><button class="small" onclick="loadCommandCentre()">Apply</button></div>
+<div class="msg" id="ccMsg"></div>
+<h4>Daily Briefing</h4><div class="stats" id="ccBriefing"></div>
+<h4>Business Overview</h4><div class="stats" id="ccMetrics"></div>
+<h4>Quick Actions</h4><div class="cc-actions">
+<button class="small" onclick="showTab('clients')">Add Client</button><button class="small" onclick="showTab('jobs')">Add Vacancy</button><button class="small" onclick="showTab('candidates')">Search Candidates</button><button class="small" onclick="showTab('accounts')">Invoices & Payments</button><button class="small" onclick="showTab('managebooks')">Add HWP Book</button><button class="small" onclick="showTab('managebooks')">View Orders</button><button class="small" onclick="loadHealth()">System Health</button></div>
+<h4>Pending Actions</h4><div id="ccPending"></div>
+<form id="ccFollowForm"><h4>Create Follow-up</h4><div class="row"><input name="title" required placeholder="Follow-up title"><input name="assignedTo" placeholder="Assigned to"><input name="dueDate" type="date"><select name="priority"><option>High</option><option>Medium</option><option>Low</option></select></div><button class="small" type="submit">Save Follow-up</button></form>
+<h4>Marketing Calendar</h4><div id="ccMarketing"></div>
+<form id="ccMarketingForm"><div class="row"><input name="campaign" placeholder="Campaign"><select name="platform"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>WhatsApp Channel</option><option>Telegram</option></select><input name="scheduledDate" type="date"><select name="status"><option>Draft</option><option>Ready for Review</option><option>Approved</option><option>Scheduled</option><option>Published</option></select></div><textarea name="caption" required placeholder="Caption likho"></textarea><button class="small" type="submit">Save Content</button></form>
+<h4>System Health</h4><div id="ccHealth">Health check ke liye upar System Health dabao.</div>
+<h4>SEO & Google</h4><p>Sitemap aur Search Console verified hai. Hourly indexing check chal raha hai.</p>
+</div>
+<div id="tab-jobs" class="hidden">
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
         <h3 id="ownerJobsTitle">Job Postings — Candidate Portal</h3>
         <div class="msg" id="ownerJobMsg"></div>
@@ -3847,6 +3868,7 @@ async function enterCrm() {
   if (!isOwner) { clients = []; users = []; accounts = []; accountsSummary = null;
     if (session.role !== "hr") institutes = []; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
+  if($("commandCentreTab"))$("commandCentreTab").classList.toggle("hidden", !isOwner);
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
@@ -4129,7 +4151,7 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","commandcentre","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -4151,6 +4173,7 @@ function showTab(tab) {
   if (tab === "statewise") renderStatewise();
   if (tab === "msgbox") renderMsgbox();
   if (tab === "payroll") loadPayroll();
+  if (tab === "commandcentre") loadCommandCentre();
   if (tab === "bookauthors") loadBookAuthors();
   if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
 }
@@ -5304,7 +5327,37 @@ function printReport(title, subtitle, bodyHtml) {
     bodyHtml +
     `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
     `
-</body></html>`);
+<script>
+/* ===== Owner Command Centre ===== */
+function ccRange(kind){var t=new Date(),f=new Date();
+ if(kind==='7')f.setDate(t.getDate()-6); if(kind==='30')f.setDate(t.getDate()-29);
+ if(kind==='month')f=new Date(t.getFullYear(),t.getMonth(),1);
+ document.getElementById('ccFrom').value=f.toISOString().slice(0,10);
+ document.getElementById('ccTo').value=t.toISOString().slice(0,10); loadCommandCentre();}
+function ccCard(label,value){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(String(value==null?0:value))+'</strong></div>';}
+async function loadCommandCentre(){
+ var msg=document.getElementById('ccMsg'); if(!msg)return;
+ try{ var r=await api('commandCentre',{data:{from:document.getElementById('ccFrom').value,to:document.getElementById('ccTo').value}});
+  var c=r.commandCentre,m=c.metrics,b=c.briefing;
+  document.getElementById('ccBriefing').innerHTML=ccCard('New Clients Today',b.newClients)+ccCard('New Candidates Today',b.newCandidates)+ccCard('Follow-ups Due Today',b.followUpsDueToday)+ccCard('Overdue',b.overdue)+ccCard('Pending Book Orders',b.pendingBookOrders);
+  document.getElementById('ccMetrics').innerHTML=ccCard('Total Clients',m.totalClients)+ccCard('New Clients',m.newClients)+ccCard('Active Clients',m.activeClients)+ccCard('Total Candidates',m.totalCandidates)+ccCard('New Candidates',m.newCandidates)+ccCard('Active Vacancies',m.activeVacancies)+ccCard('Screening',m.screening)+ccCard('Interviews',m.interviews)+ccCard('Offers',m.offers)+ccCard('Placements',m.placements)+ccCard('Team Members',m.teamMembers)+ccCard('Pending Follow-ups',m.pendingFollowUps)+ccCard('Payments Received Rs',m.paymentsReceived)+ccCard('Book Orders',m.bookOrders)+ccCard('Book Sales',m.bookSales)+ccCard('Analytics Events',m.analyticsEvents);
+  document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>Koi pending action nahi hai.</p>';
+  document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>Marketing calendar khali hai.</p>';
+  msg.textContent='';
+ }catch(e){ msg.textContent='Command Centre backend update ke baad live hoga. Tab tak Dashboard se kaam karo.'; }
+}
+async function ccDone(id){try{await api('updateFollowUp',{data:{id:id,status:'Done'}});loadCommandCentre();}catch(e){alert(e.message);}}
+async function loadHealth(){var el=document.getElementById('ccHealth');
+ try{var r=await api('systemHealth');el.innerHTML=r.health.sheets.map(function(x){return '<div class="panel">'+esc(x.name)+': '+(x.ok?esc(String(x.rows))+' records':'Error')+'</div>';}).join('');}
+ catch(e){el.textContent='Health monitor backend update ke baad live hoga.';}}
+document.addEventListener('submit',async function(ev){
+ if(ev.target.id==='ccFollowForm'){ev.preventDefault();var d=Object.fromEntries(new FormData(ev.target));
+  try{await api('saveFollowUp',{data:d});ev.target.reset();loadCommandCentre();}catch(e){alert(e.message);}}
+ if(ev.target.id==='ccMarketingForm'){ev.preventDefault();var d2=Object.fromEntries(new FormData(ev.target));
+  try{await api('saveMarketingContent',{data:d2});ev.target.reset();loadCommandCentre();}catch(e){alert(e.message);}}
+});
+try{api('trackEvent',{data:{event:'page_view',page:location.pathname,source:document.referrer||'direct'}}).catch(function(){});}catch(e){}
+</script></body></html>`);
   w.document.close(); w.focus(); w.print();
 }
 function reportTable(head, obj, totalLabel, total) {
