@@ -957,7 +957,9 @@ function submitCompanyRegistration_(d) {
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
-  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus };
+  var preview = [];
+  try { preview = registrationCandidatePreview_(c.requirement, c.location); } catch (e3) { preview = []; }
+  return { submitted: true, accountCreated: !existingClient, clientId: c.id, syncStatus: 'Synced', verificationStatus: c.verificationStatus, candidatePreview: preview };
 }
 
 
@@ -1175,14 +1177,42 @@ function listJobApplications_(s) {
 function candidatePreview_(c) {
   var notes = String(c.notes || '');
   function pick(label){ var m = notes.match(new RegExp(label + ':[ ]*([^\\n]+)')); return m ? clean_(m[1],160) : ''; }
+  var skills = pick('Skills') || pick('Key Skills') || pick('Skill Set') || pick('Skills & Expertise') || pick('Skill');
+  if (!skills) { var sm = notes.match(/skill[^:\n]*:[ ]*([^\n]+)/i); if (sm) skills = clean_(sm[1],160); }
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
+    name: clean_(c.name,100),
     profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
-    expectedSalary: clean_(c.expectedSalary,40), skills: pick('Skills'), qualification: pick('Qualification'),
+    expectedSalary: clean_(c.expectedSalary,40), skills: skills, qualification: pick('Qualification'),
     workMode: pick('Work mode'), notice: pick('Notice/Joining'), languages: pick('Languages'),
     availability: pick('Availability'), preferredLocation: pick('Preferred location'),
     industry: pick('Industry'), resumeAvailable: !!clean_(c.resumeLink,10),
     updatedAt: c.updatedAt || c.addedAt || c.createdAt || '', locked: true,
     phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
+}
+/* Real candidates shown ONLY in the company-registration response,
+   i.e. after registration is done. Original name, location and skills
+   are shown; phone, email and resume stay hidden until paid unlock.
+   No sample/fake candidates are ever returned. */
+function registrationCandidatePreview_(requirement, location) {
+  var stop = {the:1,and:1,for:1,with:1,needed:1,need:1,required:1,requirement:1,profiles:1,profile:1,candidates:1,candidate:1,hiring:1,staff:1,jobs:1,job:1,india:1};
+  var tokens = (String(requirement || '') + ' ' + String(location || '')).toLowerCase()
+    .split(/[^a-z0-9]+/).filter(function(t){ return t.length > 2 && !stop[t]; });
+  var scored = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
+    if (['Placed','Rejected'].indexOf(clean_(c.status,30)) >= 0) return false;
+    return !!clean_(c.name,100) && !!clean_(c.location,80);
+  }).map(function(c){
+    var pv = candidatePreview_(c);
+    var hay = [c.profile, c.location, pv.skills, c.experience].join(' ').toLowerCase();
+    var score = pv.skills ? 10 : 0;
+    tokens.forEach(function(t){ if (hay.indexOf(t) >= 0) score += 3; });
+    if (clean_(c.profile,120)) score += 1;
+    return { pv: pv, score: score };
+  });
+  scored.sort(function(a,b){
+    if (b.score !== a.score) return b.score - a.score;
+    return String(b.pv.updatedAt).localeCompare(String(a.pv.updatedAt));
+  });
+  return scored.slice(0,6).map(function(x){ return x.pv; });
 }
 function expYears_(v){ var t=String(v||'').toLowerCase(); if(t.indexOf('fresher')>=0) return 0; var m=t.match(/([0-9]+(\.[0-9]+)?)/); return m?parseFloat(m[1]):null; }
 function salaryNum_(v){ var t=String(v||'').toLowerCase().replace(/,/g,''); var m=t.match(/([0-9]+(\.[0-9]+)?)\s*(k|lakh|lac|l)?/); if(!m) return null; var n=parseFloat(m[1]); if(m[3]==='k') n*=1000; if(m[3]&&m[3]!=='k') n*=100000; return n; }

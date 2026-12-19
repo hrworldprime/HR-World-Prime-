@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-sample-after-registration-talk-mail-v5 -->
+<!-- ai-hub-build:2026-12-19-real-candidate-preview-after-registration-v6 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR World Prime | Recruitment Consultancy in India — Hire Staff &amp; Find Jobs</title>
@@ -524,7 +524,7 @@ body.ref-first #loginBtn:hover{background:transparent;color:var(--ds-light-gold)
 #choiceScreen .portal-badge{display:inline-block;border:1px solid rgba(227,205,150,.7);color:var(--ds-light-gold);border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 @media(max-width:760px){#choiceScreen .portal-grid{grid-template-columns:1fr}#choiceScreen .portal-search button{flex:1}}
 
-/* ===== Client candidate preview (masked, public sample only) ===== */
+/* ===== Client candidate preview: real candidates, only after company registration; number/resume hidden ===== */
 .client-preview{margin-top:18px}
 .client-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0}
 .client-flow .flow-step{border:1px solid rgba(191,160,90,.32);border-radius:14px;padding:20px;background:linear-gradient(160deg,rgba(23,77,58,.5),rgba(10,31,24,.78))}
@@ -1953,18 +1953,18 @@ dialog::backdrop{background:rgba(16,47,40,.55)}
         </div>
         <div class="client-flow">
           <div class="flow-step"><div class="flow-num">1</div><b>Register Company</b><span>Company, contact person, phone, email and hiring requirement.</span></div>
-          <div class="flow-step"><div class="flow-num">2</div><b>View Candidates</b><span>Matching candidates with profile, location, experience and salary expectation.</span></div>
-          <div class="flow-step"><div class="flow-num">3</div><b>Number / Resume Locked</b><span>Contact details stay masked for privacy and are never shown publicly.</span></div>
+          <div class="flow-step"><div class="flow-num">2</div><b>View Candidates</b><span>Real matching candidates with original name, location, skills, profile and experience.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Number / Resume Hidden</b><span>Phone number, email and resume stay hidden until paid unlock.</span></div>
           <div class="flow-step"><div class="flow-num">4</div><b>Pay &amp; Unlock</b><span>One payment unlocks one candidate. Details appear after payment verification.</span></div>
         </div>
-        <p class="locked-note" id="samplePreviewGate"><b>Complete your company registration above first.</b>
+        <p class="locked-note" id="candidatePreviewGate"><b>Complete your company registration above first.</b>
            Candidate profiles will be shown only after registration is done. Then login with OTP on your
            registered email/phone to open your Client Portal and view candidates.</p>
-        <div class="locked-grid hidden" id="samplePreviewGrid" data-locked-candidates aria-hidden="true"></div>
-        <p class="locked-note hidden" id="samplePreviewNote"><b>Note:</b> This is a sample preview, not real candidate data.
-           Once the payment gateway (UPI / Razorpay) is live, unlock will happen here directly.
-           Until then, share the candidate code on WhatsApp and, after payment verification,
-           we will share the number and resume manually.</p>
+        <div class="locked-grid hidden" id="candidatePreviewGrid" data-locked-candidates aria-hidden="true"></div>
+        <p class="locked-note hidden" id="candidatePreviewNote"><b>Note:</b> These are real candidates from HR World Prime.
+           Name, location and skills are shown; phone number, email and resume stay hidden.
+           Share the candidate code on WhatsApp and, after payment verification,
+           we will unlock the number and resume for you. Login with OTP to view more candidates in your Client Portal.</p>
       </section>
 
       <div class="cta-band ds-reveal">
@@ -3024,7 +3024,7 @@ $("companyForm").addEventListener("submit", async e => {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
     showMsg($("companyFormMsg"), "Thank you! Your company registration is done and synced to HR World Prime CRM" + (res.clientId ? " (Client ID: " + res.clientId + ")" : "") + ". Candidate preview is now shown below. Next step: login with OTP on your registered email/phone to open the Client Portal. Verification status: Pending HWP review. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
-    if (window.revealLockedSamplePreview) window.revealLockedSamplePreview();
+    if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || []);
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
   } finally { btn.disabled = false; }
@@ -6283,34 +6283,39 @@ if (session && BACKEND_URL) {
 </script>
 <script>
 (function(){
-  var sample=[
-    {code:'HWP-CAND-001',profile:'Sales Executive',location:'Delhi NCR',exp:'2 years',salary:'₹20k–25k/month'},
-    {code:'HWP-CAND-002',profile:'Tele Sales Executive',location:'Noida',exp:'Fresher',salary:'₹12k–15k/month'},
-    {code:'HWP-CAND-003',profile:'HR Executive',location:'Gurugram',exp:'1 year',salary:'₹18k–22k/month'},
-    {code:'HWP-CAND-004',profile:'Accounts Executive',location:'Delhi',exp:'2 years · Tally',salary:'₹20k–28k/month'},
-    {code:'HWP-CAND-005',profile:'Operations Executive',location:'Ghaziabad',exp:'3 years',salary:'₹25k–32k/month'},
-    {code:'HWP-CAND-006',profile:'Backend / MIS Executive',location:'Faridabad',exp:'1.5 years · Excel',salary:'₹16k–20k/month'}
-  ];
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
   var rendered=false;
-  window.revealLockedSamplePreview=function(){
+  /* Real candidates only, sent by the backend in the registration
+     response — nothing is shown before registration is done.
+     Original name, location and skills are visible; phone number,
+     email and resume stay hidden until paid unlock. */
+  window.revealCandidatePreview=function(candidates){
     if(rendered)return; rendered=true;
-    var gate=document.getElementById('samplePreviewGate');
+    var gate=document.getElementById('candidatePreviewGate');
     if(gate)gate.classList.add('hidden');
-    var note=document.getElementById('samplePreviewNote');
+    var note=document.getElementById('candidatePreviewNote');
     if(note)note.classList.remove('hidden');
-  document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
-    box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
-    var limit=parseInt(box.getAttribute('data-limit')||sample.length,10);
-    box.innerHTML=sample.slice(0,limit).map(function(c){
-      var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, mujhe candidate '+c.code+' ('+c.profile+', '+c.location+') unlock karna hai. Payment details bhej dijiye.');
-      return '<article class="locked-card"><div class="cand-code">'+c.code+' · Sample Preview</div>'
-        +'<h3>'+c.profile+'</h3><div class="cand-meta">📍 '+c.location+' · '+c.exp+'<br>Expected: '+c.salary+'</div>'
-        +'<div class="locked-rows"><div><span>📞 Phone / WhatsApp</span><span class="masked">98XXXXXX21 🔒</span></div>'
-        +'<div><span>📄 Resume</span><span class="masked">Resume.pdf 🔒</span></div>'
-        +'<div><span>👤 Candidate name</span><span class="masked">A•••• K•••• 🔒</span></div></div>'
-        +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Candidate</a></article>';
-    }).join('');
-  });
+    var list=Array.isArray(candidates)?candidates:[];
+    document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
+      box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
+      if(!list.length){
+        box.innerHTML='<p class="locked-note">Registration done. Login with OTP on your registered email/phone to view real candidates in your Client Portal.</p>';
+        return;
+      }
+      box.innerHTML=list.slice(0,6).map(function(c){
+        var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, mujhe candidate '+c.code+' ('+(c.name||'')+', '+(c.profile||'')+', '+(c.location||'')+') unlock karna hai. Payment details bhej dijiye.');
+        return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+'</div>'
+          +'<h3>'+esc(c.name||c.profile)+'</h3>'
+          +'<div class="cand-meta">'+esc(c.profile)+'<br>📍 '+esc(c.location)+(c.experience?' · '+esc(c.experience):'')
+          +(c.skills?'<br>Skills: '+esc(c.skills):'')
+          +(c.qualification?'<br>'+esc(c.qualification):'')
+          +(c.expectedSalary?'<br>Expected: '+esc(c.expectedSalary):'')+'</div>'
+          +'<div class="locked-rows"><div><span>📞 Phone / WhatsApp</span><span class="masked">Hidden 🔒</span></div>'
+          +'<div><span>📄 Resume</span><span class="masked">Hidden 🔒</span></div>'
+          +'<div><span>✉️ Email</span><span class="masked">Hidden 🔒</span></div></div>'
+          +'<a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">🔓 Unlock Number &amp; Resume</a></article>';
+      }).join('');
+    });
     var sec=document.getElementById('clientPreview');
     if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
   };
@@ -6630,8 +6635,8 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
   $("candResultCount").textContent=portalState.candTotal+" candidate(s) mile — page "+portalState.candPage+
    ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
-   return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+'</span><h3>'+pEsc(c.profile)+'</h3>'+
-   '<div class="cand-meta">'+pEsc(c.location)+' · '+pEsc(c.experience)+'<br>'+pEsc(c.skills||"")+
+   return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+'</span><h3>'+pEsc(c.name||c.profile)+'</h3>'+
+   '<div class="cand-meta">'+pEsc(c.profile)+'<br>'+pEsc(c.location)+' · '+pEsc(c.experience)+(c.skills?'<br>Skills: '+pEsc(c.skills):"")+
    (c.qualification?'<br>'+pEsc(c.qualification):"")+(c.expectedSalary?'<br>Expected: '+pEsc(c.expectedSalary):"")+
    (c.notice?'<br>Notice: '+pEsc(c.notice):"")+(c.languages?'<br>'+pEsc(c.languages):"")+
    '<br>Resume: '+(c.resumeAvailable?"Available (locked)":"Not uploaded")+'</div>'+
