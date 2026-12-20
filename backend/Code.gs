@@ -282,6 +282,10 @@ function doGet() {
   return json_({ ok: true, service: 'HR World Prime AI Hub backend', status: 'running' });
 }
 function doPost(e) {
+  /* QA-10: HAR API request (payment verify, wallet, unlock, response count
+     samet) ek hi script lock ke andar chalti hai — do request ek saath
+     Sheet read-modify-write nahi kar sakti, double-credit race band hai.
+     Lock na mile to request error degi, aadha kaam nahi hoga. */
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -863,7 +867,21 @@ function verifyOtp_(identifier, otp) {
     if (rows[i][1] === otpHash_(email, otp)) {
       sh.deleteRow(i + 1);                                 // single-use
       var token = Utilities.getUuid() + Utilities.getUuid();
-      sheet_('Sessions').appendRow([hash_(token), email, role, now + SESSION_EXPIRY_MS, now]); // token hash store, asli token sheet me nahi
+      /* QA-06 session rotation/cap: ek email ke max 3 live session.
+         Naya login sabse purane session band kar deta hai, taaki chori
+         hua purana token hamesha na chale. */
+      var sessSh = sheet_('Sessions');
+      var sessRows = sessSh.getDataRange().getValues();
+      var mine = [];
+      for (var si = 1; si < sessRows.length; si++)
+        if (normEmail_(sessRows[si][1]) === email && now <= Number(sessRows[si][3]))
+          mine.push({ row: si + 1, created: Number(sessRows[si][4]) || 0 });
+      mine.sort(function (a, b2) { return a.created - b2.created; });
+      var dropRows = [];
+      while (mine.length >= 3) dropRows.push(mine.shift().row);
+      dropRows.sort(function (a, b2) { return b2 - a; }); // neeche se delete, row number na bigde
+      dropRows.forEach(function (r) { sessSh.deleteRow(r); });
+      sessSh.appendRow([hash_(token), email, role, now + SESSION_EXPIRY_MS, now]); // token hash store, asli token sheet me nahi
       cleanupSessions_();
       var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
       if (role === 'hr' || role === 'freelancer')
@@ -2218,7 +2236,7 @@ function requestTokenPlan_(s,amount){
   appendRow_('PortalPayments',PORTAL_PAYMENT_FIELDS,{id:id,createdAt:now,clientEmail:normEmail_(s.email),candidateId:'',
     product:plan.amount===299 ? 'Starter Hiring Plan Rs299 = Unlimited Job Posts + 30 Credits + 10 Candidate Resume & Number Unlocks' : 'Token plan Rs'+plan.amount+' = '+plan.tokens+' tokens',amount:plan.amount,status:'Pending',
     gateway:'UPI ('+UPI_ID+') - manual verify',gatewayRef:'',updatedAt:now,tokens:plan.tokens,utr:'',proofNote:''});
-  return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP token plan Rs'+plan.amount+' '+id.slice(0,8)),
+  return {paymentId:id,plan:plan,upiId:UPI_ID,upiLink:upiLink_(plan.amount,'HWP'+plan.amount+'-'+id.slice(0,8)),
     message:'Pay Rs'+plan.amount+' via UPI to '+UPI_ID+', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. '+(plan.amount===299?'Your 30 credits and 10 candidate resume & number unlocks are activated only after HR World Prime verifies the payment. Job posting is unlimited and free; payment opens responses beyond the first 5.':'Tokens are credited only after HR World Prime verifies the payment.')+' No auto unlock before verification.'};
 }
 /* Ek UTR = ek hi payment. Token plan, book order aur HWP Books store —
@@ -2582,6 +2600,7 @@ function findBookOrderRow_(id){
   return null;
 }
 function submitBookPaymentProof_(id,email,utr){
+  publicRateLimit_('bookproof', normEmail_(email) || clean_(id,80), 10, 300); // QA-08 UTR guessing/flood band
   utr=clean_(utr,40).replace(/[^A-Za-z0-9]/g,'');
   if(utr.length<6) throw new Error('Please enter a valid UTR / transaction reference.');
   var found=findBookOrderRow_(id);
@@ -2655,6 +2674,7 @@ function verifyBookPayment_(id,paymentRef){
                       :'Book payment verified and saved in Accounts. Email could not be sent; WhatsApp confirmation is ready to send.'};
 }
 function bookDownload_(id,email,token){
+  publicRateLimit_('bookdownload', normEmail_(email) || clean_(id,80), 20, 500); // QA-08 token guessing band
   var found=findBookOrderRow_(id);
   if(!found) throw new Error('Book order not found.');
   var o=found.order;
@@ -3475,10 +3495,9 @@ function listStoreBooks_() {
   var books = readAll_('BookAuthors', BOOK_AUTHOR_FIELDS)
     .filter(function (a) { return a.status === 'Listed'; })
     .map(function (a) {
-      var amount = Number(a.price) > 0 ? Number(a.price) : BOOK_PRICE;
+      /* Price/UPI sirf checkout ke baad; public list me payLink nahi. */
       return { id: a.id, authorName: a.authorName, bookTitle: a.bookTitle,
-        description: a.description || '', coverFileLink: a.coverFileLink || '',
-        payLink: upiLink_(amount, 'HWP Books - ' + String(a.bookTitle || 'book').slice(0, 40)) };
+        description: a.description || '', coverFileLink: a.coverFileLink || '' };
     });
   return { ok: true, books: books };
 }

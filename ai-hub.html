@@ -2389,7 +2389,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
             <li>Inside HR</li>
           </ul>
           <div class="hwp-book-actions">
-            <a class="hwp-book-pay" href="upi://pay?pa=8700722831@nyes&amp;pn=HR%20World%20Prime&amp;am=299.00&amp;cu=INR&amp;tn=HWP%20Books%20order">Pay Now</a>
+            <button type="button" class="hwp-book-pay" data-hwp-act="buy-now" data-book-id="hwp-own-the-real-side-of-hr">Pay Now</button>
             <a class="hwp-book-wa" href="https://wa.me/918700722831?text=I%20want%20to%20buy%20The%20Real%20Side%20of%20HR%20book">Buy on WhatsApp</a>
           </div>
           <p class="hwp-book-trust"><strong>HWP Books</strong> · The book store by HR World Prime · Readers across India</p>
@@ -8027,7 +8027,7 @@ document.querySelectorAll('[data-copyright-year]').forEach(function(el){el.textC
      +'<h3>'+pEsc(b.bookTitle)+'</h3>'
      +'<p class="hwp-store-author">by '+pEsc(b.authorName)+'</p>'
      +(b.description?'<p class="hwp-store-desc">'+pEsc(b.description)+'</p>':"")
-     +'<div class="hwp-book-actions"><a class="hwp-book-pay" href="'+pEsc(b.payLink)+'">Pay Now</a>'
+     +'<div class="hwp-book-actions"><button type="button" class="hwp-book-pay" data-hwp-act="buy-now" data-book-id="author:'+pEsc(b.id)+'">Pay Now</button>'
      +'<a class="hwp-book-wa" target="_blank" rel="noopener" href="'+wa+'">Buy on WhatsApp</a></div></article>';
    }).join("");
    box.classList.remove("hidden");
@@ -8785,7 +8785,7 @@ document.addEventListener("click",async function(e){
   var act=btn.dataset.hwpAct, id=btn.dataset.bookId;
   if(act==="detail") openDetail(id);
   else if(act==="add-cart"){ if(await addToCart(id)) renderCartCount(); }
-  else if(act==="buy-now"){ if(await addToCart(id,true)){ await loadCart(); openCheckout(); } }
+  else if(act==="buy-now"){ if(!bookById(id)) await loadCatalog(); if(await addToCart(id,true)){ await loadCart(); openCheckout(); } }
   else if(act==="wishlist"){ await toggleWishlist(id);
     if($("hwpWishlistDialog").open) openWishlist(); }
   else if(act==="qty-plus") changeQty(id,1);
