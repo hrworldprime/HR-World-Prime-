@@ -1,4 +1,26 @@
 User-agent: *
 Allow: /
 
+# AI search crawlers are welcome to read public pages
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
