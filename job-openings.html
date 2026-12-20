@@ -175,6 +175,27 @@ header{background:linear-gradient(120deg,#102F27,#173F35 55%,#1E4A3E);box-shadow
 .preview{background:linear-gradient(90deg,#FFF3C4,#FFF0BE,#FFF3C4);letter-spacing:.2px}
 footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;padding:30px}
 @media(max-width:640px){.hero h1,#jobsView h1,#alertsView h1{font-size:34px}.card{padding:22px}.filterPanel{padding:18px}}
+/* Candidate plan + paid benefits (21 Dec) */
+.planPanel{margin-top:18px;background:linear-gradient(120deg,#102F27,#173F35 60%,#1E4A3E);color:#F7F3E8;border:1px solid #C5A15B;border-radius:20px;padding:22px 24px;box-shadow:0 16px 36px rgba(16,47,39,.25)}
+.planPanel h2{margin:0 0 4px;font-size:23px;color:#E3CD96;letter-spacing:.3px}
+.planGrid{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.planStat{background:rgba(247,243,232,.08);border:1px solid rgba(227,205,150,.45);border-radius:14px;padding:13px 18px;min-width:170px;flex:1}
+.planStat b{display:block;font-size:24px;color:#fff}
+.planStat span{font:13px Arial;color:#DCE6DF}
+.planNote{font:13.5px/1.55 Arial;color:#DCE6DF;margin:12px 0 0}#jobsView .planPanel p.planNote{color:#DCE6DF}
+.benefitsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.benefitCard{background:linear-gradient(180deg,#FFFDF6,#FFFBEF);border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;padding:20px;box-shadow:0 8px 20px rgba(23,63,53,.07)}
+.benefitCard h3{margin:0 0 6px;color:#173F35;font-size:19px}
+.benefitCard p{font:14px/1.55 Arial;color:#46534B;margin:0 0 14px}
+.benefitCard .lockTag{display:inline-block;background:#FFF0BE;color:#5c4a12;border-radius:999px;padding:3px 11px;font:700 12px Arial;margin-bottom:10px}
+.benefitCard .openTag{display:inline-block;background:#DFF2E3;color:#173F35;border-radius:999px;padding:3px 11px;font:700 12px Arial;margin-bottom:10px}
+.benefitBtn{background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:12px 20px;font:700 14px Georgia;cursor:pointer;margin:0 8px 8px 0}
+.benefitBtn.gold{background:linear-gradient(120deg,#D9B878,#C5A15B);color:#173F35}
+.benefitBtn:disabled{opacity:.55;cursor:not-allowed}
+.payBox{text-align:left}.payAmount{font-size:40px;color:#173F35;font-weight:700;text-align:center;margin:6px 0}
+.payUpi{background:#FBF6E9;border:1px dashed #C5A15B;border-radius:12px;padding:13px;text-align:center;font:700 16px Arial;color:#173F35;overflow-wrap:anywhere}
+.planMini{font:700 13.5px Arial;color:#173F35;background:#EEF3EE;border:1px solid #B9C9BF;border-radius:999px;padding:7px 14px;display:inline-block;margin-top:10px}
+@media(max-width:640px){.planPanel{padding:18px}.planStat{min-width:140px}}
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
@@ -204,6 +225,10 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
 <button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
+<div id="planPanel" class="planPanel" style="display:none"></div>
+<div id="benefitsWrap" style="display:none">
+<div class="benefitsGrid" id="benefitsGrid"></div>
+</div>
 <div id="candFilters" style="margin-top:18px"></div>
 <div class="grid" id="jobsGrid" style="padding:22px 0"></div>
 </section>
@@ -294,6 +319,24 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View Apply Alerts</button></div>
 <div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
 </div>
+<div id="applyPay" class="payBox" style="display:none">
+<h2 style="text-align:center">Service Charges</h2>
+<p class="jobLine" id="payJobLine"></p>
+<div class="payAmount">₹99<span style="font-size:16px;color:#66716A"> / month</span></div>
+<p class="optNote">Unlimited job applies for one month. ATS resume formats, interview tips and guidelines included free.</p>
+<div id="payStart">
+<button class="go" style="width:100%;background:#C5A15B;border:0;padding:14px;border-radius:999px;font:700 16px Georgia;color:#173F35;cursor:pointer;margin-top:14px" onclick="startServicePayment()">Pay ₹99 Service Charges</button>
+</div>
+<div id="payUtr" style="display:none;margin-top:14px">
+<div class="payUpi" id="payUpiId"></div>
+<a id="payUpiLink" class="optBtn" style="margin-top:12px" href="#"><span class="ic icSite">₹</span><span><b>Pay with UPI app</b><span>₹99 service charges</span></span><span class="arr">›</span></a>
+<input id="payUtrInput" placeholder="Enter UTR / transaction reference" style="width:100%;padding:14px;border:1px solid #B9C9BF;border-radius:10px;font:16px Arial;margin:4px 0 10px">
+<button class="go" style="width:100%;background:#173F35;border:0;padding:14px;border-radius:999px;font:700 16px Georgia;color:#F7F3E8;cursor:pointer" onclick="submitServiceUtr()">Submit UTR</button>
+<a id="payWa" class="optBtn" style="margin-top:12px" href="https://wa.me/918700722831" target="_blank" rel="noopener"><span class="ic icWa">💬</span><span><b>Send payment screenshot</b><span>WhatsApp 8700722831</span></span><span class="arr">›</span></a>
+</div>
+<p class="optNote" id="payMsg"></p>
+<div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
+</div>
 <div id="applyMain">
 <div style="text-align:center"><span class="demoTag" id="applyDemoTag" style="display:none">Example preview</span></div>
 <h2 style="text-align:center" id="applyTitle">Apply</h2>
@@ -304,6 +347,10 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <div style="text-align:center;margin-top:14px"><button class="shareBtn" id="applyShareBtn">↗ Share this job</button></div>
 <div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
 </div></div></div>
+<div class="modal" id="benefitModal"><div class="box jdBox">
+<div id="benefitContent"></div>
+<div style="text-align:center;margin-top:16px"><button class="close" onclick="document.getElementById('benefitModal').style.display='none'">← Close</button></div>
+</div></div>
 <div class="modal" id="shareModal"><div class="box shareBox">
 <h2>Share this job</h2>
 <p class="jobLine" id="shareJobLine"></p>
@@ -492,10 +539,12 @@ function recordApply(i,option,demo){
   alertLine.textContent='Recording your application with HR World Prime…';
   fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,
    body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:option})})
-  .then(r=>r.json()).then(data=>{
-   if(data.ok){alertLine.textContent='✓ Alert sent to HR World Prime — we have received which company you applied to.';loadApplyCounts();}
-   else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
-  }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
+   .then(r=>r.json()).then(data=>{
+    if(data.ok&&data.planRequired){if(data.plan){CAND_PLAN=data.plan;renderPlan();}openPayScreen(i);return;}
+    if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
+     alertLine.textContent='✓ Alert sent to HR World Prime — we have received which company you applied to.';loadApplyCounts();}
+    else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
+   }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
  }else{document.getElementById('successAlertLine').textContent='Example preview — no real application was recorded.';}
  document.getElementById('applyMain').style.display='none';
  document.getElementById('applySuccess').style.display='block';
@@ -523,6 +572,123 @@ function showAlerts(){
  av.style.display='block';
  try{renderAlerts();}catch(e){document.getElementById('chatList').innerHTML='<div class="chatEmpty">No apply alerts yet.</div>';}
  window.scrollTo(0,0);
+}
+
+/* ===== Candidate plan (21 Dec): 10 free applies, phir Rs99/month service
+   charges, har month 1 free apply. Count backend se aata hai. Plan sirf
+   candidate tab me dikhta hai, public screen par price nahi. ===== */
+let CAND_PLAN=null, BENEFITS=null, payPaymentId='';
+async function planApi(action,extra){
+ const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify(Object.assign({action:action,applyToken:applyToken()},extra||{}))});
+ return res.json();
+}
+function planDate(iso){try{return new Date(iso).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}}
+function renderPlan(){
+ const panel=document.getElementById('planPanel');if(!panel)return;
+ if(!applyToken()){panel.style.display='none';document.getElementById('benefitsWrap').style.display='none';return;}
+ const p=CAND_PLAN;
+ panel.style.display='block';
+ if(!p){panel.innerHTML='<h2>My Plan</h2><p class="planNote">Loading your free applies…</p>';return;}
+ let stats='';
+ if(p.paidActive){
+  stats='<div class="planStat"><b>Unlimited</b><span>Job applies · active till '+esc(planDate(p.paidTill))+'</span></div>';
+ }else{
+  stats='<div class="planStat"><b>'+p.freeLeft+' of '+p.freeTotal+'</b><span>Free applies left</span></div>'
+   +'<div class="planStat"><b>'+(p.monthlyFreeAvailable?'1 available':'Used')+'</b><span>This month free apply</span></div>'
+   +'<div class="planStat"><b>₹99/month</b><span>Service charges · unlimited applies</span></div>';
+ }
+ panel.innerHTML='<h2>My Plan</h2><div class="planGrid">'+stats+'</div>'
+  +(p.paymentPendingVerification&&!p.paidActive?'<p class="planNote">Payment received for verification. Unlimited applies activate after HR World Prime verifies your UTR.</p>':'')
+  +(!p.paidActive?'<p class="planNote">ATS resume formats, interview tips and guidelines are free with the ₹99/month service plan.</p>':'');
+ renderBenefits();
+}
+function renderBenefits(){
+ const wrap=document.getElementById('benefitsWrap');if(!wrap)return;
+ if(!applyToken()||!CAND_PLAN){wrap.style.display='none';return;}
+ wrap.style.display='block';
+ const paid=!!CAND_PLAN.paidActive;
+ const tag=paid?'<span class="openTag">Included free in your plan</span>'
+               :'<span class="lockTag">🔒 Free with ₹99/month plan</span>';
+ document.getElementById('benefitsGrid').innerHTML=
+  '<div class="benefitCard">'+tag+'<h3>ATS Resume Formats</h3><p>Three ready formats — Classic, Modern and Fresher. Download and fill your details.</p>'
+  +(paid?'<button class="benefitBtn" onclick="downloadAts(0)">Classic</button><button class="benefitBtn" onclick="downloadAts(1)">Modern</button><button class="benefitBtn" onclick="downloadAts(2)">Fresher</button>'
+        :'<button class="benefitBtn gold" onclick="openPayScreen()">Unlock with ₹99/month</button>')+'</div>'
+  +'<div class="benefitCard">'+tag+'<h3>Interview Tips</h3><p>Preparation, common questions and answers, salary discussion and follow-up.</p>'
+  +(paid?'<button class="benefitBtn" onclick="showBenefit(\'tips\')">Read Interview Tips</button>'
+        :'<button class="benefitBtn gold" onclick="openPayScreen()">Unlock with ₹99/month</button>')+'</div>'
+  +'<div class="benefitCard">'+tag+'<h3>Job Guidelines</h3><p>How to apply, resume rules, documents checklist and joining guidance.</p>'
+  +(paid?'<button class="benefitBtn" onclick="showBenefit(\'guide\')">Read Guidelines</button>'
+        :'<button class="benefitBtn gold" onclick="openPayScreen()">Unlock with ₹99/month</button>')+'</div>';
+}
+async function loadCandidatePlan(){
+ if(!applyToken()){renderPlan();return;}
+ try{const d=await planApi('getCandidatePlan');
+  if(d.ok&&d.plan){CAND_PLAN=d.plan;}
+ }catch(e){}
+ renderPlan();
+}
+async function loadBenefits(){
+ if(BENEFITS)return BENEFITS;
+ const d=await planApi('getCandidateBenefits');
+ if(d.ok&&d.benefits){BENEFITS=d.benefits;return BENEFITS;}
+ throw new Error(d.error||'Benefits are available with the ₹99/month service plan.');
+}
+async function downloadAts(idx){
+ try{const b=await loadBenefits();const f=b.atsFormats[idx];
+  const blob=new Blob([f.content],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=f.fileName;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  showShareToast(f.name+' format downloaded. Fill your details and save as PDF.');
+ }catch(e){showShareToast(e.message);}
+}
+async function showBenefit(kind){
+ try{const b=await loadBenefits();
+  const sec=kind==='tips'?b.interviewTips:b.guidelines;
+  document.getElementById('benefitContent').innerHTML='<h2>'+esc(sec.title)+'</h2>'
+   +sec.sections.map(x=>'<h3>'+esc(x.heading)+'</h3><ul>'
+     +x.points.map(pt=>'<li>'+esc(pt)+'</li>').join('')+'</ul>').join('');
+  document.getElementById('benefitModal').style.display='flex';
+ }catch(e){showShareToast(e.message);}
+}
+function openPayScreen(jobIndex){
+ document.getElementById('applyMain').style.display='none';
+ document.getElementById('applySuccess').style.display='none';
+ document.getElementById('applyPay').style.display='block';
+ document.getElementById('payStart').style.display='block';
+ document.getElementById('payUtr').style.display='none';
+ document.getElementById('payMsg').textContent='';
+ document.getElementById('payJobLine').innerHTML=(jobIndex!=null&&DATA[jobIndex])
+  ?'<b>'+esc(COMPANIES[jobIndex][0])+'</b> · '+esc(DATA[jobIndex][0])
+  :'Your free applies are used.';
+ document.getElementById('applyModal').style.display='flex';
+}
+async function startServicePayment(){
+ const msg=document.getElementById('payMsg');msg.textContent='Preparing payment…';
+ try{const d=await planApi('requestCandidateServicePlan');
+  if(!d.ok)throw new Error(d.error||'Could not start payment.');
+  if(d.alreadyActive){CAND_PLAN=d.plan;renderPlan();msg.textContent=d.message;return;}
+  payPaymentId=d.paymentId;
+  document.getElementById('payStart').style.display='none';
+  document.getElementById('payUtr').style.display='block';
+  document.getElementById('payUpiId').textContent='UPI ID: '+d.upiId;
+  document.getElementById('payUpiLink').href=d.upiLink;
+  document.getElementById('payWa').href='https://wa.me/918700722831?text='
+   +encodeURIComponent('Hello HR World Prime, I paid Rs99 service charges for unlimited job applies. Payment ID: '+d.paymentId+'. I am sending the payment screenshot. UTR: ');
+  msg.textContent=d.message;
+ }catch(e){msg.textContent=e.message;}
+}
+async function submitServiceUtr(){
+ const msg=document.getElementById('payMsg');
+ const utr=document.getElementById('payUtrInput').value.trim();
+ if(utr.length<6){msg.textContent='Please enter a valid UTR / transaction reference.';return;}
+ msg.textContent='Submitting UTR…';
+ try{const d=await planApi('submitCandidateServicePaymentProof',{id:payPaymentId,utr:utr});
+  if(!d.ok)throw new Error(d.error||'Could not submit UTR.');
+  if(d.plan){CAND_PLAN=d.plan;renderPlan();}
+  msg.textContent=d.message;
+ }catch(e){msg.textContent=e.message;}
 }
 function openJD(i,fromJobs){
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
@@ -555,6 +721,8 @@ async function fetchApplyContacts(i){
   const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
    body:JSON.stringify({action:'getJobApplyContacts',applyToken:applyToken(),jobId:JOB_IDS[i]})});
   const data=await res.json();
+  if(data.ok&&data.plan){CAND_PLAN=data.plan;renderPlan();}
+  if(data.ok&&data.planRequired)return{planRequired:true,mail:'',phone:'',whatsapp:''};
   if(data.ok&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp)};
  }catch(e){}
  return null;
@@ -562,15 +730,18 @@ async function fetchApplyContacts(i){
 async function openApply(i,demo){
  document.getElementById('applyMain').style.display='block';
  document.getElementById('applySuccess').style.display='none';
+ document.getElementById('applyPay').style.display='none';
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1];
  document.getElementById('applyOptions').innerHTML='<p class="optNote">Loading apply options…</p>';
  document.getElementById('applyModal').style.display='flex';
  const fetched=demo?null:await fetchApplyContacts(i);
+ if(fetched&&fetched.planRequired){openPayScreen(i);return;}
  const c=demo?{mail:"company email will appear here",phone:"company number will appear here",whatsapp:"company WhatsApp will appear here"}
   :(fetched||{mail:"",phone:"",whatsapp:""});
  document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
  document.getElementById('applyTitle').textContent='Apply — '+r[0];
- document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+packageHtml(i)+eligibilityHtml(i)+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i]);
+ document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+packageHtml(i)+eligibilityHtml(i)+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i])
+  +(CAND_PLAN&&applyToken()?'<br><span class="planMini">'+(CAND_PLAN.paidActive?'Unlimited applies · plan active till '+esc(planDate(CAND_PLAN.paidTill)):'Free applies left: '+CAND_PLAN.freeLeft+' of '+CAND_PLAN.freeTotal+(CAND_PLAN.freeLeft===0?(CAND_PLAN.monthlyFreeAvailable?' · this month free apply available':' · this month free apply used'):''))+'</span>':'');
  const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
  const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
  let html='';
@@ -859,7 +1030,7 @@ function showJobs(){
  hideMain();
  document.getElementById('profileView').style.display='none';
  const jv=document.getElementById('jobsView');jv.style.display='block';
- renderJobs();
+ renderJobs();loadCandidatePlan();
  window.scrollTo(0,0);
 }
 PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',updateStrength));
@@ -886,6 +1057,7 @@ document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.i
 render();loadApplyCounts();
 document.getElementById('shareCopy').onclick=copyJobLink;
 document.getElementById('shareNative').onclick=nativeShare;
+document.getElementById('benefitModal').addEventListener('click',e=>{if(e.target.id==='benefitModal')e.target.style.display='none';});
 document.getElementById('shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')closeShare();});
 /* Shared link (?job=HWP-XXXXXX) khulte hi wahi job highlight + Full JD khule */
 (function(){
