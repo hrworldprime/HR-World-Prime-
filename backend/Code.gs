@@ -1263,10 +1263,41 @@ function listJobs_() {
 }
 
 /* ---------------- public candidate form (only public write) ---------------- */
+/* Consent state from notes: 'yes' (recorded consent), 'no' (explicit
+   refusal — never shown in employer previews) or 'unknown' (legacy CRM
+   rows added before consent recording; kept visible so the preview does
+   not go empty, but consent-recorded candidates rank ahead of them). */
+function candidateConsentState_(c) {
+  var notes = String((c && c.notes) || '');
+  if (/(preview\s+consent|consent)\s*:\s*(yes|true)\b/i.test(notes)) return 'yes';
+  if (/(preview\s+consent|consent)\s*:\s*(no|false)\b/i.test(notes)) return 'no';
+  return 'unknown';
+}
 function submitCandidate_(d) {
   publicRateLimit_('candidate', normPhone_(d.phone) || normEmail_(d.email), 5, 300);
   var c = cleanCandidate_(d);
-  if (!c.name || !c.phone || !c.profile) throw new Error('Name, phone and profile are required.');
+  if (!c.name || !c.profile) throw new Error('Name and profile are required.');
+  /* Phone validation enforced server-side (normPhone_): only a valid
+     10-digit Indian mobile (6-9 start, optional +91/0) is accepted,
+     and the normalized 10-digit number is what gets stored. */
+  var phone = normPhone_(d.phone);
+  if (!phone) throw new Error('Please enter a valid 10-digit Indian mobile number.');
+  c.phone = phone;
+  /* Consent is mandatory: the frontend checkbox sends consent="yes".
+     No consent field = no registration, no record created. */
+  var consentVal = String(d.consent != null ? d.consent : (d.extra_visibility != null ? d.extra_visibility : '')).trim().toLowerCase();
+  if (['yes', 'true', '1'].indexOf(consentVal) < 0 && d.consent !== true)
+    throw new Error('Please tick the consent box so we can share your profile with relevant employers.');
+  /* Duplicate prevention: same normalized mobile OR same email as an
+     existing candidate = no new record, friendly message instead. */
+  var email = normEmail_(c.email);
+  var dup = readAll_('Candidates', CANDIDATE_FIELDS).some(function (x) {
+    return normPhone_(x.phone) === phone || (email && normEmail_(x.email) === email);
+  });
+  if (dup) return { submitted: false, duplicate: true, accountCreated: false,
+    message: 'You are already registered with HR World Prime — no need to register again. ' +
+      'Please login with your WhatsApp number (OTP will come on your email), ' +
+      'or WhatsApp us on 8700722831 and our team will help you.' };
   c.id = Utilities.getUuid();
   c.createdAt = new Date().toISOString();
   c.updatedAt = c.createdAt;
@@ -1275,6 +1306,11 @@ function submitCandidate_(d) {
   c.addedBy = 'Candidate (self)';
   c.source = 'AI Hub';
   c.placedCompany = ''; c.joiningDate = ''; c.placedSalary = ''; c.serviceTillDate = ''; c.invoiceNo = '';
+  /* Consent saaf record ho notes me (preview filter isi ko padhta hai). */
+  if (candidateConsentState_(c) !== 'yes')
+    c.notes = [c.notes, 'Preview consent: Yes'].filter(function (x) { return x; }).join('\n');
+  c.notes = [c.notes, 'Consent: Yes (profile sharing with relevant employers, ' + c.createdAt + ')']
+    .filter(function (x) { return x; }).join('\n');
   appendRow_('Candidates', CANDIDATE_FIELDS, c);
   try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Candidate registration'); } catch (e3) {}
   // Additive: candidate OTP account (role candidate) if identity is free/exact.
@@ -1292,12 +1328,35 @@ function submitCandidate_(d) {
       'A new candidate registered on HR World Prime AI Hub.\n\nName: ' + c.name +
       '\nPhone: ' + c.phone + '\nEmail: ' + c.email + '\nLocation: ' + c.location +
       '\nProfile: ' + c.profile + '\nExperience: ' + c.experience +
+      '\nConsent: Yes (recorded ' + c.createdAt + ')' +
       '\n\nLogin to the AI Hub to view full details.');
   } catch (e) { /* notification is best-effort; data is already saved */ }
-  return { submitted: true, accountCreated: accountCreated,
-    message: accountCreated
-      ? 'Your profile is saved and your candidate login is ready. Login with your WhatsApp number, OTP will come on your email.'
-      : 'Your profile is saved. For candidate login and direct apply, please register with a valid email and 10-digit WhatsApp number, or WhatsApp your resume to 8700722831.' };
+  /* Auto confirmation mail candidate ko (email diya ho to), best-effort:
+     mail fail ho jaye to bhi registration saved rehta hai. */
+  var confirmationEmailSent = false;
+  if (isEmail_(email)) {
+    try {
+      MailApp.sendEmail(email, 'HR World Prime — your profile is saved',
+        'Hello ' + c.name + ',\n\n' +
+        'Thank you for registering with HR World Prime. Your profile is saved with us for: ' + c.profile + '.\n\n' +
+        'Our team will review your profile and contact you on your WhatsApp (' + c.phone + ') for relevant openings.\n' +
+        (accountCreated
+          ? 'Your candidate login is ready: login on the HR World Prime AI Hub with your WhatsApp number, OTP will come on this email.\n'
+          : '') +
+        '\nNeed help sooner? WhatsApp us on 8700722831.\n\n' +
+        'HR World Prime\ncareers.hrworldprime@outlook.in');
+      confirmationEmailSent = true;
+    } catch (e4) { /* confirmation mail best-effort hai */ }
+  }
+  return { submitted: true, duplicate: false, accountCreated: accountCreated,
+    confirmationEmailSent: confirmationEmailSent,
+    message: 'Thank you, ' + c.name + '! Your profile is saved with HR World Prime. ' +
+      'Our team will review it and contact you on your WhatsApp for relevant openings. ' +
+      (confirmationEmailSent ? 'A confirmation email has been sent to ' + email + '. ' : '') +
+      (accountCreated
+        ? 'Your candidate login is ready — login with your WhatsApp number, OTP will come on your email. '
+        : '') +
+      'Need help sooner? WhatsApp 8700722831.' };
 }
 
 /* ---------------- public company registration ----------------
@@ -2071,6 +2130,7 @@ function candidatePreview_(c) {
     availability: stripContact_(pick('Availability')), preferredLocation: stripContact_(pick('Preferred location')),
     industry: stripContact_(pick('Industry')), resumeAvailable: !!clean_(c.resumeLink,10),
     updatedAt: upd, lastActive: String(upd).slice(0,10), locked: true,
+    consentVerified: candidateConsentState_(c) === 'yes',
     phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
 }
 /* Real candidates shown ONLY in the company-registration response,
@@ -2089,9 +2149,11 @@ function registrationCandidatePreview_(requirement, location, industry) {
   readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){
     if (['Placed','Rejected'].indexOf(clean_(c.status,30)) >= 0) return;
     if (!clean_(c.name,100)) return;
+    if (candidateConsentState_(c) === 'no') return; // explicit consent refusal: preview me kabhi nahi
     var hay = [c.profile, c.location, c.experience].join(' ').toLowerCase();
     var notes = String(c.notes || '');
     var score = 0;
+    if (candidateConsentState_(c) === 'yes') score += 4; // consent-recorded candidates pehle
     if (clean_(c.location,80)) score += 5;               // city wale pehle
     if (clean_(c.profile,120)) score += 2;
     if (clean_(c.experience,60)) score += 1;
@@ -2132,6 +2194,7 @@ function searchCandidatePreviews_(d, s) {
       resumeOnly=clean_(d.resumeAvailable,10)==='1';
   var rows = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
     if (['Placed','Rejected'].indexOf(clean_(c.status,30))>=0) return false;
+    if (candidateConsentState_(c) === 'no') return false; // explicit consent refusal: preview me kabhi nahi
     var pv=candidatePreview_(c);
     var hay=stripContact_([c.profile,c.location,c.experience,c.notes,pv.skills,pv.qualification].join(' ')).toLowerCase(); // notes ka number/email search se probe nahi hoga
     if(q && hay.indexOf(q)<0) return false;
