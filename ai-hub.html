@@ -3848,6 +3848,11 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
   <form id="otpVerifyForm" class="hidden">
     <label>Enter the 6-digit OTP from your email</label>
     <input name="otp" required maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+    <div id="ownerPinWrap" class="hidden">
+      <label id="ownerPinLabel">Enter your 6-digit Owner PIN</label>
+      <input name="ownerPin" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••">
+      <p class="sub">Two-step verification: OTP ke baad PIN bhi lagega. PIN sirf aapko pata hai.</p>
+    </div>
     <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button type="submit">Login</button>
     <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
   </form>
@@ -4017,9 +4022,8 @@ $("companyForm").addEventListener("submit", async e => {
   const btn = $("companySubmitBtn"); const btnOld = btn.textContent; btn.disabled = true; btn.textContent = "Creating your account…"; showMsg($("companyFormMsg"), "Creating your account… please wait a few seconds.", true);
   try {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("companyFormMsg"), "Welcome to HR World Prime! Your employer account is ready. " + (res.freeJobMessage || "") + " Explore your matched candidates below, or sign in anytime to your employer dashboard. For urgent hiring, WhatsApp or call 8700722831.", true);
+    showMsg($("companyFormMsg"), (res.message || "Welcome to HR World Prime! Your employer account is ready.") + " For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
-    if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || [], res.candidatePreviewTotal);
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
   } finally { btn.disabled = false; btn.textContent = btnOld; }
@@ -4191,6 +4195,7 @@ function setLoginMode(mode) {
   $("otpRequestForm").reset();
   $("otpRequestForm").classList.remove("hidden");
   $("otpVerifyForm").classList.add("hidden");
+  if ($("ownerPinWrap")) $("ownerPinWrap").classList.add("hidden");
   $("loginMsg").textContent = ""; $("loginMsg").className = "msg";
 }
 $("loginModeToggle").onclick = () => setLoginMode(loginMode === "owner" ? "team" : "owner");
@@ -4212,7 +4217,15 @@ $("otpRequestForm").addEventListener("submit", async e => {
 $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
-    const data = await api("verifyOtp", { identifier: loginId, otp: new FormData(e.target).get("otp").trim() });
+    const fd = new FormData(e.target);
+    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: String(fd.get("ownerPin")||"").trim() });
+    if (data.pinRequired || data.pinSetupRequired) {
+      $("ownerPinWrap").classList.remove("hidden");
+      $("ownerPinLabel").textContent = data.pinSetupRequired ? "Pehli baar apna 6-digit Owner PIN set karo" : "Enter your 6-digit Owner PIN";
+      showMsg($("loginMsg"), data.message || "Ab apna Owner PIN daalo.", true);
+      const pinInput = e.target.querySelector('[name="ownerPin"]'); if (pinInput) pinInput.focus();
+      return;
+    }
     session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
     sessionStorage.setItem("hwpSession", JSON.stringify(session));
     $("loginDialog").close();
@@ -7921,7 +7934,7 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   (a.directConnect&&a.phone?'<br><b>Direct connect FREE:</b> '+pEsc(a.phone)+(a.email?' · '+pEsc(a.email):"")+
    '<br><a class="small unlock-btn" href="tel:+91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">Call</a> '+
    '<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">WhatsApp</a>'+
-   (a.resume?' <a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(a.resume)+'">Resume</a>':"")
+   (/^https:\/\//i.test(a.resume||"")?' <a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(a.resume)+'">Resume</a>':"")
    :'<br><span class="cand-job-meta">Number band hai — unlock payment ke baad</span>')+
   (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
   '<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
@@ -8362,7 +8375,7 @@ async function loadBookAuthors(){var tb=document.getElementById("bookAuthorRows"
    var wa=phone?'<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+phone+'">WhatsApp</a> ':"";
    var opts=statuses.map(function(st){return '<option'+(st===x.status?" selected":"")+'>'+st+'</option>';}).join("");
    var files=(x.bookFileLink?'<a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(x.bookFileLink)+'">Book file</a> ':"")
-    +(x.coverFileLink?'<a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(x.coverFileLink)+'">Cover</a> ':"")
+    +(/^https:\/\//i.test(x.coverFileLink||"")?'<a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(x.coverFileLink)+'">Cover</a> ':"")
     +(!x.bookFileLink?'<span class="sub">No book file</span> ':"");
    var approve=x.status==="Listed"
     ?'<button type="button" class="small ghost" onclick="updateBookAuthorStatus('+i+',\'Under Review\')">Unlist</button> '
