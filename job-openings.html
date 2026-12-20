@@ -170,6 +170,7 @@ header{background:linear-gradient(120deg,#102F27,#173F35 55%,#1E4A3E);box-shadow
 .clearBtn{padding:11px 22px}
 .view,.loginBtn,.saveBtn{letter-spacing:.4px}
 .badge{padding:4px 13px;letter-spacing:.6px;text-transform:uppercase;font-size:11px}
+.jobIdTag{background:linear-gradient(135deg,#173F35,#1F5546);color:#F3D98B;border:1px solid #C9A24B;letter-spacing:1px;margin-left:6px}
 .stat b{font-size:32px}
 .preview{background:linear-gradient(90deg,#FFF3C4,#FFF0BE,#FFF3C4);letter-spacing:.2px}
 footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;padding:30px}
@@ -354,12 +355,16 @@ const JOB_IDS=(()=>{const seen={};return DATA.map((r,i)=>{
  let id="HWP-"+h.toString(36).toUpperCase().padStart(6,"0").slice(-6);
  if(seen[id]){seen[id]++;id=id+"-"+seen[id];}else seen[id]=1;
  return id;});})();
+/* Job ID tag: HWP + 8-digit number, CRM ClientJobOpenings jobId column se match.
+   Number CRM opening number se banta hai, isliye stable hai aur duplicate nahi hota;
+   nayi job ko agla number milega, purani job ka ID kabhi nahi badlega. */
+const JOB_CODES=["HWP00000002", "HWP00000004", "HWP00000011", "HWP00000012", "HWP00000013", "HWP00000014", "HWP00000019", "HWP00000020", "HWP00000031", "HWP00000032", "HWP00000033", "HWP00000039", "HWP00000040", "HWP00000044", "HWP00000051", "HWP00000052", "HWP00000053", "HWP00000054", "HWP00000055", "HWP00000058", "HWP00000060", "HWP00000062", "HWP00000065", "HWP00000072", "HWP00000091", "HWP00000099", "HWP00000100", "HWP00000101", "HWP00000102", "HWP00000103", "HWP00000104", "HWP00000105", "HWP00000106", "HWP00000107", "HWP00000108", "HWP00000111", "HWP00000113", "HWP00000114", "HWP00000117", "HWP00000120", "HWP00000121", "HWP00000124", "HWP00000126", "HWP00000128", "HWP00000129", "HWP00000130", "HWP00000132", "HWP00000133", "HWP00000139", "HWP00000140", "HWP00000141", "HWP00000142", "HWP00000144", "HWP00000145", "HWP00000146", "HWP00000147", "HWP00000148", "HWP00000172", "HWP00000173", "HWP00000174", "HWP00000177", "HWP00000178", "HWP00000095", "HWP00000096", "HWP00000116", "HWP00000182", "HWP00000183", "HWP00000186", "HWP00000188", "HWP00000191", "HWP00000192", "HWP00000195", "HWP00000196", "HWP00000197", "HWP00000199", "HWP00000200", "HWP00000202", "HWP00000203", "HWP00000204", "HWP00000205", "HWP00000208", "HWP00000209", "HWP00000210", "HWP00000214", "HWP00000215", "HWP00000216", "HWP00000217", "HWP00000218", "HWP00000219", "HWP00000220", "HWP00000221", "HWP00000222", "HWP00000229", "HWP00000230", "HWP00000231", "HWP00000232", "HWP00000238", "HWP00000239", "HWP00000240", "HWP00000241", "HWP00000242", "HWP00000243", "HWP00000244", "HWP00000245", "HWP00000246", "HWP00000247", "HWP00000248", "HWP00000249", "HWP00000256", "HWP00000262", "HWP00000263", "HWP00000265"];
 let shareIndex=0;
 function jobUrl(i){
  const base=(location.protocol==="http:"||location.protocol==="https:")
   ?location.origin+location.pathname
   :"https://hrworldprime.github.io/HR-World-Prime-/job-openings.html";
- return base+"?job="+JOB_IDS[i];
+ return base+"?job="+JOB_CODES[i];
 }
 function packageOf(i){
  const v=(JD[i]&&JD[i][1])?String(JD[i][1]).trim():"";
@@ -393,6 +398,7 @@ function shareText(i,withUrl){
  const r=DATA[i],company=COMPANIES[i][0],salary=packageOf(i);
  let t=(REVIEW[i]==="Inactive"?"This opening is currently Inactive (closed).\n":"")
   +"Job Opening: "+r[0]+" at "+company
+  +"\nJob ID: "+JOB_CODES[i]
   +"\nLocation: "+r[1]+" | Mode: "+r[2]+" | Experience: "+r[3]
   +(salary?"\nPackage: "+salary:"");
  const el=eligibilityOf(i);
@@ -406,7 +412,7 @@ function shareText(i,withUrl){
 function showShareToast(msg){const t=document.getElementById('shareToast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
 function openShare(i){
  shareIndex=i;const r=DATA[i],company=COMPANIES[i][0],url=jobUrl(i);
- document.getElementById('shareJobLine').innerHTML='<b>'+esc(r[0])+'</b><br>'+esc(company)+' · 📍 '+esc(r[1])+' · '+esc(r[2])
+ document.getElementById('shareJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(r[0])+'</b><br>'+esc(company)+' · 📍 '+esc(r[1])+' · '+esc(r[2])
   +(REVIEW[i]==="Inactive"?'<br><b style="color:#9b2226">Inactive — this opening is closed</b>':'');
  document.getElementById('shareWhatsApp').href='https://wa.me/?text='+encodeURIComponent(shareText(i,true));
  document.getElementById('shareTelegram').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(shareText(i,false));
@@ -522,7 +528,7 @@ function openJD(i,fromJobs){
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
  const row=(k,v)=>v&&v!=="Not stated"?'<div><b>'+k+':</b> '+esc(v)+'</div>':'';
  document.getElementById('jdContent').innerHTML=
- '<span class="badge">'+esc(r[2])+'</span><h2>'+esc(r[0])+'</h2>'+
+ '<span class="badge">'+esc(r[2])+'</span><span class="badge jobIdTag">'+JOB_CODES[i]+'</span>'+(REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':'')+'<h2>'+esc(r[0])+'</h2>'+
  '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(r[3])+'</p>'+applyCountHtml(applyCounts()[i])+
  '<h3>About the Company</h3><p>'+esc(j[0])+'</p>'
   +(WEBSITES[i]?'<p>🌐 Company website: <a href="'+esc(WEBSITES[i])+'" target="_blank" rel="noopener">'+esc(WEBSITES[i].replace(/^https:\/\//,'').replace(/\/$/,''))+'</a></p>':'')+
@@ -564,7 +570,7 @@ async function openApply(i,demo){
   :(fetched||{mail:"",phone:"",whatsapp:""});
  document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
  document.getElementById('applyTitle').textContent='Apply — '+r[0];
- document.getElementById('applyJobLine').innerHTML='<b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+packageHtml(i)+eligibilityHtml(i)+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i]);
+ document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+packageHtml(i)+eligibilityHtml(i)+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i]);
  const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
  const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
  let html='';
@@ -673,8 +679,8 @@ function filteredRows(){
   if(F.jtype!=='All'&&jobTypeOf(i)!==F.jtype)return false;
   if(!budgetOk(i))return false;
   if(!expOk(i))return false;
-  if(F.q&&!x.r[0].toLowerCase().includes(F.q))return false;
-  if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company))return false;
+  if(F.q&&!x.r[0].toLowerCase().includes(F.q)&&!JOB_CODES[i].toLowerCase().includes(F.q.replace(/[\s-]/g,''))&&!JOB_IDS[i].toLowerCase().includes(F.q))return false;
+  if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company)&&!JOB_CODES[i].toLowerCase().includes(F.company.replace(/[\s-]/g,'')))return false;
   return true;
  });
  if(F.sort==='new')rows.sort((a,b)=>b.i-a.i);
@@ -750,7 +756,7 @@ function render(){
  const counts=applyCounts();
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
- <article class="card" data-job="${JOB_IDS[x.i]}"><span class="badge">${x.r[2]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
+ <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span><span class="badge jobIdTag">${JOB_CODES[x.i]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${x.r[3]}${packageHtml(x.i)}${eligibilityHtml(x.i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[x.i][1]))}</b>${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
@@ -844,7 +850,7 @@ function renderJobs(){
  const counts=applyCounts();
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
- <article class="card" data-job="${JOB_IDS[i]}"><span class="badge">${r[2]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
+ <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span><span class="badge jobIdTag">${JOB_CODES[i]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
@@ -885,9 +891,10 @@ document.getElementById('shareModal').addEventListener('click',e=>{if(e.target.i
 (function(){
  const id=new URLSearchParams(location.search).get('job');
  if(!id)return;
- const i=JOB_IDS.indexOf(id);
+ let i=JOB_CODES.indexOf(id.toUpperCase());
+ if(i<0)i=JOB_IDS.indexOf(id);
  if(i<0){showShareToast('This job link was not found. Showing all openings.');return;}
- const card=document.querySelector('#grid .card[data-job="'+id+'"]');
+ const card=document.querySelector('#grid .card[data-job="'+JOB_CODES[i]+'"]');
  if(card){card.classList.add('shared');card.scrollIntoView({behavior:'smooth',block:'center'});}
  openJD(i,false);
 })();
