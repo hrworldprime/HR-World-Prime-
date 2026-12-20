@@ -30,3 +30,12 @@ Goal (Nidhi): koi recruitment firm / consultancy / jobs related words type kare 
 - Pehle long-tail + city keywords (recruitment consultancy Delhi NCR, telecaller jobs Delhi, fresher jobs Noida) par page 1 realistic hai: 4-12 hafte indexing + regular signals ke saath.
 - Roz/hafta zero-cost kaam: LinkedIn/Instagram/Facebook posts with website link, Google Business Profile posts + real reviews, directory listings (JustDial/IndiaMART/Sulekha free), institute/company mentions, Search Console indexing request har naye page ke liye.
 - ChatGPT/Gemini me naam tab aayega jab crawlers llms.txt/pages index karenge — din se hafte.
+
+## Update 21:44 IST — aur keywords (Nidhi)
+- Job portal: job-portal-india.html | Staffing: staffing-company-india.html, staffing-agency-india.html
+- Placements: placement-agency-india.html | Books/Book store: hwp-books-store.html, hr-book.html, books.html, the-real-side-of-hr-book.html
+- Services: executive-hiring.html, ats-resume-builder.html, candidate-database.html, whatsapp-job-updates.html, fresher-hiring.html, manpower-consultancy.html
+- City: recruitment-consultancy-{gurugram,noida,mumbai,bangalore,pune,hyderabad,chennai,kolkata,ahmedabad,delhi-ncr}.html
+- Profile: accounts-jobs, delivery-jobs, field-sales-jobs, bde-jobs, telecaller-jobs (+ existing sales/hr/fresher)
+- Teeno saath: HR World Prime company + HWP AI Hub + Owner Nidhi Tanwar — har page footer/schema/llms.txt me linked.
+- Sitemap ab 65 URLs. Book price screen par nahi.
