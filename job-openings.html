@@ -202,7 +202,6 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <main class="grid" id="grid"></main>
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
-<p style="font:16px/1.55 Arial;color:#3E4A42">All jobs with company name. Click Apply to see the options given by the company — email, call, WhatsApp or the company site.</p>
 <button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
 <div id="candFilters" style="margin-top:18px"></div>
 <div class="grid" id="jobsGrid" style="padding:22px 0"></div>
@@ -699,7 +698,7 @@ function buildFilterPanel(mountId,prefix){
  document.getElementById(mountId).innerHTML=
  '<button class="filterToggle" type="button" onclick="toggleFilters(\''+prefix+'\')">🔎 Filters &amp; Search</button>'
  +'<div class="filterPanel" id="'+prefix+'Panel">'
- +'<div class="filterHead"><div class="fhIcon">✦</div><div><h2>Smart Job Filters</h2><p>Profile, company, location, budget and work mode — instant results, all in one place.</p></div>'
+ +'<div class="filterHead"><div class="fhIcon">✦</div><div><h2>Filters</h2><p>Profile, company, location, budget and work mode — instant results, all in one place.</p></div>'
  +'<span class="activeBadge" id="'+prefix+'Active" style="display:none"></span></div><div class="filterGrid">'
  +'<div class="fField wide"><label>Profile / Role</label><input id="'+prefix+'Q" placeholder="e.g. HR Executive, Frontend Developer"></div>'
  +'<div class="fField"><label>Company</label><input id="'+prefix+'Company" placeholder="Search company name"></div>'
