@@ -2224,6 +2224,31 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 
 
 
+      <section class="block client-preview" id="clientPreview">
+        <div class="section-head ds-reveal">
+          <div class="kicker">Candidates</div>
+          <h2>Candidate profiles <em>for your team.</em></h2>
+          <p class="sub">Create your free employer account to view candidate profiles. After registration
+             you can see each candidate's name, city, skills, experience and qualification. Only the
+             phone number, email and resume stay locked — they unlock after payment.</p>
+        </div>
+        <div class="client-flow">
+          <div class="flow-step"><div class="flow-num">1</div><b>Create Your Account</b><span>Register your company free — it takes a minute.</span></div>
+          <div class="flow-step"><div class="flow-num">2</div><b>View Candidate Profiles</b><span>Name, city, skills, experience and qualification are visible after registration.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Unlock &amp; Connect</b><span>Phone, email and resume unlock after payment, then you connect directly.</span></div>
+        </div>
+        <div class="locked-note" id="candidatePreviewGate"><b>Your matched candidates are waiting.</b>
+           Create your employer account to view candidate profiles, or sign in if you already have one.
+          <div class="candidate-gate-actions">
+            <a class="btn" href="#requestStaff" data-public-screen="company" data-anchor="requestStaff">Create Employer Account — Free</a>
+            <button type="button" class="btn ghost" data-login-mode="client">Employer Login</button>
+          </div>
+        </div>
+        <div class="locked-grid hidden" id="candidatePreviewGrid" data-locked-candidates aria-hidden="true"></div>
+        <p class="locked-note hidden" id="candidatePreviewNote"><b>Matched for your team.</b>
+           Explore more screened profiles anytime from your employer dashboard.</p>
+      </section>
+
       <section class="block" id="postJobFree">
         <div class="section-head ds-reveal">
           <div class="kicker">Post a Job</div>
@@ -2265,24 +2290,6 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         </div>
       </section>
 
-      <section class="block client-preview" id="clientPreview">
-        <div class="section-head ds-reveal">
-          <div class="kicker">Employer Experience</div>
-          <h2>Discover talent. <em>Build your team.</em></h2>
-          <p class="sub">Explore screened candidate profiles matched to your roles — skills, experience
-             and location at a glance, with personal support from our team through interviews and joining.</p>
-        </div>
-        <div class="client-flow">
-          <div class="flow-step"><div class="flow-num">1</div><b>Create Your Account</b><span>Tell us about your company and hiring needs.</span></div>
-          <div class="flow-step"><div class="flow-num">2</div><b>Discover Matched Talent</b><span>Explore screened profiles aligned to your roles and locations.</span></div>
-          <div class="flow-step"><div class="flow-num">3</div><b>Connect &amp; Hire</b><span>Meet the right candidates and hire with confidence, supported at every step.</span></div>
-        </div>
-        <p class="locked-note" id="candidatePreviewGate"><b>Your matched candidates are waiting.</b>
-           Create your employer account above to explore screened profiles tailored to your team.</p>
-        <div class="locked-grid hidden" id="candidatePreviewGrid" data-locked-candidates aria-hidden="true"></div>
-        <p class="locked-note hidden" id="candidatePreviewNote"><b>Matched for your team.</b>
-           Explore more screened profiles anytime from your employer dashboard.</p>
-      </section>
 
       <div class="cta-band ds-reveal">
         <div class="kicker">Ready to hire?</div>
@@ -9245,8 +9252,12 @@ form.addEventListener("submit",function(e){
 .brand .brand-text{display:block;line-height:1.25;color:#173F35}
 .brand .brand-text span{border-bottom:none}
 .brand .ref-brand-sub{display:block;font-size:9.5px;font-weight:700;letter-spacing:.3em;color:#8A6D2F;margin-top:3px}
-body.ref-first .brand .brand-text{color:#F7F3E8}
-body.ref-first .brand .ref-brand-sub{color:#DCC38C}
+body.ref-first .brand .brand-text{color:#173F35}
+body.ref-first .brand .brand-text span{color:#173F35}
+body.ref-first .brand .ref-brand-sub{color:#8A6D2F}
+/* anchor sections must clear the sticky header so the clicked window heading is visible */
+#companyScreen section.block,#candidateScreen section.block,#booksScreen section.block{scroll-margin-top:124px}
+#clientPreview .candidate-gate-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 #companyScreen .portal-tabs a,#companyScreen .portal-tabs button,#candidateScreen .portal-tabs a,#candidateScreen .portal-tabs button{
   color:#173F35;background:#FFFDF6;border:1.5px solid rgba(154,123,63,.65)}
 #companyScreen .portal-tabs a:hover,#companyScreen .portal-tabs button:hover{color:#0E2A22;background:#F3EAD2;border-color:#9A7B3F}
