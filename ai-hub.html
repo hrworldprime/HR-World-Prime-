@@ -1538,7 +1538,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <body>
 <header>
   <div class="header-in">
-    <div class="brand"><span class="ref-only ref-h" aria-hidden="true">H</span><span>HR WORLD <span>PRIME</span><small>AI Hub</small><span class="ref-brand-sub">AI HUB · TALENT PORTAL</span></span><span class="brand-tagline">One Professional Partner. All Solutions.</span></div>
+    <div class="brand"><img class="brand-logo" src="logo.svg" alt="HR World Prime logo"><span class="brand-text">HR WORLD <span>PRIME</span><span class="ref-brand-sub">AI HUB · TALENT PORTAL</span></span></div>
     <nav class="main-nav" aria-label="Main">
       <a class="nav-link is-active" href="#firstTabs" data-public-screen="choice" data-anchor="firstTabs">Home</a>
       <a class="nav-link" href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs</a>
@@ -2089,7 +2089,8 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <nav class="portal-tabs" aria-label="Client portal">
         <a href="#requestStaff" data-public-screen="company" data-anchor="requestStaff">Company Details</a>
         <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">Candidates</a>
-        <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">Hiring Plans</a>
+        <a href="#postJobFree" data-public-screen="company" data-anchor="postJobFree">Post a Job — Free</a>
+        <a href="#hiringPlans" data-public-screen="company" data-anchor="hiringPlans">Hiring Plans</a>
         <button type="button" data-login-mode="client">Employer Login</button>
       </nav>
 
@@ -2222,6 +2223,48 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         </div>
       </section>
 
+
+
+      <section class="block" id="postJobFree">
+        <div class="section-head ds-reveal">
+          <div class="kicker">Post a Job</div>
+          <h2>Post your first job <em>free.</em></h2>
+          <p class="sub">Your first job post is free for 7 days, with your first 5 candidate responses
+             routed through HR World Prime at no cost. After the 5th response, payment is required to
+             continue receiving responses. You can post unlimited jobs — every post stays live, and
+             responses after the free limit are held safely until payment is completed. After payment,
+             candidates connect with you directly.</p>
+        </div>
+        <div class="client-flow">
+          <div class="flow-step"><div class="flow-num">1</div><b>Register Your Company</b><span>Create your free employer account above.</span></div>
+          <div class="flow-step"><div class="flow-num">2</div><b>Sign In &amp; Post</b><span>Sign in with OTP and post your job from your employer dashboard.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Get Responses</b><span>First 5 responses free through HR World Prime; payment after the 5th.</span></div>
+        </div>
+        <div class="hero-actions" style="margin-top:22px">
+          <button type="button" class="btn" data-login-mode="client">Employer Login to Post a Job</button>
+          <a class="btn ghost" href="#requestStaff">Register Your Company Free</a>
+        </div>
+        <p class="locked-note">Job posting opens inside your employer dashboard after OTP sign-in, so your
+           job posts and candidate responses stay linked to your company account.</p>
+      </section>
+
+      <section class="block" id="hiringPlans">
+        <div class="section-head ds-reveal">
+          <div class="kicker">Hiring Plans</div>
+          <h2>Simple plans for <em>growing teams.</em></h2>
+          <p class="sub">Start free, then choose a plan when you need more. Exact pricing is shown only at
+             the Pay step inside your employer dashboard — never on browsing screens.</p>
+        </div>
+        <div class="client-flow">
+          <div class="flow-step"><div class="flow-num">1</div><b>Free Start</b><span>1 free job post for 7 days and your first 5 candidate responses free through HR World Prime.</span></div>
+          <div class="flow-step"><div class="flow-num">2</div><b>Best Starter Plan</b><span>2 job posts, 30 credits and 10 candidate resume &amp; number unlocks.</span></div>
+          <div class="flow-step"><div class="flow-num">3</div><b>Token Plans</b><span>Top up tokens anytime. 1 candidate resume &amp; number unlock = 100 tokens after plan credits.</span></div>
+        </div>
+        <div class="hero-actions" style="margin-top:22px">
+          <button type="button" class="btn" data-login-mode="client">Sign In to View Plans &amp; Pay</button>
+          <a class="btn ghost" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20guide%20me%20on%20hiring%20plans.">Ask on WhatsApp</a>
+        </div>
+      </section>
 
       <section class="block client-preview" id="clientPreview">
         <div class="section-head ds-reveal">
@@ -2422,12 +2465,12 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
         <div class="dash-card"><b id="sumFreeJob">–</b><br><span id="sumFreeJobNote">1 free job post · permanent live · 5 free direct connect</span></div>
       </div><p class="sub" id="clientDashNote"></p>
-      <h4>Available Candidates — Live Count</h4><div class="dash-grid" id="clientLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
+      <h4>Available Candidates — Live Count</h4><div class="dash-grid" id="clientLiveCounts"><p class="sub">Loading live count…</p></div>
       <div class="form-foot">
       <a class="btn small" href="#postJobPanel">Post a Job</a>
       <a class="btn ghost small" href="#candSearchPanel">Search Candidates</a>
       <a class="btn ghost small" href="#walletPanel">Hiring Plans</a>
-      <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20I%20need%20staff.%20Please%20guide%20me.">WhatsApp par madad lein</a>
+      <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20I%20need%20staff.%20Please%20guide%20me.">Get help on WhatsApp</a>
       </div>
       <p class="hwp-sell-policy"><strong>HWP Books — a simple, transparent partnership.</strong> HWP Books retains <strong>30%</strong> of every sale for providing your store space, while <strong>70%</strong> goes directly to you, the publisher/author.</p>
       </div>
@@ -3490,7 +3533,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <dialog id="hwpCartDialog" class="hwp-dialog" aria-label="Your cart">
   <button type="button" class="hwp-dialog-close" data-hwp-close aria-label="Close">×</button>
   <div class="kicker">HWP Books</div><h3 style="margin-top:10px">Your Cart</h3>
-  <p class="dialog-sub">Payment detail Pay Now dabane par UPI app me dikhegi.</p>
+  <p class="dialog-sub">Payment details appear in your UPI app when you tap Pay Now.</p>
   <div id="hwpCartBody"></div>
   <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <button type="button" id="hwpCheckoutOpenBtn">Checkout</button>
@@ -3522,20 +3565,17 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div><label>Payment method</label><select name="paymentMethod"><option value="UPI">UPI</option></select></div>
     </div>
     <label>Order note (optional)</label><input name="note" maxlength="300">
-    <p class="hwp-pay-note"><b>Payment:</b> Order place karne ke baad <b>Pay Now</b> button aayega.
-      Pay Now dabane par UPI app khulega aur payment detail wahi dikhegi.</p>
+    <p class="hwp-pay-note"><b>Payment:</b> After you place the order, a <b>Pay Now</b> button will appear. Tap Pay Now to open your UPI app — payment details appear there.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap">
       <button type="submit" id="hwpPlaceOrderBtn">Place Order</button>
       <button type="button" class="ghost" data-hwp-close>Cancel</button></p>
   </form>
   <div id="hwpCheckoutPayStep" class="hidden">
-    <p class="hwp-pay-note" id="hwpCheckoutPayNote"><b>Order mil gaya.</b>
-      Ab Pay Now dabao — UPI app khulega aur payment detail wahi dikhegi.
-      Payment ke baad UTR number yahan bhar do, team verify karke book unlock / dispatch karegi.</p>
+    <p class="hwp-pay-note" id="hwpCheckoutPayNote"><b>Order received.</b> Now tap Pay Now — your UPI app will open and payment details will appear there. After payment, enter your UTR number here; our team will verify it and unlock or dispatch your book.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="hwp-book-pay hidden" id="hwpCheckoutPayNow" href="#">Pay Now</a>
       <a class="hwp-card-btn" id="hwpCheckoutWa" target="_blank" rel="noopener"
-         href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20have%20placed%20an%20order.">Payment screenshot WhatsApp karo</a></p>
+         href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20have%20placed%20an%20order.">Send payment screenshot on WhatsApp</a></p>
     <form id="hwpPaymentProofForm">
       <input type="hidden" name="orderId">
       <label>UTR / Transaction ID *</label>
@@ -3766,7 +3806,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
 /* ---------- public company registration form ---------- */
 $("companyForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const btn = $("companySubmitBtn"); btn.disabled = true;
+  const btn = $("companySubmitBtn"); const btnOld = btn.textContent; btn.disabled = true; btn.textContent = "Creating your account…"; showMsg($("companyFormMsg"), "Creating your account… please wait a few seconds.", true);
   try {
     const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
     showMsg($("companyFormMsg"), "Welcome to HR World Prime! Your employer account is ready. " + (res.freeJobMessage || "") + " Explore your matched candidates below, or sign in anytime to your employer dashboard. For urgent hiring, WhatsApp or call 8700722831.", true);
@@ -3774,7 +3814,7 @@ $("companyForm").addEventListener("submit", async e => {
     if (window.revealCandidatePreview) window.revealCandidatePreview(res.candidatePreview || [], res.candidatePreviewTotal);
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.textContent = btnOld; }
 });
 
 /* ---------- public candidate forms (landing + candidate screen) ---------- */
@@ -3889,7 +3929,12 @@ function renderJobs() {
     }));
 }
 function applyForJob(label) {
-  document.querySelectorAll(".job-select").forEach(sel => { sel.value = label; });
+  document.querySelectorAll(".job-select").forEach(sel => {
+    if (![...sel.options].some(o => o.value === label)) {
+      const opt = document.createElement("option"); opt.value = label; opt.textContent = label; sel.appendChild(opt);
+    }
+    sel.value = label;
+  });
   showPublicScreen("candidate", "apply");
   const nameInput = document.querySelector('#candidateForm input[name="name"]');
   if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 600);
@@ -7247,7 +7292,13 @@ if (session && BACKEND_URL) {
      email and resume stay hidden until paid unlock. */
 
   window.hwpInitials=function(name){var p=String(name||'H W').trim().split(/\s+/);return ((p[0]||'H')[0]+((p[1]||'')[0]||'')).toUpperCase();};
-  window.hwpSkillTags=function(skills,escFn){var list=String(skills||'').split(/[,/|]/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);
+  window.hwpCleanVal=function(v){var t=String(v==null?'':v);
+    t=t.split(/\|\s*(source|addedby|resume file)\b/i)[0];
+    t=t.replace(/resume file\s*:[^|,;]*/gi,'').replace(/\b[\w.\-]+\.(pdf|docx?|rtf)\b/gi,'');
+    t=t.replace(/\b(source|addedby)\s*:[^|,;]*/gi,'').replace(/verify consent[^|,;]*/gi,'');
+    t=t.replace(/https?:\/\/\S+/gi,'').replace(/\s{2,}/g,' ').replace(/^[\s|,;:\-]+|[\s|,;:\-]+$/g,'');
+    return t.trim();};
+  window.hwpSkillTags=function(skills,escFn){var list=String(skills||'').split(/[,/|]/).map(function(x){return window.hwpCleanVal(x);}).filter(function(x){return x&&!/addedby|verify consent|resume/i.test(x);}).slice(0,6);
     return list.length?'<ul class="cand-skill-tags">'+list.map(function(x){return '<li>'+escFn(x)+'</li>';}).join('')+'</ul>':'';};
   window.hwpCandFields=function(c,escFn){
     var rows=[['Location',c.location],['Experience',c.experience],['Current Company',c.currentCompany],
@@ -7255,19 +7306,18 @@ if (session && BACKEND_URL) {
       ['Education',c.education||c.qualification],['Languages',c.languages],['Preferred Location',c.preferredLocation],
       ['Work Mode',c.workMode],['Industry',c.industry],['Availability',c.availability],
       ['Profile Updated',c.lastActive||String(c.updatedAt||'').slice(0,10)]]
-      .filter(function(r){return r[1]&&String(r[1]).trim();});
+      .map(function(r){return [r[0],window.hwpCleanVal(r[1])];}).filter(function(r){return r[1]&&String(r[1]).trim();});
     return rows.length?'<div class="cand-detail-grid">'+rows.map(function(r){
       return '<div class="cand-detail"><small>'+escFn(r[0])+'</small><b>'+escFn(r[1])+'</b></div>';}).join('')+'</div>':'';};
   window.hwpCandHeadline=function(c,escFn){
-    return (c.headline&&c.headline!==c.profile)?'<div class="cand-headline">'+escFn(c.headline)+'</div>':'';};
+    var h=window.hwpCleanVal(c.headline);return (h&&h!==c.profile)?'<div class="cand-headline">'+escFn(h)+'</div>':'';};
   window.revealCandidatePreview=function(candidates,total){
     var gate=document.getElementById('candidatePreviewGate');
     if(gate)gate.classList.add('hidden');
     var note=document.getElementById('candidatePreviewNote');
     if(note){note.classList.remove('hidden');
       if(total)note.innerHTML='<b>Total '+Number(total).toLocaleString('en-IN')+' candidates available.</b> '+
-        'Ye pehla page hai (12 candidate). Sign in karke employer dashboard par Next dabakar pura data dekho — '+
-        'search aur filter ke saath. Sirf phone, email aur resume locked hai.';}
+        'This is the first page (12 candidates). Sign in to your employer dashboard to view the full list with search and filters. Only phone, email and resume are locked.';}
     var list=Array.isArray(candidates)?candidates:[];
     document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
       box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
@@ -7285,7 +7335,7 @@ if (session && BACKEND_URL) {
           +'<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'
           +'<div><span>Email</span><span class="masked">••••••@••••</span></div>'
           +'<div><span>Resume</span><span class="masked">Locked</span></div></div>'
-          +'<div class="cand-actions"><a class="btn ref-btn ref-btn-gold unlock-btn" href="'+wa+'" target="_blank" rel="noopener">Unlock / Connect with Candidate</a>'
+          +'<div class="cand-actions"><button type="button" class="btn ref-btn ref-btn-gold unlock-btn" data-unlock-preview="'+esc(c.code)+'|'+esc(c.name||'')+'|'+esc(c.profile||'')+'" data-wa="'+esc(wa)+'">Unlock / Connect with Candidate</button>'
           +'<button type="button" class="small ghost" data-save-preview="'+esc(c.candidateId)+'|'+esc(c.code)+'|'+esc(c.profile)+'|'+esc(c.location)+'">☆ Shortlist / Save</button></div></article>';
       }).join('');
       box.querySelectorAll('[data-save-preview]').forEach(function(b){b.onclick=function(){
@@ -7398,22 +7448,27 @@ function injectJobPostingSchema(jobs){
    sc.textContent=JSON.stringify(items.length===1?items[0]:items);
    document.head.appendChild(sc);
   }catch(e){}}
+function hwpHidePayText(j,txt){var t=String(txt||"");
+ if(String(j.company||"").trim().toLowerCase()!=="hr world prime")return t;
+ return t.split("\n").filter(function(line){
+   return !/(₹|\brs\.?\s*\d|\bincentive\b[^\n]*\d|\bsalary\b[^\n]*\d)/i.test(line);
+ }).join("\n").replace(/(₹|\bRs\.?\s*)[\d,]+/gi,"").trim();}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary,j.experience].filter(Boolean).join(" · ");
  function row(label,val){return val?'<div class="job-meta-line"><b>'+label+':</b> '+pEsc(val)+'</div>':"";}
  function section(title,body){return body?'<h4>'+title+'</h4>'+body:"";}
- var short=String(j.description||"").replace(/\\n/g," ");
+ var short=hwpHidePayText(j,j.description).replace(/\\n/g," ");
  if(short.length>110)short=short.slice(0,110).replace(/\s+\S*$/,"")+"…";
  var detail='<div class="job-detail" id="live-job-detail-'+pEsc(j.id)+'" hidden>'
   +section("Job Details",row("Job Title",j.title)+row("Company",j.company)+row("Location",j.location)
     +row("Job Type",j.employmentType)+row("Duration",j.duration)+row("Working Days & Timing",j.workingDays)
     +row("Department",j.department)+row("Industry",j.industry)+row("Experience",j.experience)
     +row("Vacancies",j.vacancies)+row("Apply By",j.deadline)+row("Joining",j.joiningTimeline))
-  +(j.description?section("About the Role",'<p>'+pEsc(j.description)+'</p>'):"")
+  +(j.description?section("About the Role",'<p>'+pEsc(hwpHidePayText(j,j.description))+'</p>'):"")
   +(j.responsibilities?section("Key Responsibilities",jobBullets(j.responsibilities)):"")
   +section("Requirements",jobBullets([j.qualification,j.skills,j.languages].filter(Boolean).join("\n")))
-  +(j.benefits?section("Benefits",jobBullets(j.benefits)):"")
+  +(hwpHidePayText(j,j.benefits)?section("Benefits",jobBullets(hwpHidePayText(j,j.benefits))):"")
   +section("How to Apply",'<p>Click Apply Now and submit your application with your updated resume.'
     +(j.company==="HR World Prime"?' You can also apply on WhatsApp: 8700722831 or email: careers.hrworldprime@outlook.in.':"")+'</p>'
     +row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+row("Posted by",j.postedBy||"HR World Prime"))
@@ -7437,7 +7492,10 @@ document.addEventListener("click",function(e){
  b.textContent=open?"Hide Details":"View Details";});
 function bindApplyButtons(box,msgId){
  box.querySelectorAll("[data-apply-posting]").forEach(function(b){b.onclick=async function(){
-  if(!session||session.role!=="candidate"){alert("Please register or log in as a candidate to apply directly.");showPublicScreen("candidate","apply");return;}
+  if(!session||session.role!=="candidate"){
+    var job=(liveJobsCache||[]).find(function(j){return String(j.id)===String(b.dataset.applyPosting);});
+    if(job&&job.title&&typeof applyForJob==="function"){applyForJob(job.title);return;}
+    alert("Please register or log in as a candidate to apply directly.");showPublicScreen("candidate","apply");return;}
   b.disabled=true;b.textContent="Applying…";
   try{var r=await api("applyJob",{jobId:b.dataset.applyPosting});
    if(msgId&&$(msgId))showMsg($(msgId),r.message||"Application submitted successfully.",true);
@@ -7514,13 +7572,13 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
  chips("appChips",d,"appFilterForm");
  if($("appFilterCount")){var fr=portalState.freeResponses;
   $("appFilterCount").textContent=rows.length+" application(s) (total "+portalState.apps.length+")."+
-  (fr?" Free responses: "+fr.used+"/5 use hue, "+fr.remaining+" bache hain."+(fr.locked?" "+fr.locked+" response payment ke baad dikhenge.":""):"")+
+  (fr?" Free responses: "+fr.used+"/5 used, "+fr.remaining+" remaining."+(fr.locked?" "+fr.locked+" response(s) will be visible after payment.":""):"")+
   " Pipeline: New → Under Review → Shortlisted → Interview → Selected → Offer → Joined.";}
  var stages=["Applied","Under Review","Shortlisted","On Hold","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined","Rejected","Withdrawn"];
  $("clientAppsGrid").innerHTML=rows.length?rows.map(function(a){
   if(a.lockedResponse)return '<div class="dash-card"><b>🔒 Locked Response</b><br>'+pEsc(a.jobTitle)+
-   '<br><span class="cand-job-meta">Free 5 responses pure ho gaye. Payment ke baad ye response dikhega.</span>'+
-   '<br><a class="small unlock-btn" href="#walletPanel">Hiring Plans Dekho</a></div>';
+   '<br><span class="cand-job-meta">Your 5 free responses are complete. This response will be visible after payment.</span>'+
+   '<br><a class="small unlock-btn" href="#walletPanel">View Hiring Plans</a></div>';
   return '<div class="dash-card"><b>'+pEsc(a.candidateName||"Candidate")+
   '</b>'+(a.freeResponse?' <span class="status-pill ok">FREE RESPONSE</span>':"")+
   '<br>'+pEsc(a.jobTitle)+' · '+pEsc(a.status)+
@@ -7694,7 +7752,7 @@ function appTimeline(a){
    (note?'<span class="note">'+pEsc(note)+'</span>':"")+'</li>';
  }).join("");
  return '<div class="app-progress"><div class="app-progress-fill" style="width:'+pct+'%"></div></div>'+
-  '<span class="cand-job-meta">'+doneCount+'/'+defs.length+' steps pure</span>'+
+  '<span class="cand-job-meta">'+doneCount+'/'+defs.length+' steps complete</span>'+
   '<ol class="app-timeline">'+items+'</ol>';
 }
 async function loadCandidatePortal(){
@@ -7736,7 +7794,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  portalState.lastCandForm=data;chips("candChips",data,"candSearchForm");
  try{var d=await api("searchCandidatePreviews",{data:data});
   portalState.candTotal=(d.total!=null?d.total:d.candidates.length);portalState.candPage=d.page||data.page;
-  $("candResultCount").textContent=portalState.candTotal+" candidate(s) mile — page "+portalState.candPage+
+  $("candResultCount").textContent=portalState.candTotal+" candidate(s) found — page "+portalState.candPage+
    ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></span>'+
@@ -7796,7 +7854,7 @@ document.addEventListener("DOMContentLoaded",function(){});
  if(cf)cf.addEventListener("submit",function(e){e.preventDefault();runCandSearch(1);});
  if($("candClearBtn"))$("candClearBtn").onclick=function(){cf.reset();chips("candChips",{},"candSearchForm");
   runCandSearch(1);};
- if($("saveSearchBtn"))$("saveSearchBtn").onclick=function(){var name=prompt("Saved search ka naam:");if(!name)return;
+ if($("saveSearchBtn"))$("saveSearchBtn").onclick=function(){var name=prompt("Name for this saved search:");if(!name)return;
   var s=savedSearchList();s.unshift({name:name.slice(0,60),data:Object.fromEntries(new FormData(cf))});
   localStorage.setItem("hwpSavedSearches",JSON.stringify(s.slice(0,20)));renderSavedSearches();};
  if($("candPrevBtn"))$("candPrevBtn").onclick=function(){if(portalState.candPage>1)runCandSearch(portalState.candPage-1);};
@@ -8255,7 +8313,7 @@ function openDetail(id){
     +'<div class="hwp-detail-meta">'+meta+"</div>"
     +(b.longDescription||b.shortDescription?'<p class="hwp-detail-meta" style="margin-top:14px">'
       +esc(b.longDescription||b.shortDescription)+"</p>":"")
-    +'<p class="hwp-pay-note" style="margin-top:16px"><b>Payment:</b> Pay Now dabane par UPI app khulega aur payment detail wahi dikhegi.</p>'
+    +'<p class="hwp-pay-note" style="margin-top:16px"><b>Payment:</b> Tap Pay Now to open your UPI app — payment details appear there.</p>'
     +'<div class="hwp-card-btns" style="justify-content:flex-start">'
     +'<button type="button" class="hwp-card-btn gold" data-hwp-act="add-cart" data-book-id="'+esc(b.id)+'">Add to Cart</button>'
     +'<button type="button" class="hwp-card-btn forest" data-hwp-act="buy-now" data-book-id="'+esc(b.id)+'">Buy Now</button>'
@@ -8953,7 +9011,7 @@ document.querySelectorAll('[data-public-screen="books"]').forEach(function(el){
 @media(max-width:560px){#hwpAsstPanel{right:12px;bottom:82px}#hwpAsstBtn{right:12px;bottom:14px;padding:12px 17px 12px 14px}}
 @media(prefers-reduced-motion:reduce){#hwpAsstBtn,#hwpAsstBtn .hwp-asst-dot,.hwp-asst-ava,#hwpAsstPanel.open,.hwp-asst-msg,.hwp-asst-typing i{animation:none}}
 </style>
-<button type="button" id="hwpAsstBtn" aria-label="HWP AI Assistant kholo" aria-expanded="false">
+<button type="button" id="hwpAsstBtn" aria-label="Open HWP AI Assistant" aria-expanded="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
   HWP Assistant<span class="hwp-asst-dot" aria-hidden="true"></span>
 </button>
@@ -9180,6 +9238,80 @@ form.addEventListener("submit",function(e){
 })();
 </script>
 <!-- ===== /HWP AI Assistant ===== -->
+
+<style>
+/* ===== 20 Dec live-test fixes: readable header, tabs, labels, unlock modal ===== */
+.brand{display:flex;align-items:center;gap:12px}
+.brand .brand-logo{width:52px;height:52px;object-fit:contain;flex:none;background:#FFFDF6;border:1px solid rgba(197,161,91,.55);border-radius:12px;padding:3px}
+.brand .brand-text{display:block;line-height:1.25;color:#173F35}
+.brand .brand-text span{border-bottom:none}
+.brand .ref-brand-sub{display:block;font-size:9.5px;font-weight:700;letter-spacing:.3em;color:#8A6D2F;margin-top:3px}
+body.ref-first .brand .brand-text{color:#F7F3E8}
+body.ref-first .brand .ref-brand-sub{color:#DCC38C}
+#companyScreen .portal-tabs a,#companyScreen .portal-tabs button,#candidateScreen .portal-tabs a,#candidateScreen .portal-tabs button{
+  color:#173F35;background:#FFFDF6;border:1.5px solid rgba(154,123,63,.65)}
+#companyScreen .portal-tabs a:hover,#companyScreen .portal-tabs button:hover{color:#0E2A22;background:#F3EAD2;border-color:#9A7B3F}
+#candidateScreen label,#companyScreen label{color:#173F35;font-weight:700}
+#booksScreen .screen-switch button.ghost,#candidateScreen .screen-switch button.ghost,#companyScreen .screen-switch button.ghost{
+  color:#173F35;background:#FFFDF6;border:1.5px solid rgba(154,123,63,.7)}
+#unlockModal{border:none;border-radius:20px;padding:0;max-width:520px;width:calc(100% - 32px);background:#FFFDF6;color:#173F35;box-shadow:0 30px 80px rgba(10,31,24,.4)}
+#unlockModal::backdrop{background:rgba(8,27,20,.62)}
+.unlock-modal-in{padding:28px 28px 24px}
+.unlock-modal-in h3{margin:4px 0 8px;font-size:24px;color:#173F35}
+.unlock-modal-in p{color:#3E4A43;line-height:1.6;margin:8px 0}
+.unlock-modal-in .unlock-cand{background:#F7F3E8;border:1px solid rgba(197,161,91,.6);border-radius:14px;padding:14px 16px;font-weight:700}
+.unlock-pay-step{border-top:2px dashed rgba(154,123,63,.5);margin-top:18px;padding-top:16px}
+.unlock-plan{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #E8E1CC}
+.unlock-plan b{color:#173F35}
+.unlock-upi{font-size:18px;font-weight:800;letter-spacing:.02em;background:#173F35;color:#F7F3E8;border-radius:12px;padding:14px 16px;text-align:center;margin:14px 0}
+.unlock-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+</style>
+<dialog id="unlockModal" aria-label="Unlock candidate">
+  <div class="unlock-modal-in">
+    <div class="kicker">Candidate Unlock</div>
+    <h3>Unlock / Connect with Candidate</h3>
+    <p class="unlock-cand" id="unlockCandName">Candidate</p>
+    <p>Your welcome offer includes your <b>first 5 candidate profiles free</b> to view. To unlock a
+       candidate's phone, email and resume beyond your free profiles or unlock credits, choose a plan below.</p>
+    <div class="unlock-pay-step" id="unlockPayStep">
+      <h4 style="margin:0 0 6px;color:#173F35">Pay Step</h4>
+      <div class="unlock-plan"><span><b>Best Starter Plan</b><br>2 job posts + 30 credits + 10 resume/number unlocks</span><b>₹299</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>129 tokens (1 unlock = 100 tokens)</span><b>₹499</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>299 tokens (1 unlock = 100 tokens)</span><b>₹999</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>699 tokens (1 unlock = 100 tokens)</span><b>₹1,999</b></div>
+      <p>Pay by UPI to:</p>
+      <div class="unlock-upi">8700722831@nyes</div>
+      <p>After payment, send your <b>UTR number and payment screenshot on WhatsApp 8700722831</b>.
+         Tokens and unlocks are added only after our team verifies your payment — entering a UTR alone
+         does not unlock a candidate. You can also sign in to your employer dashboard and pay from
+         Hiring Plans / Token Wallet.</p>
+    </div>
+    <div class="unlock-modal-actions">
+      <button type="button" data-login-mode="client">Sign In to Pay &amp; Unlock</button>
+      <a class="btn ghost small" id="unlockWaLink" href="https://wa.me/918700722831" target="_blank" rel="noopener">Connect on WhatsApp</a>
+      <button type="button" class="ghost" id="unlockModalClose">Close</button>
+    </div>
+  </div>
+</dialog>
+<script>
+(function(){
+  var modal=document.getElementById('unlockModal');
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-unlock-preview]');
+    if(b&&modal){
+      var p=(b.getAttribute('data-unlock-preview')||'').split('|');
+      document.getElementById('unlockCandName').textContent=(p[0]?p[0]+' · ':'')+(p[1]||'Candidate')+(p[2]?' — '+p[2]:'');
+      var wa=document.getElementById('unlockWaLink');
+      if(wa&&b.getAttribute('data-wa'))wa.href=b.getAttribute('data-wa');
+      if(typeof modal.showModal==='function')modal.showModal();else modal.setAttribute('open','');
+      return;
+    }
+    if(e.target.id==='unlockModalClose'&&modal){modal.close();}
+    var login=e.target.closest&&e.target.closest('#unlockModal [data-login-mode]');
+    if(login&&modal&&modal.open)modal.close();
+  });
+})();
+</script>
 </body>
 
 </html>
