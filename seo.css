@@ -27,3 +27,8 @@ footer{background:#071711;color:#B9C9BF;padding:48px 0 28px;margin-top:30px}.foo
 .enquiry .note{color:var(--muted);font-size:14px;margin:14px 0 0}
 .enquiry .err{color:#B3261E;font-weight:700;margin:12px 0 0;display:none}
 @media(max-width:640px){.enquiry .row{grid-template-columns:1fr}.enquiry{padding:20px}}
+/* Dark-box link visibility fix 2026-12-20: links inside dark panels/CTA must be cream, gold on hover */
+.panel a,.cta a:not(.btn){color:#FFF6DE;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.panel a:hover,.panel a:focus,.cta a:not(.btn):hover,.cta a:not(.btn):focus{color:#E3CD96}
+.panel strong,.panel b{color:#fff}
+footer a:hover,footer a:focus,.topbar a:hover,.topbar a:focus{color:#fff}
