@@ -39,3 +39,5 @@ footer a{color:#FFF6DE}
 footer a:hover,footer a:focus{color:#E3CD96;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.footer-grid{grid-template-columns:1fr}}
+/* Book cover size fix 2026-12-20 */
+.book-cover img,.book-show img{width:min(300px,80vw);height:auto;aspect-ratio:5/8;object-fit:contain;border-radius:14px}
