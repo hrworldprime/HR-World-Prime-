@@ -8494,7 +8494,7 @@ function normBook(b){
     format:cleanText(pick(b,["format","bookFormat","type"])),
     shortDescription:cleanText(pick(b,["shortDescription","description","desc","summary"])),
     longDescription:cleanText(pick(b,["longDescription","fullDescription","about"])),
-    cover:String(pick(b,["cover","coverUrl","coverLink","coverFileLink","image","imageUrl","thumbnail"])||""),
+    cover:(function(){var c=String(pick(b,["cover","coverUrl","coverLink","coverFileLink","image","imageUrl","thumbnail"])||"");var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(!c&&t.indexOf("real side of hr")>-1)c="book-cover.jpg";return c;})(),
     isbn:cleanText(pick(b,["isbn","ISBN"])), edition:cleanText(pick(b,["edition"])),
     publishedDate:String(pick(b,["publishedDate","publishDate","publicationDate","date","createdAt","addedAt"])||""),
     pages:cleanText(pick(b,["pages","pageCount"])),
