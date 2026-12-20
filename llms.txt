@@ -34,6 +34,8 @@
 - Hire staff: https://hrworldprime.github.io/HR-World-Prime-/hire-staff.html
 - Jobs: https://hrworldprime.github.io/HR-World-Prime-/jobs.html
 - Fresher jobs: https://hrworldprime.github.io/HR-World-Prime-/fresher-jobs.html
+- Sales jobs: https://hrworldprime.github.io/HR-World-Prime-/sales-jobs.html
+- HR jobs: https://hrworldprime.github.io/HR-World-Prime-/hr-jobs.html
 - Campus placement: https://hrworldprime.github.io/HR-World-Prime-/campus-placement.html
 - HR internship (remote): https://hrworldprime.github.io/HR-World-Prime-/hr-internship.html
 - Recruitment consultancy Delhi NCR: https://hrworldprime.github.io/HR-World-Prime-/recruitment-consultancy-delhi-ncr.html
