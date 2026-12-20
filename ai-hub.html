@@ -7,11 +7,11 @@
      Page me inline script/style aur onclick handlers hain, isliye script/style me
      'unsafe-inline' zaroori hai — iske bina page toot jayega.
      connect-src me script.googleusercontent.com Apps Script redirect ke liye hai. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://script.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Hub Jobs Portal | Find Jobs &amp; Hire Staff in India – HR World Prime</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="HR World Prime helps companies hire staff and candidates find jobs in India, including fresher, campus, sales, HR, IT and non-IT roles across India.">
 <meta name="keywords" content="HR World Prime, jobs in India, fresher jobs, sales jobs, HR jobs, campus placement, hire staff, recruitment consultancy India, recruitment agency Delhi NCR, HR consultancy India">
@@ -1533,6 +1533,23 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 .app-step .when{display:block;font-size:12.5px;color:#66716A}
 .app-step .note{display:block;font-size:12.5px;color:#9A7B3F}
 @media (prefers-reduced-motion:reduce){.app-timeline-card,.app-step .dot{animation:none}.app-progress-fill{transition:none}}
+
+/* QA-03/QA-12/QA-13: ek H1, baki headings H2 par look bilkul same;
+   keyboard focus saaf dikhe; chhoti screen par nav/header overlap na ho */
+.hwp-h1like{font-size:clamp(40px,5.6vw,64px);line-height:1.1;font-weight:700;margin:20px 0 18px}
+.hwp-book-copy .hwp-h1like{font-family:var(--font-serif);font-size:clamp(48px,6.4vw,76px);line-height:1.04;margin:0 0 14px;color:#F7F3E8}
+.hwp-book-copy .hwp-h1like em{color:#DCC38C}
+#candidateScreen .hwp-h1like,#companyScreen .hwp-h1like{font-family:var(--font-serif);color:#173F35;font-weight:600}
+:focus-visible{outline:3px solid rgba(197,161,91,.85);outline-offset:2px;border-radius:4px}
+@media(max-width:920px){
+ body.ref-first nav.main-nav{-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+ body.ref-first .brand{min-width:0}
+}
+@media(max-width:560px){
+ body.ref-first .brand{letter-spacing:.06em}
+ body.ref-first .ref-brand-sub{letter-spacing:.18em;white-space:nowrap}
+ body.ref-first .header-in{gap:10px 12px;padding:12px 14px}
+}
 </style>
 </head>
 <body>
@@ -1687,7 +1704,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 
       <div class="ref-hero">
         <div class="ref-eyebrow">People · Opportunity · Progress</div>
-        <h1>Your next<br>chapter<br><em>starts here.</em></h1>
+        <h2 class="hwp-h1like">Your next<br>chapter<br><em>starts here.</em></h2>
         <p class="ref-lead">One profile. More possibilities. Share your experience and career goals with
            HR World Prime so our team can review your profile for relevant opportunities.</p>
         <div class="ref-actions">
@@ -1937,7 +1954,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
     <div class="hero">
       <div class="hero-copy">
         <div class="kicker">People · Opportunity · Progress</div>
-        <h1>Your next chapter <em>starts here.</em></h1>
+        <h2 class="hwp-h1like">Your next chapter <em>starts here.</em></h2>
         <p class="lead">One profile. More possibilities. Share your experience and career goals with
            HR World Prime so our team can review your profile for relevant opportunities across India.</p>
         <div class="hero-actions">
@@ -2096,7 +2113,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div class="company-hero" id="company">
         <div class="hero-copy">
           <div class="kicker">For Companies</div>
-          <h1>Looking for staff? <em>We will help you hire.</em></h1>
+          <h2 class="hwp-h1like">Looking for staff? <em>We will help you hire.</em></h2>
           <p class="lead">HR World Prime provides complete HR outsourcing services with budget-friendly
              charges for all profiles — screened candidates, interview coordination and joining
              follow-up, so your team can focus on business.</p>
@@ -2362,7 +2379,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         </div>
         <div class="hwp-book-copy">
           <div class="hwp-book-kicker">HWP Books · Our Books</div>
-          <h1>The Real Side of HR<br><em>My HR Journey</em></h1>
+          <h2 class="hwp-h1like">The Real Side of HR<br><em>My HR Journey</em></h2>
           <p>45 chapters on hiring, resumes, interviews and real HR work — written for freshers, students and working professionals who want to understand HR the way it really works.</p>
           <p class="hwp-reach"><strong>Pan India Reach</strong> — now reaching readers across India, wherever you are.</p>
           <ul class="hwp-book-chips">
@@ -2611,7 +2628,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div id="upiPayBox" class="hidden" style="border:1px solid #c9a227;border-radius:14px;padding:16px;margin:14px 0">
         <h4 id="upiPayTitle">Pay via UPI</h4>
         <p class="sub">UPI ID: <b>8700722831@nyes</b> · HR World Prime</p>
-        <img id="upiQrImg" alt="UPI payment QR code" width="190" height="190" style="background:#fff;padding:8px;border-radius:12px">
+        <canvas id="upiQrImg" role="img" aria-label="UPI payment QR code" width="190" height="190" style="background:#fff;padding:8px;border-radius:12px"></canvas>
         <p><a class="btn ref-btn ref-btn-gold" id="upiPayLink" href="#">Open UPI App &amp; Pay</a></p>
         <form id="utrForm">
           <label>UTR / Transaction Reference *</label>
@@ -3753,7 +3770,23 @@ document.addEventListener("click", e => {
 
 
 
-async function api(action, payload = {}) {
+/* QA-09 duplicate-submit guard: ek hi action+payload ek samay par ek hi
+   baar chalega. Double-click par dusri call wahi chalti hui request ka
+   result degi, duplicate record/payment proof nahi banega. */
+const _apiInFlight = new Map();
+function api(action, payload = {}) {
+  let key = "";
+  try { key = action + "|" + JSON.stringify(payload); } catch (e) { key = ""; }
+  if (key && _apiInFlight.has(key)) return _apiInFlight.get(key);
+  const run = apiOnce_(action, payload);
+  if (key) {
+    _apiInFlight.set(key, run);
+    const clear = () => { if (_apiInFlight.get(key) === run) _apiInFlight.delete(key); };
+    run.then(clear, clear);
+  }
+  return run;
+}
+async function apiOnce_(action, payload = {}) {
   if (!BACKEND_URL) throw new Error("Backend not connected yet. See README-AI-HUB.md setup steps.");
   let res;
   try {
@@ -7877,7 +7910,7 @@ document.addEventListener("DOMContentLoaded",function(){});
    var box=$("upiPayBox");box.classList.remove("hidden");
    $("upiPayTitle").textContent="Pay \u20B9"+r.plan.amount+" via UPI — "+(r.plan.amount===299?"2 Job Posts + 30 Credits + 10 Candidate Unlocks":r.plan.tokens+" tokens");
    $("upiPayLink").href=r.upiLink;
-   $("upiQrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data="+encodeURIComponent(r.upiLink);
+   hwpDrawUpiQr($("upiQrImg"), r.upiLink); // QA-05 QR local banta hai, link bahar nahi jata
    $("screenshotWaLink").href="https://wa.me/918700722831?text="+encodeURIComponent("Hello HR World Prime, I paid Rs"+r.plan.amount+" for "+(r.plan.amount===299?"Starter Hiring Plan (2 job posts + 30 credits + 10 candidate unlocks)":r.plan.tokens+" tokens")+" via UPI 8700722831@nyes. Payment ID: "+r.paymentId+". I am sending the payment screenshot. UTR: ");
    box.scrollIntoView({behavior:"smooth",block:"center"});loadClientPortal();
   }catch(e){showMsg($("walletMsg"),e.message,false);}};});
@@ -9344,6 +9377,224 @@ header .brand .ref-brand-sub{display:block;font-size:11.5px;font-weight:800;lett
     if(login&&modal&&modal.open)modal.close();
   });
 })();
+</script>
+<script>
+/* QA-09: har form par double-submit guard (design same, sirf vyavhaar) */
+document.addEventListener("submit", function (e) {
+  var f = e.target;
+  if (!f || f.tagName !== "FORM") return;
+  if (/filter|search|catalog/i.test(f.id || "")) return; // search/filter baar-baar chal sakta hai
+  var now = Date.now();
+  if (f.dataset.hwpSubmitting && now - Number(f.dataset.hwpSubmitting) < 1500) {
+    e.preventDefault(); e.stopImmediatePropagation(); return;
+  }
+  f.dataset.hwpSubmitting = String(now);
+  var btns = f.querySelectorAll('button[type="submit"],input[type="submit"]');
+  btns.forEach(function (b) { if (!b.disabled) { b.disabled = true; b.dataset.hwpGuard = "1"; } });
+  setTimeout(function () {
+    btns.forEach(function (b) { if (b.dataset.hwpGuard) { b.disabled = false; delete b.dataset.hwpGuard; } });
+  }, 1500);
+}, true);
+</script>
+<script>
+/* QA-05: UPI QR ab browser me hi banta hai — UPI link kisi bahar ki
+   website ko nahi jata. Byte mode, ECC level M, version 1-6 (UPI link
+   ke liye kaafi). Link zyada lamba ho to QR chhup jata hai, Pay button
+   phir bhi kaam karta hai. */
+function hwpQrMatrix(text) {
+  var ECC = {1:[10,1,16],2:[16,1,28],3:[26,1,44],4:[18,2,64],5:[24,2,86],6:[16,4,108]}; // [ecPerBlock, blocks, dataCodewords]
+  var ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34]};
+  var bytes = [];
+  for (var i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xff);
+  var version = 0;
+  for (var v = 1; v <= 6; v++) if (bytes.length + 2 <= ECC[v][2]) { version = v; break; }
+  if (!version) return null;
+  var ecLen = ECC[version][0], blocks = ECC[version][1], dataCw = ECC[version][2];
+  /* data bitstream */
+  var bits = [];
+  function push(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >> k) & 1); }
+  push(4, 4); push(bytes.length, 8);
+  bytes.forEach(function (b) { push(b, 8); });
+  var cap = dataCw * 8;
+  for (var t = Math.min(4, cap - bits.length); t > 0; t--) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  var data = [];
+  for (var j = 0; j < bits.length; j += 8) {
+    var byte = 0; for (var k2 = 0; k2 < 8; k2++) byte = (byte << 1) | bits[j + k2];
+    data.push(byte);
+  }
+  for (var pad = 0; data.length < dataCw; pad++) data.push(pad % 2 ? 0x11 : 0xec);
+  /* Reed-Solomon over GF(256), primitive 0x11d */
+  var EXP = [], LOG = [];
+  for (var x = 1, n = 0; n < 255; n++) { EXP[n] = x; LOG[x] = n; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  function gmul(a, b) { return a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0; }
+  var gen = [1];
+  for (var g = 0; g < ecLen; g++) {
+    var next = new Array(gen.length + 1).fill(0);
+    for (var a = 0; a < gen.length; a++) {
+      next[a] ^= gmul(gen[a], EXP[g]);
+      next[a + 1] ^= gen[a];
+    }
+    gen = next;
+  }
+  function ecFor(block) {
+    var res = new Array(ecLen).fill(0);
+    block.forEach(function (b) {
+      var factor = b ^ res.shift(); res.push(0);
+      if (factor) for (var i2 = 0; i2 < ecLen; i2++) res[i2] ^= gmul(gen[ecLen - 1 - i2], factor);
+    });
+    return res;
+  }
+  var per = dataCw / blocks, dataBlocks = [], ecBlocks = [];
+  for (var bl = 0; bl < blocks; bl++) {
+    var blk = data.slice(bl * per, (bl + 1) * per);
+    dataBlocks.push(blk); ecBlocks.push(ecFor(blk));
+  }
+  var finalBits = [];
+  for (var c = 0; c < per; c++) dataBlocks.forEach(function (blk) { push2(blk[c]); });
+  for (var e = 0; e < ecLen; e++) ecBlocks.forEach(function (blk) { push2(blk[e]); });
+  function push2(byte) { for (var k3 = 7; k3 >= 0; k3--) finalBits.push((byte >> k3) & 1); }
+  var remainder = version === 1 ? 0 : 7;
+  for (var r = 0; r < remainder; r++) finalBits.push(0);
+  /* matrix + function patterns */
+  var size = version * 4 + 17;
+  function blank() {
+    var m = [], fn = [];
+    for (var y = 0; y < size; y++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    return { m: m, fn: fn };
+  }
+  function drawFunction(m, fn) {
+    function set(x, y, val) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = val; fn[y][x] = true; } }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, d === 3 || d <= 1 ? 1 : 0);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (var i3 = 0; i3 < size; i3++) {
+      if (!fn[6][i3]) set(i3, 6, i3 % 2 === 0 ? 1 : 0);
+      if (!fn[i3][6]) set(6, i3, i3 % 2 === 0 ? 1 : 0);
+    }
+    ALIGN[version].forEach(function (cy) {
+      ALIGN[version].forEach(function (cx) {
+        if (fn[cy][cx]) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+          set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+      });
+    });
+    /* format info areas reserve + dark module */
+    for (var f = 0; f < 9; f++) { if (!fn[8][f]) set(f, 8, 0); if (!fn[f][8]) set(8, f, 0); }
+    for (var f2 = 0; f2 < 8; f2++) { set(size - 1 - f2, 8, 0); set(8, size - 1 - f2, 0); }
+    set(8, size - 8, 1);
+  }
+  function formatBits(mask) {
+    var data5 = mask; /* ECC M = 00 */
+    var d = data5 << 10, g = 0x537;
+    for (var i4 = 14; i4 >= 10; i4--) if (d & (1 << i4)) d ^= g << (i4 - 10);
+    return ((data5 << 10) | d) ^ 0x5412;
+  }
+  function drawFormat(m, mask) {
+    var bits15 = formatBits(mask);
+    function bit(i5) { return (bits15 >> i5) & 1; }
+    for (var i6 = 0; i6 <= 5; i6++) m[8][i6] = bit(i6);
+    m[8][7] = bit(6); m[8][8] = bit(7); m[7][8] = bit(8);
+    for (var i7 = 9; i7 < 15; i7++) m[14 - i7][8] = bit(i7);
+    for (var i8 = 0; i8 < 8; i8++) m[8][size - 1 - i8] = bit(i8);
+    for (var i9 = 8; i9 < 15; i9++) m[size - 15 + i9][8] = bit(i9);
+    m[size - 8][8] = 1;
+  }
+  function maskBit(mask, x, y) {
+    switch (mask) {
+      case 0: return (x + y) % 2 === 0;
+      case 1: return y % 2 === 0;
+      case 2: return x % 3 === 0;
+      case 3: return (x + y) % 3 === 0;
+      case 4: return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
+      case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+      case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+      default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+    }
+  }
+  function penalty(m) {
+    var score = 0, x, y, run, color;
+    function linePenalty(line) {
+      var s = 0, r = 1;
+      for (var i10 = 1; i10 < line.length; i10++) {
+        if (line[i10] === line[i10 - 1]) r++;
+        else { if (r >= 5) s += 3 + (r - 5); r = 1; }
+      }
+      if (r >= 5) s += 3 + (r - 5);
+      return s;
+    }
+    for (y = 0; y < size; y++) {
+      score += linePenalty(m[y]);
+      score += linePenalty(m.map(function (row) { return row[y]; }));
+    }
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++)
+      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+    var pat1 = [1,0,1,1,1,0,1,0,0,0,0], pat2 = [0,0,0,0,1,0,1,1,1,0,1];
+    function patPenalty(line) {
+      var s = 0;
+      for (var i11 = 0; i11 + 11 <= line.length; i11++) {
+        var a = true, b = true;
+        for (var k4 = 0; k4 < 11; k4++) {
+          if (line[i11 + k4] !== pat1[k4]) a = false;
+          if (line[i11 + k4] !== pat2[k4]) b = false;
+        }
+        if (a || b) s += 40;
+      }
+      return s;
+    }
+    for (y = 0; y < size; y++) {
+      score += patPenalty(m[y]);
+      score += patPenalty(m.map(function (row) { return row[y]; }));
+    }
+    var dark = 0;
+    m.forEach(function (row) { row.forEach(function (c2) { dark += c2; }); });
+    var percent = dark * 100 / (size * size);
+    score += Math.floor(Math.abs(percent - 50) / 5) * 10;
+    return score;
+  }
+  var best = null, bestScore = Infinity;
+  for (var mask = 0; mask < 8; mask++) {
+    var grid = blank(), m = grid.m, fn = grid.fn;
+    drawFunction(m, fn);
+    var idx = 0, upward = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (var rowStep = 0; rowStep < size; rowStep++) {
+        var row = upward ? size - 1 - rowStep : rowStep;
+        for (var dc = 0; dc < 2; dc++) {
+          var cx2 = col - dc;
+          if (!fn[row][cx2]) {
+            var bitVal = idx < finalBits.length ? finalBits[idx++] : 0;
+            m[row][cx2] = maskBit(mask, cx2, row) ? bitVal ^ 1 : bitVal;
+          }
+        }
+      }
+      upward = !upward;
+    }
+    drawFormat(m, mask);
+    var sc = penalty(m);
+    if (sc < bestScore) { bestScore = sc; best = m; }
+  }
+  return best;
+}
+function hwpDrawUpiQr(canvas, text) {
+  var matrix = hwpQrMatrix(text);
+  if (!matrix || !canvas || !canvas.getContext) { if (canvas) canvas.style.display = "none"; return false; }
+  canvas.style.display = "";
+  var quiet = 2, n = matrix.length, scale = Math.max(2, Math.floor(190 / (n + quiet * 2)));
+  canvas.width = (n + quiet * 2) * scale;
+  canvas.height = (n + quiet * 2) * scale;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#000000";
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++)
+    if (matrix[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+  return true;
+}
 </script>
 </body>
 
