@@ -312,8 +312,8 @@ function doPost(e) {
       case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client','candidate','bookuser'], function (s) {
                                 return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
-      case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function () {
-                                return { candidates: readAll_('Candidates', CANDIDATE_FIELDS) }; }));
+      case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
+                                return { candidates: visibleRowsForTeam_(s, readAll_('Candidates', CANDIDATE_FIELDS)) }; })); // team: sirf apne added, pura database nahi
       // Team (HR + Freelancer) sirf NAYA candidate add kar sakti hai — edit owner-only.
       case 'saveCandidate':   return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 if (s.role !== 'owner' && req.data && req.data.id)
@@ -338,8 +338,8 @@ function doPost(e) {
                                 return { deleted: done }; }));
       // Campus Placement Institutes: owner sab; internal HR team sirf list + naya ADD
       // (edit/delete/download nahi); Freelancer ko bilkul blocked — enforced here.
-      case 'listInstitutes':  return json_(withAuth_(req, ['owner','hr'], function () {
-                                return { institutes: readAll_('Institutes', INSTITUTE_FIELDS) }; }));
+      case 'listInstitutes':  return json_(withAuth_(req, ['owner','hr'], function (s) {
+                                return { institutes: visibleRowsForTeam_(s, readAll_('Institutes', INSTITUTE_FIELDS)) }; })); // HR: sirf apne added
       case 'addInstitute':    return json_(withAuth_(req, ['owner','hr'], function (s) {
                                 if (s.role !== 'owner' && req.data && req.data.id)
                                   throw new Error('HR team sirf naya institute add kar sakti hai. Edit sirf owner kar sakti hai.');
@@ -440,7 +440,7 @@ function doPost(e) {
       case 'uploadResume': return json_(withAuth_(req, ['candidate'], function (s) { return uploadResume_(s, req.data || {}); }));
       case 'withdrawApplication': return json_(withAuth_(req, ['candidate'], function (s) { return withdrawApplication_(s, req.id); }));
       case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { return listJobApplications_(s); }));
-      case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}); }));
+      case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}, s); }));
       case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
       case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
       case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyUnlock_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyUnlock', 'Unlocks', id, 'candidate unlock verified'); return r; }));
@@ -863,7 +863,7 @@ function verifyOtp_(identifier, otp) {
     if (rows[i][1] === otpHash_(email, otp)) {
       sh.deleteRow(i + 1);                                 // single-use
       var token = Utilities.getUuid() + Utilities.getUuid();
-      sheet_('Sessions').appendRow([token, email, role, now + SESSION_EXPIRY_MS, now]);
+      sheet_('Sessions').appendRow([hash_(token), email, role, now + SESSION_EXPIRY_MS, now]); // token hash store, asli token sheet me nahi
       cleanupSessions_();
       var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
       if (role === 'hr' || role === 'freelancer')
@@ -884,8 +884,9 @@ function sessionFor_(token) {
   if (!token) return null;
   var rows = sheet_('Sessions').getDataRange().getValues();
   var now = Date.now();
+  var tokenHash = hash_(token);
   for (var i = 1; i < rows.length; i++) {
-    if (rows[i][0] === token) {
+    if (rows[i][0] === tokenHash || rows[i][0] === token) { // naya hash, purana legacy session bhi chale
       if (now > Number(rows[i][3])) return null;           // expired
       var identity = identityForEmail_(rows[i][1]);
       if (!identity) return null;                          // user removed since login
@@ -923,10 +924,42 @@ function actorLabel_(s) {
   var label = s.role === 'freelancer' ? 'Freelancer' : 'HR';
   return (s.name || s.email) + ' (' + (s.empCode ? s.empCode + ', ' : '') + label + ')';
 }
+/* Team data isolation: owner sab dekhe; HR/freelancer sirf apne added
+   records (addedBy me empCode/email/naam match). Pura candidate/institute
+   database team ko kabhi nahi jata. */
+function visibleRowsForTeam_(s, rows) {
+  if (s.role === 'owner') return rows;
+  var keys = [normEmail_(s.email), clean_(s.empCode, 30).toLowerCase(),
+    clean_(s.name, 80).toLowerCase()].filter(function (x) { return x; });
+  return rows.filter(function (r) {
+    var a = String(r.addedBy || '').toLowerCase();
+    return keys.some(function (k) { return a.indexOf(k) >= 0; });
+  });
+}
+/* Public write rate limit: identifier-wise + global cap, taaki spam/bot
+   sheet aur mail flood na kare. IP Apps Script me milta nahi. */
+function publicRateLimit_(bucket, key, perKeyLimit, globalLimit) {
+  if (!cacheRateLimit_('pub_' + bucket, String(key || 'anon').toLowerCase(), perKeyLimit, 3600) ||
+      !cacheRateLimit_('pubg_' + bucket, 'global', globalLimit, 3600)) {
+    logSecurityEvent_('public_rate_limited', 'warning', null, String(key || ''),
+      'Public action rate limit hit: ' + bucket);
+    throw new Error('Too many requests. Please try again after some time, or WhatsApp 8700722831.');
+  }
+}
+/* Preview/search se contact leak band: notes ke andar likha number/email/
+   resume link kabhi client tak nahi jayega, search se probe bhi nahi. */
+function stripContact_(v) {
+  return String(v == null ? '' : v)
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/www\.\S+/gi, ' ')
+    .replace(/(?:\+?\d[\s\-()]*){7,}\d/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
 function logout_(token) {
   var sh = sheet_('Sessions');
   var rows = sh.getDataRange().getValues();
-  for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === token) sh.deleteRow(i + 1);
+  var th = token ? hash_(String(token)) : ''; for (var i = rows.length - 1; i >= 1; i--) if (rows[i][0] === token || rows[i][0] === th) sh.deleteRow(i + 1);
   return { loggedOut: true };
 }
 function cleanupSessions_() {
@@ -1198,6 +1231,7 @@ function listJobs_() {
 
 /* ---------------- public candidate form (only public write) ---------------- */
 function submitCandidate_(d) {
+  publicRateLimit_('candidate', normPhone_(d.phone) || normEmail_(d.email), 5, 300);
   var c = cleanCandidate_(d);
   if (!c.name || !c.phone || !c.profile) throw new Error('Name, phone and profile are required.');
   c.id = Utilities.getUuid();
@@ -1243,6 +1277,7 @@ function submitCandidate_(d) {
  * withAuth_ above, so no CRM data is available until the full system. */
 function submitCompanyRegistration_(d) {
   if (clean_(d.companyWebsiteTrap, 200)) return { submitted: true }; // honeypot: silently drop bots
+  publicRateLimit_('company', normEmail_(d.email) || normPhone_(d.phone), 5, 200);
   var phone = normPhone_(d.phone);
   var email = normEmail_(d.email);
   if (!d.termsAccepted) throw new Error('Please accept the terms and privacy policy to create your account.');
@@ -1570,6 +1605,7 @@ function activateClientJobsAfterPayment_(email) {
   return n;
 }
 function postJob_(s, d) {
+  if (s.role === 'client') publicRateLimit_('postjob', s.email, 50, 500); // spam job flood band, unlimited normal use chalega
   if (!clean_(d.title,120) || !clean_(d.location,100)) throw new Error('Job title and location are required.');
   try { expireFreeJobs_(); } catch (e) {}
   var now = new Date().toISOString();
@@ -1719,6 +1755,7 @@ function markHrViewed_(appId) {
   return false;
 }
 function applyJob_(s, jobId) {
+  publicRateLimit_('apply', s.email, 60, 1000); // mail/queue flood band
   try { expireFreeJobs_(); } catch (e) {}
   var job = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(j){return j.id===jobId && clean_(j.status,30)==='Open';})[0];
   if (!job) throw new Error('This job is no longer open.');
@@ -1982,23 +2019,24 @@ function listJobApplications_(s) {
 }
 function candidatePreview_(c) {
   var notes = String(c.notes || '');
-  function pick(label){ var m = notes.match(new RegExp(label + ':[ ]*([^\\n]+)')); return m ? clean_(m[1],160) : ''; }
+  function pick(label){ var m = notes.match(new RegExp(label + '\\s*:[ ]*([^\\n|]+)','i')); return m ? clean_(m[1],160) : ''; }
   var skills = pick('Skills') || pick('Key Skills') || pick('Skill Set') || pick('Skills & Expertise') || pick('Skill');
   if (!skills) { var sm = notes.match(/skill[^:\n]*:[ ]*([^\n]+)/i); if (sm) skills = clean_(sm[1],160); }
   var edu = pick('Qualification') || pick('Education');
+  if (!edu) { var dm = notes.match(/\b(B\.?\s?Com|M\.?\s?Com|B\.?\s?Tech|M\.?\s?Tech|MBA|BBA|BCA|MCA|B\.?\s?Sc|M\.?\s?Sc|B\.?\s?Pharm|D\.?\s?Pharm|GNM|ANM|ITI|Diploma|12th(\s?pass)?|10th(\s?pass)?|Post\s?Graduate|Graduate)\b/i); if (dm) edu = clean_(dm[0],40); }
   var upd = c.updatedAt || c.addedAt || c.createdAt || '';
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
-    name: clean_(c.name,100),
-    profile: clean_(c.profile,120), location: clean_(c.location,80), experience: clean_(c.experience,60),
-    currentCompany: pick('Current company') || pick('Current Company') || pick('Company'),
-    currentSalary: clean_(c.currentSalary,40),
-    expectedSalary: clean_(c.expectedSalary,40), skills: skills || clean_(c.profile,120),
-    qualification: edu, education: edu,
-    headline: pick('Headline') || pick('Profile headline') || pick('Summary'),
-    workMode: pick('Work mode'), notice: pick('Notice/Joining') || pick('Notice period') || pick('Notice Period'),
-    languages: pick('Languages'),
-    availability: pick('Availability'), preferredLocation: pick('Preferred location'),
-    industry: pick('Industry'), resumeAvailable: !!clean_(c.resumeLink,10),
+    name: stripContact_(clean_(c.name,100)),
+    profile: stripContact_(clean_(c.profile,120)), location: stripContact_(clean_(c.location,80)), experience: stripContact_(clean_(c.experience,60)),
+    currentCompany: stripContact_(pick('Current company') || pick('Current Company') || pick('Company')),
+    currentSalary: stripContact_(clean_(c.currentSalary,40)),
+    expectedSalary: stripContact_(clean_(c.expectedSalary,40)), skills: stripContact_(skills || clean_(c.profile,120)),
+    qualification: stripContact_(edu), education: stripContact_(edu),
+    headline: stripContact_(pick('Headline') || pick('Profile headline') || pick('Summary')),
+    workMode: stripContact_(pick('Work mode')), notice: stripContact_(pick('Notice/Joining') || pick('Notice period') || pick('Notice Period')),
+    languages: stripContact_(pick('Languages')),
+    availability: stripContact_(pick('Availability')), preferredLocation: stripContact_(pick('Preferred location')),
+    industry: stripContact_(pick('Industry')), resumeAvailable: !!clean_(c.resumeLink,10),
     updatedAt: upd, lastActive: String(upd).slice(0,10), locked: true,
     phone: 'Locked 🔒', email: 'Locked 🔒', resume: 'Locked 🔒' };
 }
@@ -2025,6 +2063,7 @@ function registrationCandidatePreview_(requirement, location, industry) {
     if (clean_(c.profile,120)) score += 2;
     if (clean_(c.experience,60)) score += 1;
     if (/skills?\s*:/i.test(notes)) score += 4;
+    if (/(qualification|education)\s*:/i.test(notes) || /\b(B\.?\s?Com|M\.?\s?Com|B\.?\s?Tech|M\.?\s?Tech|MBA|BBA|BCA|MCA|B\.?\s?Sc|M\.?\s?Sc|B\.?\s?Pharm|GNM|ANM|ITI|Diploma|Graduate)\b/i.test(notes)) score += 4;
     locTokens.forEach(function(t){ if (hay.indexOf(t) >= 0) score += 6; });
     tokens.forEach(function(t){
       if (hay.indexOf(t) >= 0) score += 3;
@@ -2046,7 +2085,10 @@ function registrationCandidatePreview_(requirement, location, industry) {
 }
 function expYears_(v){ var t=String(v||'').toLowerCase(); if(t.indexOf('fresher')>=0) return 0; var m=t.match(/([0-9]+(\.[0-9]+)?)/); return m?parseFloat(m[1]):null; }
 function salaryNum_(v){ var t=String(v||'').toLowerCase().replace(/,/g,''); var m=t.match(/([0-9]+(\.[0-9]+)?)\s*(k|lakh|lac|l)?/); if(!m) return null; var n=parseFloat(m[1]); if(m[3]==='k') n*=1000; if(m[3]&&m[3]!=='k') n*=100000; return n; }
-function searchCandidatePreviews_(d) {
+function searchCandidatePreviews_(d, s) {
+  if (s) publicRateLimit_('candsearch', s.email, 600, 5000); // pura data dikhega, bot-scraping rukegi
+  if (/@/.test(String(d.q || '')) || (String(d.q || '').replace(/\D/g, '').length >= 7))
+    throw new Error('Search by profile, skill or city. Contact details unlock after payment.');
   function lc(v,n){ return clean_(v,n||120).toLowerCase(); }
   var q=lc(d.q,100), loc=lc(d.location,80), state=lc(d.state,80), pref=lc(d.preferredLocation,80),
       profile=lc(d.profile,80), qual=lc(d.qualification,80), notice=lc(d.notice,40), mode=lc(d.workMode,40),
@@ -2058,16 +2100,16 @@ function searchCandidatePreviews_(d) {
   var rows = readAll_('Candidates', CANDIDATE_FIELDS).filter(function(c){
     if (['Placed','Rejected'].indexOf(clean_(c.status,30))>=0) return false;
     var pv=candidatePreview_(c);
-    var hay=[c.profile,c.location,c.experience,c.notes,pv.skills,pv.qualification].join(' ').toLowerCase();
+    var hay=stripContact_([c.profile,c.location,c.experience,c.notes,pv.skills,pv.qualification].join(' ')).toLowerCase(); // notes ka number/email search se probe nahi hoga
     if(q && hay.indexOf(q)<0) return false;
     if(profile && String(c.profile||'').toLowerCase().indexOf(profile)<0) return false;
     if(loc && String(c.location||'').toLowerCase().indexOf(loc)<0) return false;
     if(state && hay.indexOf(state)<0) return false;
     if(pref && (pv.preferredLocation+' '+c.location).toLowerCase().indexOf(pref)<0) return false;
-    if(qual && (pv.qualification+' '+c.notes).toLowerCase().indexOf(qual)<0) return false;
+    if(qual && stripContact_(pv.qualification+' '+c.notes).toLowerCase().indexOf(qual)<0) return false;
     if(notice && (pv.notice+' '+pv.availability).toLowerCase().indexOf(notice)<0) return false;
     if(mode && pv.workMode.toLowerCase().indexOf(mode)<0) return false;
-    if(lang && (pv.languages+' '+c.notes).toLowerCase().indexOf(lang)<0) return false;
+    if(lang && stripContact_(pv.languages+' '+c.notes).toLowerCase().indexOf(lang)<0) return false;
     if(industry && hay.indexOf(industry)<0) return false;
     if(resumeOnly && !pv.resumeAvailable) return false;
     if(skills.length){ var hits=skills.filter(function(k){return hay.indexOf(k)>=0;}).length;
@@ -2513,6 +2555,7 @@ function creditInternalWalletFromClientPayment_(payment){
 /* ---------------- Book sale: Rs299, India + worldwide ---------------- */
 function requestBookOrder_(d){
   if(clean_(d.website,100)) return {orderId:'',message:'Order received.'}; // honeypot: silently drop bots
+  publicRateLimit_('bookorder', normEmail_(d.email), 5, 200);
   var name=clean_(d.name,100), email=normEmail_(d.email), phone=clean_(d.phone,20), country=clean_(d.country,60);
   var format=['PDF + EPUB','PDF','EPUB'].indexOf(clean_(d.format,20))>=0?clean_(d.format,20):'PDF + EPUB';
   if(!name) throw new Error('Please enter your name.');
@@ -3358,6 +3401,7 @@ function saveBookUpload_(file, kind, authorName, bookTitle) {
   return { fileName: checked.name, link: saved.getUrl() }; // private: owner-only in CRM
 }
 function submitBookAuthor_(d) {
+  publicRateLimit_('bookauthor', normPhone_(d.whatsapp || d.phone), 5, 100); // upload storage abuse band
   var authorName = clean_(d.authorName || d.name, 80);
   var bookTitle = clean_(d.bookTitle || d.title, 160);
   var whatsapp = normPhone_(d.whatsapp || d.phone);
@@ -3466,6 +3510,7 @@ function updateBookAuthorStatus_(id, status) {
 
 /* ---- Job alerts (candidate): free email/WhatsApp alert subscription ---- */
 function jobAlertSubscribe_(d) {
+  publicRateLimit_('jobalert', normEmail_(d.email), 10, 300);
   var email = normEmail_(d.email);
   if (!email || email.indexOf('@') < 1) throw new Error('Please enter a valid email for job alerts.');
   var role = String(d.role || '').trim().slice(0, 80);
@@ -3485,6 +3530,7 @@ function jobAlertSubscribe_(d) {
 
 /* ---- Resume upload (candidate): private Drive storage, never public ---- */
 function uploadResume_(s, d) {
+  publicRateLimit_('resume', s.email, 10, 300); // Drive storage abuse band
   if (!validObject_(d) || !d.base64)
     throw new Error('Please choose a resume file under 3 MB.');
   var checked = validateUpload_(d, 'resume');
@@ -3712,6 +3758,7 @@ function listBookCategories_() {
 }
 /* ---- bookstore account (OTP only, no password) ---- */
 function registerBookUser_(d) {
+  publicRateLimit_('bookuser', normEmail_(d.email) || normPhone_(d.mobile || d.phone), 5, 200);
   if (clean_(d.password, 200)) throw new Error('Password is not used on HWP Books. Login is by email OTP only.');
   var name = clean_(d.name || d.fullName, 100), email = normEmail_(d.email);
   var mobile = normPhone_(d.mobile || d.phone || d.whatsapp);
@@ -4484,6 +4531,7 @@ function saveMarketingContent_(s,d){
 }
 function trackEvent_(d){
   var ev=clean_(d.event,60); if(!ev) return {ok:true};
+  if (!cacheRateLimit_('track', 'global', 2000, 3600)) return {ok:true}; // analytics sheet flood band, chup-chaap drop
   appendRow_('AnalyticsEvents',ANALYTICS_FIELDS,{id:Utilities.getUuid(),createdAt:new Date().toISOString(),event:ev,page:clean_(d.page,120),source:clean_(d.source,80),detail:clean_(d.detail,200)});
   return {ok:true};
 }

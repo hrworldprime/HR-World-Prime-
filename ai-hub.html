@@ -1538,7 +1538,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <body>
 <header>
   <div class="header-in">
-    <div class="brand"><img class="brand-logo" src="logo.svg" alt="HR World Prime logo"><span class="brand-text">HR WORLD <span>PRIME</span><span class="ref-brand-sub">AI HUB · TALENT PORTAL</span></span></div>
+    <div class="brand"><img class="brand-logo" src="logo.svg" alt="HR World Prime logo"><span class="brand-text">HR WORLD <span>PRIME</span><span class="ref-brand-sub">HWP AI HUB</span></span></div>
     <nav class="main-nav" aria-label="Main">
       <a class="nav-link is-active" href="#firstTabs" data-public-screen="choice" data-anchor="firstTabs">Home</a>
       <a class="nav-link" href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs</a>
@@ -7309,7 +7309,7 @@ if (session && BACKEND_URL) {
   window.hwpCandFields=function(c,escFn){
     var rows=[['Location',c.location],['Experience',c.experience],['Current Company',c.currentCompany],
       ['Current Salary',c.currentSalary],['Expected Salary',c.expectedSalary],['Notice Period',c.notice],
-      ['Education',c.education||c.qualification],['Languages',c.languages],['Preferred Location',c.preferredLocation],
+      ['Education',String(c.education||c.qualification||'').split('|')[0].replace(/remarks?\s*:.*$/i,'')],['Languages',c.languages],['Preferred Location',c.preferredLocation],
       ['Work Mode',c.workMode],['Industry',c.industry],['Availability',c.availability],
       ['Profile Updated',c.lastActive||String(c.updatedAt||'').slice(0,10)]]
       .map(function(r){return [r[0],window.hwpCleanVal(r[1])];}).filter(function(r){return r[1]&&String(r[1]).trim();});
@@ -9275,6 +9275,25 @@ body.ref-first .brand .ref-brand-sub{color:#8A6D2F}
 .unlock-plan b{color:#173F35}
 .unlock-upi{font-size:18px;font-weight:800;letter-spacing:.02em;background:#173F35;color:#F7F3E8;border-radius:12px;padding:14px 16px;text-align:center;margin:14px 0}
 .unlock-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ===== 20 Dec final live-test fixes 2 ===== */
+/* header: pura naam + HWP AI HUB pehli load par clear, clip/animation nahi */
+header .header-in{overflow:visible}
+header .brand{flex:none;overflow:visible}
+header .brand .brand-text{opacity:1!important;transform:none!important;animation:none!important;clip-path:none!important;white-space:nowrap;color:#173F35}
+header .brand .brand-text span{color:#173F35}
+header .brand .ref-brand-sub{display:block;font-size:11.5px;font-weight:800;letter-spacing:.24em;color:#8A6D2F;margin-top:3px;opacity:1!important}
+/* candidate registration form: dark-on-dark fix, cream card par forest text */
+#candidateScreen .form-card,#landingApply .form-card{background:#FFFDF6;border:1px solid rgba(197,161,91,.55);color:#173F35}
+#candidateScreen .form-card h3,#landingApply .form-card h3{color:#173F35}
+#candidateScreen .form-card .form-sub,#landingApply .form-card .form-sub{color:#4A554D}
+#candidateScreen .form-card label,#landingApply .form-card label{color:#173F35;font-weight:700}
+#candidateScreen .form-card label span,#landingApply .form-card label span{color:#173F35}
+#candidateScreen .form-card .privacy,#landingApply .form-card .privacy{color:#4A554D}
+/* HWP Books details modal: generic dialog max-width 460 override, readable width */
+#hwpBookDetailDialog{width:min(860px,calc(100vw - 28px));max-width:min(860px,calc(100vw - 28px))}
+#hwpBookDetailDialog .hwp-detail-meta{overflow-wrap:break-word}
+@media(max-width:900px){#hwpBookDetailDialog .hwp-detail-grid{grid-template-columns:1fr}}
 </style>
 <dialog id="unlockModal" aria-label="Unlock candidate">
   <div class="unlock-modal-in">
@@ -9282,7 +9301,9 @@ body.ref-first .brand .ref-brand-sub{color:#8A6D2F}
     <h3>Unlock / Connect with Candidate</h3>
     <p class="unlock-cand" id="unlockCandName">Candidate</p>
     <p>Your welcome offer includes your <b>first 5 candidate profiles free</b> to view. To unlock a
-       candidate's phone, email and resume beyond your free profiles or unlock credits, choose a plan below.</p>
+       candidate's phone, email and resume beyond your free profiles or unlock credits, choose a plan below.
+       You do not need to sign in again to pay — pay by UPI in the Pay step below, then send your UTR
+       number and payment screenshot on WhatsApp. Your unlock is added after our team verifies the payment.</p>
     <div class="unlock-pay-step" id="unlockPayStep">
       <h4 style="margin:0 0 6px;color:#173F35">Pay Step</h4>
       <div class="unlock-plan"><span><b>Best Starter Plan</b><br>2 job posts + 30 credits + 10 resume/number unlocks</span><b>₹299</b></div>
@@ -9293,11 +9314,11 @@ body.ref-first .brand .ref-brand-sub{color:#8A6D2F}
       <div class="unlock-upi">8700722831@nyes</div>
       <p>After payment, send your <b>UTR number and payment screenshot on WhatsApp 8700722831</b>.
          Tokens and unlocks are added only after our team verifies your payment — entering a UTR alone
-         does not unlock a candidate. You can also sign in to your employer dashboard and pay from
-         Hiring Plans / Token Wallet.</p>
+         does not unlock a candidate. After your unlock credits, 1 candidate unlock = 100 tokens.
+         You also get 1 free token when you log in, and again after 48 hours.</p>
     </div>
     <div class="unlock-modal-actions">
-      <button type="button" data-login-mode="client">Sign In to Pay &amp; Unlock</button>
+      <button type="button" id="unlockPayBtn">Pay via UPI &amp; Unlock</button>
       <a class="btn ghost small" id="unlockWaLink" href="https://wa.me/918700722831" target="_blank" rel="noopener">Connect on WhatsApp</a>
       <button type="button" class="ghost" id="unlockModalClose">Close</button>
     </div>
@@ -9317,6 +9338,8 @@ body.ref-first .brand .ref-brand-sub{color:#8A6D2F}
       return;
     }
     if(e.target.id==='unlockModalClose'&&modal){modal.close();}
+    if(e.target.id==='unlockPayBtn'){var ps=document.getElementById('unlockPayStep');
+      if(ps)ps.scrollIntoView({behavior:'smooth',block:'start'});}
     var login=e.target.closest&&e.target.closest('#unlockModal [data-login-mode]');
     if(login&&modal&&modal.open)modal.close();
   });
