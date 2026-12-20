@@ -29,4 +29,16 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+User-agent: Applebot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
