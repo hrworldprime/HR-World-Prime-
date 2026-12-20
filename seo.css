@@ -19,3 +19,11 @@ footer{background:#071711;color:#B9C9BF;padding:48px 0 28px;margin-top:30px}.foo
 @media(max-width:600px){.wrap{width:calc(100% - 32px)}.topbar .wrap{justify-content:center;text-align:center}.topbar span:first-child{display:none}.hero{padding:50px 0 42px}.grid,.related,.steps{grid-template-columns:1fr}.cta{padding:34px 22px}section{padding:44px 0}}
 :focus-visible{outline:3px solid var(--gold-dark);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.enquiry{background:var(--cream-2);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:18px;padding:28px;box-shadow:var(--shadow);max-width:760px;margin:0 auto}
+.enquiry .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.enquiry label{display:block;font-weight:700;color:var(--forest);margin:0 0 14px;font-size:15px}
+.enquiry input,.enquiry select,.enquiry textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font:inherit;font-weight:400;background:#fff;color:#222}
+.enquiry input:focus,.enquiry select:focus,.enquiry textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.enquiry .note{color:var(--muted);font-size:14px;margin:14px 0 0}
+.enquiry .err{color:#B3261E;font-weight:700;margin:12px 0 0;display:none}
+@media(max-width:640px){.enquiry .row{grid-template-columns:1fr}.enquiry{padding:20px}}
