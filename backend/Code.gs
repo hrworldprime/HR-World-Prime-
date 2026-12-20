@@ -114,6 +114,12 @@ var JOB_ALERT_FIELDS = ['id','createdAt','name','email','phone','role','city','s
    Owner-only list; duplicate WhatsApp number + book title is not saved twice. */
 var BOOK_AUTHOR_FIELDS = ['id','createdAt','authorName','bookTitle','whatsapp','status','source','addedBy','updatedAt','notes','price','description','bookFileName','bookFileLink','coverFileName','coverFileLink','listedAt'];
 var BOOK_AUTHOR_STATUSES = ['New','Under Review','Connected','Listed','Closed'];
+/* Author profile inquiries (additive): public form on nidhi-tanwar.html ->
+   CRM AuthorInquiries, owner-only list. Duplicate email+message in 24h
+   is not saved twice. */
+var AUTHOR_INQUIRY_FIELDS = ['id','createdAt','name','email','phone','category','message','source','consent','status','assignedTo','followUpDate','notes','addedBy','updatedAt'];
+var AUTHOR_INQUIRY_CATEGORIES = ['Author Inquiry','Book Inquiry','Speaking / Collaboration','Other'];
+var AUTHOR_INQUIRY_STATUSES = ['New','Contacted','In Progress','Resolved','Closed'];
 
 /* HWP Books store (additive only): separate tabs, existing CRM tabs untouched.
    Price lives ONLY in these backend sheets / owner responses. Public book
@@ -166,6 +172,7 @@ function setup() {
   ensureSheet_(ss, 'JobAlerts', JOB_ALERT_FIELDS);
   ensureSheet_(ss, 'Payroll', PAYROLL_FIELDS); // owner-only payroll // candidate job-alert subscriptions // book sale orders Rs299, owner-verified download
   ensureSheet_(ss, 'BookAuthors', BOOK_AUTHOR_FIELDS); // HWP Books public author submissions, owner-only in CRM
+  ensureSheet_(ss, 'AuthorInquiries', AUTHOR_INQUIRY_FIELDS); // author profile inquiries, owner-only in CRM
   ensureSheet_(ss, 'Books', BOOK_FIELDS);
   ensureSheet_(ss, 'BookCategories', BOOK_CATEGORY_FIELDS);
   ensureSheet_(ss, 'BookstoreUsers', BOOKSTORE_USER_FIELDS);
@@ -271,7 +278,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -303,6 +310,9 @@ function doPost(e) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public
       case 'jobAlertSubscribe': return json_(jobAlertSubscribe_(req.data || {})); // public job alert
       case 'submitBookAuthor': return json_(submitBookAuthor_(req.data || {})); // public HWP Books author form
+      case 'submitAuthorInquiry': return json_(submitAuthorInquiry_(req.data || {})); // public author profile form
+      case 'listAuthorInquiries': return json_(withAuth_(req, ['owner'], function () { return { authorInquiries: readAll_('AuthorInquiries', AUTHOR_INQUIRY_FIELDS) }; }));
+      case 'updateAuthorInquiry': return json_(withAuth_(req, ['owner'], function (s) { var r = updateAuthorInquiry_(validId_(req.id), req.data || {}); logAudit_(s, 'updateAuthorInquiry', 'AuthorInquiries', r.id, 'status=' + r.status); return r; }));
       case 'listStoreBooks': return json_(listStoreBooks_()); // public: owner-approved (Listed) books only
       case 'listBookAuthors': return json_(withAuth_(req, ['owner'], function () { return { bookAuthors: readAll_('BookAuthors', BOOK_AUTHOR_FIELDS) }; }));
       case 'updateBookAuthorStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateBookAuthorStatus_(validId_(req.id), validString_(req.status, 30, 'status', true)); logAudit_(s, 'updateBookAuthorStatus', 'BookAuthors', r.id, 'status=' + r.status); return r; }));
@@ -824,6 +834,10 @@ function requestOtp_(identifier) {
   // Math.random ke bajaye UUID ke random hex se OTP (Apps Script me
   // crypto-random API nahi hai; UUID hi sabse majboot source hai).
   var otp = String(100000 + (parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000));
+  // Naya OTP = purane OTP band. Ek time par sirf ek OTP zinda rahe, taaki
+  // purane code se login na ho aur brute-force surface chhota rahe.
+  for (var oi = rows.length - 1; oi >= 1; oi--)
+    if (normEmail_(rows[oi][0]) === email) sh.deleteRow(oi + 1);
   sh.appendRow([email, otpHash_(email, otp), now + OTP_EXPIRY_MS, 0, now]);
   MailApp.sendEmail(email, 'HR World Prime AI Hub \u2014 your login OTP',
     'Your one-time login code is: ' + otp + '\n\nIt expires in 10 minutes and can be used once.\n' +
@@ -3420,6 +3434,61 @@ function saveBookUpload_(file, kind, authorName, bookTitle) {
     return { fileName: checked.name, link: 'https://drive.google.com/thumbnail?id=' + saved.getId() + '&sz=w600' };
   }
   return { fileName: checked.name, link: saved.getUrl() }; // private: owner-only in CRM
+}
+
+function submitAuthorInquiry_(d) {
+  publicRateLimit_('authorinquiry', normEmail_(d.email), 5, 100);
+  var name = clean_(d.name, 80);
+  var email = normEmail_(d.email);
+  var phone = clean_(d.phone, 20);
+  var category = clean_(d.category, 40);
+  var message = clean_(d.message, 1000);
+  if (!name) throw new Error('Please enter your name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.');
+  if (AUTHOR_INQUIRY_CATEGORIES.indexOf(category) < 0) throw new Error('Please choose an inquiry category.');
+  if (!message) throw new Error('Please write your message.');
+  if (d.consent !== true && d.consent !== 'yes') throw new Error('Please accept the privacy notice to continue.');
+  var now = new Date().toISOString();
+  var dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  var dup = readAll_('AuthorInquiries', AUTHOR_INQUIRY_FIELDS).filter(function (r) {
+    return normEmail_(r.email) === email && clean_(r.message, 1000) === message &&
+      new Date(r.createdAt).getTime() > dayAgo;
+  });
+  if (dup.length) return { ok: true, duplicate: true, id: dup[0].id,
+    message: 'Your inquiry is already saved with HR World Prime. We will connect with you soon.' };
+  var row = { id: Utilities.getUuid(), createdAt: now, name: name, email: email,
+    phone: phone, category: category, message: message,
+    source: 'Author Profile - nidhi-tanwar.html', consent: 'yes', status: 'New',
+    assignedTo: '', followUpDate: '', notes: '', addedBy: 'Visitor (self)', updatedAt: now };
+  appendRow_('AuthorInquiries', AUTHOR_INQUIRY_FIELDS, row);
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL, 'New author inquiry: ' + name + ' (' + category + ')',
+      'A new inquiry came from the author profile page.\n\nName: ' + name +
+      '\nEmail: ' + email + (phone ? '\nPhone: ' + phone : '') +
+      '\nCategory: ' + category + '\nMessage: ' + message +
+      '\n\nLogin to the AI Hub CRM to review it.');
+  } catch (err) { /* notification is best-effort; data is already saved */ }
+  return { ok: true, duplicate: false, id: row.id,
+    message: 'Thank you. Your inquiry is saved with HR World Prime. We will connect with you soon.' };
+}
+function updateAuthorInquiry_(id, d) {
+  var sh = sheet_('AuthorInquiries'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === id) {
+      var status = clean_(d.status, 30) || rows[i][AUTHOR_INQUIRY_FIELDS.indexOf('status')];
+      if (AUTHOR_INQUIRY_STATUSES.indexOf(status) < 0) throw new Error('Invalid status.');
+      var set = function (field, value) {
+        sh.getRange(i + 1, AUTHOR_INQUIRY_FIELDS.indexOf(field) + 1).setValue(value);
+      };
+      set('status', status);
+      if (d.assignedTo !== undefined) set('assignedTo', clean_(d.assignedTo, 80));
+      if (d.followUpDate !== undefined) set('followUpDate', clean_(d.followUpDate, 30));
+      if (d.notes !== undefined) set('notes', clean_(d.notes, 1000));
+      set('updatedAt', new Date().toISOString());
+      return { ok: true, id: id, status: status };
+    }
+  }
+  throw new Error('Inquiry not found.');
 }
 function submitBookAuthor_(d) {
   publicRateLimit_('bookauthor', normPhone_(d.whatsapp || d.phone), 5, 100); // upload storage abuse band
