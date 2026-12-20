@@ -100,6 +100,80 @@ footer{background:#173F35;color:#E3CD96;text-align:center;padding:26px;font:14px
 .jdBox{max-width:760px;text-align:left;max-height:92vh;overflow:auto}.jdBox h2{color:#173F35;margin:0 0 4px}.jdBox h3{color:#173F35;margin:18px 0 6px;font:700 16px Arial}.jdBox p,.jdBox li{font:15px/1.6 Arial;color:#3E4A42}.jdBox ul{margin:4px 0;padding-left:20px}.jdGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}.jdGrid div{font:14px/1.5 Arial;color:#3E4A42;overflow-wrap:anywhere}.jdGrid b{color:#173F35}@media(max-width:640px){.jdGrid{grid-template-columns:1fr}}
 @media(max-width:900px){.pgrid{grid-template-columns:1fr}.strength{margin-left:0}}
 @media(max-width:640px){.modal{padding:12px}.box{padding:22px 18px}.optBtn{padding:13px 14px;gap:11px}.hero h1{font-size:32px}.hub{font-size:18px;letter-spacing:1px}.hub small{display:none}.logo img{height:28px}header{flex-wrap:wrap;gap:10px}.loginBtn{padding:10px 16px;font-size:14px}.grid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}.profileHead h1{font-size:25px}}
+
+/* Candidate + public job filters (21 Dec) */
+.filterWrap{max-width:1200px;margin:auto;padding:6px 5vw}
+.filterToggle{display:none;width:100%;background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:14px;font:700 15px Georgia;cursor:pointer;margin:6px 0}
+.filterPanel{background:linear-gradient(180deg,#FFFDF6,#FBF6E9);border:1px solid #E3CD96;border-top:5px solid #C5A15B;border-radius:20px;padding:20px;box-shadow:0 14px 34px rgba(23,63,53,.13)}
+.filterHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.filterHead .fhIcon{width:44px;height:44px;border-radius:14px;background:#173F35;color:#E3CD96;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.filterHead h2{margin:0;font-size:22px;color:#173F35}
+.filterHead p{margin:2px 0 0;font:13px Arial;color:#66716A}
+.activeBadge{background:#173F35;color:#E3CD96;border-radius:999px;padding:5px 13px;font:700 12px Arial;margin-left:auto}
+.fField input:focus,.fField select:focus{outline:2px solid #C5A15B;outline-offset:1px;border-color:#C5A15B}
+.card{transition:transform .18s ease,box-shadow .18s ease}.card:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(23,63,53,.16)}
+.filterGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.fField label{display:block;font:700 12px Arial;color:#66716A;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fField input,.fField select{width:100%;padding:11px 13px;border:1px solid #B9C9BF;border-radius:10px;font:15px Arial;background:#fff;color:#202923}
+.filterFoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.jobsFound{font:700 15px Arial;color:#173F35}
+.clearBtn{background:none;border:1px solid #C5A15B;color:#173F35;border-radius:999px;padding:10px 20px;font:700 14px Georgia;cursor:pointer}
+.clearBtn:hover{background:#FBF6E9}
+@media(max-width:640px){.filterToggle{display:block}.filterPanel{display:none}.filterPanel.open{display:block}.filterGrid{grid-template-columns:1fr 1fr}.fField.wide{grid-column:1/-1}}
+@media(max-width:400px){.filterGrid{grid-template-columns:1fr}}
+
+/* Premium candidate screen polish (21 Dec) — cream/forest/gold, light animation, words clear */
+body{font-family:Georgia,'Palatino Linotype','Book Antiqua',serif;background:linear-gradient(180deg,#F7F3E8,#F1EAD6 420px,#F7F3E8)}
+header{background:linear-gradient(120deg,#102F27,#173F35 55%,#1E4A3E);box-shadow:0 10px 28px rgba(16,47,39,.28)}
+.hero h1,#jobsView h1,#alertsView h1{letter-spacing:.4px}
+.hero p,#jobsView p{color:#46534B}
+.stat{background:linear-gradient(180deg,#FFFDF6,#FBF6E9);border-radius:16px;box-shadow:0 8px 20px rgba(23,63,53,.07)}
+.card{border-radius:20px;border-color:#E7D3A3;background:linear-gradient(180deg,#FFFDF6,#FFFBEF)}
+.card h2{letter-spacing:.2px}
+.badge{background:#E4EEE6;letter-spacing:.3px}
+.view{background:linear-gradient(120deg,#173F35,#215847);box-shadow:0 8px 18px rgba(23,63,53,.22)}
+.view:hover{filter:brightness(1.08)}
+.loginBtn{background:linear-gradient(120deg,#D9B878,#C5A15B);box-shadow:0 8px 18px rgba(197,161,91,.35)}
+.loginBtn:hover{filter:brightness(1.05)}
+.skipBtn:hover{border-color:#C5A15B;background:#FBF6E9}
+.shareBtn{transition:background .15s ease}
+.box{border-radius:22px;box-shadow:0 24px 60px rgba(16,47,39,.35)}
+.box input:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #C5A15B;outline-offset:1px;border-color:#C5A15B}
+.profileHead{background:linear-gradient(120deg,#102F27,#173F35 60%,#1E4A3E);box-shadow:0 16px 36px rgba(16,47,39,.25)}
+.pcard{border-radius:20px;background:linear-gradient(180deg,#FFFDF6,#FFFBEF)}
+.saveBtn{background:linear-gradient(120deg,#173F35,#215847);box-shadow:0 8px 18px rgba(23,63,53,.22)}
+.chatBox{border-radius:22px;background:linear-gradient(180deg,#EFE8D4,#E9E2D0)}
+.bubble{border-radius:4px 18px 18px 18px}
+.optBtn{transition:border-color .15s ease,transform .15s ease}
+.optBtn:hover{transform:translateY(-1px)}
+@keyframes hwpFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid .card{animation:hwpFadeUp .45s ease both}
+.grid .card:nth-child(2){animation-delay:.05s}.grid .card:nth-child(3){animation-delay:.1s}
+.grid .card:nth-child(4){animation-delay:.15s}.grid .card:nth-child(5){animation-delay:.2s}
+.grid .card:nth-child(6){animation-delay:.25s}
+.filterPanel{animation:hwpFadeUp .4s ease both}
+@media(prefers-reduced-motion:reduce){.grid .card,.filterPanel{animation:none}.card{transition:none}}
+
+/* Luxury finish (21 Dec) */
+.hero h1,#jobsView h1,#alertsView h1{font-size:46px;font-weight:700;color:#123128}
+#jobsView h1::after,.hero h1::after{content:"";display:block;width:84px;height:4px;border-radius:99px;background:linear-gradient(90deg,#C5A15B,#E3CD96);margin-top:14px}
+.hub{letter-spacing:4px}
+.card{padding:26px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#173F35,#C5A15B,#E3CD96)}
+.card h2{font-size:23px}
+.meta{font-size:14.5px;line-height:2}
+.filterPanel{padding:24px}
+.filterHead h2{font-size:24px;letter-spacing:.3px}
+.fField label{letter-spacing:1.2px;color:#8a6d2f}
+.fField input,.fField select{border-radius:12px;padding:12px 14px;background:#FFFDF8}
+.jobsFound{font-size:16px}
+.clearBtn{padding:11px 22px}
+.view,.loginBtn,.saveBtn{letter-spacing:.4px}
+.badge{padding:4px 13px;letter-spacing:.6px;text-transform:uppercase;font-size:11px}
+.stat b{font-size:32px}
+.preview{background:linear-gradient(90deg,#FFF3C4,#FFF0BE,#FFF3C4);letter-spacing:.2px}
+footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;padding:30px}
+@media(max-width:640px){.hero h1,#jobsView h1,#alertsView h1{font-size:34px}.card{padding:22px}.filterPanel{padding:18px}}
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
@@ -124,18 +198,13 @@ footer{background:#173F35;color:#E3CD96;text-align:center;padding:26px;font:14px
 <div class="stat"><b>46</b><span>Mode not stated</span></div>
 </div>
 </section>
-<div class="filters" id="catFilters"><button class="active" data-c="All">All Jobs</button><button data-c="HR / Recruitment">HR / Recruitment</button><button data-c="AI / ML / Data">AI / ML / Data</button><button data-c="Digital Marketing">Digital Marketing</button><button data-c="Accounts & Finance">Accounts & Finance</button><button data-c="Backend Developer">Backend Developer</button><button data-c="Frontend Developer">Frontend Developer</button></div>
-<div class="filters" id="filters">
-<button class="active" data-m="All">All</button><button data-m="Remote">Remote</button>
-<button data-m="Hybrid">Hybrid</button><button data-m="On-site">On-site</button>
-<button data-m="Not stated">Not stated</button>
-<input id="q" placeholder="Search role, company or city">
-</div>
+<div class="filterWrap" id="publicFilters"></div>
 <main class="grid" id="grid"></main>
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
 <p style="font:16px/1.55 Arial;color:#3E4A42">All jobs with company name. Click Apply to see the options given by the company — email, call, WhatsApp or the company site.</p>
 <button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
+<div id="candFilters" style="margin-top:18px"></div>
 <div class="grid" id="jobsGrid" style="padding:22px 0"></div>
 </section>
 <section id="profileView" style="display:none"><div class="profileWrap">
@@ -395,6 +464,7 @@ function applyCounts(){
 function applyCountHtml(n){
  /* Nidhi rule: count 0 ho to line hi na dikhe, 1+ ho tabhi dikhe. */
  if(!n||n<1)return '';
+ if(!n)return '';
  return '<div class="applyCount">👥 <b>'+n+'</b> candidate'+(n===1?'':'s')+' applied via HWP AI HUB</div>';
 }
 function candidateInfo(){
@@ -441,10 +511,13 @@ function renderAlerts(){
  :'<div class="chatEmpty">No apply alerts yet.<br>As soon as a candidate applies to a job, the alert will appear here.</div>';
 }
 function showAlerts(){
+ ['modal','jdModal','applyModal','shareModal'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
  hideMain();
  document.getElementById('profileView').style.display='none';
- document.getElementById('alertsView').style.display='block';
- renderAlerts();window.scrollTo(0,0);
+ const av=document.getElementById('alertsView');
+ av.style.display='block';
+ try{renderAlerts();}catch(e){document.getElementById('chatList').innerHTML='<div class="chatEmpty">No apply alerts yet.</div>';}
+ window.scrollTo(0,0);
 }
 function openJD(i,fromJobs){
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
@@ -511,16 +584,177 @@ async function openApply(i,demo){
  document.getElementById('applyModal').style.display='flex';
 }
 function closeApply(){document.getElementById('applyModal').style.display='none'}
-let mode="All";let cat="All";
+
+/* ===== Job filters — public screen + candidate All Jobs screen, same options, shared state ===== */
+const F={q:"",company:"",city:"All",budget:"All",mode:"All",cat:"All",exp:"All",jtype:"All",sort:"new"};
+function cityOf(i){
+ const s=DATA[i][1].toLowerCase();
+ if(s.includes('greater noida'))return 'Greater Noida';
+ if(s.includes('faridabad')||s.includes('ballabgarh'))return 'Faridabad';
+ if(s.includes('noida'))return 'Noida';
+ if(s.includes('gurugram')||s.includes('gurgaon')||s.includes('manesar'))return 'Gurugram';
+ if(s.includes('delhi'))return 'Delhi';
+ if(s.includes('bengaluru'))return 'Bengaluru';
+ if(s.includes('chennai'))return 'Chennai';
+ if(s.includes('hyderabad'))return 'Hyderabad';
+ if(s.includes('pune'))return 'Pune';
+ if(s.includes('mumbai'))return 'Mumbai';
+ if(s.includes('jamnagar'))return 'Jamnagar';
+ return 'Remote / India';
+}
+function packageLPA(i){
+ const p=packageOf(i); if(!p)return null;
+ const s=p.replace(/,/g,'').replace(/[–—]/g,'-');
+ let m=s.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*LPA/i);
+ if(m)return {min:parseFloat(m[1]),max:parseFloat(m[2])};
+ m=s.match(/(?:up to\s*)?(?:rs\.?|₹|ctc:?)?\s*(\d+(?:\.\d+)?)\s*LPA/i);
+ if(m)return {min:0,max:parseFloat(m[1])};
+ m=s.match(/(\d{4,})\s*(?:-|to)\s*(\d{4,})/);
+ if(m){const a=parseFloat(m[1]),b=parseFloat(m[2]);
+   if(/month/i.test(s))return {min:a*12/100000,max:b*12/100000};
+   return {min:a/100000,max:b/100000};}
+ m=s.match(/(\d{4,})/);
+ if(m){const a=parseFloat(m[1]);return /month/i.test(s)?{min:0,max:a*12/100000}:{min:0,max:a/100000};}
+ return null;
+}
+function expRange(i){
+ const s=String(DATA[i][3]||'').replace(/[–—]/g,'-').toLowerCase().trim();
+ if(!s||s==='-'||s.includes('not stated')||s.includes('significant'))return null;
+ if(s.includes('no experience')||s==='fresher')return {min:0,max:0};
+ if(s.includes('freshers to experienced'))return {min:0,max:99};
+ if(s.includes('fresher to')){const m=s.match(/(\d+)/);return {min:0,max:m?parseInt(m[1]):0};}
+ let m=s.match(/(\d+)\s*(?:-|to)\s*(\d+)/);
+ if(m)return {min:parseInt(m[1]),max:parseInt(m[2])};
+ m=s.match(/(\d+)\s*\+/);
+ if(m)return {min:parseInt(m[1]),max:99};
+ m=s.match(/(?:minimum|min\.?)\s*(\d+)/);
+ if(m)return {min:parseInt(m[1]),max:99};
+ m=s.match(/(\d+)\s*year/);
+ if(m)return {min:parseInt(m[1]),max:parseInt(m[1])};
+ return null;
+}
+function jobTypeOf(i){
+ const s=String((JD[i]&&JD[i][2])||'').toLowerCase();
+ if(s.includes('internship'))return 'Internship';
+ if(s.includes('contract'))return 'Contract';
+ if(s.includes('full'))return 'Full-time';
+ if(s.includes('part'))return 'Part-time';
+ return 'Not stated';
+}
+function budgetOk(i){
+ if(F.budget==='All')return true;
+ const p=packageLPA(i);
+ if(F.budget==='undisclosed')return p===null;
+ if(!p)return false;
+ const ranges={'upto3':[0,3],'3-6':[3,6],'6-10':[6,10],'10plus':[10,999]};
+ const r=ranges[F.budget]; if(!r)return true;
+ return p.max>r[0]&&p.min<r[1]||(F.budget==='upto3'&&p.min<=3&&p.max>0);
+}
+function expOk(i){
+ if(F.exp==='All')return true;
+ const e=expRange(i); if(!e)return false;
+ if(F.exp==='fresher')return e.min===0;
+ const ranges={'0-1':[0,1],'1-3':[1,3],'3-5':[3,5],'5plus':[5,99]};
+ const r=ranges[F.exp]; if(!r)return true;
+ return e.max>=r[0]&&e.min<=r[1];
+}
+function modeOk(i){
+ if(F.mode==='All')return true;
+ const m=DATA[i][2];
+ if(m===F.mode)return true;
+ if(m==='On-site or Hybrid'&&(F.mode==='On-site'||F.mode==='Hybrid'))return true;
+ return false;
+}
+function filteredRows(){
+ let rows=DATA.map((r,i)=>({r:r,i:i})).filter(x=>{
+  const i=x.i;
+  if(F.cat!=='All'&&CATS[i]!==F.cat)return false;
+  if(!modeOk(i))return false;
+  if(F.city!=='All'&&cityOf(i)!==F.city)return false;
+  if(F.jtype!=='All'&&jobTypeOf(i)!==F.jtype)return false;
+  if(!budgetOk(i))return false;
+  if(!expOk(i))return false;
+  if(F.q&&!x.r[0].toLowerCase().includes(F.q))return false;
+  if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company))return false;
+  return true;
+ });
+ if(F.sort==='new')rows.sort((a,b)=>b.i-a.i);
+ else if(F.sort==='pkgHigh'||F.sort==='pkgLow'){
+  rows.sort((a,b)=>{
+   const pa=packageLPA(a.i),pb=packageLPA(b.i);
+   if(!pa&&!pb)return b.i-a.i;
+   if(!pa)return 1; if(!pb)return -1;
+   return F.sort==='pkgHigh'?pb.max-pa.max:pa.max-pb.max;
+  });
+ }
+ return rows;
+}
+function filterOptions(values,allLabel){
+ return '<option value="All">'+allLabel+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+}
+function buildFilterPanel(mountId,prefix){
+ const cities=[...new Set(DATA.map((r,i)=>cityOf(i)))].sort();
+ const cats=[...new Set(CATS)];
+ const jtypes=[...new Set(DATA.map((r,i)=>jobTypeOf(i)))];
+ document.getElementById(mountId).innerHTML=
+ '<button class="filterToggle" type="button" onclick="toggleFilters(\''+prefix+'\')">🔎 Filters &amp; Search</button>'
+ +'<div class="filterPanel" id="'+prefix+'Panel">'
+ +'<div class="filterHead"><div class="fhIcon">✦</div><div><h2>Smart Job Filters</h2><p>Profile, company, location, budget and work mode — instant results, all in one place.</p></div>'
+ +'<span class="activeBadge" id="'+prefix+'Active" style="display:none"></span></div><div class="filterGrid">'
+ +'<div class="fField wide"><label>Profile / Role</label><input id="'+prefix+'Q" placeholder="e.g. HR Executive, Frontend Developer"></div>'
+ +'<div class="fField"><label>Company</label><input id="'+prefix+'Company" placeholder="Search company name"></div>'
+ +'<div class="fField"><label>Location / City</label><select id="'+prefix+'City">'+filterOptions(cities,'All Locations')+'</select></div>'
+ +'<div class="fField"><label>Budget / Package</label><select id="'+prefix+'Budget"><option value="All">All Packages</option><option value="upto3">Up to ₹3 LPA</option><option value="3-6">₹3–6 LPA</option><option value="6-10">₹6–10 LPA</option><option value="10plus">₹10 LPA &amp; above</option><option value="undisclosed">Package not disclosed</option></select></div>'
+ +'<div class="fField"><label>Work Mode</label><select id="'+prefix+'Mode">'+filterOptions(['On-site','Remote','Hybrid','Not stated'],'All Modes')+'</select></div>'
+ +'<div class="fField"><label>Category</label><select id="'+prefix+'Cat">'+filterOptions(cats,'All Categories')+'</select></div>'
+ +'<div class="fField"><label>Experience</label><select id="'+prefix+'Exp"><option value="All">All Experience</option><option value="fresher">Fresher</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5plus">5+ years</option></select></div>'
+ +'<div class="fField"><label>Job Type</label><select id="'+prefix+'Jtype">'+filterOptions(jtypes,'All Job Types')+'</select></div>'
+ +'<div class="fField"><label>Sort By</label><select id="'+prefix+'Sort"><option value="new">Newest first</option><option value="pkgHigh">Package: High to Low</option><option value="pkgLow">Package: Low to High</option></select></div>'
+ +'</div><div class="filterFoot"><span class="jobsFound" id="'+prefix+'Count"></span>'
+ +'<button class="clearBtn" type="button" onclick="clearFilters()">Clear all filters</button></div></div>';
+ const bind=(id,key,lower)=>{
+  document.getElementById(prefix+id).addEventListener('input',e=>{
+   F[key]=lower?e.target.value.trim().toLowerCase():e.target.value;
+   syncFilterPanels(prefix);render();renderJobs();
+  });
+ };
+ bind('Q','q',true);bind('Company','company',true);bind('City','city');
+ bind('Budget','budget');bind('Mode','mode');bind('Cat','cat');
+ bind('Exp','exp');bind('Jtype','jtype');bind('Sort','sort');
+}
+function syncFilterPanels(except){
+ ['pub','cand'].forEach(p=>{
+  if(p===except)return;
+  const set=(id,v)=>{const el=document.getElementById(p+id);if(el)el.value=v;};
+  set('Q',F.q);set('Company',F.company);set('City',F.city);set('Budget',F.budget);
+  set('Mode',F.mode);set('Cat',F.cat);set('Exp',F.exp);set('Jtype',F.jtype);set('Sort',F.sort);
+ });
+}
+function toggleFilters(prefix){
+ document.getElementById(prefix+'Panel').classList.toggle('open');
+}
+function clearFilters(){
+ F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';
+ syncFilterPanels(null);render();renderJobs();
+}
+function updateFilterCounts(n){
+ const active=(F.q?1:0)+(F.company?1:0)+['city','budget','mode','cat','exp','jtype'].filter(k=>F[k]!=='All').length;
+ ['pub','cand'].forEach(p=>{
+  const el=document.getElementById(p+'Count');
+  if(el)el.textContent=n+(n===1?' job found':' jobs found');
+  const badge=document.getElementById(p+'Active');
+  if(badge){badge.style.display=active?'inline-block':'none';badge.textContent=active+' filter'+(active===1?'':'s')+' active';}
+ });
+}
+
 function render(){
- const q=document.getElementById('q').value.toLowerCase();
  const counts=applyCounts();
- const rows=DATA.map((r,i)=>({r:r,i:i})).filter(x=>(cat==="All"||CATS[x.i]===cat)&&(mode==="All"||x.r[2]===mode)&&(x.r[0]+" "+COMPANIES[x.i][0]+" "+x.r[1]+" "+sourceName(COMPANIES[x.i][1])).toLowerCase().includes(q));
+ const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
  <article class="card" data-job="${JOB_IDS[x.i]}"><span class="badge">${x.r[2]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${x.r[3]}${packageHtml(x.i)}${eligibilityHtml(x.i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[x.i][1]))}</b>${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
- :'<p style="font:16px Arial">No opening matches this filter.</p>';
+ :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
 function openRegister(){document.getElementById('modal').style.display='flex'}
 function closeRegister(){document.getElementById('modal').style.display='none'}
@@ -538,7 +772,7 @@ function submitRegister(){
 }
 function hideMain(){
  document.querySelector('.hero').style.display='none';
- document.getElementById('filters').style.display='none';document.getElementById('catFilters').style.display='none';
+ document.getElementById('publicFilters').style.display='none';
  document.getElementById('grid').style.display='none';
  document.getElementById('jobsView').style.display='none';
  document.getElementById('alertsView').style.display='none';
@@ -609,10 +843,12 @@ async function saveProfile(){
 }
 function renderJobs(){
  const counts=applyCounts();
- document.getElementById('jobsGrid').innerHTML=DATA.map((r,i)=>`
+ const rows=filteredRows();updateFilterCounts(rows.length);
+ document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
  <article class="card" data-job="${JOB_IDS[i]}"><span class="badge">${r[2]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
- <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}
- <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("");
+ <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}
+ <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
+ :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
 function showJobs(){
  hideMain();
@@ -639,14 +875,10 @@ if(location.hash==='#alerts-demo'){
  showAlerts();
 }
 updateAlertBadge();
-document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');mode=b.dataset.m;render();});
-document.querySelectorAll('#catFilters button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#catFilters button').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');cat=b.dataset.c;render();});
+buildFilterPanel('publicFilters','pub');
+buildFilterPanel('candFilters','cand');
 document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.id==='applyModal')closeApply();});
-document.getElementById('q').oninput=render;render();loadApplyCounts();
+render();loadApplyCounts();
 document.getElementById('shareCopy').onclick=copyJobLink;
 document.getElementById('shareNative').onclick=nativeShare;
 document.getElementById('shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')closeShare();});
