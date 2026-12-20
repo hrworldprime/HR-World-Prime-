@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="HWP AI Hub by Delhi-based HR World Prime helps companies hire staff and candidates find jobs in India, including fresher, campus, sales, HR, IT and non-IT roles across India.">
-<meta name="keywords" content="HR World Prime, jobs in India, fresher jobs, sales jobs, HR jobs, campus placement, hire staff, recruitment consultancy India, recruitment agency Delhi NCR, HR consultancy India">
+<meta name="keywords" content="HR World Prime, jobs in India, fresher jobs, sales jobs, HR jobs, campus placement, remote jobs, freelance jobs, gig jobs, women friendly jobs, walk-in jobs, job alerts, salary insights, hire staff, recruitment consultancy India, recruitment agency Delhi NCR, HR consultancy India">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="HR World Prime">
 <link rel="canonical" href="https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html">
@@ -1284,6 +1284,14 @@ dialog input:focus,dialog select:focus,dialog textarea:focus{
 .unlock-shake{animation:candShake .5s ease}
 @keyframes candShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
 @media(prefers-reduced-motion:reduce){#companyScreen .locked-card,#clientAccount .locked-card,.cand-avatar,.cand-skill-tags li,.cand-locked-tag,.lock-ico,.locked-card.just-unlocked,.reveal-row,.unlocked-card{animation:none}}
+/* professional portal additions: verified badge + pipeline */
+.cand-verified-badge{display:inline-flex;align-items:center;gap:5px;background:#173F35;color:#E9D9AE;border:1px solid #C5A15B;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:800;letter-spacing:.02em;vertical-align:middle;margin-left:8px}
+.pipeline-strip{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.pipeline-stage{flex:1 1 118px;background:linear-gradient(165deg,#FFFDF6,#F7F3E8);border:1px solid rgba(197,161,91,.55);border-top:4px solid #173F35;border-radius:14px;padding:12px 14px;text-align:center}
+.pipeline-stage b{display:block;font-size:24px;color:#173F35;line-height:1.1}
+.pipeline-stage span{font-size:12px;font-weight:700;color:#9A7B3F;text-transform:uppercase;letter-spacing:.05em}
+.job-response-line{display:inline-block;margin:8px 0 2px;background:#F7F3E8;border:1px solid rgba(197,161,91,.6);color:#173F35;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700}
+.walkin-line{display:block;margin-top:6px;color:#173F35;font-weight:700;font-size:13.5px}
 
 /* dialogs: team login + edit */
 dialog{background:#FBF8F0;border:1px solid rgba(197,161,91,.6);color:#202923;box-shadow:0 30px 72px rgba(16,47,40,.28)}
@@ -1574,6 +1582,27 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 @media(max-width:760px){.author-hero,.author-book,.author-form{padding:30px 22px}.author-book{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.author-hero::before,.author-hero>*{animation:none}.author-card,.author-book img{transition:none}}
 .author-book .cover img{width:min(280px,78vw);height:auto;aspect-ratio:5/8;object-fit:contain;border-radius:14px;display:block;margin:auto}
+
+/* ===== USP features 20Dec: alerts, salary insights, women/remote/freelance/gig,
+   verified badge, career tips, walk-in & fresher/campus drives ===== */
+.jobs-tools{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.jobs-tools>div:first-child{grid-column:span 2}
+@media(max-width:640px){.jobs-tools>div:first-child{grid-column:span 1}}
+.usp-quick{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 6px}
+.usp-quick button{padding:8px 16px;font-size:13px}
+#candidateScreen .usp-quick button.is-active{background:#173F35;color:#F7F3E8;border-color:#173F35}
+.job-tags{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0}
+.job-tags .pill{white-space:normal}
+.verified-badge{display:inline-flex;align-items:center;gap:5px;background:#173F35;color:#E9D9AE;border:1px solid #C5A15B;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+.job-company-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.job-meta{color:#66716A;font-size:13.5px;line-height:1.6;margin:0}
+.usp-count{font-family:var(--font-head);font-size:15px;font-weight:700;color:#9A7B3F;margin:10px 0 2px}
+.usp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.salary-result{margin-top:18px;background:#FBF8F0;border:1px solid rgba(197,161,91,.6);border-left:4px solid #C5A15B;border-radius:14px;padding:20px 22px;color:#3E4A42;line-height:1.75}
+.salary-result b{color:#173F35}
+.salary-result .salary-figure{font-family:var(--font-head);font-size:24px;font-weight:700;color:#173F35}
+.usp-list{margin:8px 0 0;padding-left:20px}
+.usp-list li{margin:5px 0;line-height:1.7}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "EmploymentAgency", "@id": "https://hrworldprime.github.io/HR-World-Prime-/#organization", "name": "HR World Prime", "url": "https://hrworldprime.github.io/HR-World-Prime-/", "founder": {"@type": "Person", "@id": "https://hrworldprime.github.io/HR-World-Prime-/nidhi-tanwar.html#person", "name": "Nidhi Tanwar", "jobTitle": "Founder & CEO", "url": "https://hrworldprime.github.io/HR-World-Prime-/nidhi-tanwar.html", "worksFor": {"@type": "Organization", "name": "HR World Prime"}}, "makesOffer": {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "HWP AI Hub CRM cum Job Portal", "url": "https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html"}}}, {"@type": "FAQPage", "@id": "https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html#faq", "mainEntity": [{"@type": "Question", "name": "What is HR World Prime and the HWP AI Hub?", "acceptedAnswer": {"@type": "Answer", "text": "HR World Prime is a recruitment consultancy, staffing and placement company in India. Its platform, the HWP AI Hub, is a CRM cum job portal where candidates register free to find jobs and companies post jobs and hire staff Pan India. Founder & CEO is Nidhi Tanwar."}}, {"@type": "Question", "name": "How can freshers find jobs in India through HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Freshers and students register free on the HWP AI Hub by HR World Prime, build one profile and apply for fresher, sales, telecaller, BDE, HR and operations jobs across India."}}, {"@type": "Question", "name": "How can a company hire staff through HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Companies register on the HWP AI Hub, post the first job free with the first 5 candidate responses free, or contact HR World Prime on WhatsApp 8700722831, Monday to Friday 9 AM to 5 PM IST."}}, {"@type": "Question", "name": "Who is the founder of HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Nidhi Tanwar is the Founder & CEO of HR World Prime, creator of the HWP AI Hub CRM cum job portal, and author of The Real Side of HR - My HR Journey."}}]}]}
@@ -1763,6 +1792,12 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
             <button type="button" data-portal-cat="Backend">Backend / MIS</button>
             <button type="button" data-portal-cat="Tech">Tech / AI</button>
             <button type="button" data-portal-cat="Fresher">Fresher</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="remote">Remote Jobs</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="freelance">Freelance</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="gig">Gig Work</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="women">Women-Friendly</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="walkin">Walk-in Drive</button>
+            <button type="button" data-portal-cat="" data-usp-worktype="campus">Campus Placement</button>
           </div>
           <div class="portal-grid" id="portalHow">
             <div class="portal-card" id="portalCandidate">
@@ -1975,6 +2010,9 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <a href="#jobs" data-public-screen="candidate" data-anchor="jobs">Jobs</a>
         <a href="#apply" data-public-screen="candidate" data-anchor="apply">Register / Profile</a>
         <button type="button" data-login-mode="candidate">Candidate Login</button>
+        <a href="#jobAlerts" data-public-screen="candidate" data-anchor="jobAlerts">Job Alerts</a>
+        <a href="#salaryInsights" data-public-screen="candidate" data-anchor="salaryInsights">Salary Insights</a>
+        <a href="#careerTips" data-public-screen="candidate" data-anchor="careerTips">Career Tips</a>
         <a href="#how" data-public-screen="candidate" data-anchor="how">How It Works</a>
         <a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact</a>
       </nav>
@@ -2041,10 +2079,163 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <div><label>Category filter</label><select id="jobCategory"><option value="">All categories</option></select></div>
         <div><label>Live job location</label><input id="liveJobLocation" placeholder="City"></div>
         <div><label>Work mode</label><select id="liveJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
-        <div><label>Employment type</label><select id="liveJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div>
-      </div><p class="jobs-count" id="liveJobsCount"></p>
+        <div><label>Employment type</label><select id="liveJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select></div>
+        <div><label>Experience</label><select id="liveJobExperience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
+        <div><label>Salary range (monthly)</label><select id="liveJobSalary"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select></div>
+        <div><label>Work type</label><select id="liveJobWorkType"><option value="">All work types</option><option value="remote">Remote / Work from Home</option><option value="freelance">Freelance</option><option value="gig">Gig / Project-based</option><option value="women">Women-Friendly</option><option value="walkin">Walk-in Drive</option><option value="fresher">Fresher</option><option value="campus">Campus Placement</option></select></div>
+      </div>
+      <div class="usp-quick" aria-label="Quick job filters">
+        <button type="button" class="small ghost" data-usp-filter="">All Jobs</button>
+        <button type="button" class="small ghost" data-usp-filter="remote">Remote</button>
+        <button type="button" class="small ghost" data-usp-filter="freelance">Freelance</button>
+        <button type="button" class="small ghost" data-usp-filter="gig">Gig Work</button>
+        <button type="button" class="small ghost" data-usp-filter="women">Women-Friendly</button>
+        <button type="button" class="small ghost" data-usp-filter="walkin">Walk-in Drive</button>
+        <button type="button" class="small ghost" data-usp-filter="fresher">Fresher</button>
+        <button type="button" class="small ghost" data-usp-filter="campus">Campus</button>
+      </div>
+      <p class="sub" style="font-size:14px;margin:8px 0 0"><span class="verified-badge">✓ Verified Employer</span>
+        This badge appears only on postings by HR World Prime or employers verified by our team.
+        Tap <b>Direct Chat</b> on any job to talk to the HWP hiring team on WhatsApp instantly.</p>
+      <p class="jobs-count" id="liveJobsCount"></p>
       <div id="livePostings"></div><p class="jobs-count" id="jobsCount"></p>
       <div class="jobs-grid" id="jobsGrid"></div>
+    </section>
+
+
+    <section class="block" id="fresherDrive">
+      <div class="section-head reveal">
+        <div class="kicker">Fresher · Campus · Walk-in</div>
+        <h2>Start your career <em>with a drive.</em></h2>
+        <p class="sub">Dedicated hiring drives for freshers, campus placement with institutes,
+           and walk-in interviews — see live openings or ask our team for the next drive.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><div class="svc-top"><span class="num">FRESHER DRIVE</span></div>
+          <h3>Fresher Hiring Drive</h3>
+          <p>Entry-level roles across sales, HR, operations and support — no experience needed,
+             training and guidance from the HWP team.</p>
+          <p class="usp-count" data-usp-count="fresher">Live fresher openings loading…</p>
+          <div class="usp-actions">
+            <button type="button" class="small" data-usp-filter="fresher">View Fresher Jobs</button>
+            <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20I%20am%20a%20fresher.%20Please%20share%20fresher%20drive%20openings.">Ask on WhatsApp</a>
+          </div></div>
+        <div class="card reveal"><div class="svc-top"><span class="num">CAMPUS PLACEMENT</span></div>
+          <h3>Campus Placement</h3>
+          <p>Students and institutes can connect with HR World Prime for campus placement drives
+             and fresher hiring across India.</p>
+          <p class="usp-count" data-usp-count="campus">Live campus openings loading…</p>
+          <div class="usp-actions">
+            <button type="button" class="small" data-usp-filter="campus">View Campus Jobs</button>
+            <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20we%20want%20campus%20placement%20support%20for%20our%20institute.">Institute? Chat with Us</a>
+          </div></div>
+        <div class="card reveal"><div class="svc-top"><span class="num">WALK-IN DRIVE</span></div>
+          <h3>Walk-in Interview Drive</h3>
+          <p>Direct walk-in interviews for immediate joiners. Dates and venues are shared by our
+             team on WhatsApp — no fake listings, only confirmed drives.</p>
+          <p class="usp-count" data-usp-count="walkin">Live walk-in openings loading…</p>
+          <div class="usp-actions">
+            <button type="button" class="small" data-usp-filter="walkin">View Walk-in Jobs</button>
+            <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20share%20the%20next%20walk-in%20drive%20details.">Get Drive Details</a>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="block" id="jobAlerts">
+      <div class="section-head reveal">
+        <div class="kicker">Free Job Alerts</div>
+        <h2>New jobs, straight to <em>your phone.</em></h2>
+        <p class="sub">Subscribe free and choose how you want alerts — WhatsApp, email, or both.
+           We only send openings matching your role and city.</p>
+      </div>
+      <div class="form-card reveal">
+        <h3>Subscribe to Job Alerts</h3>
+        <p class="form-sub">Free forever for candidates. No spam — only relevant openings.</p>
+        <form id="publicJobAlertForm">
+          <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="row">
+            <div><label>Your name</label><input name="name" maxlength="80" placeholder="Your name" autocomplete="name"></div>
+            <div><label>Job role</label><input name="role" maxlength="80" placeholder="e.g. Sales, Telecaller, HR"></div>
+          </div>
+          <div class="row">
+            <div><label>City</label><input name="city" maxlength="60" placeholder="e.g. Gurugram"></div>
+            <div><label>Alert preference</label><select name="preference">
+              <option value="WhatsApp">WhatsApp</option><option value="Email">Email</option>
+              <option value="WhatsApp + Email" selected>WhatsApp + Email</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Email *</label><input name="email" type="email" required maxlength="120" autocomplete="email"></div>
+            <div><label>WhatsApp number</label><input name="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="10-digit WhatsApp number"></div>
+          </div>
+          <div class="form-foot">
+            <button type="submit" class="small">Subscribe Job Alerts</button>
+            <span class="privacy">By subscribing, you agree to receive matching job alerts from HR World Prime.</span>
+          </div>
+          <div class="msg" id="publicJobAlertMsg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="block" id="salaryInsights">
+      <div class="section-head reveal">
+        <div class="kicker">Salary Insights</div>
+        <h2>Know your <em>worth.</em></h2>
+        <p class="sub">Real salary ranges from live job postings on HWP AI Hub — no guessed numbers.
+           Enter a role to see what employers are offering right now.</p>
+      </div>
+      <div class="form-card reveal">
+        <h3>Check Salary Insights</h3>
+        <div class="row">
+          <div><label>Job role</label><input id="salaryRoleInput" maxlength="80" placeholder="e.g. Sales, Telecaller, Accounts"></div>
+          <div><label>Experience</label><select id="salaryExpInput">
+            <option value="">All experience</option><option value="fresher">Fresher (0 years)</option>
+            <option value="0-1">0–1 years</option><option value="1-3">1–3 years</option>
+            <option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
+        </div>
+        <div class="form-foot"><button type="button" class="small" id="salaryCheckBtn">Check Salary</button>
+          <span class="privacy">Based only on salaries employers have published in live postings.</span></div>
+        <div class="salary-result" id="salaryInsightResult">Loading live salary data…</div>
+        <ul class="usp-list">
+          <li><b>CTC vs in-hand:</b> CTC includes PF, insurance and bonuses — always ask the monthly in-hand amount.</li>
+          <li><b>Fixed + variable:</b> In sales roles, confirm the fixed salary separately from incentives.</li>
+          <li><b>Negotiate with data:</b> Share your current salary and expected range honestly; our team helps you discuss it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="careerTips">
+      <div class="section-head reveal">
+        <div class="kicker">Career &amp; Resume Tips</div>
+        <h2>Get hired <em>faster.</em></h2>
+        <p class="sub">Practical guidance from the HR World Prime team — the same checks our recruiters
+           apply when they screen your profile.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><h3>Resume Tips</h3>
+          <ul class="usp-list">
+            <li>Keep it to one page for fresher and junior roles.</li>
+            <li>Put your role, city and skills at the very top.</li>
+            <li>Use numbers: calls handled, targets achieved, tools used.</li>
+            <li>Save as PDF with your name, e.g. <i>Priya-Sharma-Resume.pdf</i>.</li>
+            <li>Double-check your phone number and email before sending.</li>
+          </ul></div>
+        <div class="card reveal"><h3>Interview Tips</h3>
+          <ul class="usp-list">
+            <li>Prepare a 60-second introduction: who you are, what you do, what you want.</li>
+            <li>Research the company and role before the call.</li>
+            <li>Keep your resume, ID and certificates ready.</li>
+            <li>Ask about salary structure, timings and growth — politely.</li>
+            <li>Send a short thank-you message after the interview.</li>
+          </ul></div>
+        <div class="card reveal"><h3>For Freshers &amp; Women Returning to Work</h3>
+          <ul class="usp-list">
+            <li>Highlight internships, projects and transferable skills.</li>
+            <li>Look for the <b>Women-Friendly</b> and <b>Remote</b> tags on job cards.</li>
+            <li>Freelance and gig work are great ways to restart and build proof of work.</li>
+            <li>Subscribe to free job alerts so matching roles reach you first.</li>
+            <li>Chat directly with our team on WhatsApp for guidance — it is free.</li>
+          </ul></div>
+      </div>
     </section>
 
     <section class="block" id="apply">
@@ -2509,13 +2700,17 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
     <div class="pd-panel" id="clientOverview"><h3>Overview</h3>
       <div class="dash-grid" id="clientSummary">
         <div class="dash-card"><b id="sumJobs">–</b><br>Active / total jobs</div>
-        <div class="dash-card"><b id="sumApps">–</b><br>Applications</div>
+        <div class="dash-card"><b id="sumApps">–</b><br>Responses / Applications received</div>
         <div class="dash-card"><b id="sumShort">–</b><br>Shortlisted / interviews</div>
         <div class="dash-card"><b id="sumUnlock">–</b><br>Unlocked profiles</div>
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
-        <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits · job & unlock credits in Token Wallet</div>
+        <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits / tokens</div>
+        <div class="dash-card"><b id="sumUnlockCredits">–</b><br>Candidate unlock credits remaining</div>
         <div class="dash-card"><b id="sumFreeJob">–</b><br><span id="sumFreeJobNote">1 free job post · permanent live · 5 free direct connect</span></div>
-      </div><p class="sub" id="clientDashNote"></p>
+      </div>
+      <h4>Candidate Pipeline</h4>
+      <div class="pipeline-strip" id="clientPipeline" aria-label="Candidate pipeline status"></div>
+      <p class="sub" id="clientDashNote"></p>
       <h4>Available Candidates — Live Count</h4><div class="dash-grid" id="clientLiveCounts"><p class="sub">Loading live count…</p></div>
       <div class="form-foot">
       <a class="btn small" href="#postJobPanel">Post a Job</a>
@@ -2551,10 +2746,13 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div><label>State</label><input name="state" maxlength="80"></div></div>
       <div class="row"><div><label>Salary range</label><input name="salary" maxlength="80" placeholder="₹20,000–₹30,000/month"></div>
       <div><label>Incentives / benefits</label><input name="incentives" maxlength="300"></div></div>
+      <div class="row"><div><label>Minimum salary (₹/month)</label><input name="salaryMin" inputmode="numeric" maxlength="10" placeholder="20000"></div>
+      <div><label>Maximum salary (₹/month)</label><input name="salaryMax" inputmode="numeric" maxlength="10" placeholder="30000"></div></div>
       <div class="row"><div><label>Experience range</label><input name="experience" maxlength="80" placeholder="1–3 years / Fresher"></div>
-      <div><label>Vacancies</label><input name="vacancies" maxlength="20" inputmode="numeric"></div></div>
+      <div><label>Openings / Vacancies</label><input name="vacancies" type="number" min="1" max="10000" inputmode="numeric" placeholder="1"></div></div>
       <div class="row"><div><label>Work mode</label><select name="workMode"><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
-      <div><label>Employment type</label><select name="employmentType"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div></div>
+      <div><label>Job type</label><select name="employmentType"><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option value="Gig">Gig / Project-based</option></select></div></div>
+      <label class="check-line"><input type="checkbox" name="fresherFriendly" value="1"> Freshers can apply for this job</label>
       <div class="row"><div><label>Education / qualification</label><input name="qualification" maxlength="160"></div>
       <div><label>Preferred languages</label><input name="languages" maxlength="160"></div></div>
       <div class="row"><div><label>Working days / shifts</label><input name="workingDays" maxlength="80"></div>
@@ -2566,7 +2764,14 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <label>Responsibilities</label><textarea name="responsibilities" rows="2" maxlength="1200"></textarea>
       <div class="row"><div><label>Benefits</label><input name="benefits" maxlength="300"></div>
       <div><label>Required documents</label><input name="documents" maxlength="300"></div></div>
-      <label>Interview process</label><input name="interviewProcess" maxlength="500">
+      <div class="row"><div><label>Interview type</label><select name="interviewType" id="interviewTypeSel">
+      <option>Regular Interview</option><option>Walk-in Interview</option><option>Telephonic Interview</option><option>Video Interview</option></select></div>
+      <div><label>Interview process</label><input name="interviewProcess" maxlength="500" placeholder="Screening, HR round, final round"></div></div>
+      <div id="walkInFields" class="hidden">
+      <div class="row"><div><label>Walk-in date</label><input name="walkInDate" type="date"></div>
+      <div><label>Walk-in time</label><input name="walkInTime" maxlength="40" placeholder="10:00 AM – 4:00 PM"></div></div>
+      <label>Walk-in venue / address</label><input name="walkInVenue" maxlength="250" placeholder="Office address where candidates should come">
+      </div>
       <label>Screening questions</label><textarea name="screeningQuestions" rows="2" maxlength="500"></textarea>
       <div class="form-foot"><button type="submit">Post Job</button>
       <button type="submit" class="ghost" id="saveDraftBtn">Save Draft</button></div>
@@ -2605,6 +2810,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
       <div><label>Sort by</label><select name="sort"><option value="recent">Recently updated</option>
       <option value="salaryLow">Salary: low first</option><option value="expHigh">Experience: high first</option></select></div></div>
+      <label class="check-line"><input type="checkbox" name="fresherOnly" value="1"> Fresher candidates only</label>
       <label class="check-line"><input type="checkbox" name="resumeAvailable" value="1"> Only candidates with a resume available</label>
       <input type="hidden" name="page" value="1">
       <div class="form-foot"><button type="submit">Apply Filters / Search</button>
@@ -2701,7 +2907,10 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
         <input name="q" placeholder="Job title / company / skill" aria-label="Job keyword">
         <input name="location" placeholder="City / location" aria-label="Job location">
         <select name="workMode" aria-label="Work mode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select>
-        <select name="employmentType" aria-label="Employment type"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select>
+        <select name="employmentType" aria-label="Employment type"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select>
+        <select name="experience" aria-label="Experience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select>
+        <select name="salary" aria-label="Salary range"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000/month</option><option value="15000-25000">₹15,000–₹25,000/month</option><option value="25000-40000">₹25,000–₹40,000/month</option><option value="40000-70000">₹40,000–₹70,000/month</option><option value="70000+">₹70,000+/month</option></select>
+        <select name="workType" aria-label="Work type"><option value="">All work types</option><option value="remote">Remote / Work from Home</option><option value="freelance">Freelance</option><option value="gig">Gig / Project-based</option><option value="women">Women-Friendly</option><option value="walkin">Walk-in Drive</option><option value="fresher">Fresher</option><option value="campus">Campus Placement</option></select>
         <button type="submit" class="small">Search Jobs</button>
         <button type="button" class="small ghost" id="candJobClearBtn">Clear All</button>
       </form>
@@ -2715,6 +2924,9 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
       <div><label>City</label><input name="city" maxlength="60" placeholder="e.g. Gurugram"></div></div>
       <div class="row"><div><label>Email *</label><input name="email" type="email" required maxlength="120"></div>
       <div><label>WhatsApp number</label><input name="phone" maxlength="20" inputmode="tel"></div></div>
+      <div class="row"><div><label>Alert preference</label><select name="preference">
+      <option value="WhatsApp">WhatsApp</option><option value="Email">Email</option>
+      <option value="WhatsApp + Email" selected>WhatsApp + Email</option></select></div></div>
       <div class="form-foot"><button type="submit" class="small">Subscribe Job Alerts</button>
       <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20send%20me%20job%20alerts.%20My%20role%20and%20city%3A%20">Get Alerts on WhatsApp</a></div>
       <div class="msg" id="jobAlertMsg"></div></form></div>
@@ -3987,7 +4199,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
     showPublicScreen("books", "booksScreen");
   } else if (hash === "author") {
     showPublicScreen("author", "authorScreen");
-  } else if (["apply", "jobs", "services", "how", "contact"].includes(hash)) {
+  } else if (["apply", "jobs", "services", "how", "contact", "jobAlerts", "salaryInsights", "careerTips", "fresherDrive"].includes(hash)) {
     showPublicScreen("candidate", hash);
   } else {
     showPublicScreen("choice");
@@ -4137,6 +4349,7 @@ function renderJobs() {
       <p class="job-short">${esc(jobShortLine(j))}</p>
       <div class="job-actions">
         <button type="button" class="small ghost" data-view-job="${esc(j.code)}" aria-expanded="false">View Details</button>
+        <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=${encodeURIComponent("Hi HR World Prime, I want to chat about the " + j.profile + " profile (" + j.code + "). Please guide me.")}">Direct Chat</a>
         <button type="button" class="small" data-apply-job="${esc(jobLabel(j))}">Apply — ${esc(j.code)}</button>
       </div>
       <div class="job-detail" id="job-detail-${esc(j.code)}" hidden>${formatJobDetail(jobDescription(j))}${j.addedAt ? `<p class="sub" style="margin:8px 0 0">${esc(addedInfo(j, session && session.role === "owner"))}</p>` : ""}</div>
@@ -7612,9 +7825,11 @@ if (session && BACKEND_URL) {
 </script>
 <script>
 (function(){
-  function goJobs(q){
+  function goJobs(q,workType){
     var js=document.getElementById('jobSearch');
     if(js){js.value=q||'';js.dispatchEvent(new Event('input',{bubbles:true}));}
+    var wt=document.getElementById('liveJobWorkType');
+    if(wt){wt.value=workType||'';wt.dispatchEvent(new Event('change',{bubbles:true}));}
     var link=document.querySelector('a[data-public-screen="candidate"][data-anchor="jobs"]');
     if(link)link.click();
   }
@@ -7623,7 +7838,7 @@ if (session && BACKEND_URL) {
     var q=document.getElementById('portalSearchInput').value.trim();
     goJobs(q);});
   document.querySelectorAll('[data-portal-cat]').forEach(function(b){
-    b.addEventListener('click',function(){goJobs(b.getAttribute('data-portal-cat'));});
+    b.addEventListener('click',function(){goJobs(b.getAttribute('data-portal-cat'),b.getAttribute('data-usp-worktype'));});
   });
   /* portalClientLogin already has data-login-mode="client"; the main
      handler opens Client Login. No second handler here, it would
@@ -7648,14 +7863,16 @@ if (session && BACKEND_URL) {
   window.hwpSkillTags=function(skills,escFn){var list=String(skills||'').split(/[,/|]/).map(function(x){return window.hwpCleanVal(x);}).filter(function(x){return x&&!/addedby|verify consent|resume/i.test(x);}).slice(0,6);
     return list.length?'<ul class="cand-skill-tags">'+list.map(function(x){return '<li>'+escFn(x)+'</li>';}).join('')+'</ul>':'';};
   window.hwpCandFields=function(c,escFn){
-    var rows=[['Location',c.location],['Experience',c.experience],['Current Company',c.currentCompany],
-      ['Current Salary',c.currentSalary],['Expected Salary',c.expectedSalary],['Notice Period',c.notice],
-      ['Education',String(c.education||c.qualification||'').split('|')[0].replace(/remarks?\s*:.*$/i,'')],['Languages',c.languages],['Preferred Location',c.preferredLocation],
+    var rows=[['City',c.location],['Experience',c.experience],['Current Company',c.currentCompany],
+      ['Current Salary',c.currentSalary],['Salary Expectation',c.expectedSalary],['Notice Period',c.notice],
+      ['Qualification',String(c.education||c.qualification||'').split('|')[0].replace(/remarks?\s*:.*$/i,'')],['Languages',c.languages],['Preferred Location',c.preferredLocation],
       ['Work Mode',c.workMode],['Industry',c.industry],['Availability',c.availability],
       ['Profile Updated',c.lastActive||String(c.updatedAt||'').slice(0,10)]]
       .map(function(r){return [r[0],window.hwpCleanVal(r[1])];}).filter(function(r){return r[1]&&String(r[1]).trim();});
     return rows.length?'<div class="cand-detail-grid">'+rows.map(function(r){
       return '<div class="cand-detail"><small>'+escFn(r[0])+'</small><b>'+escFn(r[1])+'</b></div>';}).join('')+'</div>':'';};
+  window.hwpVerifiedBadge=function(c){return c&&c.consentVerified===true
+    ?'<span class="cand-verified-badge" title="Consent verified by HR World Prime">\u2713 HWP Verified</span>':'';};
   window.hwpCandHeadline=function(c,escFn){
     var h=window.hwpCleanVal(c.headline);return (h&&h!==c.profile)?'<div class="cand-headline">'+escFn(h)+'</div>':'';};
   window.revealCandidatePreview=function(candidates,total){
@@ -7675,7 +7892,7 @@ if (session && BACKEND_URL) {
       box.innerHTML=list.map(function(c){
         var wa='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, I would like to connect with candidate '+c.code+' ('+(c.name||'')+', '+(c.profile||'')+', '+(c.location||'')+'). Please guide me.');
         return '<article class="locked-card"><div class="cand-code">'+esc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></div>'
-          +'<div class="cand-head"><div class="cand-avatar">'+esc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+esc(c.name||c.profile)+'</h3>'
+          +'<div class="cand-head"><div class="cand-avatar" aria-hidden="true">'+esc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+esc(c.name||c.profile)+window.hwpVerifiedBadge(c)+'</h3>'
           +'<div class="cand-profile">'+esc(c.profile)+'</div>'+window.hwpCandHeadline(c,esc)+'</div></div>'
           +window.hwpCandFields(c,esc)
           +window.hwpSkillTags(c.skills||c.profile,esc)
@@ -7800,6 +8017,61 @@ function hwpHidePayText(j,txt){var t=String(txt||"");
  return t.split("\n").filter(function(line){
    return !/(₹|\brs\.?\s*\d|\bincentive\b[^\n]*\d|\bsalary\b[^\n]*\d)/i.test(line);
  }).join("\n").replace(/(₹|\bRs\.?\s*)[\d,]+/gi,"").trim();}
+
+/* ===== USP helpers: tags, verified badge, experience/salary parsing =====
+   Sab frontend-only hai; CRM/backend data change nahi hota. Badge sirf tab
+   dikhta hai jab employer verified flag ho ya posting HR World Prime ki ho. */
+function jobHayText(j){return [j.title,j.company,j.skills,j.industry,j.department,j.description,
+ j.location,j.workMode,j.employmentType,j.experience,j.qualification,j.benefits,j.interviewProcess].join(" ").toLowerCase();}
+function isVerifiedEmployer(j){
+ var flag=[j.verifiedEmployer,j.employerVerified,j.companyVerified,j.verified]
+  .some(function(v){return v===true||/^(1|yes|true|verified)$/i.test(String(v||"").trim());});
+ return flag||String(j.company||"").trim().toLowerCase()==="hr world prime";}
+function jobTags(j){
+ var hay=jobHayText(j),tags=[];
+ if(/remote|work\s*from\s*home|\bwfh\b/.test(hay))tags.push({k:"remote",label:"Remote"});
+ if(/freelance/.test(hay))tags.push({k:"freelance",label:"Freelance"});
+ if(/\bgig\b|project[- ]based|per project|task[- ]based/.test(hay))tags.push({k:"gig",label:"Gig Work"});
+ if(/women[- ]friendly|\bwomen\b|\bfemale\b|returnship|second career|career restart/.test(hay))
+  tags.push({k:"women",label:"Women-Friendly"});
+ if(/walk[- ]?in|interview drive|hiring drive/.test(hay))tags.push({k:"walkin",label:"Walk-in Drive"});
+ if(/campus|college placement|institute placement/.test(hay))tags.push({k:"campus",label:"Campus Placement"});
+ if(/fresher|entry[- ]level|\btrainee\b/.test(hay))tags.push({k:"fresher",label:"Fresher"});
+ return tags;}
+function jobExpRange(j){
+ var s=String(j.experience||"").toLowerCase();
+ if(/fresher|entry/.test(s)&&!/[1-9]/.test(s))return[0,0];
+ var nums=(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+ if(!nums.length)return /fresher/.test(s)?[0,0]:null;
+ if(nums.length>=2)return[Math.min(nums[0],nums[1]),Math.max(nums[0],nums[1])];
+ return /\+|above|minimum|min\b/.test(s)?[nums[0],99]:[nums[0],99];}
+function jobSalaryMonthly(j){
+ var s=String(j.salary||"").toLowerCase().replace(/,/g,"");
+ if(!s)return null;
+ var annual=/lpa|per annum|p\.a\.|annual|lakh/.test(s),daily=/per day|\/day|daily/.test(s);
+ var vals=[],m,re=/(\d+(?:\.\d+)?)\s*(k|lakh|lpa)?/g;
+ while((m=re.exec(s))!==null){var v=parseFloat(m[1]);
+  if(m[2]==="k")v*=1000; else if(m[2]==="lakh"||m[2]==="lpa")v*=100000;
+  else if(annual&&v<100)v*=100000;
+  if(annual)v=Math.round(v/12); if(daily)v=v*26;
+  if(v>=3000&&v<=2000000)vals.push(v);}
+ if(!vals.length)return null;
+ return[Math.min.apply(null,vals),Math.max.apply(null,vals)];}
+function expBucketRange(v){
+ return {"fresher":[0,0],"0-1":[0,1],"1-3":[1,3],"3-5":[3,5],"5+":[5,99]}[v]||null;}
+function salaryBucketRange(v){
+ if(!v)return null; if(v==="70000+")return[70000,9999999];
+ var p=v.split("-").map(Number);return p.length===2?p:null;}
+function jobMatchesUsp(j,extra){
+ extra=extra||{};
+ if(extra.workType&&!jobTags(j).some(function(x){return x.k===extra.workType;}))return false;
+ if(extra.experience){var b=expBucketRange(extra.experience),r=jobExpRange(j);
+  if(!r)return false;
+  if(extra.experience==="fresher"){if(r[0]!==0)return false;}
+  else if(r[1]<b[0]||r[0]>b[1])return false;}
+ if(extra.salary){var sb=salaryBucketRange(extra.salary),sr=jobSalaryMonthly(j);
+  if(!sr||sr[1]<sb[0]||sr[0]>sb[1])return false;}
+ return true;}
 function liveJobCard(j,applied){
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");
  var pay=[j.salary,j.experience].filter(Boolean).join(" · ");
@@ -7818,16 +8090,23 @@ function liveJobCard(j,applied){
   +(hwpHidePayText(j,j.benefits)?section("Benefits",jobBullets(hwpHidePayText(j,j.benefits))):"")
   +section("How to Apply",'<p>Click Apply Now and submit your application with your updated resume.'
     +(j.company==="HR World Prime"?' You can also apply on WhatsApp: 8700722831 or email: careers.hrworldprime@outlook.in.':"")+'</p>'
-    +row("Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+row("Posted by",j.postedBy||"HR World Prime"))
+    +row(/walk[- ]?in/i.test(j.interviewProcess||"")?"Walk-in / Interview":"Interview Process",j.interviewProcess)+row("Documents Required",j.documents)+row("Posted by",j.postedBy||"HR World Prime"))
   +'<div class="job-actions" style="margin-top:10px"><span class="job-share">'+shareJobButtons(j)+'</span></div>'
   +'</div>';
- return '<article class="job-card"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'
+ var tags=jobTags(j);
+ var salaryShown=String(j.company||"").trim().toLowerCase()==="hr world prime"?"":j.salary;
+ var metaLine=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" \u00B7 ");
+ var payLine=[salaryShown,j.experience].filter(Boolean).join(" \u00B7 ");
+ return '<article class="job-card"><span class="job-company-row"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'
+ +(isVerifiedEmployer(j)?'<span class="verified-badge" title="Employer verified by HR World Prime">\u2713 Verified Employer</span>':"")+'</span>'
  +'<h3>'+pEsc(j.title)+'</h3>'
- +(j.location?'<span class="pill">'+pEsc(j.location)+'</span>':"")
+ +(metaLine?'<p class="job-meta">'+pEsc(metaLine)+'</p>':"")
+ +(payLine?'<p class="job-meta"><b>'+pEsc(payLine)+'</b></p>':"")
+ +(tags.length?'<div class="job-tags">'+tags.map(function(x){return '<span class="pill">'+pEsc(x.label)+'</span>';}).join("")+'</div>':"")
  +(short?'<p class="job-short">'+pEsc(short)+'</p>':"")
  +(jobMatchesProfile(j)?'<span class="pill">Matches your profile</span>':"")
  +'<div class="job-actions"><button type="button" class="small ghost" data-view-live-job="'+pEsc(j.id)+'" aria-expanded="false">View Details</button>'
- +'<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text='+encodeURIComponent("Hi HR World Prime, I want to apply for "+(j.title||"this job")+(j.location?" in "+j.location:"")+". Please guide me.")+'">Apply on WhatsApp</a>'
+ +'<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text='+encodeURIComponent("Hi HR World Prime, I want to chat about the "+(j.title||"job")+" opening"+(j.company?" at "+j.company:"")+(j.location?" in "+j.location:"")+". Please connect me with the hiring team.")+'">Direct Chat</a>'
  +(applied?'<button type="button" class="small ghost" disabled>Applied ✓ — '+pEsc(applied)+'</button>'
  :'<button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Apply Now</button>')
  +'</div>'+detail+'</article>';}
@@ -7850,17 +8129,20 @@ function bindApplyButtons(box,msgId){
    await loadCandidatePortal();
   }catch(e){b.disabled=false;b.textContent="Apply Now";
    if(msgId&&$(msgId))showMsg($(msgId),e.message,false);else alert(e.message);}};});}
-function filterLiveJobs(q,loc,mode,type){
+function filterLiveJobs(q,loc,mode,type,extra){
  var onlyJob=new URLSearchParams(location.search).get("job");
  if(onlyJob&&liveJobsCache.some(function(j){return j.id===onlyJob;}))return liveJobsCache.filter(function(j){return j.id===onlyJob;});
  return liveJobsCache.filter(function(j){
-  var hay=[j.title,j.company,j.skills,j.industry,j.department,j.description].join(" ").toLowerCase();
+  var hay=jobHayText(j)+" "+jobTags(j).map(function(x){return x.label;}).join(" ").toLowerCase();
   return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
-  &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type);});}
+  &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type)&&jobMatchesUsp(j,extra);});}
 function renderLivePostings(){var box=$("livePostings");if(!box)return;
  var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("liveJobLocation")||{}).value||"").toLowerCase(),
  mode=(($("liveJobMode")||{}).value||""),type=(($("liveJobType")||{}).value||"");
- var jobs=filterLiveJobs(q,loc,mode,type),applied=appliedJobMap();
+ var extra={experience:(($("liveJobExperience")||{}).value||""),
+  salary:(($("liveJobSalary")||{}).value||""),workType:(($("liveJobWorkType")||{}).value||"")};
+ var jobs=filterLiveJobs(q,loc,mode,type,extra),applied=appliedJobMap();
+ if(window.hwpUspRefresh)window.hwpUspRefresh();
  if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length
   ?jobs.length+" live job opening(s) — posted by HR World Prime and approved employers. Apply directly after candidate login."
   :"Live job openings posted by HR World Prime and approved employers will appear here. You can also choose a job profile below and register.";
@@ -7870,7 +8152,8 @@ function renderLivePostings(){var box=$("livePostings");if(!box)return;
  bindApplyButtons(box,null);injectJobPostingSchema(jobs);}
 function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
  var f=$("candJobFilterForm"),d=f?Object.fromEntries(new FormData(f)):{};
- var jobs=filterLiveJobs(String(d.q||"").toLowerCase(),String(d.location||"").toLowerCase(),d.workMode||"",d.employmentType||"");
+ var jobs=filterLiveJobs(String(d.q||"").toLowerCase(),String(d.location||"").toLowerCase(),d.workMode||"",d.employmentType||"",
+  {experience:d.experience||"",salary:d.salary||"",workType:d.workType||""});
  var applied=appliedJobMap();
  if($("candLiveJobsCount"))$("candLiveJobsCount").textContent=liveJobsCache.length
   ?jobs.length+" live job opening(s) available for direct apply."
@@ -7881,7 +8164,7 @@ function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
  if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;}
 async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=withFirstJob(d.jobs||[]);
  renderLivePostings();renderCandLiveJobs();
- ["liveJobLocation","liveJobMode","liveJobType"].forEach(function(id){var el=$(id);
+ ["liveJobLocation","liveJobMode","liveJobType","liveJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){var el=$(id);
   if(el&&!el.dataset.liveBound){el.dataset.liveBound="1";el.addEventListener("input",renderLivePostings);}});
  var js2=$("jobSearch");if(js2&&!js2.dataset.liveBound){js2.dataset.liveBound="1";js2.addEventListener("input",renderLivePostings);}
  }catch(e){liveJobsCache=withFirstJob(liveJobsCache);renderLivePostings();renderCandLiveJobs();}}
@@ -7891,7 +8174,13 @@ function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState
  set("sumApps",a.length);
  set("sumShort",a.filter(function(x){return ["Shortlisted","Interview Scheduled"].indexOf(x.status)>=0;}).length);
  set("sumUnlock",u.filter(function(x){return x.unlockStatus==="Unlocked";}).length);
- set("sumHired",a.filter(function(x){return ["Hired","Joined"].indexOf(x.status)>=0;}).length);}
+ set("sumHired",a.filter(function(x){return ["Hired","Joined"].indexOf(x.status)>=0;}).length);
+ var pipe=[["New / Applied",["Applied","Pending Approval"]],["Under Review",["Under Review","On Hold"]],
+  ["Shortlisted",["Shortlisted"]],["Interview",["Interview Scheduled","Interview Done"]],
+  ["Selected / Offer",["Selected","Offer Released","Hired"]],["Joined",["Joined"]],["Rejected",["Rejected"]]];
+ var pb=$("clientPipeline");
+ if(pb)pb.innerHTML=pipe.map(function(st){var n=a.filter(function(x){return st[1].indexOf(x.status)>=0;}).length;
+  return '<div class="pipeline-stage"><b>'+n+'</b><span>'+pEsc(st[0])+'</span></div>';}).join("");}
 function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
  var rows=portalState.jobs.filter(function(j){var hay=[j.id,j.title,j.location,j.department,j.industry,j.skills].join(" ").toLowerCase();
   return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.location||String(j.location||"").toLowerCase().indexOf(d.location.toLowerCase())>=0)
@@ -7901,8 +8190,13 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
  if(d.sort==="status")rows.sort(function(a,b){return String(a.status).localeCompare(String(b.status));});
  chips("jobChips",d,"jobFilterForm");
  if($("jobFilterCount"))$("jobFilterCount").textContent=rows.length+" job(s) mile (total "+portalState.jobs.length+").";
- $("myJobsGrid").innerHTML=rows.length?rows.map(function(j){return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+
-  pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.status)+'<br>'+pEsc(j.salary||"")+' · Vacancies: '+pEsc(j.vacancies||"-")+
+ $("myJobsGrid").innerHTML=rows.length?rows.map(function(j){
+  var resp=portalState.apps.filter(function(a){return a.jobId===j.id||(!a.jobId&&a.jobTitle===j.title);});
+  var shortN=resp.filter(function(a){return ["Shortlisted","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined"].indexOf(a.status)>=0;}).length;
+  return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+
+  pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.employmentType||"")+' · '+pEsc(j.status)+'<br>'+pEsc(j.salary||"")+' · Openings: '+pEsc(j.vacancies||"-")+
+  '<br><span class="job-response-line">'+resp.length+' response(s) · '+shortN+' shortlisted</span>'+
+  (/walk[- ]?in/i.test(j.interviewProcess||"")?'<span class="walkin-line">Walk-in: '+pEsc(String(j.interviewProcess).split("\\n")[0])+'</span>':"")+
   '<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
   (j.status==="Draft"?'<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Pending Payment">Publish Job</button> ':"")+
@@ -7962,6 +8256,7 @@ function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  if($("walletJobCredits"))$("walletJobCredits").textContent="Unlimited";
  if($("walletUnlockCredits"))$("walletUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
  if($("sumTokens"))$("sumTokens").textContent=bal;
+ if($("sumUnlockCredits"))$("sumUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
  if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
  var fj=w&&w.freeJob;
  if(fj){var fjTxt=fj.available?"1 FREE bacha hai":(fj.jobStatus==="Open"?"Use ho gaya · live hai":"Use ho gaya");
@@ -8039,8 +8334,10 @@ function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(ne
 
 function savedCands(){try{return JSON.parse(localStorage.getItem("hwpSavedCandidates")||"[]");}catch(e){return[];}}
 function renderSaved(){var s=savedCands();var box=$("savedCandGrid");if(!box)return;
- box.innerHTML=s.length?s.map(function(c){return '<div class="dash-card"><b>'+pEsc(c.profile)+'</b><br>'+pEsc(c.code)+' · '+
-  pEsc(c.location)+'<br>Phone/Resume Locked</div>';}).join(""):'<p class="sub">No candidates saved yet.</p>';}
+ box.innerHTML=s.length?s.map(function(c){return '<div class="dash-card"><div class="cand-head"><div class="cand-avatar" aria-hidden="true">'
+  +pEsc(window.hwpInitials(c.profile))+'</div><div><b>'+pEsc(c.profile)+'</b><br>'+pEsc(c.code)+' · '+pEsc(c.location)
+  +'<br><span class="cand-locked-tag">Phone / Email / Resume Locked</span></div></div>'
+  +'<a class="small ghost" href="#candSearchPanel">Search &amp; Unlock</a></div>';}).join(""):'<p class="sub">No candidates saved yet. Shortlist candidates from Search Candidates and they will appear here.</p>';}
 async function loadClientPortal(){
  try{var d=await api("listMyJobPostings");portalState.jobs=d.jobs||[];}catch(e){portalState.jobs=[];
   if($("clientDashNote"))$("clientDashNote").textContent="Jobs, applications and unlocks will go live after the portal update is deployed.";}
@@ -8138,6 +8435,8 @@ async function loadCandidatePortal(){
 async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  var data=Object.fromEntries(new FormData(f));data.page=page||1;data.pageSize=portalState.candSize;
  if(!data.resumeAvailable)data.resumeAvailable="";
+ if(data.fresherOnly==="1"){data.experienceBand="Fresher";
+  if(f.elements.experienceBand)f.elements.experienceBand.value="Fresher";}
  portalState.lastCandForm=data;chips("candChips",data,"candSearchForm");
  try{var d=await api("searchCandidatePreviews",{data:data});
   portalState.candTotal=(d.total!=null?d.total:d.candidates.length);portalState.candPage=d.page||data.page;
@@ -8145,7 +8444,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></span>'+
-   '<div class="cand-head"><div class="cand-avatar">'+pEsc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+pEsc(c.name||c.profile)+'</h3>'+
+   '<div class="cand-head"><div class="cand-avatar" aria-hidden="true">'+pEsc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+pEsc(c.name||c.profile)+window.hwpVerifiedBadge(c)+'</h3>'+
    '<div class="cand-profile">'+pEsc(c.profile)+'</div>'+window.hwpCandHeadline(c,pEsc)+'</div></div>'+
    window.hwpCandFields(c,pEsc)+
    window.hwpSkillTags(c.skills,pEsc)+
@@ -8186,12 +8485,28 @@ function renderSavedSearches(){var box=$("savedSearches");if(!box)return;var s=s
 document.addEventListener("DOMContentLoaded",function(){});
 (function bindPortal(){
  var pf=$("postJobForm");
+ var its=$("interviewTypeSel");
+ if(its)its.addEventListener("change",function(){var w=$("walkInFields");
+  if(w)w.classList.toggle("hidden",its.value!=="Walk-in Interview");});
  if(pf)pf.addEventListener("submit",async function(e){e.preventDefault();
   var data=Object.fromEntries(new FormData(pf));
+  var sMin=parseInt(String(data.salaryMin||"").replace(/\D/g,""),10),sMax=parseInt(String(data.salaryMax||"").replace(/\D/g,""),10);
+  if((sMin&&sMax&&sMin>sMax)){showMsg($("postJobMsg"),"Minimum salary maximum salary se zyada hai. Please check.",false);return;}
+  if(sMin||sMax)data.salary=(sMin&&sMax?"\u20B9"+sMin.toLocaleString("en-IN")+"\u2013\u20B9"+sMax.toLocaleString("en-IN")
+   :"\u20B9"+(sMin||sMax).toLocaleString("en-IN"))+"/month";
+  if(data.fresherFriendly==="1"&&!/fresher/i.test(data.experience||""))
+   data.experience=((data.experience||"").trim()?(data.experience.trim()+" · "):"")+"Freshers can apply";
+  if(data.interviewType==="Walk-in Interview"){
+   if(!data.walkInDate||!String(data.walkInVenue||"").trim()){
+    showMsg($("postJobMsg"),"Walk-in ke liye date aur venue/address dono bharein.",false);return;}
+   data.interviewProcess="Walk-in Interview on "+data.walkInDate+(data.walkInTime?" · "+data.walkInTime:"")
+    +" at "+String(data.walkInVenue).trim()+(data.interviewProcess?"\n"+data.interviewProcess:"");}
+  else if(data.interviewType&&data.interviewType!=="Regular Interview")
+   data.interviewProcess=data.interviewType+(data.interviewProcess?" — "+data.interviewProcess:"");
   if(e.submitter&&e.submitter.id==="saveDraftBtn")data.saveDraft="1";
   try{var d=await api("postJob",{data:data});
    showMsg($("postJobMsg"),data.saveDraft?"Draft saved. Submit it for review from Manage Jobs.":d.message,true);
-   pf.reset();loadClientPortal();}catch(err){showMsg($("postJobMsg"),err.message,false);}});
+   pf.reset();var wf=$("walkInFields");if(wf)wf.classList.add("hidden");loadClientPortal();}catch(err){showMsg($("postJobMsg"),err.message,false);}});
  var cpf=$("clientProfileForm");
  if(cpf)cpf.addEventListener("submit",async function(e){e.preventDefault();
   try{await api("updateMyClientProfile",{data:Object.fromEntries(new FormData(cpf))});
@@ -8261,12 +8576,26 @@ document.addEventListener("DOMContentLoaded",function(){});
 document.querySelectorAll('[data-copyright-year]').forEach(function(el){el.textContent=new Date().getFullYear();});</script>
 <script>
 (function(){
- var f=document.getElementById("jobAlertForm");
- if(f)f.addEventListener("submit",async function(e){e.preventDefault();
-  var d=Object.fromEntries(new FormData(f));
-  try{var r=await api("jobAlertSubscribe",{data:d});
-   showMsg(document.getElementById("jobAlertMsg"),r.message||"Job alert subscribed.",true);f.reset();
-  }catch(err){showMsg(document.getElementById("jobAlertMsg"),err.message,false);}});
+ [["jobAlertForm","jobAlertMsg"],["publicJobAlertForm","publicJobAlertMsg"]].forEach(function(pair){
+  var f=document.getElementById(pair[0]); if(!f)return;
+  f.addEventListener("submit",async function(e){e.preventDefault();
+   var d=Object.fromEntries(new FormData(f));
+   var msg=document.getElementById(pair[1]);
+   var pref=d.preference||"WhatsApp + Email";
+   if(/whatsapp/i.test(pref)&&String(d.phone||"").replace(/\D/g,"").length<10){
+    showMsg(msg,"Please enter your 10-digit WhatsApp number for WhatsApp alerts, or choose Email preference.",false);return;}
+   var btn=f.querySelector('button[type="submit"]'); if(btn)btn.disabled=true;
+   try{var r=await api("jobAlertSubscribe",{data:d});
+    showMsg(msg,(r.message||"Job alert subscribed.")+" Preference: "+pref+".",true);
+    if(/whatsapp/i.test(pref)){
+     var a=document.createElement("a");
+     a.href="https://wa.me/918700722831?text="+encodeURIComponent(
+      "Hi HR World Prime, I subscribed for job alerts ("+pref+"). My role: "+(d.role||"-")+", City: "+(d.city||"-")+". Please send matching openings.");
+     a.target="_blank";a.rel="noopener";a.textContent=" Confirm on WhatsApp \u2192";
+     a.style.fontWeight="700";msg.appendChild(a);}
+    f.reset();
+   }catch(err){showMsg(msg,err.message,false);}
+   finally{if(btn)btn.disabled=false;}});});
  var sf=document.getElementById("sellBookForm"),sb=document.getElementById("sellBookBtn");
  function readUpload(inputId,kind){
   var input=document.getElementById(inputId);
@@ -9905,6 +10234,80 @@ function hwpDrawUpiQr(canvas, text) {
     if (matrix[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
   return true;
 }
+</script>
+
+<script>
+/* ===== USP wiring: quick filters, drive counts, salary insights =====
+   Frontend-only, zero cost. Salary insight sirf live postings me employer
+   ke diye hue salary se banta hai — koi guessed/fake number nahi. */
+(function(){
+ function el(id){return document.getElementById(id);}
+ function fmt(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
+ function setWorkType(v,scroll){
+  var wt=el("liveJobWorkType"); if(wt){wt.value=v||"";}
+  document.querySelectorAll("[data-usp-filter]").forEach(function(b){
+   b.classList.toggle("is-active",(b.getAttribute("data-usp-filter")||"")===(v||""));});
+  if(typeof renderLivePostings==="function")renderLivePostings();
+  if(scroll){var jobs=el("jobs"); if(jobs)jobs.scrollIntoView({behavior:"smooth",block:"start"});}}
+ document.querySelectorAll("[data-usp-filter]").forEach(function(b){
+  b.addEventListener("click",function(){setWorkType(b.getAttribute("data-usp-filter"),true);});});
+ ["liveJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){
+  var s=el(id); if(!s||s.dataset.liveBound)return; s.dataset.liveBound="1";
+  s.addEventListener("change",function(){
+   if(id==="liveJobWorkType")setWorkType(s.value,false);
+   else if(typeof renderLivePostings==="function")renderLivePostings();});});
+ var candForm=el("candJobFilterForm");
+ if(candForm)candForm.addEventListener("change",function(){
+  if(typeof renderCandLiveJobs==="function")renderCandLiveJobs();});
+
+ function salaryInsight(){
+  var box=el("salaryInsightResult"); if(!box)return;
+  var role=(el("salaryRoleInput")||{}).value||"";
+  var exp=(el("salaryExpInput")||{}).value||"";
+  var jobs=(typeof liveJobsCache!=="undefined"?liveJobsCache:[]).filter(function(j){
+   return String(j.company||"").trim().toLowerCase()!=="hr world prime";});
+  var rows=jobs.filter(function(j){
+   var hay=jobHayText(j);
+   return(!role||hay.indexOf(role.toLowerCase())>=0)&&jobMatchesUsp(j,{experience:exp});})
+   .map(function(j){return jobSalaryMonthly(j);}).filter(Boolean);
+  if(!rows.length){
+   box.innerHTML="<b>Not enough published salary data yet</b>"+
+    (role?" for <b>"+role.replace(/[<>&"]/g,"")+"</b>":"")+
+    ". Employers have not shared salary in matching live postings, so we will not guess a number. "+
+    'Chat with our team on <a target="_blank" rel="noopener" href="https://wa.me/918700722831?text='+
+    encodeURIComponent("Hi HR World Prime, please guide me on salary for "+(role||"my role")+".")+
+    '">WhatsApp 8700722831</a> for honest salary guidance, or subscribe to free job alerts above.';
+   return;}
+  var mins=rows.map(function(r){return r[0];}),maxs=rows.map(function(r){return r[1];});
+  var mids=rows.map(function(r){return (r[0]+r[1])/2;}).sort(function(a,b){return a-b;});
+  var median=mids[Math.floor(mids.length/2)];
+  box.innerHTML="Based on <b>"+rows.length+" live posting(s)</b> with published salary"+
+   (role?" for <b>"+role.replace(/[<>&"]/g,"")+"</b>":"")+":<br>"+
+   '<span class="salary-figure">'+fmt(Math.min.apply(null,mins))+" – "+fmt(Math.max.apply(null,maxs))+"</span> per month<br>"+
+   "Typical (median) offer: <b>"+fmt(median)+"/month</b>. "+
+   "Your exact offer depends on city, skills and experience — confirm fixed vs variable and in-hand amount before accepting.";}
+ var checkBtn=el("salaryCheckBtn");
+ if(checkBtn)checkBtn.addEventListener("click",salaryInsight);
+ ["salaryRoleInput","salaryExpInput"].forEach(function(id){
+  var s=el(id); if(s)s.addEventListener("change",salaryInsight);});
+
+ var labels={fresher:"live fresher opening(s)",campus:"live campus opening(s)",walkin:"live walk-in opening(s)"};
+ window.hwpUspRefresh=function(){
+  var jobs=(typeof liveJobsCache!=="undefined"?liveJobsCache:[]);
+  document.querySelectorAll("[data-usp-count]").forEach(function(node){
+   var key=node.getAttribute("data-usp-count");
+   var n=jobs.filter(function(j){
+    return jobTags(j).some(function(x){return x.k===key;});}).length;
+   node.textContent=n>0?(n+" "+(labels[key]||"live opening(s)")+" right now")
+    :"No live opening in this drive right now — ask our team for the next drive date.";});
+  if(el("salaryInsightResult")&&/Loading live salary/.test(el("salaryInsightResult").textContent))
+   salaryInsight();};
+ window.hwpUspRefresh();
+ var tries=0,timer=setInterval(function(){
+  tries++;window.hwpUspRefresh();
+  if(tries>=20||(typeof liveJobsCache!=="undefined"&&liveJobsCache.length>1))clearInterval(timer);
+ },700);
+})();
 </script>
 </body>
 
