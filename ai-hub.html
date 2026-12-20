@@ -2764,6 +2764,9 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 <h4>Daily Briefing</h4><div class="stats" id="ccBriefing"></div>
 <h4>Business Overview</h4><div class="stats" id="ccMetrics"></div>
 <h4>Live Automatic Calculation</h4><div class="stats" id="ccLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
+<h4>Sales Pipeline — Lead se Client tak</h4><div class="stats" id="ccPipeline"><p class="sub">Pipeline load ho raha hai…</p></div>
+<h4>Revenue &amp; Collections — Invoiced / Received / Outstanding</h4><div class="stats" id="ccRevenue"></div><div id="ccOutstanding"></div>
+<h4>Lead Follow-ups Due — Discussion / Active Clients</h4><div id="ccLeadFollowUps"></div>
 <h4>Client Tracking — Jobs, Response, Free, Payment</h4>
 <div class="stats" id="ccTrackingSummary"></div>
 <input id="ccTrackSearch" placeholder="Company / candidate / job search karo" style="margin:8px 0;width:100%;max-width:420px">
@@ -5667,6 +5670,28 @@ function ccRange(kind){var t=new Date(),f=new Date();
  document.getElementById('ccFrom').value=f.toISOString().slice(0,10);
  document.getElementById('ccTo').value=t.toISOString().slice(0,10); loadCommandCentre();}
 function ccCard(label,value){return '<div class="stat"><span>'+esc(label)+'</span><strong>'+esc(String(value==null?0:value))+'</strong></div>';}
+function ccPct(v){return v==null?'Insufficient data':v+'%';}
+function renderGrowth(g){
+ var p=document.getElementById('ccPipeline'),r=document.getElementById('ccRevenue'),
+     o=document.getElementById('ccOutstanding'),f=document.getElementById('ccLeadFollowUps');
+ if(!p)return;
+ if(!g){p.innerHTML='<p class="sub">Growth data backend update ke baad live hoga.</p>';return;}
+ var s=g.pipeline||{},cv=g.conversion||{},rv=g.revenue||{};
+ p.innerHTML=ccCard('Lead',s.lead)+ccCard('Contacted (Mail/WhatsApp)',s.contacted)
+  +ccCard('Discussion',s.discussion)+ccCard('Active Client',s.active)+ccCard('Closed',s.closed)
+  +ccCard('Lead → Contacted',ccPct(cv.leadToContactedPct))
+  +ccCard('Contacted → Discussion',ccPct(cv.contactedToDiscussionPct))
+  +ccCard('Discussion → Active',ccPct(cv.discussionToActivePct))
+  +ccCard('Lead → Active',ccPct(cv.leadToActivePct));
+ r.innerHTML=ccCard('Invoiced Rs',rv.invoiced)+ccCard('Received Rs',rv.received)
+  +ccCard('Outstanding Rs',rv.outstanding)+ccCard('Pending Invoices',rv.outstandingCount);
+ o.innerHTML=(rv.outstandingList&&rv.outstandingList.length)
+  ? rv.outstandingList.map(function(x){return '<div class="panel"><strong>'+esc(x.party||'—')+'</strong> · Rs '+esc(String(x.amount))+' · '+esc(x.date)+(x.daysPending!=null?' · '+esc(String(x.daysPending))+' din pending':'')+'</div>';}).join('')
+  : '<p>Koi outstanding payment nahi hai.</p>';
+ f.innerHTML=(g.leadFollowUpsDue&&g.leadFollowUpsDue.length)
+  ? g.leadFollowUpsDue.map(function(x){return '<div class="panel"><strong>'+esc(x.company)+'</strong> · '+esc(x.status)+' · Follow-up '+esc(x.nextFollowUpDate)+(x.overdue?' · <b>Overdue</b>':' · Aaj')+(x.requirement?'<br>'+esc(x.requirement):'')+'</div>';}).join('')
+  : '<p>Aaj koi lead follow-up due nahi hai.</p>';
+}
 async function loadCommandCentre(){
  var msg=document.getElementById('ccMsg'); if(!msg)return;
  try{ var r=await api('commandCentre',{data:{from:document.getElementById('ccFrom').value,to:document.getElementById('ccTo').value}});
@@ -5681,11 +5706,12 @@ async function loadCommandCentre(){
    +ccCard('Total Clients',lc.clients&&lc.clients.total)+ccCard('Discussion Clients',lc.clients&&lc.clients.discussion)+ccCard('Active Clients',lc.clients&&lc.clients.active)
    +ccCard('Total Institutes',lc.institutes&&lc.institutes.total)+ccCard('Discussion Institutes',lc.institutes&&lc.institutes.discussion)
    +ccCard('Grand Total Records',lc.grandTotalRecords)
-   +ccCard('Income Rs',lc.payments&&lc.payments.accountsIncome)+ccCard('Expense Rs',lc.payments&&lc.payments.accountsExpense)+ccCard('Net Rs',lc.payments&&lc.payments.accountsNet)
+   +ccCard('Received Rs',lc.payments&&lc.payments.accountsIncome)+ccCard('Outstanding Rs',lc.payments&&lc.payments.accountsOutstanding)+ccCard('Expense Rs',lc.payments&&lc.payments.accountsExpense)+ccCard('Net Rs',lc.payments&&lc.payments.accountsNet)
    +ccCard('Portal Payment Verified',lc.payments&&lc.payments.portalVerifiedCount)+ccCard('Portal Verified Rs',lc.payments&&lc.payments.portalVerifiedAmount)
    +ccCard('Portal Payment Pending',lc.payments&&lc.payments.portalPendingCount)
    +ccCard('Book Payment Verified',lc.payments&&lc.payments.bookVerifiedCount)+ccCard('Book Verified Rs',lc.payments&&lc.payments.bookVerifiedAmount)
    +ccCard('Store Payment Verified',lc.payments&&lc.payments.storeVerifiedCount)+ccCard('Store Verified Rs',lc.payments&&lc.payments.storeVerifiedAmount);
+  renderGrowth(c.growth||null);
   renderTracking(c.tracking||{});
   document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>Koi pending action nahi hai.</p>';
   document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>Marketing calendar khali hai.</p>';

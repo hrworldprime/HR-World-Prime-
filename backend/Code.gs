@@ -4686,6 +4686,60 @@ function tracking_() {
   };
 }
 
+/* ===== Growth ops: sales pipeline + revenue split + lead follow-ups (owner only).
+   Sirf recorded CRM data se count hota hai, koi fake number nahi.
+   Revenue: Invoiced = Income entries total, Received = Payment Pending wale
+   chhodkar, Outstanding = Payment Pending wale. ===== */
+function growthMetrics_(clients, accounts, today){
+  var stages = { lead:0, contacted:0, discussion:0, active:0, closed:0, other:0 };
+  (clients||[]).forEach(function(c){
+    var s = String(c.status||'').trim();
+    if (s==='Lead') stages.lead++;
+    else if (s==='Mail Done'||s==='Only Mail Sent'||s==='WhatsApp Sent') stages.contacted++;
+    else if (s==='Discussion') stages.discussion++;
+    else if (s==='Active'||s==='Active Client'||s==='Ongoing Client') stages.active++;
+    else if (s==='Closed') stages.closed++;
+    else stages.other++;
+  });
+  var total = (clients||[]).length;
+  var reachedContact = stages.contacted+stages.discussion+stages.active;
+  var reachedDiscussion = stages.discussion+stages.active;
+  function pct(num, den){ return den>0 ? Math.round(num*1000/den)/10 : null; }
+  var income = (accounts||[]).filter(function(x){ return String(x.type||'')==='Income'; });
+  var pending = income.filter(function(x){ return /Payment:\s*Pending/i.test(String(x.notes||'')); });
+  function sum(rows){ return rows.reduce(function(a,x){ return a+(Number(x.amount)||0); },0); }
+  var outstandingList = pending.map(function(x){
+    var d = String(x.date||x.createdAt||'').slice(0,10);
+    var days = d && today ? Math.max(0, Math.round((new Date(today)-new Date(d))/86400000)) : null;
+    return { party:String(x.party||''), amount:Number(x.amount)||0, date:d, daysPending:days,
+      category:String(x.category||'') };
+  }).sort(function(a,b){ return b.amount-a.amount; }).slice(0,20);
+  var leadFollowUps = (clients||[]).filter(function(c){
+    var s = String(c.status||'').trim();
+    return (s==='Discussion'||s==='Active'||s==='Active Client'||s==='Ongoing Client')
+      && c.nextFollowUpDate && String(c.nextFollowUpDate).slice(0,10) <= today;
+  }).map(function(c){
+    return { company:String(c.company||''), status:String(c.status||''),
+      nextFollowUpDate:String(c.nextFollowUpDate).slice(0,10),
+      requirement:String(c.requirement||'').slice(0,120),
+      overdue: String(c.nextFollowUpDate).slice(0,10) < today };
+  }).sort(function(a,b){ return a.nextFollowUpDate<b.nextFollowUpDate?-1:1; }).slice(0,20);
+  return {
+    pipeline: stages, totalClients: total,
+    conversion: {
+      leadToContactedPct: pct(reachedContact, total),
+      contactedToDiscussionPct: pct(reachedDiscussion, reachedContact),
+      discussionToActivePct: pct(stages.active, reachedDiscussion),
+      leadToActivePct: pct(stages.active, total)
+    },
+    revenue: {
+      invoiced: sum(income), received: sum(income)-sum(pending),
+      outstanding: sum(pending), outstandingCount: pending.length,
+      outstandingList: outstandingList
+    },
+    leadFollowUpsDue: leadFollowUps
+  };
+}
 function commandCentre_(d){
   var from=clean_(d.from,20), to=clean_(d.to,20);
   var clients=readAll_('Clients',CLIENT_FIELDS), cands=readAll_('Candidates',CANDIDATE_FIELDS),
@@ -4711,6 +4765,7 @@ function commandCentre_(d){
       paymentsReceived:money(income), bookOrders:cnt(orders), bookSales:orders.filter(function(x){return /verified|paid|successful/i.test(String(x.paymentStatus||x.status||''));}).length,
       analyticsEvents:cnt(events) },
     liveCounts:liveCounts_('owner'),
+    growth:growthMetrics_(clients, accounts, today),
     tracking:tracking_(),
     pendingActions:pending.slice(0,30),
     marketing:marketing.slice(0,30),
@@ -4760,9 +4815,12 @@ function liveCounts_(role){
     active:clients.filter(function(x){return /active|ongoing/i.test(String(x.status||''));}).length };
   out.institutes={ total:insts.length, byStatus:byStatus(insts),
     discussion:insts.filter(function(x){return clean_(x.status,40)==='Discussion';}).length };
-  out.payments={ accountsIncome:sum(income,function(x){return x.amount;}),
+  var incomePending=income.filter(function(x){return /Payment:\s*Pending/i.test(String(x.notes||''));});
+  out.payments={ accountsIncome:sum(income,function(x){return x.amount;})-sum(incomePending,function(x){return x.amount;}),
+    accountsOutstanding:sum(incomePending,function(x){return x.amount;}),
+    accountsInvoiced:sum(income,function(x){return x.amount;}),
     accountsExpense:sum(expense,function(x){return x.amount;}),
-    accountsNet:sum(income,function(x){return x.amount;})-sum(expense,function(x){return x.amount;}),
+    accountsNet:(sum(income,function(x){return x.amount;})-sum(incomePending,function(x){return x.amount;}))-sum(expense,function(x){return x.amount;}),
     portalVerifiedCount:portalVerified.length, portalVerifiedAmount:sum(portalVerified,function(x){return x.amount;}),
     portalPendingCount:portal.filter(function(x){return /pending|proof|submitted/i.test(String(x.status||''));}).length,
     bookVerifiedCount:bookVerified.length, bookVerifiedAmount:sum(bookVerified,function(x){return x.amount;}),
