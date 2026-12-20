@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HWP AI HUB — Job Openings | HR World Prime</title>
+<meta name="description" content="Live job openings with original company name and source — HR and AI roles. Register free and apply through the options given by the company.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#F7F3E8;color:#202923}
+header{background:#173F35;color:#F7F3E8;padding:18px 5vw;display:flex;align-items:center;gap:18px;justify-content:space-between}
+.logo{background:#FFFDF6;border-radius:10px;padding:6px 10px}.logo img{height:42px;display:block}
+.hub{font-size:28px;letter-spacing:3px;font-weight:700}.hub small{display:block;font-size:11px;letter-spacing:2px;color:#E3CD96;margin-top:3px}
+.loginBtn{background:#C5A15B;border:0;color:#173F35;font:700 15px Georgia;padding:12px 22px;border-radius:999px;cursor:pointer}
+.preview{background:#FFF0BE;color:#5c4a12;text-align:center;padding:8px;font:14px Arial}
+.hero{padding:44px 5vw 10px;max-width:1200px;margin:auto}
+.hero h1{font-size:44px;margin:0 0 10px;color:#173F35}.hero p{font:17px/1.55 Arial;color:#3E4A42;max-width:760px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0}.stat{background:#FFFDF6;border:1px solid #DCC38C;border-radius:14px;padding:16px 22px;min-width:150px}
+.stat b{font-size:30px;color:#173F35;display:block}.stat span{font:13px Arial;color:#66716A}
+.filters{max-width:1200px;margin:auto;padding:10px 5vw;display:flex;gap:10px;flex-wrap:wrap}
+.filters button,.filters input{font:15px Arial;padding:11px 18px;border-radius:999px;border:1px solid #B9C9BF;background:#FFFDF6;cursor:pointer}
+.filters button.active{background:#173F35;color:#F7F3E8;border-color:#173F35}.filters input{min-width:230px;cursor:text}
+.grid{max-width:1200px;margin:auto;padding:22px 5vw 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{background:#FFFDF6;border:1px solid #E3CD96;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(23,63,53,.08)}
+.card h2{font-size:22px;margin:0 0 12px;color:#173F35;line-height:1.3}
+.meta{font:14px/1.9 Arial;color:#3E4A42}
+.applyCount{display:inline-flex;align-items:center;gap:5px;background:#EEF3EE;border:1px solid #B9C9BF;color:#173F35;border-radius:999px;padding:5px 12px;font:700 13px Arial;margin-top:10px}.applyCount b{font-size:15px}
+.card .view{margin-top:0}.card .skipBtn{padding:13px 10px}#jdModal .view{margin-top:0}.badge{display:inline-block;background:#DCE6DF;color:#173F35;border-radius:999px;padding:3px 11px;font:700 12px Arial;margin-bottom:12px}
+.view{margin-top:14px;width:100%;background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:13px;font:700 15px Georgia;cursor:pointer}
+footer{background:#173F35;color:#E3CD96;text-align:center;padding:26px;font:14px Arial}
+.modal{display:none;position:fixed;inset:0;background:rgba(16,47,40,.72);align-items:center;justify-content:center;padding:20px;z-index:9}
+.box{background:#FFFDF6;max-width:430px;width:100%;border-radius:20px;padding:30px;text-align:center;border-top:6px solid #C5A15B}
+.box h2{color:#173F35;margin:8px 0}.box p{font:15px/1.6 Arial;color:#3E4A42}
+.box input{width:100%;padding:14px;border:1px solid #B9C9BF;border-radius:10px;font:16px Arial;margin:12px 0}
+.box .go{width:100%;background:#C5A15B;border:0;padding:14px;border-radius:999px;font:700 16px Georgia;color:#173F35;cursor:pointer}
+.close{background:none;border:0;font:14px Arial;color:#66716A;margin-top:14px;cursor:pointer}
+/* Candidate profile builder */
+.profileWrap{max-width:1200px;margin:auto;padding:34px 5vw 60px}
+.profileHead{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#173F35;color:#F7F3E8;border-radius:20px;padding:26px 30px}
+.avatar{width:84px;height:84px;border-radius:50%;background:#C5A15B;color:#173F35;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;flex:none;border:3px solid #E3CD96}
+.profileHead h1{margin:0 0 6px;font-size:32px}.profileHead p{font:15px/1.5 Arial;color:#DCE6DF;margin:0}
+.strength{margin-left:auto;min-width:230px}.strength b{font-size:26px;color:#E3CD96}
+.bar{height:10px;background:rgba(247,243,232,.25);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:#C5A15B;border-radius:999px;transition:width .3s}
+.strength span{font:12px Arial;color:#DCE6DF}
+.pgrid{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px;align-items:start}
+.pcard{background:#FFFDF6;border:1px solid #E3CD96;border-radius:18px;padding:24px;box-shadow:0 8px 24px rgba(23,63,53,.08);margin-bottom:18px}
+.pcard h2{color:#173F35;margin:0 0 6px;font-size:21px}.pcard .sub{font:13px/1.55 Arial;color:#66716A;margin:0 0 16px}
+.upload{display:block;border:2px dashed #C5A15B;border-radius:16px;padding:26px 16px;text-align:center;background:#FBF6E9;cursor:pointer}
+.upload:hover{background:#F7EFDB}.upload .ic{font-size:34px}.upload b{display:block;color:#173F35;font:700 15px Arial;margin:8px 0 4px}
+.upload span{font:12px Arial;color:#66716A}.fileName{font:700 13px Arial;color:#173F35;margin-top:10px;word-break:break-all}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}.field label{display:block;font:700 13px Arial;color:#3E4A42;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #B9C9BF;border-radius:10px;font:15px Arial;background:#fff;color:#202923}
+.field textarea{min-height:92px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#DCE6DF;color:#173F35;border-radius:999px;padding:5px 13px;font:700 12px Arial}
+.checks{display:flex;gap:16px;flex-wrap:wrap;font:14px Arial;color:#3E4A42}
+.checks label{display:flex;align-items:center;gap:6px;font:14px Arial;cursor:pointer;margin:0;white-space:nowrap}
+.saveRow{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.saveBtn{background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:15px 34px;font:700 16px Georgia;cursor:pointer}
+.skipBtn{background:none;border:1px solid #B9C9BF;color:#3E4A42;border-radius:999px;padding:15px 28px;font:700 15px Georgia;cursor:pointer}
+.pmsg{font:700 14px Arial;color:#173F35;margin-top:14px}
+/* Apply options — company ne jo option diya, sirf wahi */
+.applyBox{max-width:520px;text-align:left}
+.applyBox .jobLine{font:15px/1.6 Arial;color:#3E4A42;text-align:center;margin:0 0 4px}
+.applyBox .optHead{font:700 14px Arial;color:#173F35;text-align:center;margin:16px 0 12px}
+.optBtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid #DCC38C;background:#FFFDF6;border-radius:16px;padding:15px 18px;margin-bottom:11px;cursor:pointer;text-decoration:none;color:#202923}
+.optBtn:hover{border-color:#C5A15B;background:#FBF6E9}
+.optBtn .ic{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px}
+.optBtn>span:nth-child(2){flex:1;min-width:0}
+.optBtn b{display:block;font:700 16px Arial;color:#173F35}
+.optBtn span span{font:13px/1.45 Arial;color:#66716A;overflow-wrap:anywhere}
+.optBtn .arr{margin-left:auto;font:700 18px Arial;color:#C5A15B;flex:none}
+.icMail{background:#E8EEF7}.icCall{background:#F3E8D8}.icWa{background:#DFF2E3}.icSite{background:#DCE6DF}
+.optNote{font:13px/1.55 Arial;color:#66716A;text-align:center;margin:12px 0 0}
+.demoTag{display:inline-block;background:#FFF0BE;color:#5c4a12;border-radius:999px;padding:4px 12px;font:700 12px Arial}
+/* Owner apply-alert chat — candidate apply kare to hamare paas chat me aaye */
+.alertBtn{background:none;border:1px solid #C5A15B;color:#E3CD96;font:700 14px Georgia;padding:11px 18px;border-radius:999px;cursor:pointer}
+.alertBtn .cnt{background:#C5A15B;color:#173F35;border-radius:999px;padding:1px 8px;font:700 12px Arial;margin-left:6px}
+.chatWrap{max-width:760px;margin:auto;padding:34px 5vw 60px}
+.chatBox{background:#E9E2D0;border:1px solid #DCC38C;border-radius:20px;padding:22px;min-height:300px}
+.chatDay{text-align:center;font:700 12px Arial;color:#66716A;margin-bottom:16px}
+.bubble{background:#FFFDF6;border-radius:4px 16px 16px 16px;padding:15px 18px;margin-bottom:14px;max-width:92%;box-shadow:0 3px 10px rgba(23,63,53,.10);font:14px/1.65 Arial;color:#202923}
+.bubble b{color:#173F35}.bubble .t{display:block;text-align:right;font:11px Arial;color:#98a29a;margin-top:6px}
+.bubble .newTag{background:#173F35;color:#F7F3E8;border-radius:999px;padding:2px 10px;font:700 11px Arial}
+.chatEmpty{font:15px/1.6 Arial;color:#66716A;text-align:center;padding:40px 10px}
+.successTick{width:64px;height:64px;border-radius:50%;background:#DFF2E3;color:#173F35;font-size:32px;display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+.jdBox{max-width:760px;text-align:left;max-height:92vh;overflow:auto}.jdBox h2{color:#173F35;margin:0 0 4px}.jdBox h3{color:#173F35;margin:18px 0 6px;font:700 16px Arial}.jdBox p,.jdBox li{font:15px/1.6 Arial;color:#3E4A42}.jdBox ul{margin:4px 0;padding-left:20px}.jdGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}.jdGrid div{font:14px/1.5 Arial;color:#3E4A42}.jdGrid b{color:#173F35}@media(max-width:640px){.jdGrid{grid-template-columns:1fr}}
+@media(max-width:900px){.pgrid{grid-template-columns:1fr}.strength{margin-left:0}}
+@media(max-width:640px){.modal{padding:12px}.box{padding:22px 18px}.optBtn{padding:13px 14px;gap:11px}.hero h1{font-size:32px}.hub{font-size:18px;letter-spacing:1px}.hub small{display:none}.logo img{height:28px}header{flex-wrap:wrap;gap:10px}.loginBtn{padding:10px 16px;font-size:14px}.grid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}.profileHead h1{font-size:25px}}
+</style></head><body>
+<header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
+<div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="showAlerts()">💬 Apply Alerts<span class="cnt" id="alertCnt">0</span></button>
+<button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
+<div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
+<section class="hero"><h1>Job Openings</h1>
+<p>Live December 2026 client openings — every job post is individually verified with original company name, full JD and its source. Choose a role and click Apply to register free.</p>
+<div class="stats">
+<div class="stat"><b>25</b><span>Live openings</span></div>
+<div class="stat"><b>19</b><span>HR / Recruitment</span></div>
+<div class="stat"><b>6</b><span>AI / ML / Data</span></div>
+<div class="stat"><b>4</b><span>Remote</span></div>
+<div class="stat"><b>3</b><span>Hybrid</span></div>
+<div class="stat"><b>17</b><span>On-site</span></div>
+</div>
+</section>
+<div class="filters" id="catFilters"><button class="active" data-c="All">All Jobs</button><button data-c="HR / Recruitment">HR / Recruitment</button><button data-c="AI / ML / Data">AI / ML / Data</button></div>
+<div class="filters" id="filters">
+<button class="active" data-m="All">All</button><button data-m="Remote">Remote</button>
+<button data-m="Hybrid">Hybrid</button><button data-m="On-site">On-site</button>
+<button data-m="Not stated">Not stated</button>
+<input id="q" placeholder="Search role, company or city">
+</div>
+<main class="grid" id="grid"></main>
+<section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
+<h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
+<p style="font:16px/1.55 Arial;color:#3E4A42">All jobs with company name. Click Apply to see the options given by the company — email, call, WhatsApp or the company site.</p>
+<button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
+<div class="grid" id="jobsGrid" style="padding:22px 0"></div>
+</section>
+<section id="profileView" style="display:none"><div class="profileWrap">
+<div class="profileHead"><div class="avatar" id="avatar">C</div>
+<div><h1 id="pHeadName">Candidate Profile</h1><p>Complete your details — a complete profile gets a faster response from companies.</p></div>
+<div class="strength"><b id="strengthPct">0%</b> <span>Profile strength</span><div class="bar"><i id="strengthBar"></i></div><span id="strengthHint">Start by uploading your resume</span></div></div>
+<div class="pgrid">
+<div>
+<div class="pcard"><h2>Resume</h2><p class="sub">PDF, DOC or DOCX · Maximum 5 MB</p>
+<label class="upload" for="resumeFile"><div class="ic">📄</div><b>Upload Resume</b><span>Click to choose a file</span><div class="fileName" id="resumeName"></div></label>
+<input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none"></div>
+<div class="pcard"><h2>Profile Photo</h2><p class="sub">JPG or PNG · Maximum 2 MB</p>
+<label class="upload" for="photoFile"><div class="ic">🖼️</div><b>Upload Photo</b><span>Add a professional photo</span><div class="fileName" id="photoName"></div></label>
+<input type="file" id="photoFile" accept="image/jpeg,image/png" style="display:none"></div>
+<div class="pcard"><h2>Job Preferences</h2><p class="sub">What type of job do you want</p>
+<div class="field"><label>Preferred locations</label><input id="pPrefLoc" placeholder="e.g. Delhi NCR, Remote"></div>
+<div class="field"><label>Work mode</label><div class="checks">
+<label><input type="checkbox" class="pmode" value="Remote"> Remote</label>
+<label><input type="checkbox" class="pmode" value="Hybrid"> Hybrid</label>
+<label><input type="checkbox" class="pmode" value="On-site"> On-site</label></div></div>
+<div class="field"><label>Job type</label><select id="pJobType"><option value="">Select</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option></select></div>
+<div class="field"><label>Expected salary (monthly)</label><input id="pExpSal" placeholder="e.g. ₹35,000" inputmode="numeric"></div>
+<div class="field"><label>Notice period</label><select id="pNotice"><option value="">Select</option><option>Immediate joiner</option><option>15 days</option><option>30 days</option><option>60 days</option><option>90 days</option></select></div>
+</div></div>
+<div>
+<div class="pcard"><h2>Personal Details</h2><p class="sub">Name and contact — companies will connect with you here</p>
+<div class="frow"><div class="field"><label>Full name *</label><input id="pName" placeholder="Your full name"></div>
+<div class="field"><label>Profile headline</label><input id="pHeadline" placeholder="e.g. HR Executive | Recruitment | Delhi NCR"></div></div>
+<div class="frow"><div class="field"><label>Mobile number *</label><input id="pMobile" placeholder="Mobile number" inputmode="numeric"></div>
+<div class="field"><label>Email *</label><input id="pEmail" placeholder="Email address"></div></div>
+<div class="frow"><div class="field"><label>City</label><input id="pCity" placeholder="Your city"></div>
+<div class="field"><label>State</label><input id="pState" placeholder="Your state"></div></div>
+<div class="field"><label>Languages known</label><input id="pLang" placeholder="e.g. Hindi, English"></div></div>
+<div class="pcard"><h2>Professional Details</h2><p class="sub">Current work and experience</p>
+<div class="frow"><div class="field"><label>Total experience</label><input id="pExp" placeholder="e.g. 2 years 6 months"></div>
+<div class="field"><label>Current job title</label><input id="pTitle" placeholder="e.g. HR Executive"></div></div>
+<div class="frow"><div class="field"><label>Current company</label><input id="pCompany" placeholder="Company name (leave blank if fresher)"></div>
+<div class="field"><label>Current salary (monthly)</label><input id="pCurSal" placeholder="e.g. ₹28,000" inputmode="numeric"></div></div>
+<div class="field"><label>Industry</label><input id="pIndustry" placeholder="e.g. HR / Recruitment"></div></div>
+<div class="pcard"><h2>Education</h2><p class="sub">Your highest qualification</p>
+<div class="frow"><div class="field"><label>Qualification</label><select id="pQual"><option value="">Select</option><option>10th</option><option>12th</option><option>Diploma</option><option>Graduate</option><option>Post Graduate</option><option>MBA</option><option>Other</option></select></div>
+<div class="field"><label>Course / Specialisation</label><input id="pCourse" placeholder="e.g. BBA — Human Resources"></div></div>
+<div class="frow"><div class="field"><label>Institute / University</label><input id="pInstitute" placeholder="Institute name"></div>
+<div class="field"><label>Passing year</label><input id="pPassYear" placeholder="e.g. 2024" inputmode="numeric"></div></div></div>
+<div class="pcard"><h2>Skills &amp; Summary</h2><p class="sub">Write skills separated by commas</p>
+<div class="field"><label>Key skills</label><input id="pSkills" placeholder="e.g. Recruitment, Screening, Excel, Communication"><div class="chips" id="skillChips"></div></div>
+<div class="field"><label>Profile summary</label><textarea id="pSummary" placeholder="Write 3-4 lines about yourself — experience, strong skills and the role you are looking for."></textarea></div>
+<div class="saveRow"><button class="saveBtn" onclick="saveProfile()">Save Profile</button>
+<button class="skipBtn" onclick="showJobs()">Skip &amp; View Jobs</button></div>
+<p class="pmsg" id="pMsg"></p>
+<p class="sub" style="margin-top:10px">Your profile details are saved in the HR World Prime CRM when you click Save Profile. The resume file itself is shared on WhatsApp 8700722831.</p></div>
+</div></div></div></section>
+<section id="alertsView" style="display:none"><div class="chatWrap">
+<h1 style="color:#173F35;margin:0 0 8px">Apply Alerts</h1>
+<p style="font:16px/1.55 Arial;color:#3E4A42">Every job a candidate applies to will appear here as a chat alert — which company, which role, and which apply option was used.</p>
+<div class="chatBox"><div class="chatDay" id="chatDay">HR World Prime — Apply Alerts</div><div id="chatList"></div></div>
+<p style="font:13px/1.55 Arial;color:#66716A">Apply alerts on this screen are saved in this browser. Candidates also inform HR World Prime on WhatsApp after applying, and registration details are saved in the CRM.</p>
+<button class="skipBtn" onclick="showJobs()">← Back to All Jobs</button>
+</div></section>
+<footer>HR World Prime · Remote · Delhi NCR · WhatsApp 8700722831</footer>
+<div class="modal" id="modal"><div class="box" style="max-width:520px;text-align:left">
+<h2 style="text-align:center">Candidate Registration</h2>
+<p style="text-align:center">Register to apply and view the apply options given by the company.</p>
+<label style="font:14px Arial">Full name</label><input id="rname" placeholder="Your full name">
+<label style="font:14px Arial">Mobile number</label><input id="rmobile" placeholder="Mobile number" inputmode="numeric">
+<label style="font:14px Arial">Email</label><input id="remail" placeholder="Email address">
+<label style="font:14px Arial">City</label><input id="rcity" placeholder="Your city">
+<label style="font:14px Arial">Experience</label><input id="rexp" placeholder="e.g. 2 years">
+<label style="font:14px/1.5 Arial;display:block;margin:12px 0"><input type="checkbox" id="rconsent" style="width:auto;margin:0 8px 0 0">I agree that HR World Prime can save my profile and share it with relevant employers.</label>
+<button class="go" onclick="submitRegister()">Register &amp; View Jobs</button>
+<p id="rerr" style="color:#9b2226;text-align:center"></p>
+<div style="text-align:center"><button class="close" onclick="closeRegister()">Close</button></div>
+</div></div>
+<div class="modal" id="jdModal"><div class="box jdBox">
+<div id="jdContent"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="view" id="jdApplyBtn" style="flex:1">Apply</button>
+<button class="skipBtn" onclick="closeJD()">Close</button></div>
+</div></div>
+<div class="modal" id="applyModal"><div class="box applyBox">
+<div id="applySuccess" style="display:none;text-align:center">
+<div class="successTick">✓</div>
+<h2>Application submitted!</h2>
+<p id="successLine"></p>
+<p>An alert has been sent to HR World Prime — we have received which company you applied to.</p>
+<a id="waInform" href="#" target="_blank" rel="noopener" style="text-decoration:none"><button class="go" style="background:#25D366;color:#fff">💬 Inform HR World Prime on WhatsApp</button></a>
+<div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View Apply Alerts</button></div>
+<div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
+</div>
+<div id="applyMain">
+<div style="text-align:center"><span class="demoTag" id="applyDemoTag" style="display:none">Example preview</span></div>
+<h2 style="text-align:center" id="applyTitle">Apply</h2>
+<p class="jobLine" id="applyJobLine"></p>
+<p class="optHead">Apply options given by the company:</p>
+<div id="applyOptions"></div>
+<p class="optNote" id="applyNote"></p>
+<div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
+</div></div></div>
+<script>
+const DATA=[["Senior AI Engineer", "Hyderabad", "Hybrid", "5+ years"], ["Senior AI Engineer, Finance & Legal", "Pune", "Hybrid", "5+ years (at least 2 years building production LLM/agentic systems)"], ["Platform Engineer, Agentic AI", "Bengaluru", "On-site", "5-8 years"], ["Agentic Data Engineer II", "Bengaluru", "On-site", "2+ years (at least 1 year building/deploying ML models or LLM applications in production)"], ["GenAI Consultant Architect", "Bengaluru", "On-site", "10-14 years"], ["GenAI Developer", "Bengaluru", "On-site", "5+ years"], ["People Operations Specialist / HR Executive", "India", "Remote", "4-5 yrs"], ["HR & Operations Generalist", "Mumbai preference, India", "Remote", "-"], ["HR Executive", "Noida", "On-site or Hybrid", "3+ yrs"], ["HR Executive Talent & People Ops", "Chennai", "On-site", "0-4 yrs"], ["HR Executive", "West Mambalam, Chennai", "On-site", "1-4 yrs"], ["Sr HR Executive TA & Admin", "Gurugram", "On-site", "2-3 yrs"], ["HR Executive", "Gurugram", "On-site", "2-5 yrs"], ["HR Executive x4", "Sector 3, Noida", "On-site", "Fresher"], ["HR Executive (Recruitment & People Operations)", "Remote, India", "Remote", "1-3 years"], ["HR Manager", "Sector 155, Noida", "On-site", "3-5 years"], ["HR Executive", "Sector 63, Noida", "On-site", "0-2 years"], ["HR Executive - Recruitment & Talent Acquisition", "Naraina Vihar, New Delhi", "On-site", "2-5 years"], ["Recruiter, Contract", "Remote, India", "Remote", "2+ years"], ["Human Resources Executive", "Connaught Place, New Delhi", "On-site", "1-3 years"], ["HR Executive", "Peenya, Bengaluru", "On-site", "2+ years"], ["HR Executive", "Chhatarpur, New Delhi", "On-site", "1+ years"], ["HR Generalist", "Jamnagar", "On-site", "2-5 years"], ["Senior HRBP, India", "Bengaluru", "Hybrid", "6-10 years"], ["University Talent Acquisition Specialist", "Chennai", "On-site", "3+ years"]];
+const CATS=["AI / ML / Data", "AI / ML / Data", "AI / ML / Data", "AI / ML / Data", "AI / ML / Data", "AI / ML / Data", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment", "HR / Recruitment"];
+const COMPANIES=[["GHX", "https://www.linkedin.com/jobs/view/4465259205"], ["Assent", "https://realanalystjobs.com/ai-jobs/ai-engineer/country/india"], ["Ensono", "https://realanalystjobs.com/ai-jobs/llm-engineer/country/india"], ["EchoStar", "https://dish.jibeapply.com/jobs/100879?lang=en-us"], ["Sopra Steria", "https://careers.soprasteria.in/job/genai-consultant-architect-in-bengaluru-karnataka-india-jid-10827"], ["DocuSign", "https://realanalystjobs.com/ai-jobs/llm-engineer/country/india"], ["Proximity Works", "https://apply.workable.com/prox-works/jobs/view/75E7224281.md"], ["Crealytics", "https://dynamitejobs.com/company/crealytics/remote-job/hr-operations-generalist-mumbai-remote-india"], ["Vecmocon Technologies", "https://www.landed.jobs/jobs/b335733f-a22d-40a0-96e1-ec1d419a73b5"], ["BluBridge", "https://www.naukri.com/job-listings-hr-executive-talent-people-operations-ai-research-organization-blubridge-chennai-0-to-4-years-120326034555"], ["LGT Holidays", "https://www.naukri.com/job-listings-HR-Executive-Chennai-LGT-Holidays-1-0-to-3-0-years-141226016441"], ["Sense Digital Media", "https://www.fundocareer.com/experienced-jobs/183436"], ["SGM Group", "https://jobsfrontrunner.com/jobs/sgm-group-human-resources-executive-1ri1a"], ["Kozent Tec", "https://upnxtwork.in/jobs/hiring-hr-executive-at-kozent-tec-d21ee33a-447f-4d63-9487-c2120404cad9"], ["NeuroNurture Kids", "https://jobs.weekday.works/wkdyk90o75"], ["Chelvies Hospitality", "https://apna.co/job/noida/hr-manager-689352701"], ["Safeweb Technologies Private Limited", "https://apna.co/job/noida/human-resource-manager-948498968"], ["V-Serve Design & PMC", "https://apna.co/job/new-delhi/hr-manager-412700127"], ["MongoDB", "https://firstmonday.ai/jobs/recruiter-contract-mongodb-3288f286"], ["Parama & Co.", "https://apna.co/job/new-delhi/human-resources-executive-541120482"], ["SLV Services", "https://apna.co/job/bengaluru-bangalore/hr-executive-565693495"], ["H2O Tech Labs Private Limited", "https://apna.co/job/new-delhi/hr-executive-126028313"], ["Shree Mahavir Metalcraft (ASSA ABLOY)", "https://www.naukri.com/job-listings-HR-Executive-Jamnagar-Assa-Abloy-2-0-to-5-0-years-091226053230"], ["Fulfillment IQ", "https://www.fundocareer.com/experienced-jobs/186639"], ["Appian", "https://www.linkedin.com/jobs/view/university-talent-acquisition-specialist-at-appian-4467045324"]];
+const JD=[["GHX (Global Healthcare Exchange) is a leading healthcare technology company, founded in 2000, that built the GHX Global Network — a cloud-based supply chain community connecting healthcare providers, suppliers, distributors and partners to automate processes, reduce costs and increase operational efficiency; solutions span electronic trading, procurement automation, inventory/contract management, business intelligence and data synchronization.", "Not stated", "Full-time", "Not stated", "Not stated", "Python, prompt engineering, LLM evaluation, LLM APIs (OpenAI, Anthropic, Azure AI), AI agent orchestration, MCP, Clean Architecture/DDD, REST APIs, Git, CI/CD, containerization, AWS", ["Design prompts for document classification/extraction", "develop few-shot, chain-of-thought and structured output templates", "manage prompt lifecycle (versioning/testing/rollback)", "create ground-truth datasets and automated evaluation pipelines", "design multi-agent workflows, tool-use patterns and MCP integrations", "develop production APIs/backend services in Python", "contribute to CI/CD, deployment and observability", "bridge business stakeholders and AI systems."], "5+ years software engineering (Python preferred); advanced prompt engineering and LLM evaluation; ground-truth dataset design; LLM APIs; AI agent orchestration; Clean Architecture/DDD; REST APIs; Git/CI/CD/containerization; AWS or similar cloud. Mid-Senior level.", "Not stated", "original listing · Posted 2026-12-18"], ["Assent is building a governed agentic AI platform that takes use cases from business idea to production as governed services accessible across the company (per listing; no fuller company profile stated).", "Not stated", "Not stated", "Not stated", "Not stated", "Python, SQL, FastAPI/APIs, Snowflake, Salesforce, NetSuite, prompt engineering, RAG/retrieval, Git, automated testing, CI/CD, HTML/JavaScript/BI tools, AWS", ["Design/build production agent systems (tool calling, sub-agent orchestration, memory/context, multi-step reasoning) for Finance/Accounting", "partner with FP&A, Accounting, Legal and Finance leadership to scope use cases", "take prototypes to production as governed services", "ground solutions in Snowflake/Salesforce/NetSuite/UKG data", "build tested SQL/Python pipelines and semantic models", "evaluate agents with golden datasets, CI regression suites and quality/cost metrics", "build Finance controls (lineage, reconciliation, access, approval gates, audit trails, human review)", "build Legal agents (contract review, NDA triage, obligations tracking)", "own measurable outcomes."], "5+ years across software/data/analytics engineering or applied AI with 2+ years production LLM/agentic systems; agentic solutions over enterprise data; strong Python/SQL and APIs; cloud data warehouses (Snowflake preferred); practical prompt engineering; Git/testing/CI/CD; lightweight UX/dashboards; Finance/Accounting process experience; stakeholder scoping/communication. Plusses: FP&A/Legal Ops, SaaS metrics, ERP/HRIS integration, Claude Code/GitHub Copilot, AWS.", "Not stated", "original listing · Posted 2026-12-14"], ["Ensono is an expert technology adviser and managed service provider accelerating clients' digital transformation across hybrid environments (consulting, mainframe/application modernization, public cloud migration, cloud-native development); certified in AWS, Azure and Google Cloud, Microsoft Datacenter Transformation Partner of the Year, 3500+ associates globally, headquartered in greater Chicago.", "Not stated", "Not stated", "Not stated", "Not stated", "Python, C#/.NET, generative AI/LLMs, AI agents, tool/function calling, orchestration, context management, APIs, distributed systems, Git, CI/CD, automated testing, Microsoft AI ecosystem", ["Design/build/enhance core Agentic AI platform capabilities", "reusable services/APIs/frameworks/components for agent development", "build agents on the platform", "secure integrations with enterprise data/APIs/tools", "agent orchestration, tool calling, context/memory, multi-step workflows", "move AI from prototypes to scalable production", "testing/evaluation, observability/monitoring", "optimize performance/latency/scalability/cost", "security/data-protection/responsible AI", "partner with AI/software engineers, architects, data scientists", "evaluate LLMs/frameworks", "architecture decisions, code reviews."], "5-8 years software/AI-ML/platform engineering; strong Python, C#/.NET or similar; hands-on GenAI/LLM applications; designed/built AI agents (not only consuming LLM APIs); tool calling/orchestration/context/multi-step workflows; API/database/enterprise integration; production cloud deployment; APIs/distributed systems; Git/CI/CD/automated testing.", "Not stated", "original listing · Posted 2026-12-09"], ["DISH Network Technologies India Pvt. Ltd is a technology subsidiary of EchoStar; product portfolio includes Boost Mobile, DISH TV, Sling TV, Hughes and Hughesnet; India facilities are among EchoStar's largest development centers outside the U.S. Retail Wireless team serves Boost Mobile and Gen Mobile.", "Not stated", "Not stated", "Not stated", "Not stated", "Bachelor's degree in Computer Science, Data Science, Engineering or related technical field (Master's preferred)", ["Python, SQL, LLM agentic loops/tool calling, Databricks, Snowflake, Spark/Delta Lake, Git, containers, CI/CD, LangGraph/OpenAI Agents SDK/MCP (preferred), vector databases, MLflow, AWS/Azure/GCP AI services"], "Build agentic-loop AI systems (plan-act-observe-evaluate-iterate) across enterprise systems; control layer (state/memory, tool design, stopping conditions, budget caps, retries/recovery); verification/self-correction; multi-agent orchestration; RAG pipelines from semantic layer; evaluation frameworks (task success, accuracy, latency, cost); guardrails/human-in-the-loop/tracing; token/latency management; ML models (churn, propensity, forecasting, classification) with MLOps, drift monitoring/retraining; Databricks/Snowflake data pipelines, semantic layers, data observability.", "2+ years ML/data/software engineering incl. 1+ year production ML/LLM; strong Python/SQL; built at least one iterative LLM tool-calling application; Databricks or Snowflake; Git/containers/CI/CD. Preferred: Master's, production agentic systems, agent frameworks/MCP, trajectory-level evaluation, vector DBs, MLOps tooling, LLM observability, cloud AI services.", "original listing · Posted 2026-12-15"], ["Sopra Steria, a major Tech player in Europe with 51,000 employees in nearly 30 countries, is recognised for its consulting, digital services and solutions; in 2025 the Group generated revenues of EUR 5.6 billion.", "Not stated", "Contract (per aggregator mirror of employer posting; confirm on official page)", "Not stated", "Not stated", "Python, APIs, microservices, cloud-native applications, Azure AI, Azure OpenAI, Azure ML, Databricks, RAG, LLMs, vector databases, AI agents, MLOps, CI/CD, DevSecOps", ["Design and deliver AI/GenAI solutions as consultant architect", "architecture governance, code reviews and technical mentoring (per listing summary/mirrors of employer posting)."], "10+ years solution architecture/software engineering/enterprise application development; minimum 3+ years designing/delivering AI/GenAI solutions; strong hands-on Python/APIs/microservices/cloud-native; Azure AI/Azure OpenAI/Azure ML/Databricks or equivalent; RAG/LLMs/vector databases/AI agents/MLOps; CI/CD/DevSecOps/software quality/design patterns; architecture governance/code reviews/mentoring.", "Not stated", "original listing · Posted 2026-12-16"], ["Docusign brings agreements to life: more than 1.8 million customers and more than a billion people in over 180 countries use Docusign solutions; AI-native IAM platform, #1 in e-signature and contract lifecycle management (CLM).", "Not stated", "Hybrid (minimum 2 days/week in office, per listing)", "Not stated", "Not stated", "LLM APIs, LiteLLM, LangChain, Glean/Gemini Enterprise Apps/Claude Cowork, LangGraph/CrewAI, MCP, VectorDB/RAG, Python, AWS, Terraform, GitHub Actions/CI/CD, LLM observability/evaluation", ["Contribute to AI platform design/development/operations (LLM infrastructure, agent systems, Glean/Gemini/Claude Cowork)", "support Glean/AI platform sharing, agent development and vendor collaboration", "build/maintain LiteLLM LLM gateway (routing, fallback, caching, cost tracking, FinOps, guardrails incl. Bedrock)", "LLM observability (logging, token/cost attribution, latency, hallucination detection)", "build/test/iterate AI agents and agentic workflows", "integrate/manage MCP servers (Slack, Jira, databases, internal APIs)", "evaluation frameworks (golden datasets, LLM-as-judge, regression tests)", "VectorDB ingestion/chunking/retrieval", "Terraform/CI-CD/AWS infrastructure", "cross-functional collaboration. Individual contributor reporting to Sr. Director, Data Platform & ML Operations."], "5+ years software/platform/DevOps/AI-ML infrastructure; LLM APIs in production (prompt design, function/tool calling, streaming, structured outputs); LLM orchestration/gateway (LiteLLM/LangChain); enterprise search/low-code AI platforms (Glean/Gemini); AI agents (LangGraph/CrewAI/custom); LLM evaluation; Python/backend/APIs; AWS + Terraform; CI/CD (GitHub Actions/Azure DevOps/Jenkins); cross-functional work. Preferred: MCP, observability tooling, RAG, prompt-injection/security, serverless/Lambda, semantic caching/FinOps, SaaS background.", "Not stated", "original listing · Posted 2026-12-15"], ["AI-native technology company; HQ San Francisco, offices incl. Mumbai, Bangalore", "Not stated (best-in-class salary)", "Full-time, Remote", "Not stated", "Bachelor's in HR / Business Administration", "HR operations, payroll coordination, PF/ESIC/PT compliance, HRMS", ["Employee lifecycle: onboarding, documentation, induction, exits | Attendance, leave and employee records | Monthly payroll coordination, compliance and audit support | Engagement, grievance support, HR policies and SOPs | Appraisal cycles, probation tracking, HR reports"], "4-5 years HR operations/generalist; Indian labour laws", "Learning sessions, global-client work", "original listing · Posted 2026-12-14"], ["Digital marketing agency; remote-first, Mumbai in-person days, Germany/US teams", "Not stated", "Remote (Mumbai preference)", "11am-8pm summer, 12pm-9pm winter", "Bachelor's in HR / Psychology / Business or equivalent", "Indian payroll (PF, ESI, PT, TDS), ATS/HR software, organisation", ["First contact for HR questions | End-to-end hiring: posting, screening, interviews, offers | Contracts, records, onboarding/offboarding | Monthly payroll inputs and query resolution | Mumbai in-person days and development reviews"], "Minimum 2 years HR/recruiting/office management", "20 days vacation + 12 holidays, health insurance, EPF, work-from-abroad up to 8 weeks/year", "original listing · Posted 2026-12"], ["EV technology company incubated at IIT Delhi in 2016; BMS, chargers, vehicle intelligence, FOTA, diagnostics; AIS-156 standards", "Not stated", "Full-time, Noida on-site/hybrid; 70% recruitment / 30% HR ops", "5 days + alternate Saturdays", "Graduation mandatory; MBA/PGDM HR preferred", "Technical hiring, LinkedIn Recruiter, Keka HRMS, labour laws, Excel", ["Technical hiring: hardware, firmware, software, testing, production | Sourcing, screening, interview coordination | Trackers on Keka Hire | Onboarding, documentation, HRMS records | Policies/SOPs, engagement, grievance support"], "3+ years HR, technical hiring + HR operations", "Not stated", "original listing · Posted 2026-12-10"], ["AI research and engineering organisation; ML systems, AI infrastructure, applied AI/consulting; Chennai", "Rs 4.0-7.0 LPA + incentives up to Rs 50K", "Full-time, Permanent, On-site Chennai", "Not stated", "Bachelor's/Master's in HR / Business", "TA strategy, LinkedIn/Naukri sourcing, HR policy design, workforce planning", ["TA strategy aligned to growth | Sourcing via portals, networks, universities | HR policies/processes, onboarding, compliance | Engagement and retention programmes | Workforce planning with leadership"], "0-4 years; batches 2024/2025/2026", "Incentives, health/life insurance, parental leave, free lunch/dinner, accommodation/transport allowance", "original listing · Posted 2026-12-04"], ["LGT Global Hospitality Limited; integrated travel/hospitality, HQ Chennai; corporate travel, holidays, MICE; lgtholidays.com", "Not stated", "Full-time, Permanent; 70% recruitment/vendor, 30% HR/admin", "Not stated", "Graduate any discipline; HR/Management preferred", "Recruitment, vendor coordination, Excel/Word, stakeholder management", ["End-to-end recruitment across verticals | Interview scheduling, offers, trackers | Staffing agency onboarding and vendor performance | HR admin, records, onboarding formalities"], "1-4 years recruitment (title 1-3 years); immediate joiners preferred", "Not stated", "original listing · Posted 2026-12-14"], ["Sense Digital Media; Gurgaon-based digital media/advertising; Brand Solutions, Performance, Affiliate, Mobile App Marketing, Monetisation", "Not stated", "Full-time, On-site Gurugram", "Office timings (exact not stated)", "MBA HR preferred", "TA, LinkedIn/portals, Excel, statutory compliance basics", ["End-to-end recruitment all departments | Screening, HR interviews, salary negotiation, offers | Onboarding/exit, attendance/leave/payroll inputs | Policies, appraisals, grievances, discipline | Engagement, office admin, vendors, travel bookings"], "2-3 years recruitment/HR ops/admin; media/AdTech preferred", "Not stated", "original listing · Posted 2026-12-13"], ["SGM Group; RERA-registered real estate channel partner and advisory firm; northern India offices; Gurugram role", "Not stated", "On-site Gurugram", "Not stated", "Graduate; MBA/PGDM HR preferred", "HR operations, labour compliance, MS Office, Google Workspace, English+Hindi", ["Sales/corporate recruitment to offer closure | Pipeline via portals, networks, campus, referrals | Offer/appointment letters, induction, records | Attendance/leave, payroll inputs with Finance | Grievances, performance support, exits/F&F"], "2-5 years HR; real estate/sales-driven preferred", "Not stated", "original listing · Posted 2026-12-15"], ["Kozent Tec Pvt. Ltd.; US healthcare RCM, medical scribing, digital marketing, IT services; HQ USA, operations Noida Sector 3", "Not stated", "On-site Noida; 4 openings", "Telephonic interview Mon-Fri 4-8pm", "Not stated", "Sourcing, screening, ATS, offer support, background checks", ["Job postings and candidate sourcing | Resume screening and initial calls | Interview coordination and feedback | ATS tracking and talent pipelines | Offer and onboarding handover"], "6 months-1+ years recruitment/HR; consultancy preferred", "Not stated", "original listing · Posted 2026-12-02"], ["NeuroNurture Kids; pediatric online teletherapy - speech, ABA, occupational therapy, developmental care; neuro-nurture.org; Remote India", "Not stated", "Full-time / Part-time, Remote", "Not stated", "Bachelor's required; MBA/PGDM HR preferred", "Compliance, PF/ESI basics, contracts, Google Workspace, ATS, sourcing", ["Recruit therapists, special educators, admin, content roles | Verify qualifications/registrations (RCI) | Onboarding, agreements, employee files, induction | Attendance/leave, payroll inputs, records | Probation, grievances, exits/F&F, compliance"], "1-3 years HR/recruitment; healthcare/education/startup preferred", "Founder exposure, build HR systems", "original listing · Posted 2026-12-01"], ["Chelvies Hospitality; Sector 155 Noida, Delhi NCR", "Rs 25,000-32,000/month fixed", "Full-time, On-site", "Day Shift; Walk-in 20-25 Dec 2026, 10am-4pm", "Graduate; MBA/PGDM HR asked in JD", "HR operations, labour compliance, leadership, English", ["End-to-end recruitment | Onboarding/offboarding | Attendance, payroll coordination, HR operations | PF, ESI, statutory compliance | Policies, grievances, performance, engagement, records"], "3-5 years; age 24-40; male only", "Overtime, travel allowance, flexible hours, laptop, ESI, food", "original listing · Posted 2026-12-19"], ["Safeweb Technologies Pvt. Ltd.; Sector 63, Noida", "Rs 12,000-25,000/month (fixed 12-20K + incentives 5K)", "Full-time, On-site", "Night Shift; Walk-in 15-28 Dec 2026, 7-8pm, no Sat/Sun", "12th Pass; Graduate any stream, MBA HR advantage", "Recruitment basics, calling/coordination, Excel/Word/email, English", ["Recruitment cycle: postings, sourcing, screening, interviews | Initial HR interviews, candidate coordination | Onboarding, joining formalities, documentation | Records, attendance, leave, HR letters | Engagement and daily HR operations"], "0-2 years; freshers may apply", "Laptop, food/meals, 5 working days", "original listing · Posted 2026-12-14"], ["V-Serve Design & PMC; interior/construction/turnkey business; Naraina Vihar, New Delhi", "Rs 25,000-30,000/month", "Full-time, Office-based", "Not stated", "Graduate", "ChatGPT/AI tools mandatory, Excel formulas/PivotTables, sourcing", ["Hiring technical/non-technical interior/construction roles | Sourcing via portals, LinkedIn, referrals | Interview coordination till joining | Attendance, records, onboarding, documentation | Recruitment trackers and daily reports"], "2-5 years; construction/interior hiring preferred; AI+Excel assessment", "Not stated", "original listing · Posted 2026-12-10"], ["MongoDB; remote anywhere in India; Talent Acquisition, Customer/Go-to-Market focus", "Not stated", "6-month Contract, Remote India", "Not stated", "University degree advantage", "LinkedIn Recruiter, Boolean search, ATS/CRM Gem/Greenhouse, market mapping", ["Full-cycle recruiting with hiring managers | Strategic sourcing and pipeline building | Candidate experience through offer | Market mapping / talent intelligence | Data accuracy and recruiting metrics"], "2+ years full life-cycle recruiting", "Parental leave listed", "original listing · Posted 2026-12-11"], ["Parama & Co.; CA firm - accounting, taxation, compliance; Connaught Place, New Delhi", "Rs 20,000-30,000/month; JD Rs 3.25-4 LPA", "Full-time, Work from Office", "Day Shift", "Graduate; MBA/PGDM HR preferred", "Employee relations, labour laws, HR policy, Excel/Word, payroll/PF/ESIC", ["Job posting, sourcing/screening, interviews, tracker | Onboarding, confirmations, exits, HR letters | Employee records, attendance/leave, payroll inputs | PF/ESIC documentation, HR MIS | Queries, appraisals/training/engagement coordination"], "1-3 years HR; immediate joiners preferred", "Health benefits, leadership exposure, learning", "original listing · Posted 2026-12-18"], ["SLV Services; Peenya, Bengaluru", "Rs 30,000-41,000/month (fixed 30-35K + incentives 6K)", "Full-time, On-site", "Day Shift", "Graduate B.Com/BBM/BBA, MMS/MBA-HRM, MSW", "Interviewing, recruitment, payroll, grievance, HRMS, onboarding, Kannada fluent", ["End-to-end recruitment and manpower planning | Employee grievances | Daily departmental meetings | HR policy implementation and compliance | Payroll process support"], "Minimum 2 years; age 23-32; male only", "Overtime, annual bonus, PF, laptop, health insurance", "original listing · Posted 2026-12-16"], ["H2O Tech Labs Pvt. Ltd.; Chhatarpur, New Delhi", "Rs 20,000-25,000/month fixed", "Full-time, On-site", "Day Shift", "12th Pass", "Hiring coordination, HRMS/records, payroll inputs, grievance, labour-law/POSH support", ["Hiring: requisitions, JDs, sourcing, interviews, onboarding | HRMS/database, attendance, leave, contracts, exits | Payroll inputs, incentives, PF/ESIC deductions | Queries/grievances, engagement/wellness | Appraisals, training, compliance support"], "Minimum 1 year; female only", "Not stated", "original listing · Posted 2026-12-18"], ["Shree Mahavir Metalcraft Pvt. Ltd. (ASSA ABLOY Group Company), Jamnagar manufacturing facility. ASSA ABLOY is a global leader in access solutions with nearly 63,000 colleagues in 70+ countries.", "Not stated", "Full Time, Permanent", "Not stated", "MBA-HR / MSW / Master's in HR (PG: MBA/PGDM in HR/Industrial Relations)", "Talent acquisition, campus hiring, employer branding, employee engagement, MS Excel, PowerPoint, HRMS", ["End-to-end recruitment for plant, technical and support functions | Lateral, campus, apprentice and trainee hiring | Hiring-manager partnering and recruitment MIS | Campus connects with ITIs/diploma/engineering/management institutes and employer branding | Joining formalities, induction, new-hire integration | Engagement, recognition and communication initiatives | Change management, HR transformation and policy/system adoption"], "2-5 years HR with strong talent acquisition; campus hiring, branding, engagement exposure; manufacturing/plant HR preferred; reports to Plant HR Manager", "Learning, development and career-growth opportunities (per listing)", "original listing · Posted 2026-12-09"], ["Supply-chain engineering and transformation company helping brands, retailers and 3PLs design, build and scale logistics operations (warehouse design, automation, order management, transportation). India team ~50 people.", "Competitive annual CTC based on experience (discussed at first screening call)", "Permanent, Full-Time; 2:00 PM - 11:00 PM IST", "Not stated", "Not stated", "Employee relations, performance management, Indian labour law/statutory compliance, HRIS (BambooHR/greytHR), HR data/reporting, AI tools", ["First point of contact for People matters in India | ER cases, grievances, investigations, PIPs, disciplinary processes, exits | Semi-annual performance cycle, calibration, manager coaching, probation confirmations | Engagement survey action plans, Bengaluru office engagement calendar, hybrid attendance, recognition programme | India compliance calendar (POSH, Maternity Benefit, Labour Codes), legal-risk escalation | Oversee outsourced HR ops partner (onboarding/offboarding, payroll inputs, F&F, vendors) | PF/ESI/PT/gratuity with Finance/CAs", "BambooHR data accuracy and HR reports | Bengaluru office/facilities management and India People SOPs"], "6-10 years HR incl. 3+ years HRBP/generalist owning a site/business unit in India; hands-on ER; Labour Codes/POSH/Maternity Benefit/Karnataka Shops Act knowledge; performance cycles; HRIS reporting; legally authorised to work in India", "Group medical insurance (family), wellness programmes, paid time off/sick/public holidays, PF/ESI/gratuity, ESOP where applicable, L&D budget, flexible/hybrid work, equipment/internet/travel reimbursements", "original listing · Posted 2026-12-14"], ["Appian provides AI automation for important business processes at large organisations; platform known for power, reliability and scale, automating processes for 25+ years.", "Not stated", "Full-time; Chennai office (DLF Downtown), in office 5 days/week; travel up to 20% in peak campus season", "Not stated", "Bachelor's degree or equivalent professional experience", "University/graduate recruiting, campus events, ATS (Greenhouse/Workday preferred), presentation tools, recruitment metrics", ["Own end-to-end university candidate lifecycle: sourcing, screening, negotiating, closing | Strategic relationships with university departments, career centers, student organisations, faculty | Campus hiring events, presentations, diversity sourcing, employer brand | Trusted advisor to hiring managers/senior stakeholders on campus talent | Campus events/career fairs/interview days logistics, scheduling, candidate communications, on-site support | High-volume interview scheduling, pipelining, job postings, ATS data"], "3+ years university/graduate recruiting or TA success; public speaking/presentation; ATS and presentation-tool proficiency; technical/software-engineering recruiting preferred", "Health coverage, EAP, life/disability insurance, ESPP, retirement/pension, wellness dollars, tuition reimbursement, family-forming benefits (vary by country)", "original listing · Posted 2026-12-01"]];
+/* Apply contact options: CRM internal data se aayenge.
+   Sirf verified mail / phone / WhatsApp hi bhara jayega — fake number kabhi nahi.
+   Abhi 32 openings me se kisi ka HR mail/number publicly verified nahi hai,
+   isliye sab khaali hain aur sirf company-site option dikhta hai.
+   Format: CONTACTS[index] = {mail:"hr@company.com", phone:"+91...", whatsapp:"+91..."} */
+const INSTRUCTIONS=DATA.map(()=>"Apply through the company site / listing page given by the company.");
+Object.assign(INSTRUCTIONS,{
+22:"Apply through the company application form on the listing page.",
+23:"Walk-in interview 20-25 Dec 2026, 10 AM-4 PM. Apply on the listing, then call HR to confirm. You can also share your updated CV by email.",
+24:"Apply on the listing, then call HR to confirm the interview. Walk-in 15-28 Dec 2026, 7-8 PM (no Saturday/Sunday).",
+25:"Apply through the company listing with your CV, current and expected salary, notice period, and AI/Excel proficiency. Last date 25 Dec 2026.",
+36:"Apply through the company listing. This is a 6-month contract role, remote anywhere in India.",
+37:"Apply on the official IHG careers page.",
+38:"Apply on the official Wipro careers page.",
+29:"Fill the screening form on the listing and email your resume to the company HR email.",
+30:"Apply on the listing. Walk-in interview 17-30 Dec 2026, 10 AM-4 PM.",
+31:"Apply through the company listing. Last date 31 Dec 2026.",
+22:"Apply through the company listing. Last date 29 Dec 2026.",
+23:"Apply through the company listing. Last date 2 Jan 2027."});
+const CONTACTS=[{"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "gauravchelvies@gmail.com", "phone": "+917900459441", "whatsapp": ""}, {"mail": "", "phone": "+919211826999", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "hr@paramaco.com", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "", "whatsapp": ""}, {"mail": "hr@fulfillmentiq.com", "phone": "", "whatsapp": ""}, {"mail": "", "phone": "+918754938703", "whatsapp": ""}];
+function sourceName(u){const m=[["naukri.com","Naukri"],["linkedin.com","LinkedIn"],["apna.co","Apna"],["indeed.com","Indeed"],["shine.com","Shine"],["workable.com","Workable (company career page)"],["dynamitejobs.com","Dynamite Jobs"],["remoteworkjobs.ai","RemoteWorkJobs"],["cutshort.io","Cutshort"],["breezy.hr","Breezy HR (company career page)"],["landed.jobs","Landed"],["fundocareer.com","FundoCareer"],["jobsfrontrunner.com","JobsFrontrunner"],["upnxtwork.in","Upnxtwork"],["builtin.com","Built In"],["weekday.works","Weekday"],["firstmonday.ai","FirstMonday"],["careers.ihg.com","IHG Careers (official)"],["careers.wipro.com","Wipro Careers (official)"],["realanalystjobs.com","Real Analyst Jobs"],["jibeapply.com","Dish Careers (Jibe)"],["careers.soprasteria.in","Sopra Steria Careers (official)"]];let host="";try{host=new URL(u).hostname.toLowerCase()}catch(e){}for(const [k,v] of m)if(host.includes(k))return v;return host.replace("www.","")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+/* Apply alerts: candidate apply kare to hamare paas chat me aaye.
+   Preview me browser me save hota hai; live me CRM Applications + owner chat me jayega. */
+function loadAlerts(){try{return JSON.parse(localStorage.getItem('hwp_apply_alerts')||'[]')}catch(e){return[]}}
+function saveAlerts(a){try{localStorage.setItem('hwp_apply_alerts',JSON.stringify(a))}catch(e){}}
+let DEMO_ALERTS=null;
+/* Har job post par apply count: sirf HWP AI HUB se record hue apply gine jate hain.
+   Source platform (Naukri/LinkedIn aadi) ke total applicants ka data hamare paas nahi hai,
+   isliye fake total kabhi nahi dikhaya jayega. Live me ye count CRM Applications se aayega. */
+function applyCounts(){
+ const counts=DATA.map(()=>0);
+ loadAlerts().forEach(a=>{
+  if(a.example)return;
+  let idx=Number.isInteger(a.jobIndex)?a.jobIndex:DATA.findIndex((r,i)=>COMPANIES[i][0]===a.company&&r[0]===a.role&&r[1]===a.location);
+  if(idx>=0&&idx<counts.length)counts[idx]++;
+ });
+ return counts;
+}
+function applyCountHtml(n){
+ return '<div class="applyCount">👥 <b>'+n+'</b> candidate'+(n===1?'':'s')+' applied via HWP AI HUB</div>';
+}
+function candidateInfo(){
+ const v=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+ return {name:v('pName')||v('rname')||'Candidate',mobile:v('pMobile')||v('rmobile'),email:v('pEmail')||v('remail'),city:v('pCity')||v('rcity')};
+}
+function recordApply(i,option,demo){
+ const r=DATA[i],company=COMPANIES[i][0],cand=candidateInfo();
+ const now=new Date();
+ /* Data collect: yehi fields live me CRM Applications tab me add honge —
+    candidate, mobile, email, city, company, role, location, mode, option,
+    date-time, source, status. Fake/test data CRM me nahi jayega. */
+ const entry={jobIndex:i,candidate:cand.name,mobile:cand.mobile,email:cand.email,city:cand.city,
+  company:company,role:r[0],location:r[1],mode:r[2],option:option,
+  source:'HWP AI HUB — Job Openings',status:'Apply Done',
+  time:now.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+  at:now.toISOString(),example:!!demo};
+ if(!demo){const a=loadAlerts();a.unshift(entry);saveAlerts(a);updateAlertBadge();render();if(document.getElementById('jobsView').style.display==='block')renderJobs();}
+ document.getElementById('applyMain').style.display='none';
+ document.getElementById('applySuccess').style.display='block';
+ document.getElementById('successLine').innerHTML='<b>'+esc(company)+'</b> — '+esc(r[0])+'<br>Applied via '+esc(option)+(demo?' (example)':'');
+ const msg=encodeURIComponent('Hello HR World Prime, I applied for the '+r[0]+' role at '+company+' via '+option+'. — '+cand.name+(cand.mobile?', '+cand.mobile:''));
+ document.getElementById('waInform').href='https://wa.me/918700722831?text='+msg;
+ return true;
+}
+function updateAlertBadge(){document.getElementById('alertCnt').textContent=loadAlerts().length;}
+function renderAlerts(){
+ const list=DEMO_ALERTS||loadAlerts();
+ document.getElementById('chatList').innerHTML=list.length?list.map(a=>`
+ <div class="bubble"><span class="newTag">New Application${a.example?' · Example':''}</span><br>
+ 👤 <b>${esc(a.candidate)}</b>${a.mobile?' · 📱 '+esc(a.mobile):''}${a.city?' · 📍 '+esc(a.city):''}${a.email?'<br>✉️ '+esc(a.email):''}<br>
+ 🏢 Company: <b>${esc(a.company)}</b><br>
+ 💼 Role: ${esc(a.role)} · ${esc(a.location)} · ${esc(a.mode)}<br>
+ ✅ Apply option: <b>${esc(a.option)}</b><span class="t">${esc(a.time)}</span></div>`).join("")
+ :'<div class="chatEmpty">No apply alerts yet.<br>As soon as a candidate applies to a job, the alert will appear here.</div>';
+}
+function showAlerts(){
+ hideMain();
+ document.getElementById('profileView').style.display='none';
+ document.getElementById('alertsView').style.display='block';
+ renderAlerts();window.scrollTo(0,0);
+}
+function openJD(i,fromJobs){
+ const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
+ const row=(k,v)=>v&&v!=="Not stated"?'<div><b>'+k+':</b> '+esc(v)+'</div>':'';
+ document.getElementById('jdContent').innerHTML=
+ '<span class="badge">'+esc(r[2])+'</span><h2>'+esc(r[0])+'</h2>'+
+ '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(r[3])+'</p>'+applyCountHtml(applyCounts()[i])+
+ '<h3>About the Company</h3><p>'+esc(j[0])+'</p>'+
+ '<div class="jdGrid">'+row('Salary',j[1])+row('Job Type',j[2])+row('Shift / Timing',j[3])+row('Education',j[4])+row('Skills',j[5])+row('Perks / Benefits',j[8])+'</div>'+
+ (j[6].length?'<h3>Job Description \u2014 Responsibilities</h3><ul>'+j[6].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+ '<h3>Requirements</h3><p>'+esc(j[7])+'</p>'+
+ '<p style="color:#66716A;font-size:13px">JD details as given in the company listing ('+esc(j[9])+'). Source: <b>'+esc(sourceName(site))+'</b> — <a href="'+esc(site)+'" target="_blank" rel="noopener">original listing</a></p>';
+ const btn=document.getElementById('jdApplyBtn');
+ btn.onclick=()=>{closeJD(); if(fromJobs)openApply(i); else openRegister();};
+ document.getElementById('jdModal').style.display='flex';
+}
+function closeJD(){document.getElementById('jdModal').style.display='none'}
+function openApply(i,demo){
+ document.getElementById('applyMain').style.display='block';
+ document.getElementById('applySuccess').style.display='none';
+ const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1];
+ const c=demo?{mail:"company email will appear here",phone:"company number will appear here",whatsapp:"company WhatsApp will appear here"}:(CONTACTS[i]||{});
+ document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
+ document.getElementById('applyTitle').textContent='Apply — '+r[0];
+ document.getElementById('applyJobLine').innerHTML='<b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i]);
+ const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
+ const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
+ let html='';
+ if(c.mail)html+='<a class="optBtn" onclick="recordApply('+i+',\'Mail\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="mailto:'+esc(c.mail)+'?subject='+subject+'"')+'><span class="ic icMail">✉️</span><span><b>Apply by email</b><span>'+esc(c.mail)+'</span></span><span class="arr">›</span></a>';
+ if(c.phone)html+='<a class="optBtn" onclick="recordApply('+i+',\'Call\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="tel:'+esc(c.phone.replace(/[^+\d]/g,''))+'"')+'><span class="ic icCall">📞</span><span><b>Call HR</b><span>'+esc(c.phone)+'</span></span><span class="arr">›</span></a>';
+ if(c.whatsapp)html+='<a class="optBtn" onclick="recordApply('+i+',\'WhatsApp\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="https://wa.me/'+esc(c.whatsapp.replace(/\D/g,''))+'?text='+waText+'" target="_blank" rel="noopener"')+'><span class="ic icWa">💬</span><span><b>Apply on WhatsApp</b><span>'+esc(c.whatsapp)+'</span></span><span class="arr">›</span></a>';
+ if(site)html+='<a class="optBtn" onclick="recordApply('+i+',\'Company site\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" href="'+esc(site)+'" target="_blank" rel="noopener"><span class="ic icSite">🌐</span><span><b>Apply through company site</b><span>The company career / apply page will open</span></span><span class="arr">›</span></a>';
+ document.getElementById('applyOptions').innerHTML=html;
+ document.getElementById('applyNote').textContent=demo
+  ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
+  :((c.mail||c.phone||c.whatsapp)?'Apply through whichever option suits you best.':'This company has not given an email / call / WhatsApp option — apply through the company site.');
+ document.getElementById('applyModal').style.display='flex';
+}
+function closeApply(){document.getElementById('applyModal').style.display='none'}
+let mode="All";let cat="All";
+function render(){
+ const q=document.getElementById('q').value.toLowerCase();
+ const counts=applyCounts();
+ const rows=DATA.map((r,i)=>({r:r,i:i})).filter(x=>(cat==="All"||CATS[x.i]===cat)&&(mode==="All"||x.r[2]===mode)&&(x.r[0]+" "+COMPANIES[x.i][0]+" "+x.r[1]+" "+sourceName(COMPANIES[x.i][1])).toLowerCase().includes(q));
+ document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
+ <article class="card"><span class="badge">${x.r[2]}</span><h2>${x.r[0]}</h2>
+ <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${x.r[3]}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[x.i][1]))}</b></div>${applyCountHtml(counts[x.i])}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="skipBtn" style="flex:1" onclick="openJD(${x.i},false)">View Full JD</button><button class="view" style="flex:1" onclick="openRegister()">Apply</button></div></article>`).join("")
+ :'<p style="font:16px Arial">No opening matches this filter.</p>';
+}
+function openRegister(){document.getElementById('modal').style.display='flex'}
+function closeRegister(){document.getElementById('modal').style.display='none'}
+function submitRegister(){
+ const name=document.getElementById('rname').value.trim(), mob=document.getElementById('rmobile').value.trim();
+ if(!name||mob.replace(/\D/g,'').length<10){document.getElementById('rerr').textContent='Please enter your name and a correct mobile number.';return;}
+ if(!document.getElementById('rconsent').checked){document.getElementById('rerr').textContent='Please tick the consent box so we can share your profile with relevant employers.';return;}
+ closeRegister();
+ document.getElementById('pName').value=name;
+ document.getElementById('pMobile').value=mob;
+ document.getElementById('pEmail').value=document.getElementById('remail').value.trim();
+ document.getElementById('pCity').value=document.getElementById('rcity').value.trim();
+ document.getElementById('pExp').value=document.getElementById('rexp').value.trim();
+ showProfile();
+}
+function hideMain(){
+ document.querySelector('.hero').style.display='none';
+ document.getElementById('filters').style.display='none';document.getElementById('catFilters').style.display='none';
+ document.getElementById('grid').style.display='none';
+ document.getElementById('jobsView').style.display='none';
+ document.getElementById('alertsView').style.display='none';
+}
+function showProfile(){
+ hideMain();
+ document.getElementById('profileView').style.display='block';
+ updateStrength();window.scrollTo(0,0);
+}
+const PROFILE_FIELDS=['pName','pHeadline','pMobile','pEmail','pCity','pState','pLang','pExp','pTitle','pCompany','pCurSal','pIndustry','pQual','pCourse','pInstitute','pPassYear','pSkills','pSummary','pPrefLoc','pJobType','pExpSal','pNotice'];
+function updateStrength(){
+ let filled=PROFILE_FIELDS.filter(id=>document.getElementById(id).value.trim()).length;
+ let total=PROFILE_FIELDS.length+3;
+ if(document.getElementById('resumeFile').files.length)filled++;
+ if(document.getElementById('photoFile').files.length)filled++;
+ if(document.querySelector('.pmode:checked'))filled++;
+ const pct=Math.round(filled/total*100);
+ document.getElementById('strengthPct').textContent=pct+'%';
+ document.getElementById('strengthBar').style.width=pct+'%';
+ document.getElementById('strengthHint').textContent=pct>=80?'Great — your profile is almost complete':pct>=40?'Going well — please fill the remaining details':'Start by uploading your resume';
+ const nm=document.getElementById('pName').value.trim();
+ document.getElementById('pHeadName').textContent=nm||'Candidate Profile';
+ document.getElementById('avatar').textContent=nm?nm[0].toUpperCase():'C';
+ const skills=document.getElementById('pSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+ document.getElementById('skillChips').innerHTML=skills.map(s=>'<span class="chip">'+s.replace(/</g,'&lt;')+'</span>').join('');
+}
+function fileCheck(input,labelId,exts,maxMB){
+ const f=input.files[0];const label=document.getElementById(labelId);
+ if(!f){label.textContent='';updateStrength();return true;}
+ const okExt=exts.some(e=>f.name.toLowerCase().endsWith(e));
+ if(!okExt||f.size>maxMB*1024*1024){
+   label.textContent='⚠️ Incorrect file — '+exts.join('/')+' and maximum '+maxMB+' MB.';
+   input.value='';updateStrength();return false;
+ }
+ label.textContent='✓ '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';
+ updateStrength();return true;
+}
+const BACKEND_URL="https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
+async function saveProfile(){
+ const msg=document.getElementById('pMsg');
+ const v=id=>document.getElementById(id).value.trim();
+ const name=v('pName'),mob=v('pMobile'),email=v('pEmail');
+ if(!name||mob.replace(/\D/g,'').length<10||!email.includes('@')){msg.style.color='#9b2226';msg.textContent='Please fill name, correct mobile number and email.';return;}
+ if(!fileCheck(document.getElementById('resumeFile'),'resumeName',['.pdf','.doc','.docx'],5))return;
+ if(!fileCheck(document.getElementById('photoFile'),'photoName',['.jpg','.jpeg','.png'],2))return;
+ const resumeName=document.getElementById('resumeFile').files[0]?document.getElementById('resumeFile').files[0].name:'';
+ const notes=['Registered from Job Openings page (HWP AI HUB).',
+  v('pHeadline')?'Headline: '+v('pHeadline'):'',
+  v('pSkills')?'Skills: '+v('pSkills'):'',
+  v('pQual')?'Qualification: '+v('pQual')+(v('pCourse')?' — '+v('pCourse'):'')+(v('pInstitute')?', '+v('pInstitute'):'')+(v('pPassYear')?' ('+v('pPassYear')+')':''):'',
+  v('pTitle')?'Current title: '+v('pTitle')+(v('pCompany')?' at '+v('pCompany'):''):'',
+  v('pPrefLoc')?'Preferred location: '+v('pPrefLoc'):'',
+  v('pSummary')?'Summary: '+v('pSummary'):'',
+  resumeName?'Resume file selected by candidate: '+resumeName+' (candidate to share the file on WhatsApp 8700722831)':'',
+  'Preview consent: Yes'].filter(Boolean).join('\n');
+ msg.style.color='#173F35';msg.textContent='Saving your profile with HR World Prime…';
+ try{
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'submitCandidate',data:{name:name,phone:mob,email:email,location:v('pCity'),
+    profile:v('pTitle')||v('pHeadline')||'Job Seeker',experience:v('pExp'),currentSalary:v('pCurSal'),
+    expectedSalary:v('pExpSal'),notes:notes,consent:'yes',source:'AI Hub'}})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'Something went wrong');
+  msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
+  setTimeout(showJobs,1800);
+ }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' You can WhatsApp your resume to 8700722831.';}
+}
+function renderJobs(){
+ const counts=applyCounts();
+ document.getElementById('jobsGrid').innerHTML=DATA.map((r,i)=>`
+ <article class="card"><span class="badge">${r[2]}</span><h2>${r[0]}</h2>
+ <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>⭐ ${r[3]}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b></div>${applyCountHtml(counts[i])}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="skipBtn" style="flex:1" onclick="openJD(${i},true)">View Full JD</button><button class="view" style="flex:1" onclick="openApply(${i})">Apply</button></div></article>`).join("");
+}
+function showJobs(){
+ hideMain();
+ document.getElementById('profileView').style.display='none';
+ const jv=document.getElementById('jobsView');jv.style.display='block';
+ renderJobs();
+ window.scrollTo(0,0);
+}
+PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',updateStrength));
+document.querySelectorAll('.pmode').forEach(c=>c.addEventListener('change',updateStrength));
+document.getElementById('resumeFile').addEventListener('change',e=>fileCheck(e.target,'resumeName',['.pdf','.doc','.docx'],5));
+document.getElementById('photoFile').addEventListener('change',e=>fileCheck(e.target,'photoName',['.jpg','.jpeg','.png'],2));
+if(location.hash==='#register')openRegister();
+if(location.hash==='#jobs')showJobs();
+if(location.hash==='#profile')showProfile();
+if(location.hash==='#jd')openJD(0,false);
+if(location.hash==='#apply'){showJobs();openApply(0);}
+if(location.hash==='#apply-demo'){showJobs();openApply(0,true);}
+if(location.hash==='#alerts')showAlerts();
+if(location.hash==='#alerts-demo'){
+ DEMO_ALERTS=[
+  {candidate:'Example Candidate',mobile:'98XXXXXXXX',city:'Delhi',company:COMPANIES[0][0],role:DATA[0][0],location:DATA[0][1],mode:DATA[0][2],option:'WhatsApp',time:'21 Dec, 03:50 am',example:true},
+  {candidate:'Example Candidate 2',mobile:'97XXXXXXXX',city:'Gurugram',company:COMPANIES[12][0],role:DATA[12][0],location:DATA[12][1],mode:DATA[12][2],option:'Company site',time:'21 Dec, 03:45 am',example:true}];
+ showAlerts();
+}
+updateAlertBadge();
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');mode=b.dataset.m;render();});
+document.querySelectorAll('#catFilters button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#catFilters button').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');cat=b.dataset.c;render();});
+document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.id==='applyModal')closeApply();});
+document.getElementById('q').oninput=render;render();
+</script></body></html>
