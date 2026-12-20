@@ -501,6 +501,7 @@ function doPost(e) {
       case 'listStoreOrdersAdmin': return json_(withAuth_(req, ['owner'], function () { return listStoreOrdersAdmin_(); }));
       case 'trackEvent': return json_(trackEvent_(req.data || {}));
       case 'commandCentre': return json_(withAuth_(req, ['owner'], function () { return commandCentre_(req.data || req); }));
+      case 'ownerReports': return json_(withAuth_(req, ['owner'], function () { return ownerReports_(); })); // Reports tab sirf owner, team ko bilkul nahi
       case 'liveCounts': return json_(withAuth_(req, ['owner','client'], function (s) { return { liveCounts: liveCounts_(s.role) }; })); // automatic live calculation, client ko sirf candidate category count
       case 'saveFollowUp': return json_(withAuth_(req, ['owner'], function (s) { return saveFollowUp_(s, req.data || {}); }));
       case 'updateFollowUp': return json_(withAuth_(req, ['owner'], function () { return updateFollowUp_(req.data || req); }));
@@ -4775,6 +4776,111 @@ function commandCentre_(d){
       overdue:pending.filter(function(x){return x.dueDate&&x.dueDate<today;}).length,
       pendingBookOrders:orders.filter(function(x){return !/verified|paid|successful|cancel/i.test(String(x.paymentStatus||x.status||''));}).length }
   }};
+}
+
+/* ===== Owner Reports: daily / weekly / monthly / quarterly / yearly (owner only).
+   Sirf CRM me recorded date wale real data se count hota hai, fake number nahi.
+   Jis source ki date hi record nahi hai, waha null = "Insufficient data" dikhta hai.
+   Quarterly/Yearly = Financial Year (Apr-Mar), company start 19 June 2026 se pehle ka nahi. ===== */
+function rptDay_(s){ var d=String(s||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:''; }
+function rptAddDays_(day,n){ var p=day.split('-'),t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));
+  return t.toISOString().slice(0,10); }
+function rptMonthEnd_(y,m){ return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10); }
+function rptPad_(n){ return (n<10?'0':'')+n; }
+function reportsMetrics_(data,today){
+  data=data||{}; today=rptDay_(today)||new Date().toISOString().slice(0,10);
+  var clients=data.clients||[], cands=data.candidates||[], insts=data.institutes||[],
+      accounts=data.accounts||[], apps=data.applications||[];
+  var mailDated=clients.some(function(c){return rptDay_(c.mailSentDate);});
+  var replyRows=clients.filter(function(c){
+    return ['Discussion','Active','Active Client','Ongoing Client'].indexOf(String(c.status||'').trim())>=0; });
+  var replyDated=replyRows.some(function(c){return rptDay_(c.lastContactDate)||rptDay_(c.updatedAt);});
+  var placed=cands.filter(function(c){return String(c.status||'').trim()==='Placed';});
+  var placedDated=placed.some(function(c){return rptDay_(c.joiningDate);});
+  function inR(day,from,to){ return !!day && day>=from && day<=to; }
+  function sum(rows){ return rows.reduce(function(a,x){return a+(Number(x.amount)||0);},0); }
+  function metrics(from,to){
+    var income=accounts.filter(function(x){return String(x.type||'')==='Income'
+      && inR(rptDay_(x.date||x.createdAt),from,to);});
+    var pending=income.filter(function(x){return /Payment:\s*Pending/i.test(String(x.notes||''));});
+    var expenses=sum(accounts.filter(function(x){return String(x.type||'')==='Expense'
+      && inR(rptDay_(x.date||x.createdAt),from,to);}));
+    var received=sum(income)-sum(pending);
+    return {
+      mailSent: mailDated ? clients.filter(function(c){return inR(rptDay_(c.mailSentDate),from,to);}).length : null,
+      replies: replyDated ? replyRows.filter(function(c){
+        return inR(rptDay_(c.lastContactDate)||rptDay_(c.updatedAt),from,to);}).length : null,
+      newClients: clients.filter(function(c){return inR(rptDay_(c.createdAt||c.addedAt),from,to);}).length,
+      newCandidates: cands.filter(function(c){return inR(rptDay_(c.createdAt||c.addedAt),from,to);}).length,
+      newInstitutes: insts.filter(function(c){return inR(rptDay_(c.createdAt||c.addedAt),from,to);}).length,
+      applications: apps.filter(function(a){return inR(rptDay_(a.createdAt),from,to);}).length,
+      placements: placed.length && !placedDated ? null
+        : placed.filter(function(c){return inR(rptDay_(c.joiningDate),from,to);}).length,
+      invoices: income.length, invoiced: sum(income), received: received,
+      outstanding: sum(pending), outstandingCount: pending.length,
+      expenses: expenses, net: received-expenses
+    };
+  }
+  function period(label,from,to){ return { label:label, from:from, to:to, metrics:metrics(from,to) }; }
+  var y=+today.slice(0,4), mo=+today.slice(5,7);
+  // Daily: aaj + pichhle 7 din
+  var dailyTrend=[]; for(var i=6;i>=0;i--){ var d=rptAddDays_(today,-i);
+    dailyTrend.push(period(d,d,d)); }
+  // Weekly: Mon-Sun, pichhle 8 hafte
+  var dow=new Date(Date.UTC(y,mo-1,+today.slice(8,10))).getUTCDay(); // 0=Sun
+  var monday=rptAddDays_(today,-((dow+6)%7));
+  var weeklyTrend=[]; for(var w=7;w>=0;w--){ var wf=rptAddDays_(monday,-7*w);
+    weeklyTrend.push(period(wf+' to '+rptAddDays_(wf,6),wf,rptAddDays_(wf,6))); }
+  // Monthly: pichhle 6 mahine, June 2026 se pehle nahi
+  var monthlyTrend=[]; for(var mI=5;mI>=0;mI--){ var mm=mo-mI, yy=y;
+    while(mm<1){mm+=12;yy--;} var mf=yy+'-'+rptPad_(mm)+'-01';
+    if(mf<'2026-06-01') continue;
+    monthlyTrend.push(period(yy+'-'+rptPad_(mm),mf,rptMonthEnd_(yy,mm))); }
+  // Quarterly FY (Apr-Mar): pichhle 4 quarter, FY2026-27 se pehle nahi
+  var fyStart = mo>=4 ? y : y-1;
+  var qIndex = Math.floor(((mo+8)%12)/3); // Apr-Jun=0
+  var quarterlyTrend=[];
+  for(var qI=3;qI>=0;qI--){ var qi=qIndex-qI, qfy=fyStart;
+    while(qi<0){qi+=4;qfy--;} if(qfy<2026) continue;
+    var qm=4+qi*3, qy=qfy+(qm>12?1:0); if(qm>12)qm-=12;
+    var qf=qy+'-'+rptPad_(qm)+'-01';
+    var em=qm+2, ey=qy; if(em>12){em-=12;ey++;}
+    quarterlyTrend.push(period('FY '+qfy+'-'+String(qfy+1).slice(2)+' Q'+(qi+1),qf,rptMonthEnd_(ey,em))); }
+  // Yearly FY: FY2026-27 se ab tak
+  var yearlyTrend=[];
+  for(var fy=2026;fy<=fyStart;fy++)
+    yearlyTrend.push(period('FY '+fy+'-'+String(fy+1).slice(2)+(fy===2026?' (19 Jun 2026 se)':''),
+      fy===2026?'2026-06-19':fy+'-04-01',(fy+1)+'-03-31'));
+  function current(trend){ return trend.length?trend[trend.length-1]:null; }
+  var allPending=accounts.filter(function(x){return String(x.type||'')==='Income'
+    && /Payment:\s*Pending/i.test(String(x.notes||''));});
+  return {
+    generatedFor: today,
+    note: 'Real CRM recorded data only. Mail = client mailSentDate, Replies = Discussion/Active clients (last contact/update date), Placements = joining date. Jaha date record nahi, waha Insufficient data.',
+    totals: { clients:clients.length, candidates:cands.length, institutes:insts.length,
+      placedTotal:placed.length,
+      discussion:clients.filter(function(c){return String(c.status||'').trim()==='Discussion';}).length,
+      active:clients.filter(function(c){return ['Active','Active Client','Ongoing Client']
+        .indexOf(String(c.status||'').trim())>=0;}).length,
+      outstandingTotal:sum(allPending), outstandingTotalCount:allPending.length },
+    periods: {
+      daily:{ label:'Daily (Aaj)', current:current(dailyTrend), trend:dailyTrend },
+      weekly:{ label:'Weekly (Is hafte, Mon-Sun)', current:current(weeklyTrend), trend:weeklyTrend },
+      monthly:{ label:'Monthly (Is mahine)', current:current(monthlyTrend), trend:monthlyTrend },
+      quarterly:{ label:'Quarterly (FY quarter)', current:current(quarterlyTrend), trend:quarterlyTrend },
+      yearly:{ label:'Yearly (Financial Year Apr-Mar)', current:current(yearlyTrend), trend:yearlyTrend }
+    }
+  };
+}
+function ownerReports_(){
+  var today=Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd');
+  return { ownerReports: reportsMetrics_({
+    clients:readAll_('Clients',CLIENT_FIELDS),
+    candidates:readAll_('Candidates',CANDIDATE_FIELDS),
+    institutes:readAll_('Institutes',INSTITUTE_FIELDS),
+    accounts:readAll_('Accounts',ACCOUNT_FIELDS),
+    applications:readAll_('Applications',APPLICATION_FIELDS)
+  }, today) };
 }
 
 /* ===== Live automatic calculation: sheet se seedha count, haath se ginna nahi.

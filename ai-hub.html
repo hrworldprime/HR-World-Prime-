@@ -3012,8 +3012,29 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
     </div>
 
     <div id="tab-reports" class="hidden">
-      <div class="toolbar"><h3>Reports</h3></div>
+      <div class="toolbar"><h3>Reports — Owner Only</h3>
+        <span><button class="small ghost" id="reportsPrintBtn" type="button">Print Report</button>
+        <button class="small ghost" id="reportsRefreshBtn" type="button">Refresh</button></span></div>
+      <p class="sub">Daily, Weekly, Monthly, Quarterly aur Yearly report — sirf CRM ke real recorded data se. Ye tab sirf Owner ko dikhta hai, team ko bilkul nahi.</p>
+      <h4>All-time total</h4>
       <div class="stats" id="reportsStats" style="margin-bottom:20px"></div>
+      <div class="cc-filters" id="reportsPeriodBtns">
+        <button class="small" type="button" data-rpt="daily">Daily</button>
+        <button class="small" type="button" data-rpt="weekly">Weekly</button>
+        <button class="small" type="button" data-rpt="monthly">Monthly</button>
+        <button class="small" type="button" data-rpt="quarterly">Quarterly</button>
+        <button class="small" type="button" data-rpt="yearly">Yearly</button>
+      </div>
+      <div class="msg" id="reportsMsg"></div>
+      <h4 id="reportsPeriodTitle">Daily Report</h4>
+      <div class="stats" id="reportsCards" style="margin-bottom:20px"><p class="sub">Report load ho raha hai…</p></div>
+      <h4>Trend</h4>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Period</th><th>Mail</th><th>Replies</th><th>New Clients</th><th>New Candidates</th>
+        <th>Placements</th><th>Invoices</th><th>Invoiced ₹</th><th>Received ₹</th>
+        <th>Outstanding ₹</th><th>Expenses ₹</th><th>Net ₹</th>
+      </tr></thead><tbody id="reportsTrendRows"><tr><td colspan="12">Loading…</td></tr></tbody></table></div>
+      <p class="sub" id="reportsNote"></p>
     </div>
 
     <div id="tab-documents" class="hidden">
@@ -4446,6 +4467,7 @@ function showTab(tab) {
   if (tab === "msgbox") renderMsgbox();
   if (tab === "payroll") loadPayroll();
   if (tab === "commandcentre") loadCommandCentre();
+  if (tab === "reports") loadOwnerReports();
   if (tab === "securitycentre") loadSecurityCentre();
   if (tab === "bookauthors") loadBookAuthors();
   if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
@@ -5663,6 +5685,94 @@ function printReport(title, subtitle, bodyHtml) {
 </body></html>`);
   w.document.close(); w.focus(); w.print();
 }
+/* ===== Owner Reports (sirf owner; backend action "ownerReports" bhi owner-only) ===== */
+let ownerReportsData = null, ownerReportsPeriod = "daily";
+function rptVal(v, money) {
+  if (v === null || v === undefined) return "Insufficient data";
+  return money ? inr(v) : Number(v).toLocaleString("en-IN");
+}
+function renderOwnerReports() {
+  const cards = $("reportsCards"), rows = $("reportsTrendRows");
+  if (!cards || !rows) return;
+  if (!session || session.role !== "owner") { cards.innerHTML = ""; rows.innerHTML = ""; return; }
+  const data = ownerReportsData;
+  if (!data || !data.periods) return;
+  document.querySelectorAll("#reportsPeriodBtns button").forEach(b =>
+    b.classList.toggle("active", b.dataset.rpt === ownerReportsPeriod));
+  const per = data.periods[ownerReportsPeriod] || data.periods.daily;
+  const cur = per.current || { label: "—", metrics: {} };
+  const m = cur.metrics || {}, t = data.totals || {};
+  $("reportsPeriodTitle").textContent = per.label + " — " + cur.label +
+    (cur.from && cur.to && cur.from !== cur.to ? " (" + cur.from + " to " + cur.to + ")" : "");
+  const card = (label, v, money) =>
+    `<div class="stat"><b>${esc(rptVal(v, money))}</b><span>${esc(label)}</span></div>`;
+  cards.innerHTML =
+    card("Mail bheje (recorded)", m.mailSent) + card("Replies / Discussion me aaye", m.replies) +
+    card("New Clients", m.newClients) + card("New Candidates", m.newCandidates) +
+    card("New Institutes", m.newInstitutes) + card("Applications", m.applications) +
+    card("Placements (joining date se)", m.placements) + card("Invoices", m.invoices) +
+    card("Invoiced", m.invoiced, 1) + card("Payment Received", m.received, 1) +
+    card("Outstanding (is period ka)", m.outstanding, 1) +
+    card("Outstanding Total (abhi tak)", t.outstandingTotal, 1) +
+    card("Expenses", m.expenses, 1) + card("Net (Received − Expenses)", m.net, 1) +
+    card("Total Clients (abhi)", t.clients) + card("Total Candidates (abhi)", t.candidates) +
+    card("Discussion Clients (abhi)", t.discussion) + card("Active Clients (abhi)", t.active);
+  const cell = (v, money) => `<td>${esc(rptVal(v, money))}</td>`;
+  rows.innerHTML = (per.trend || []).length ? per.trend.map(r => {
+    const x = r.metrics || {};
+    return `<tr><td><b>${esc(r.label)}</b></td>` + cell(x.mailSent) + cell(x.replies) +
+      cell(x.newClients) + cell(x.newCandidates) + cell(x.placements) + cell(x.invoices) +
+      cell(x.invoiced, 1) + cell(x.received, 1) + cell(x.outstanding, 1) +
+      cell(x.expenses, 1) + cell(x.net, 1) + `</tr>`;
+  }).join("") : '<tr><td colspan="12">Insufficient data</td></tr>';
+  $("reportsNote").textContent = (data.note || "") +
+    " Report date: " + (data.generatedFor || "") + " (IST).";
+}
+async function loadOwnerReports() {
+  const msg = $("reportsMsg");
+  if (!session || session.role !== "owner") {
+    ownerReportsData = null;
+    if ($("reportsCards")) $("reportsCards").innerHTML = "";
+    if ($("reportsTrendRows")) $("reportsTrendRows").innerHTML = "";
+    return;
+  }
+  if (ownerReportsData) { renderOwnerReports(); return; }
+  if (msg) msg.textContent = "Report load ho raha hai…";
+  try {
+    const r = await api("ownerReports");
+    ownerReportsData = r.ownerReports;
+    if (msg) msg.textContent = "";
+    renderOwnerReports();
+  } catch (e) {
+    if (msg) msg.textContent = "Reports backend update ke baad live hoga.";
+    if ($("reportsCards")) $("reportsCards").innerHTML = '<p class="sub">Insufficient data — backend pending.</p>';
+  }
+}
+document.addEventListener("click", function (e) {
+  const b = e.target && e.target.closest ? e.target.closest("#reportsPeriodBtns button") : null;
+  if (b) { ownerReportsPeriod = b.dataset.rpt; renderOwnerReports(); return; }
+  if (e.target && e.target.id === "reportsRefreshBtn") {
+    ownerReportsData = null; loadOwnerReports(); return;
+  }
+  if (e.target && e.target.id === "reportsPrintBtn") {
+    if (!session || session.role !== "owner" || !ownerReportsData) return;
+    const per = ownerReportsData.periods[ownerReportsPeriod];
+    const body = "<table><thead><tr><th>Period</th><th>Mail</th><th>Replies</th>" +
+      "<th>New Clients</th><th>New Candidates</th><th>Placements</th><th>Invoices</th>" +
+      "<th class='amt'>Invoiced</th><th class='amt'>Received</th><th class='amt'>Outstanding</th>" +
+      "<th class='amt'>Expenses</th><th class='amt'>Net</th></tr></thead><tbody>" +
+      (per.trend || []).map(r => { const x = r.metrics || {};
+        return "<tr><td>" + esc(r.label) + "</td><td>" + esc(rptVal(x.mailSent)) + "</td><td>" +
+          esc(rptVal(x.replies)) + "</td><td>" + esc(rptVal(x.newClients)) + "</td><td>" +
+          esc(rptVal(x.newCandidates)) + "</td><td>" + esc(rptVal(x.placements)) + "</td><td>" +
+          esc(rptVal(x.invoices)) + "</td><td class='amt'>" + esc(rptVal(x.invoiced, 1)) +
+          "</td><td class='amt'>" + esc(rptVal(x.received, 1)) + "</td><td class='amt'>" +
+          esc(rptVal(x.outstanding, 1)) + "</td><td class='amt'>" + esc(rptVal(x.expenses, 1)) +
+          "</td><td class='amt'>" + esc(rptVal(x.net, 1)) + "</td></tr>"; }).join("") +
+      "</tbody></table>";
+    printReport(per.label + " Report", "Owner only · Real CRM recorded data", body);
+  }
+});
 /* ===== Owner Command Centre ===== */
 function ccRange(kind){var t=new Date(),f=new Date();
  if(kind==='7')f.setDate(t.getDate()-6); if(kind==='30')f.setDate(t.getDate()-29);
