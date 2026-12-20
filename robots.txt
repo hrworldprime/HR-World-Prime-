@@ -23,4 +23,10 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
