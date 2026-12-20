@@ -32,3 +32,10 @@ footer{background:#071711;color:#B9C9BF;padding:48px 0 28px;margin-top:30px}.foo
 .panel a:hover,.panel a:focus,.cta a:not(.btn):hover,.cta a:not(.btn):focus{color:#E3CD96}
 .panel strong,.panel b{color:#fff}
 footer a:hover,footer a:focus,.topbar a:hover,.topbar a:focus{color:#fff}
+/* Professional footer 2026-12-20 */
+.footer-grid{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr}
+footer p{color:#C9D8CE}
+footer a{color:#FFF6DE}
+footer a:hover,footer a:focus{color:#E3CD96;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.footer-grid{grid-template-columns:1fr}}
