@@ -8491,7 +8491,7 @@ function normBook(b){
     author:cleanText(pick(b,["author","authorName","writer"])),
     category:cleanText(pick(b,["category","categoryName"])),
     language:cleanText(pick(b,["language","lang"])),
-    format:cleanText(pick(b,["format","bookFormat","type"])),
+    format:(function(){var fm=cleanText(pick(b,["format","bookFormat","type"]));var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(t.indexOf("real side of hr")>-1&&!/flipbook/i.test(fm))fm=(fm?fm+" + ":"")+"Flipbook";return fm;})(),
     shortDescription:cleanText(pick(b,["shortDescription","description","desc","summary"])),
     longDescription:cleanText(pick(b,["longDescription","fullDescription","about"])),
     cover:(function(){var c=String(pick(b,["cover","coverUrl","coverLink","coverFileLink","image","imageUrl","thumbnail"])||"");var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(!c&&t.indexOf("real side of hr")>-1)c="book-cover.jpg";return c;})(),
@@ -8528,8 +8528,10 @@ function filteredBooks(shelf){
   var rows=state.books.filter(function(b){
     if(b.shelf!==shelf) return false;
     if(cat && b.category!==cat) return false;
-    if(fmt && b.format.toLowerCase().indexOf(fmt.toLowerCase().replace("ebook",""))<0
-       && !(fmt.toLowerCase()==="ebook" && /pdf|epub|ebook/i.test(b.format))) return false;
+    if(fmt){ var f=fmt.toLowerCase(), bf=b.format.toLowerCase();
+      var digital=/pdf|epub|ebook|flipbook/i.test(bf);
+      if(f==="flipbook"||f==="ebook"){ if(!digital) return false; }
+      else if(bf.indexOf(f)<0) return false; }
     if(q && [b.title,b.subtitle,b.author,b.category,b.format,b.shortDescription].join(" ").toLowerCase().indexOf(q)<0) return false;
     return true;
   });
@@ -8573,7 +8575,7 @@ function renderCatalog(){
       note="<b>Books abhi load nahi ho payi.</b><br>HWP Books catalog backend update/redeploy ke baad live hoga. "
         +'Tab tak order ya help ke liye <a href="'+WA+'?text='+encodeURIComponent("Hello HWP Books, I want to buy a book.")+'" target="_blank" rel="noopener">WhatsApp 8700722831</a> par baat karo.';
     else if(state.books.length)
-      note="<b>Is shelf me is filter se koi book nahi mili.</b><br>Search ya filter badal kar dekho, ya Clear filters dabao.";
+      note="<b>No book matches this filter on this shelf.</b><br>Try another search or filter, or tap Clear filters.";
     else
       note="<b>Is shelf me abhi koi book live nahi hai.</b><br>Nayi books jald yahan dikhengi. "
         +'Help ke liye <a href="'+WA+'" target="_blank" rel="noopener">WhatsApp 8700722831</a>.';
