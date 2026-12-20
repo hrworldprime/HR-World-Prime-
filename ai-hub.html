@@ -1895,7 +1895,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
           <form id="landingCandidateForm">
             <div class="row">
               <div><label>Full name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
-              <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+              <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
             </div>
             <div class="row">
               <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
@@ -1916,7 +1916,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
             <div class="row"><div><label>Notice / joining availability</label><input name="extra_notice" maxlength="80" placeholder="Immediate / 15 days"></div>
             <div><label>Languages</label><input name="extra_languages" maxlength="120" placeholder="Hindi, English"></div></div>
             <label>Professional summary</label><textarea name="extra_summary" rows="2" maxlength="600"></textarea>
-            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" style="width:auto;margin-top:4px"> <span>I consent to HR World Prime sharing my profile with relevant employers for suitable opportunities.</span></label>
+            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" required style="width:auto;margin-top:4px"> <span>I consent to HR World Prime sharing my profile with relevant employers for suitable opportunities. *</span></label>
             <label>Resume link (Google Drive / LinkedIn, optional)</label>
             <input name="resumeLink" maxlength="300" placeholder="https://…">
             <label>Anything else we should know?</label>
@@ -2074,7 +2074,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
           <form id="candidateForm">
             <div class="row">
               <div><label>Full name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
-              <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+              <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
             </div>
             <div class="row">
               <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
@@ -2095,7 +2095,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
             <div class="row"><div><label>Notice / joining availability</label><input name="extra_notice" maxlength="80" placeholder="Immediate / 15 days"></div>
             <div><label>Languages</label><input name="extra_languages" maxlength="120" placeholder="Hindi, English"></div></div>
             <label>Professional summary</label><textarea name="extra_summary" rows="2" maxlength="600"></textarea>
-            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" style="width:auto;margin-top:4px"> <span>I consent to HR World Prime sharing my profile with relevant employers for suitable opportunities.</span></label>
+            <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="extra_visibility" value="yes" required style="width:auto;margin-top:4px"> <span>I consent to HR World Prime sharing my profile with relevant employers for suitable opportunities. *</span></label>
             <label>Resume link (Google Drive / LinkedIn, optional)</label>
             <input name="resumeLink" maxlength="300" placeholder="https://…">
             <label>Anything else we should know?</label>
@@ -2252,7 +2252,7 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
                 <div><label>Designation *</label><input name="designation" required maxlength="80" placeholder="e.g. HR Manager, Founder"></div>
               </div>
               <div class="row">
-                <div><label>Phone / WhatsApp *</label><input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
+                <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
                 <div><label>Work email *</label><input name="email" type="email" required maxlength="120" autocomplete="email"></div>
               </div>
               <label class="check-line"><input type="checkbox" name="termsAccepted" value="yes" required> I accept the terms and privacy policy.</label>
@@ -4030,11 +4030,25 @@ function bindCandidateForm(formId, btnId, msgId) {
     const btn = $(btnId); btn.disabled = true;
     try {
       const fd = Object.fromEntries(new FormData(e.target));
+      // Phone validation: valid 10-digit Indian mobile hi chalega (+91/0 ok).
+      let digits = String(fd.phone || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+      if (!/^[6-9]\d{9}$/.test(digits)) throw new Error("Please enter a valid 10-digit Indian mobile number.");
+      fd.phone = digits;
+      // Consent lazmi hai — bina tick kiye submit nahi hoga.
+      if (!fd.extra_visibility) throw new Error("Please tick the consent box so we can share your profile with relevant employers.");
+      fd.consent = "yes";
       const extra = [["Skills",fd.extra_skills],["Qualification",fd.extra_qualification],["Preferred location",fd.extra_preferredLocation],["Work mode",fd.extra_workMode],["Notice/Joining",fd.extra_notice],["Languages",fd.extra_languages],["Summary",fd.extra_summary],["Preview consent",fd.extra_visibility?"Yes":""]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join("\n");
       fd.notes = [fd.notes, extra].filter(Boolean).join("\n");
       Object.keys(fd).forEach(k=>{ if(k.startsWith("extra_")) delete fd[k]; });
       const res = await api("submitCandidate", { data: fd });
-      showMsg($(msgId), res.message || "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you for relevant openings.", res.accountCreated !== false);
+      if (res.duplicate) {
+        // Already registered: friendly message, form data waisa hi rehne do.
+        showMsg($(msgId), res.message || "You are already registered with HR World Prime. Please login with your WhatsApp number, or WhatsApp us on 8700722831.", true);
+        return;
+      }
+      showMsg($(msgId), res.message || "Thank you! Your profile is saved with HR World Prime. Our team will review it and contact you on your WhatsApp for relevant openings. Need help sooner? WhatsApp 8700722831.", true);
       e.target.reset();
     } catch (err) {
       showMsg($(msgId), err.message + " You can also WhatsApp your resume to 8700722831.", false);
