@@ -75,3 +75,4 @@ User-agent: FacebookBot
 Allow: /
 
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
+Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap-jobs.xml

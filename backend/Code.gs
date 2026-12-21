@@ -48,7 +48,7 @@ var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','prof
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
   'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy','invoiceNo',
   'skills','qualification','preferredLocation','noticePeriod','availability','preferredMode',
-  'employmentType','industry','communicationSkills','currentTitle']; // additive AI Matching profile fields
+  'employmentType','industry','communicationSkills','currentTitle','candidateSummary']; // additive: candidateSummary = candidate ka apna summary; notes = internal CRM only
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy',
   'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource',
@@ -76,7 +76,7 @@ var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive
   'Software/Tools','Marketing','Food','Electricity','Stationery','Other Expense'];
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
-var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state','freeJob','expiresAt']; // additive: 1 free job post (7 days) per client
+var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state','freeJob','expiresAt']; // additive: freeJob flag (posting unlimited free)
 var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId','mailSentAt','hrViewedAt','statusHistory']; // additive owner-approval + CRM link + candidate status timeline fields
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
 var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote',
@@ -472,7 +472,7 @@ function doPost(e) {
       case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return listMyJobPostings_(s); }));
       case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { var id = validId_(req.id); var r = updateJobPostingStatus_(s, id, validString_(req.status, 30, 'status', true)); if (s.role === 'owner') logAudit_(s, 'updateJobPostingStatus', 'JobPostings', id, 'status=' + r.status); return r; }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
-      case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}).map(function(a){ if (clean_(a.status,30)==='Pending Approval') a.status='Applied'; if (clean_(a.status,30)==='Owner Rejected') a.status='Under Review'; delete a.approvedBy; return a; }) }; }));
+      case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}).map(candidateSafeApplication_) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
       case 'updateMyCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: updateMyCandidateProfile_(s, req.data || {}) }; }));
       case 'uploadResume': return json_(withAuth_(req, ['candidate'], function (s) { return uploadResume_(s, req.data || {}); }));
@@ -2632,7 +2632,7 @@ function ensureFirstJobPosting_() {
   if (!exists) appendRow_('JobPostings', JOB_POSTING_FIELDS, firstJobPosting_());
 }
 
-/* ---- 1 free job post (7 days) + 5 free responses ---- */
+/* ---- Job posting unlimited free (approval ke baad publish) + first 5 responses free ---- */
 function freeJobLedger_(email) {
   return tokenLedgerRows_(email).filter(function (x) {
     return x.type === 'free_job_granted' || x.type === 'free_job_used';
@@ -2643,7 +2643,7 @@ function ensureFreeJobGrant_(email) {
   // dashboard/post par mil jata hai; dobara kabhi nahi (ledger check).
   if (!freeJobLedger_(email).length)
     appendTokenLedger_(email, 'free_job_granted', 0, 'welcome',
-      '1 free job post (permanent live) + first 5 candidate direct connect free', 0, 0);
+      'Job posting unlimited free + first 5 candidate direct connect free', 0, 0);
 }
 function freeJobUsedRow_(email) {
   var rows = freeJobLedger_(email).filter(function (x) { return x.type === 'free_job_used'; });
@@ -2717,7 +2717,7 @@ function freeJobState_(email, grant) {
 function useFreeJob_(email, jobId) {
   ensureFreeJobGrant_(email);
   appendTokenLedger_(email, 'free_job_used', 0, jobId,
-    'Free job post used - permanent live, first ' +
+    'Job published - posting unlimited free, first ' +
     FREE_JOB_RESPONSES + ' candidate direct connect free', 0, 0);
 }
 function listMyJobPostings_(s) {
@@ -2966,7 +2966,7 @@ function saveApplicantToCrm_(s, prof, job) {
     currentSalary: clean_(prof && prof.currentSalary, 40),
     expectedSalary: clean_(prof && prof.expectedSalary, 40),
     resumeLink: safeHttpsUrl_(prof && prof.resumeLink),
-    notes: [(prof && prof.notes) || '', noteLine].filter(function (x) { return x; }).join('\n'),
+    notes: noteLine, candidateSummary: (prof && prof.candidateSummary) || '',
     status: 'New', updatedAt: now, source: 'Job Application',
     placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
     addedAt: now, addedBy: 'Candidate (apply)', invoiceNo: '' };
@@ -3072,10 +3072,10 @@ function myCandidateRow_(s) {
 function myCandidateProfile_(s) {
   var c = myCandidateRow_(s);
   if (!c) return { name: s.name || '', phone: phoneForEmail_(s.email) || '', email: normEmail_(s.email),
-    location: '', profile: '', experience: '', currentSalary: '', expectedSalary: '', resumeLink: '', notes: '', status: 'New', updatedAt: '' };
+    location: '', profile: '', experience: '', currentSalary: '', expectedSalary: '', resumeLink: '', notes: '', candidateSummary: '', status: 'New', updatedAt: '' };
   return { name: c.name || '', phone: c.phone || '', email: normEmail_(c.email), location: c.location || '',
     profile: c.profile || '', experience: c.experience || '', currentSalary: c.currentSalary || '',
-    expectedSalary: c.expectedSalary || '', resumeLink: '', resumeUploaded: !!clean_(c.resumeLink,10), notes: c.notes || '',
+    expectedSalary: c.expectedSalary || '', resumeLink: '', resumeUploaded: !!clean_(c.resumeLink,10), notes: c.candidateSummary || '', candidateSummary: c.candidateSummary || '',
     status: c.status || 'New', updatedAt: c.updatedAt || c.createdAt || '',
     skills: c.skills || '', qualification: c.qualification || '',
     preferredLocation: c.preferredLocation || '', noticePeriod: c.noticePeriod || '',
@@ -3093,7 +3093,7 @@ function updateMyCandidateProfile_(s, d) {
     var c = { id: Utilities.getUuid(), createdAt: now, name: name, phone: phone, email: normEmail_(s.email),
       location: clean_(d.location,80), profile: profile, experience: clean_(d.experience,60),
       currentSalary: clean_(d.currentSalary,40), expectedSalary: clean_(d.expectedSalary,40),
-      resumeLink: safeHttpsUrl_(d.resumeLink), notes: clean_(d.notes,1500), status: 'New', updatedAt: now,
+      resumeLink: safeHttpsUrl_(d.resumeLink), notes: '', candidateSummary: clean_(d.candidateSummary != null ? d.candidateSummary : d.notes,1500), status: 'New', updatedAt: now,
       source: 'Candidate Portal', placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
       addedAt: now, addedBy: 'Candidate (self)', invoiceNo: '',
       skills: clean_(d.skills,600), qualification: clean_(d.qualification,160),
@@ -3111,7 +3111,7 @@ function updateMyCandidateProfile_(s, d) {
     experience: clean_(d.experience,60), currentSalary: clean_(d.currentSalary,40),
     expectedSalary: clean_(d.expectedSalary,40),
     resumeLink: safeHttpsUrl_(d.resumeLink) || (existing.resumeLink || ''),
-    notes: clean_(d.notes,1500), updatedAt: now,
+    candidateSummary: clean_(d.candidateSummary != null ? d.candidateSummary : d.notes,1500), updatedAt: now,
     skills: clean_(d.skills,600), qualification: clean_(d.qualification,160),
     preferredLocation: clean_(d.preferredLocation,160), noticePeriod: clean_(d.noticePeriod,60),
     availability: clean_(d.availability,60), preferredMode: clean_(d.preferredMode,60),
@@ -3465,8 +3465,7 @@ function updateApplicationStatus_(s,d,isOwner){
     else if (status === 'Under Review') step = 'HR ne dekha';
     try { recordAppEvent_(rows[i][0], step, status,
       (d.interviewDate ? 'Interview: ' + clean_(d.interviewDate,30) + ' ' : '') +
-      (d.joiningDate ? 'Joining: ' + clean_(d.joiningDate,30) + ' ' : '') +
-      clean_(d.feedback || '', 150)); } catch (e) {}
+      (d.joiningDate ? 'Joining: ' + clean_(d.joiningDate,30) : '')); } catch (e) {}
     return { updated:true, status:status };
   }
   throw new Error('Application nahi mili.');
@@ -4571,7 +4570,8 @@ function cleanCandidate_(d) {
     preferredLocation: clean_(d.preferredLocation, 160), noticePeriod: clean_(d.noticePeriod, 60),
     availability: clean_(d.availability, 60), preferredMode: clean_(d.preferredMode, 60),
     employmentType: clean_(d.employmentType, 60), industry: clean_(d.industry, 100),
-    communicationSkills: clean_(d.communicationSkills, 200), currentTitle: clean_(d.currentTitle, 120)
+    communicationSkills: clean_(d.communicationSkills, 200), currentTitle: clean_(d.currentTitle, 120),
+    candidateSummary: clean_(d.candidateSummary, 1500)
   };
 }
 function cleanClient_(d) {
@@ -5052,6 +5052,32 @@ function displayApplicationStatus_(status) {
     'Hired': 'Joined' };
   return map[st] || st || 'Applied';
 }
+/* Candidate ko sirf ye fields: feedback/approvedBy/source/candidateId
+   internal hain, kabhi candidate/employer/public ko nahi jate.
+   Purani history note me feedback ghusa ho to wo bhi strip hota hai. */
+function candidateSafeHistory_(a) {
+  var fb = clean_(a.feedback || '', 500);
+  return appHistory_(a.statusHistory).map(function (h) {
+    var note = clean_(h.note, 200);
+    if (fb && note.indexOf(fb) >= 0) note = clean_(note.split(fb).join(''), 200);
+    return { step: clean_(h.step, 60),
+             status: h.status ? displayApplicationStatus_(h.status) : '',
+             at: clean_(h.at, 40), note: note };
+  });
+}
+function candidateSafeApplication_(a) {
+  var st = clean_(a.status, 30);
+  if (st === 'Pending Approval') st = 'Applied';
+  if (st === 'Owner Rejected') st = 'Under Review';
+  return { id: a.id, createdAt: a.createdAt || '', jobId: a.jobId || '',
+    jobTitle: a.jobTitle || '', company: a.company || '',
+    candidateEmail: a.candidateEmail || '', candidateName: a.candidateName || '',
+    status: st, updatedAt: a.updatedAt || '',
+    interviewDate: a.interviewDate || '', interviewer: a.interviewer || '',
+    joiningDate: a.joiningDate || '', mailSentAt: a.mailSentAt || '',
+    hrViewedAt: a.hrViewedAt || '',
+    statusHistory: JSON.stringify(candidateSafeHistory_(a)) };
+}
 function getJobCandidateState_(req) {
   var s = requireJobApplySession_(req);
   var apps = readAll_('Applications', APPLICATION_FIELDS)
@@ -5060,11 +5086,7 @@ function getJobCandidateState_(req) {
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     })
     .map(function (a) {
-      var history = appHistory_(a.statusHistory).map(function (h) {
-        return { step: clean_(h.step, 60),
-                 status: h.status ? displayApplicationStatus_(h.status) : '',
-                 at: clean_(h.at, 40), note: clean_(h.note, 200) };
-      });
+      var history = candidateSafeHistory_(a);
       return { id: a.id, jobId: clean_(a.jobId, 40),
         jobTitle: clean_(a.jobTitle, 160), company: clean_(a.company, 160),
         status: displayApplicationStatus_(a.status),
