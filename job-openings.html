@@ -1694,6 +1694,7 @@ function filteredRows(applyWorkOpt){
  if(window.HWP_SAVED_ONLY){try{_savedSet=new Set(JSON.parse(localStorage.getItem('hwpSavedJobs')||'[]'));}catch(e){_savedSet=new Set();}}
  let rows=DATA.map((r,i)=>({r:r,i:i})).filter(x=>{
   const i=x.i;
+  if(REVIEW[i]==='Inactive')return false; /* band job public list/search me nahi, CRM me record rehta hai */
   if(F.cat!=='All'&&CATS[i]!==F.cat)return false;
   if(!modeOk(i))return false;
   if(F.city!=='All'&&cityOf(i)!==F.city)return false;
