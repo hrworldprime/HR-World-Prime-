@@ -391,7 +391,13 @@ label{letter-spacing:.02em}
 <div class="saveRow"><button class="saveBtn" onclick="saveProfile()">Save Profile</button>
 <button class="skipBtn" onclick="showJobs()">Skip &amp; View Jobs</button></div>
 <p class="pmsg" id="pMsg"></p>
-<p class="sub" style="margin-top:10px">Your profile details are saved in the HR World Prime CRM when you click Save Profile. The resume file itself is shared on WhatsApp 8700722831.</p></div>
+<div id="regOtpBox" style="display:none;margin-top:12px">
+<div class="field"><label>Verification code (sent to your email)</label>
+<input id="pOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
+<div class="saveRow"><button class="saveBtn" id="regOtpVerifyBtn" onclick="verifyRegOtp()">Verify &amp; Complete Registration</button>
+<button class="skipBtn" onclick="saveProfile()">Resend Code</button></div>
+<p class="sub" style="margin-top:8px">Registration completes only after this code is verified. The code expires in 10 minutes.</p></div>
+<p class="sub" style="margin-top:10px">When you click Save Profile, a verification code is sent to your email. Your profile is saved in the HR World Prime CRM after the code is verified. The resume file itself is shared on WhatsApp 8700722831.</p></div>
 </div></div></div></section>
 <section id="alertsView" style="display:none"><div class="chatWrap">
 <h1 style="color:#173F35;margin:0 0 8px">Apply Alerts</h1>
@@ -972,16 +978,19 @@ function openJD(i,fromJobs){
  document.getElementById('jdModal').style.display='flex';
 }
 function closeJD(){document.getElementById('jdModal').style.display='none'}
+/* Security: pehle application CRM me record hoti hai, tabhi us job ke
+   HR contacts milte hain. Bina record backend contacts deta hi nahi. */
 async function fetchApplyContacts(i){
  if(!applyToken())return null;
  try{
   const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-   body:JSON.stringify({action:'getJobApplyContacts',applyToken:applyToken(),jobId:JOB_IDS[i]})});
+   body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:'Apply'})});
   const data=await res.json();
   if(data.ok&&data.plan){CAND_PLAN=data.plan;renderPlan();}
   if(data.ok&&data.planRequired)return{planRequired:true,mail:'',phone:'',whatsapp:''};
-  if(data.ok&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp)};
- }catch(e){}
+  if(data.ok&&data.recorded&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp),alreadyApplied:!!data.already};
+  if(!data.ok)return{error:data.error||'Could not record your application right now.',mail:'',phone:'',whatsapp:''};
+ }catch(e){return{error:'Could not reach the server. Please check your internet and tap Apply again.',mail:'',phone:'',whatsapp:''};}
  return null;
 }
 async function openApply(i,demo){
@@ -1009,9 +1018,10 @@ async function openApply(i,demo){
  document.getElementById('applyOptions').innerHTML=html;
  document.getElementById('applyNote').textContent=demo
   ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
-  :((c.mail||c.phone||c.whatsapp)?'Apply through whichever option suits you best.'
+  :((fetched&&fetched.error)?fetched.error
+   :(c.mail||c.phone||c.whatsapp)?'Your application is recorded with HR World Prime. Apply through whichever option suits you best.'
    :(!applyToken()?'Register free to view the email / call / WhatsApp options given by the company. You can also apply through the company site.'
-   :'This company has not given an email / call / WhatsApp option — apply through the company site.'));
+   :'Your application is recorded with HR World Prime. This company has not given an email / call / WhatsApp option — apply through the company site.'));
  document.getElementById('applyShareBtn').onclick=()=>openShare(i);
  document.getElementById('successShareBtn').onclick=()=>openShare(i);
  document.getElementById('applyModal').style.display='flex';
@@ -1274,10 +1284,35 @@ async function saveProfile(){
     expectedSalary:v('pExpSal'),notes:notes,consent:'yes',source:'AI Hub'}})});
   const data=await res.json();
   if(!data.ok)throw new Error(data.error||'Something went wrong');
+  if(data.otpRequired){
+   window.__regOtpEmail=data.email||email;
+   document.getElementById('regOtpBox').style.display='block';
+   msg.textContent=data.message||'We sent a 6-digit verification code to your email. Enter the code to complete your registration.';
+   document.getElementById('pOtpCode').focus();
+   return;
+  }
   if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
   msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
   setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' You can WhatsApp your resume to 8700722831.';}
+}
+async function verifyRegOtp(){
+ const msg=document.getElementById('pMsg');
+ const code=document.getElementById('pOtpCode').value.trim();
+ const btn=document.getElementById('regOtpVerifyBtn');
+ if(!/^\d{6}$/.test(code)){msg.style.color='#9b2226';msg.textContent='Please enter the 6-digit code sent to your email.';return;}
+ btn.disabled=true;msg.style.color='#173F35';msg.textContent='Verifying your code…';
+ try{
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'verifyCandidateRegistrationOtp',email:window.__regOtpEmail||'',code:code})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'Something went wrong');
+  if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
+  document.getElementById('regOtpBox').style.display='none';
+  msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
+  setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
+ }catch(e){msg.style.color='#9b2226';msg.textContent=e.message;}
+ finally{btn.disabled=false;}
 }
 function renderJobs(){
  const counts=applyCounts();
