@@ -26,7 +26,9 @@ jobs.forEach((j, i) => {
 console.log(`Verified ${jobs.length} jobs vs job-openings.html (order 100%, ${remapped} codes remapped from legacy format)`);
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+const clean = s => String(s ?? '')
+  .replace(/(?:Rs\.?|₹|INR)\s?[\d,]+(?:\s?[-–]\s?[\d,]+)?\s?(?:LPA|per month|\/month|monthly|per annum|p\.a\.)?|\b\d+(?:\.\d+)?\s?[-–]\s?\d+(?:\.\d+)?\s?LPA\b|\b\d+(?:\.\d+)?\s?LPA\b/gi, '')
+  .replace(/\s+/g, ' ').trim();
 const notStated = s => !s || /^(not stated|not disclosed|-+|n\/a)$/i.test(clean(s));
 // Drop internal/source-flavoured parentheticals from display fields.
 const display = s => clean(String(s ?? '').replace(/\([^)]*(per listing|aggregator|fetched|as listed|not stated|confirm on|shown as|original listing)[^)]*\)/gi, '').replace(/;\s*$/, ''));
@@ -88,7 +90,6 @@ function schemaFor(j, url) {
     notStated(j.skills) ? '' : 'Skills: ' + clean(j.skills) + '.',
     notStated(j.education) ? '' : 'Education: ' + clean(j.education) + '.',
     notStated(j.experience) ? '' : 'Experience: ' + clean(j.experience) + '.',
-    notStated(j.package) ? '' : 'Package: ' + clean(j.package) + '.',
   ].filter(Boolean).join('\n\n');
   const org = { '@type': 'Organization', name: clean(j.company) };
   if (websiteOf(j)) org.sameAs = websiteOf(j);
@@ -104,9 +105,7 @@ function schemaFor(j, url) {
     s.jobLocationType = 'TELECOMMUTE';
     s.applicantLocationRequirements = { '@type': 'Country', name: 'India' };
   }
-  const sal = baseSalary(j.package);
-  if (sal) s.baseSalary = { '@type': 'MonetaryAmount', currency: 'INR', value: { '@type': 'QuantitativeValue', ...sal, unitText: sal.unit } };
-  if (s.baseSalary) { delete s.baseSalary.value.unit; }
+  // Package internal hai: baseSalary public schema me nahi (Nidhi, 2026-12-21)
   if (!notStated(j.skills)) s.skills = clean(j.skills);
   if (!notStated(j.education)) s.educationRequirements = clean(j.education);
   if (!notStated(j.experience)) s.experienceRequirements = clean(j.experience);
@@ -161,7 +160,6 @@ function pageFor(j) {
     notStated(display(j.mode)) ? '' : metaRow('Work Mode', display(j.mode)),
     metaRow('Experience', notStated(j.experience) ? 'Not stated' : clean(j.experience)),
     notStated(display(j.jobType)) ? '' : metaRow('Job Type', display(j.jobType)),
-    metaRow('Package', notStated(j.package) ? 'Not disclosed' : clean(j.package)),
     metaRow('Education', notStated(j.education) ? 'Not stated' : clean(j.education)),
     notStated(j.category) ? '' : metaRow('Category', clean(j.category)),
     notStated(display(j.shift)) ? '' : metaRow('Shift', display(j.shift)),
@@ -243,7 +241,6 @@ for (const j of jobs) {
   fs.writeFileSync(path.join(jobsDir, j.code + '.html'), html);
   if (!datePostedOf(j)) noDate.push(j.code);
   if (j.status !== 'Active') inactive++;
-  if (baseSalary(j.package)) withSalary++;
 }
 
 // --- sitemap-jobs.xml (sirf job pages; main sitemap.xml neeche sync hota hai) ---
@@ -275,6 +272,6 @@ for (const sm of ['sitemap.xml', 'sitemap-jobs.xml'])
 fs.writeFileSync(robotsPath, robots);
 
 console.log(`Pages written: ${jobs.length} (Active ${jobs.length - inactive}, Inactive ${inactive} — schema removed, apply closed)`);
-console.log(`baseSalary schema: ${withSalary} jobs (only cleanly parseable package, no guessing)`);
+console.log('baseSalary schema: 0 jobs (package internal, candidate login ke baad)');
 console.log(`datePosted omitted (no exact date in source): ${noDate.length} ${noDate.join(', ')}`);
 console.log(`sitemap-jobs.xml: ${urls.length} URLs; sitemap.xml: ${mainCount} URLs (+${additions.length} naye: privacy/terms/job pages); robots.txt sitemap lines ensured`);
