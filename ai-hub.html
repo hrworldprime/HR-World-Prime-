@@ -988,6 +988,9 @@ body.ref-first main{max-width:1280px;padding:0 24px 70px}
 dialog{background:linear-gradient(160deg,#17493A,#0B241B);border-color:rgba(197,161,91,.5);color:#F7F2E4}
 dialog h3{color:#F7F3E8}dialog .dialog-sub{color:#B9C9BF}
 @media(max-width:640px){#crm,#clientAccount,#candidateAccount{padding:22px 16px 28px;border-radius:18px}}
+.live-line{display:inline-flex;align-items:center;gap:7px;font:700 12.5px Arial;color:#173F35;background:#EEF6EF;border:1px solid #BFD8C4;border-radius:999px;padding:6px 12px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#1E9E57;animation:livePulseH 1.8s infinite}
+@keyframes livePulseH{0%{box-shadow:0 0 0 0 rgba(30,158,87,.45)}70%{box-shadow:0 0 0 8px rgba(30,158,87,0)}100%{box-shadow:0 0 0 0 rgba(30,158,87,0)}}
 @media(prefers-reduced-motion:reduce){#crm::before,#clientAccount::before,#candidateAccount::before,#crm [id^="tab-"],#crm .stat,#crm .stat b,#crm .mb-row,#companyScreen #companyServices .card{animation:none}}
 
 /* ===== Classic colour + animation: PURA CRM, har tab ke hisaab se accent =====
@@ -2906,7 +2909,7 @@ label{letter-spacing:.02em}
   <section id="candidateAccount" class="hidden portal-dash" aria-hidden="true">
     <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
     <nav class="portal-tabs" aria-label="Candidate dashboard">
-      <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">My Applications</a>
+      <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">Application Tracker</a>
       <a href="#candAlertPanel">Job Alerts</a><a href="#candProfilePanel">My Profile</a><a href="#candPrivacyPanel">Privacy</a>
     </nav>
     <div class="pd-panel"><h3>Overview</h3><div class="dash-grid">
@@ -2943,7 +2946,7 @@ label{letter-spacing:.02em}
       <div class="form-foot"><button type="submit" class="small">Subscribe Job Alerts</button>
       <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20send%20me%20job%20alerts.%20My%20role%20and%20city%3A%20">Get Alerts on WhatsApp</a></div>
       <div class="msg" id="jobAlertMsg"></div></form></div>
-    <div class="pd-panel" id="candAppsPanel"><h3>My Applications / Application Status</h3>
+    <div class="pd-panel" id="candAppsPanel"><h3>📋 Application Tracker</h3><p class="sub">Live status of every job you applied to — Applied, Under Review, Shortlisted, Interview, Selected, Offer and Joined. This tracker updates automatically every 30 seconds.</p><div id="candTrackerLive" style="margin:0 0 12px"></div>
       <div class="dash-grid" id="myAppsGrid"></div></div>
     <div class="pd-panel" id="candProfilePanel"><h3>My Profile</h3>
       <form id="candProfileForm">
@@ -8531,34 +8534,83 @@ function appTimeline(a){
   '<span class="cand-job-meta">'+doneCount+'/'+defs.length+' steps complete</span>'+
   '<ol class="app-timeline">'+items+'</ol>';
 }
-async function loadCandidatePortal(){
- var apps=[],profile=null,appsErr=false;
- try{apps=(await api("listMyApplications")).applications||[];}catch(e){appsErr=true;}
+var candTrackerTimer=null,candTrackerUpdated=null,candTrackerPrev=null,candTrackerLoading=false;
+function candTrackerLiveHtml(){
+ return '<span class="live-line"><span class="live-dot"></span>Live updates on'
+  +(candTrackerUpdated?' · Updated '+candTrackerUpdated.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):' · Connecting…')
+  +'</span> <button type="button" class="small ghost" onclick="refreshMyAppsLive(true)">↻ Refresh now</button>'
+  +' <span class="sub" id="candTrackerMsg"></span>';
+}
+function renderMyAppsTracker(apps,appsErr){
  portalState.myApps=apps;
- try{profile=(await api("myCandidateProfile")).profile||null;}catch(e){}
- portalState.candProfile=profile;
- await loadLivePostings();
  var active=apps.filter(function(a){return a.status!=="Withdrawn";});
  if($("candSumApps"))$("candSumApps").textContent=active.length;
  if($("candSumStage"))$("candSumStage").textContent=apps.filter(function(a){
   return ["Shortlisted","Interview Scheduled","Selected","Offer Released"].indexOf(a.status)>=0;}).length;
- if($("candSumProfile"))$("candSumProfile").textContent=profileCompletion(profile)+"%";
- if($("candDashNote"))$("candDashNote").textContent=profile&&profile.name
-  ?"Welcome, "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
-  :"Complete your profile below so employers can review your locked preview.";
- $("myAppsGrid").innerHTML=apps.length?apps.slice().reverse().map(function(a,idx){
+ if($("candTrackerLive"))$("candTrackerLive").innerHTML=candTrackerLiveHtml();
+ var grid=$("myAppsGrid");if(!grid)return;
+ grid.innerHTML=apps.length?apps.slice().reverse().map(function(a,idx){
   var canWithdraw=["Withdrawn","Rejected","Hired","Joined"].indexOf(a.status)<0;
   return '<div class="dash-card app-timeline-card" style="animation-delay:'+(idx*0.08)+'s"><b>'+pEsc(a.jobTitle)+'</b> · '+pEsc(a.company||"HR World Prime")+
   '<br>'+statusPill(a.status)+
   appTimeline(a)+
+  (a.updatedAt?'<br><span class="cand-job-meta">Last status update: '+pEsc(fmtWhen(a.updatedAt))+'</span>':"")+
   (canWithdraw?'<br><button type="button" class="small ghost" data-withdraw-app="'+pEsc(a.id)+'">Withdraw Application</button>':"")+
   '</div>';}).join("")
   :'<p class="sub">'+(appsErr?"Your applications will appear here after the portal update is deployed."
-    :"You have not applied to any live job yet. Choose a live opening above and select Apply Now.")+'</p>';
+    :"You have not applied to any live job yet. Choose a live opening above and select Apply Now — then track its live status here.")+'</p>';
  document.querySelectorAll("[data-withdraw-app]").forEach(function(b){b.onclick=async function(){
   if(!confirm("Withdraw this application?"))return;
-  try{await api("withdrawApplication",{id:b.dataset.withdrawApp});loadCandidatePortal();}
+  try{await api("withdrawApplication",{id:b.dataset.withdrawApp});refreshMyAppsLive(false);}
   catch(e){alert(e.message);}};});
+}
+async function refreshMyAppsLive(manual){
+ if(candTrackerLoading)return;
+ candTrackerLoading=true;
+ try{
+  var apps=(await api("listMyApplications")).applications||[];
+  var changed=[];
+  if(candTrackerPrev)apps.forEach(function(a){var prev=candTrackerPrev[a.id];
+   if(prev&&prev!==a.status)changed.push(a.jobTitle+" — now "+a.status);});
+  candTrackerPrev={};apps.forEach(function(a){candTrackerPrev[a.id]=a.status;});
+  candTrackerUpdated=new Date();
+  renderMyAppsTracker(apps,false);
+  var msg=$("candTrackerMsg");
+  if(msg&&changed.length)msg.textContent="🔔 Status update: "+changed.join("; ");
+  else if(msg&&manual)msg.textContent="✓ Tracker is up to date.";
+ }catch(e){
+  var msg2=$("candTrackerMsg");
+  if(msg2&&manual)msg2.textContent="Could not refresh right now. Please try again.";
+ }
+ candTrackerLoading=false;
+}
+function startCandTrackerLive(){
+ if(candTrackerTimer)return;
+ /* Live update: har 30 second me sirf applications fresh hoti hain,
+    profile form dobara load nahi hota — typing disturb nahi hogi. */
+ candTrackerTimer=setInterval(function(){
+  var acc=$("candidateAccount");
+  if(!document.hidden&&acc&&!acc.classList.contains("hidden"))refreshMyAppsLive(false);
+ },30000);
+ document.addEventListener("visibilitychange",function(){
+  var acc=$("candidateAccount");
+  if(!document.hidden&&acc&&!acc.classList.contains("hidden"))refreshMyAppsLive(false);});
+}
+async function loadCandidatePortal(){
+ var apps=[],profile=null,appsErr=false;
+ try{apps=(await api("listMyApplications")).applications||[];}catch(e){appsErr=true;}
+ portalState.myApps=apps;
+ candTrackerPrev={};apps.forEach(function(a){candTrackerPrev[a.id]=a.status;});
+ if(!appsErr)candTrackerUpdated=new Date();
+ try{profile=(await api("myCandidateProfile")).profile||null;}catch(e){}
+ portalState.candProfile=profile;
+ await loadLivePostings();
+ if($("candSumProfile"))$("candSumProfile").textContent=profileCompletion(profile)+"%";
+ if($("candDashNote"))$("candDashNote").textContent=profile&&profile.name
+  ?"Welcome, "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
+  :"Complete your profile below so employers can review your locked preview.";
+ renderMyAppsTracker(apps,appsErr);
+ startCandTrackerLive();
  var pf=$("candProfileForm");
  if(pf&&profile){Object.keys(profile).forEach(function(k){if(pf.elements[k])pf.elements[k].value=profile[k]||"";});
   if($("candProfileMeta"))$("candProfileMeta").textContent=profile.updatedAt

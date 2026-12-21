@@ -302,13 +302,26 @@ label{letter-spacing:.02em}
 .withdrawBtn{background:none;border:1px solid #c9b8b8;color:#9b2226;border-radius:999px;padding:7px 14px;font:700 12.5px Arial;cursor:pointer;margin-top:10px;min-height:36px}
 .alreadyBanner{background:#F3E7C8;border:1px solid #C5A15B;color:#173F35;border-radius:12px;padding:12px 14px;font:700 14px/1.5 Arial;margin-bottom:12px}
 @media(max-width:640px){.myAppsPanel{padding:18px}.stage{font-size:11px;padding:5px 8px}}
+.trackerHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.liveLine{display:inline-flex;align-items:center;gap:7px;font:700 12.5px Arial;color:#173F35;background:#EEF6EF;border:1px solid #BFD8C4;border-radius:999px;padding:6px 12px}
+.liveDot{width:9px;height:9px;border-radius:50%;background:#1E9E57;box-shadow:0 0 0 0 rgba(30,158,87,.5);animation:livePulse 1.8s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(30,158,87,.45)}70%{box-shadow:0 0 0 8px rgba(30,158,87,0)}100%{box-shadow:0 0 0 0 rgba(30,158,87,0)}}
+.trackerRefresh{border:1px solid #C5A15B;background:#173F35;color:#F7F3E8;border-radius:999px;padding:7px 16px;font:700 12.5px Arial;cursor:pointer}
+.trackerRefresh:hover{background:#1E4A3E}
+.trackerStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 4px}
+.trackerStat{background:linear-gradient(150deg,#173F35,#1E4A3E);color:#F7F3E8;border:1px solid #C5A15B;border-radius:14px;padding:12px 14px}
+.trackerStat b{display:block;font-size:22px;color:#E3CD96}.trackerStat span{font:12px Arial;color:#DCE6DF}
+.appProgress{height:8px;border-radius:99px;background:#EFE7D2;overflow:hidden;margin:10px 0 4px}
+.appProgress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#C5A15B,#1E9E57);transition:width .6s ease}
+.nextStep{font:13.5px/1.55 Arial;color:#173F35;background:#FBF6E9;border-left:4px solid #C5A15B;border-radius:8px;padding:9px 12px;margin:10px 0 0}
+.appUpdated{font:12px Arial;color:#66716A;margin-top:6px}
 </style>
 </head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goPro()">⭐ HWP Pro ₹399</button>
 <button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
-<button class="alertBtn" onclick="showAlerts()">📋 My Applications<span class="cnt" id="alertCnt" style="display:none">0</span></button>
+<button class="alertBtn" onclick="showAlerts()">📋 Application Tracker<span class="cnt" id="alertCnt" style="display:none">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
 <div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
 <section class="hero"><h1>Job Openings</h1>
@@ -431,9 +444,9 @@ label{letter-spacing:.02em}
 <p class="sub" style="margin-top:10px">When you click Save Profile, a verification code is sent to your email. Your profile is saved in the HR World Prime CRM after the code is verified. Your resume uploads privately to HR World Prime when you save.</p></div>
 </div></div></div></section>
 <section id="alertsView" style="display:none"><div class="chatWrap">
-<h1 style="color:#173F35;margin:0 0 8px">My Applications</h1>
-<p style="font:16px/1.55 Arial;color:#3E4A42">Track every application here — Applied, Under Review, Shortlisted, Interview, Selected, Offer and Joined. Status comes directly from HR World Prime.</p>
-<div class="chatBox"><div class="chatDay" id="chatDay">HR World Prime — Application Status</div><div id="chatList"></div></div>
+<h1 style="color:#173F35;margin:0 0 8px">Application Tracker</h1>
+<p style="font:16px/1.55 Arial;color:#3E4A42">Track every application here — Applied, Under Review, Shortlisted, Interview, Selected, Offer and Joined. Status updates live from HR World Prime, automatically every 30 seconds.</p>
+<div id="trackerLiveAlerts" style="margin:0 0 14px"></div><div class="chatBox"><div class="chatDay" id="chatDay">HR World Prime — Application Status</div><div id="chatList"></div></div>
 <p style="font:13px/1.55 Arial;color:#66716A">This status is saved with HR World Prime and stays the same on every device.</p>
 <button class="skipBtn" onclick="showJobs()">← Back to All Jobs</button>
 </div></section>
@@ -464,7 +477,7 @@ label{letter-spacing:.02em}
 <p id="successAlertLine">Recording your application with HR World Prime…</p>
 <div style="text-align:center;margin-bottom:12px"><button class="shareBtn" id="successShareBtn">↗ Share this job</button></div>
 <a id="waInform" href="#" target="_blank" rel="noopener" style="text-decoration:none"><button class="go" style="background:#25D366;color:#fff">💬 Inform HR World Prime on WhatsApp</button></a>
-<div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View My Applications</button></div>
+<div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View Application Tracker</button></div>
 <div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
 </div>
 <div id="applyPay" class="payBox" style="display:none">
@@ -681,17 +694,61 @@ async function loadApplyCounts(){
  }catch(e){/* count na mile to local count dikhega, page rukega nahi */}
 }
 let MY_STATE=null;
+let TRACKER_UPDATED_AT=null,TRACKER_TIMER=null,TRACKER_LOADING=false,TRACKER_PREV=null;
+function trackerTime(d){return d?d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):''}
+function trackerLiveHtml(){
+ return '<span class="liveLine"><span class="liveDot"></span>Live updates on'
+  +(TRACKER_UPDATED_AT?' · Updated '+trackerTime(TRACKER_UPDATED_AT):' · Connecting…')
+  +'</span> <button type="button" class="trackerRefresh" onclick="refreshTracker(true)">↻ Refresh now</button>';
+}
+function trackerSummaryHtml(apps){
+ const active=apps.filter(a=>a.status!=='Withdrawn');
+ const inProgress=active.filter(a=>['Applied','Under Review','Shortlisted'].indexOf(a.status)>=0).length;
+ const interview=active.filter(a=>a.status==='Interview').length;
+ const won=active.filter(a=>['Selected','Offer','Joined'].indexOf(a.status)>=0).length;
+ return '<div class="trackerStats">'
+  +'<div class="trackerStat"><b>'+active.length+'</b><span>Applications</span></div>'
+  +'<div class="trackerStat"><b>'+inProgress+'</b><span>In progress</span></div>'
+  +'<div class="trackerStat"><b>'+interview+'</b><span>Interview stage</span></div>'
+  +'<div class="trackerStat"><b>'+won+'</b><span>Selected / Offer / Joined</span></div></div>';
+}
 async function loadCandidateState(){
- if(!applyToken()){MY_STATE=null;updateAlertBadge();renderMyApplications();renderResumeStatus();return null;}
+ if(!applyToken()){MY_STATE=null;TRACKER_PREV=null;updateAlertBadge();renderMyApplications();renderResumeStatus();return null;}
+ if(TRACKER_LOADING)return MY_STATE;
+ TRACKER_LOADING=true;
  try{
   const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
    body:JSON.stringify({action:'getJobCandidateState',applyToken:applyToken()})});
   const data=await res.json();
-  if(data.ok){MY_STATE={resume:data.resume||{uploaded:false},applications:data.applications||[]};}
+  if(data.ok){
+   const apps=data.applications||[];
+   if(TRACKER_PREV){
+    apps.forEach(a=>{const prev=TRACKER_PREV[a.id];
+     if(prev&&prev!==a.status)showShareToast('🔔 Status update: '+a.jobTitle+' at '+a.company+' — now '+a.status);});
+   }
+   TRACKER_PREV={};apps.forEach(a=>{TRACKER_PREV[a.id]=a.status});
+   MY_STATE={resume:data.resume||{uploaded:false},applications:apps};
+   TRACKER_UPDATED_AT=new Date();
+  }
  }catch(e){/* network fail par purana state rahega, fake status nahi banega */}
+ TRACKER_LOADING=false;
  updateAlertBadge();renderMyApplications();renderResumeStatus();
+ const av=document.getElementById('alertsView');
+ if(av&&av.style.display==='block')renderAlerts();
  if(document.getElementById('jobsView').style.display==='block')renderJobs();
  return MY_STATE;
+}
+async function refreshTracker(manual){
+ await loadCandidateState();
+ if(manual)showShareToast(TRACKER_UPDATED_AT?'✓ Tracker updated · '+trackerTime(TRACKER_UPDATED_AT):'Could not refresh right now. Please try again.');
+}
+function startTrackerLive(){
+ if(TRACKER_TIMER)return;
+ /* Live update: har 30 second me backend CRM se fresh status,
+    tab hidden ho to pause — candidate ko refresh nahi karna padega. */
+ TRACKER_TIMER=setInterval(()=>{if(applyToken()&&!document.hidden)loadCandidateState();},30000);
+ if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&applyToken())loadCandidateState();});
+ if(window.addEventListener)window.addEventListener('focus',()=>{if(applyToken())loadCandidateState();});
 }
 function myApplicationFor(jobId){
  if(!MY_STATE)return null;
@@ -703,15 +760,32 @@ function stageTrackHtml(status){
  const idx=APP_STAGES.indexOf(status);
  return '<div class="stageTrack">'+APP_STAGES.map((s,i)=>'<span class="stage'+(i<=idx?' on':'')+'">'+s+'</span>').join('')+'</div>';
 }
+function nextStepText(a){
+ const map={'Applied':'Next step: HR World Prime is reviewing your profile. No action needed from you right now.',
+  'Under Review':'Next step: Your profile is under review. Keep your phone and WhatsApp reachable for the next update.',
+  'Shortlisted':'Next step: You are shortlisted. HR World Prime will share the interview details here and on WhatsApp/email.',
+  'Interview':'Next step: Interview stage. Please be ready on time and keep your documents and resume handy.',
+  'Selected':'Next step: You are selected. Offer and joining details will be updated here by HR World Prime.',
+  'Offer':'Next step: Offer stage. Please confirm your joining date with HR World Prime.',
+  'Joined':'Congratulations — you have joined. Wishing you great success in your new role!',
+  'Rejected':'This application is closed. Keep applying — new matching openings are added regularly.',
+  'Withdrawn':'You withdrew this application. You can apply to other live openings any time.'};
+ return map[a.status]||'Next step: HR World Prime will update your status here.';
+}
 function applicationCardHtml(a){
  const pillCls=a.status==='Rejected'||a.status==='Withdrawn'?' bad':a.status==='Joined'?' done':'';
  const hist=(a.history||[]).slice().reverse().map(h=>'<li>'+esc(h.step||h.status)+(h.at?' · '+esc(new Date(h.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+(h.note?' — '+esc(h.note):'')+'</li>').join('');
  const canWithdraw=['Rejected','Withdrawn','Joined'].indexOf(a.status)<0;
+ const stageIdx=APP_STAGES.indexOf(a.status);
+ const pct=stageIdx>=0?Math.round((stageIdx+1)/APP_STAGES.length*100):0;
  return '<div class="appCard"><h3>'+esc(a.jobTitle)+'<span class="statusPill'+pillCls+'">'+esc(a.status)+'</span></h3>'
   +'<div class="appMeta"><b>'+esc(a.company)+'</b>'+(a.createdAt?' · Applied '+esc(planDate(a.createdAt)):'')
   +(a.interviewDate?'<br>Interview: '+esc(a.interviewDate):'')
   +(a.joiningDate?'<br>Joining date: '+esc(a.joiningDate):'')+'</div>'
+  +(pct?'<div class="appProgress"><i style="width:'+pct+'%"></i></div>':'')
   +stageTrackHtml(a.status)
+  +'<p class="nextStep">'+esc(nextStepText(a))+'</p>'
+  +(a.updatedAt?'<div class="appUpdated">Last status update: '+esc(new Date(a.updatedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+'</div>':'')
   +(hist?'<ul class="appHist">'+hist+'</ul>':'')
   +(canWithdraw?'<button type="button" class="withdrawBtn" onclick="withdrawApplication(\''+esc(a.id)+'\')">Withdraw application</button>':'')
   +'</div>';
@@ -720,12 +794,13 @@ function renderMyApplications(){
  const panel=document.getElementById('myAppsPanel');if(!panel)return;
  if(!applyToken()){panel.style.display='none';return;}
  panel.style.display='block';
- if(!MY_STATE){panel.innerHTML='<h2>My Applications</h2><p class="myAppsSub">Loading your application status…</p>';return;}
+ if(!MY_STATE){panel.innerHTML='<h2>Application Tracker</h2><p class="myAppsSub">Loading your application status…</p>';return;}
  const apps=MY_STATE.applications;
- panel.innerHTML='<h2>My Applications</h2><p class="myAppsSub">'
-  +(apps.length?'Live status from HR World Prime. We update this as your application moves forward.'
-               :'You have not applied to any job yet. Apply to a job below and track its status here.')
-  +'</p>'+apps.map(applicationCardHtml).join('');
+ panel.innerHTML='<div class="trackerHead"><h2>📋 Application Tracker</h2><div>'+trackerLiveHtml()+'</div></div>'
+  +'<p class="myAppsSub">'
+  +(apps.length?'Live status from HR World Prime — this tracker updates automatically every 30 seconds as your application moves forward.'
+               :'You have not applied to any job yet. Apply to a job below and track its live status here.')
+  +'</p>'+(apps.length?trackerSummaryHtml(apps):'')+apps.map(applicationCardHtml).join('');
 }
 async function withdrawApplication(id){
  if(!confirm('Withdraw this application?'))return;
@@ -834,7 +909,7 @@ function recordApply(i,option,demo){
       loadCandidateState();loadApplyCounts();}
      else if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
       document.getElementById('successTitle').textContent='Application submitted!';
-      alertLine.textContent='✓ Application recorded with HR World Prime. Track its status in My Applications.';
+      alertLine.textContent='✓ Application recorded with HR World Prime. Track its status in your Application Tracker.';
       loadCandidateState();loadApplyCounts();}
     else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
    }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
@@ -862,10 +937,12 @@ function renderAlerts(){
   box.innerHTML='<div class="chatEmpty">Register free first, then apply to a job.<br>Your application status will appear here.</div>';
   return;
  }
+ const liveEl=document.getElementById('trackerLiveAlerts');
+ if(liveEl)liveEl.innerHTML=trackerLiveHtml();
  if(!MY_STATE){box.innerHTML='<div class="chatEmpty">Loading your application status…</div>';return;}
  box.innerHTML=MY_STATE.applications.length
-  ?MY_STATE.applications.map(applicationCardHtml).join('')
-  :'<div class="chatEmpty">No applications yet.<br>Apply to a job and track its status here.</div>';
+  ?trackerSummaryHtml(MY_STATE.applications)+MY_STATE.applications.map(applicationCardHtml).join('')
+  :'<div class="chatEmpty">No applications yet.<br>Apply to a job and track its live status here.</div>';
 }
 function showAlerts(){
  ['modal','jdModal','applyModal','shareModal'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
@@ -1711,7 +1788,7 @@ updateAlertBadge();
 buildFilterPanel('publicFilters','pub');
 buildFilterPanel('candFilters','cand');
 document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.id==='applyModal')closeApply();});
-render();loadApplyCounts();loadCandidateState();
+render();loadApplyCounts();loadCandidateState();startTrackerLive();
 document.getElementById('shareCopy').onclick=copyJobLink;
 document.getElementById('shareNative').onclick=nativeShare;
 document.getElementById('proModal').addEventListener('click',e=>{if(e.target.id==='proModal')closePro();});
