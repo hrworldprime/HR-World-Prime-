@@ -282,12 +282,33 @@ label{letter-spacing:.02em}
 <script id="hwp-a11y">
 (function(){function fix(){var n=0;document.querySelectorAll('label').forEach(function(l){if(l.htmlFor||l.querySelector('input,select,textarea'))return;var f=l.parentElement?l.parentElement.querySelector('input,select,textarea'):null;if(!f&&l.nextElementSibling&&/INPUT|SELECT|TEXTAREA/.test(l.nextElementSibling.tagName))f=l.nextElementSibling;if(f){if(!f.id)f.id='hwp-f-'+(++n);l.htmlFor=f.id}});document.querySelectorAll('.modal').forEach(function(m){m.setAttribute('role','dialog');m.setAttribute('aria-modal','true')})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,1500)})();
 </script>
+<style id="hwp-resume-status">
+.myAppsPanel{margin-top:18px;background:#fffdf7;border:1px solid #E3CD96;border-radius:20px;padding:22px 24px;box-shadow:0 14px 34px rgba(16,47,39,.12)}
+.myAppsPanel h2{margin:0 0 4px;color:#173F35;font-size:23px}
+.myAppsSub{font:14px/1.55 Arial;color:#46534B;margin:0 0 14px}
+.appCard{border:1px solid #E7DFC9;border-radius:16px;padding:16px 18px;margin:12px 0;background:#fff}
+.appCard h3{margin:0;color:#173F35;font-size:17px}
+.appMeta{font:13.5px/1.6 Arial;color:#46534B;margin-top:3px}
+.statusPill{display:inline-block;background:#173F35;color:#F7F3E8;border-radius:999px;padding:3px 12px;font:700 12px Arial;margin-left:8px;vertical-align:middle}
+.statusPill.bad{background:#9b2226}.statusPill.done{background:#C5A15B;color:#173F35}
+.stageTrack{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.stage{font:700 11.5px Arial;color:#8a938c;border:1px solid #ddd6c2;border-radius:999px;padding:5px 10px;background:#faf7ee}
+.stage.on{color:#173F35;border-color:#C5A15B;background:linear-gradient(120deg,#F3E7C8,#E3CD96)}
+.appHist{font:13px/1.7 Arial;color:#46534B;margin:8px 0 0;padding-left:18px}
+.resumeStatus{font:700 13.5px/1.55 Arial;color:#173F35;margin-top:10px}
+.resumeStatus.none{color:#66716A;font-weight:400}
+.uploadResumeBtn{margin-top:10px;background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:11px 20px;font:700 14px Georgia;cursor:pointer;min-height:44px}
+.uploadResumeBtn:disabled{opacity:.55;cursor:not-allowed}
+.withdrawBtn{background:none;border:1px solid #c9b8b8;color:#9b2226;border-radius:999px;padding:7px 14px;font:700 12.5px Arial;cursor:pointer;margin-top:10px;min-height:36px}
+.alreadyBanner{background:#F3E7C8;border:1px solid #C5A15B;color:#173F35;border-radius:12px;padding:12px 14px;font:700 14px/1.5 Arial;margin-bottom:12px}
+@media(max-width:640px){.myAppsPanel{padding:18px}.stage{font-size:11px;padding:5px 8px}}
+</style>
 </head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goPro()">⭐ HWP Pro ₹399</button>
 <button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
-<button class="alertBtn" onclick="showAlerts()">💬 Apply Alerts<span class="cnt" id="alertCnt">0</span></button>
+<button class="alertBtn" onclick="showAlerts()">📋 My Applications<span class="cnt" id="alertCnt" style="display:none">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
 <div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
 <section class="hero"><h1>Job Openings</h1>
@@ -341,6 +362,7 @@ label{letter-spacing:.02em}
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
 <button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
 <div id="planPanel" class="planPanel" style="display:none"></div>
+<div id="myAppsPanel" class="myAppsPanel" style="display:none"></div>
 <div id="proDash" class="proDash" style="display:none"></div>
 <div id="benefitsWrap" style="display:none">
 <div class="benefitsGrid" id="benefitsGrid"></div>
@@ -355,9 +377,12 @@ label{letter-spacing:.02em}
 <div class="strength"><b id="strengthPct">0%</b> <span>Profile strength</span><div class="bar"><i id="strengthBar"></i></div><span id="strengthHint">Start by uploading your resume</span></div></div>
 <div class="pgrid">
 <div>
-<div class="pcard"><h2>Resume</h2><p class="sub">PDF, DOC or DOCX · Maximum 5 MB</p>
+<div class="pcard"><h2>Resume</h2><p class="sub">PDF, DOC or DOCX · Maximum 3 MB · Stored privately with HR World Prime</p>
 <label class="upload" for="resumeFile"><div class="ic">📄</div><b>Upload Resume</b><span>Click to choose a file</span><div class="fileName" id="resumeName"></div></label>
-<input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none"></div>
+<input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none">
+<div class="resumeStatus none" id="resumeStatus">No resume uploaded yet.</div>
+<button type="button" class="uploadResumeBtn" id="uploadResumeBtn" onclick="uploadSelectedResume(true)">Upload Resume</button>
+<p class="sub" style="margin-top:8px">Your resume stays private. Only HR World Prime and an authorised employer can view it. You can replace it any time.</p></div>
 <div class="pcard"><h2>Profile Photo</h2><p class="sub">JPG or PNG · Maximum 2 MB</p>
 <label class="upload" for="photoFile"><div class="ic">🖼️</div><b>Upload Photo</b><span>Add a professional photo</span><div class="fileName" id="photoName"></div></label>
 <input type="file" id="photoFile" accept="image/jpeg,image/png" style="display:none"></div>
@@ -403,13 +428,13 @@ label{letter-spacing:.02em}
 <div class="saveRow"><button class="saveBtn" id="regOtpVerifyBtn" onclick="verifyRegOtp()">Verify &amp; Complete Registration</button>
 <button class="skipBtn" onclick="saveProfile()">Resend Code</button></div>
 <p class="sub" style="margin-top:8px">Registration completes only after this code is verified. The code expires in 10 minutes.</p></div>
-<p class="sub" style="margin-top:10px">When you click Save Profile, a verification code is sent to your email. Your profile is saved in the HR World Prime CRM after the code is verified. The resume file itself is shared on WhatsApp 8700722831.</p></div>
+<p class="sub" style="margin-top:10px">When you click Save Profile, a verification code is sent to your email. Your profile is saved in the HR World Prime CRM after the code is verified. Your resume uploads privately to HR World Prime when you save.</p></div>
 </div></div></div></section>
 <section id="alertsView" style="display:none"><div class="chatWrap">
-<h1 style="color:#173F35;margin:0 0 8px">Apply Alerts</h1>
-<p style="font:16px/1.55 Arial;color:#3E4A42">Every job a candidate applies to will appear here as a chat alert — which company, which role, and which apply option was used.</p>
-<div class="chatBox"><div class="chatDay" id="chatDay">HR World Prime — Apply Alerts</div><div id="chatList"></div></div>
-<p style="font:13px/1.55 Arial;color:#66716A">Apply alerts on this screen are saved in this browser. Candidates also inform HR World Prime on WhatsApp after applying, and registration details are saved in the CRM.</p>
+<h1 style="color:#173F35;margin:0 0 8px">My Applications</h1>
+<p style="font:16px/1.55 Arial;color:#3E4A42">Track every application here — Applied, Under Review, Shortlisted, Interview, Selected, Offer and Joined. Status comes directly from HR World Prime.</p>
+<div class="chatBox"><div class="chatDay" id="chatDay">HR World Prime — Application Status</div><div id="chatList"></div></div>
+<p style="font:13px/1.55 Arial;color:#66716A">This status is saved with HR World Prime and stays the same on every device.</p>
 <button class="skipBtn" onclick="showJobs()">← Back to All Jobs</button>
 </div></section>
 <footer>HR World Prime · Remote · Delhi NCR · WhatsApp 8700722831</footer>
@@ -434,12 +459,12 @@ label{letter-spacing:.02em}
 <div class="modal" id="applyModal"><div class="box applyBox">
 <div id="applySuccess" style="display:none;text-align:center">
 <div class="successTick">✓</div>
-<h2>Application submitted!</h2>
+<h2 id="successTitle">Application submitted!</h2>
 <p id="successLine"></p>
 <p id="successAlertLine">Recording your application with HR World Prime…</p>
 <div style="text-align:center;margin-bottom:12px"><button class="shareBtn" id="successShareBtn">↗ Share this job</button></div>
 <a id="waInform" href="#" target="_blank" rel="noopener" style="text-decoration:none"><button class="go" style="background:#25D366;color:#fff">💬 Inform HR World Prime on WhatsApp</button></a>
-<div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View Apply Alerts</button></div>
+<div style="text-align:center"><button class="close" onclick="closeApply();showAlerts()">View My Applications</button></div>
 <div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
 </div>
 <div id="applyPay" class="payBox" style="display:none">
@@ -646,21 +671,125 @@ async function loadApplyCounts(){
    if(document.getElementById('jobsView').style.display==='block')renderJobs();}
  }catch(e){/* count na mile to local count dikhega, page rukega nahi */}
 }
-function loadAlerts(){try{return JSON.parse(localStorage.getItem('hwp_apply_alerts')||'[]')}catch(e){return[]}}
-function saveAlerts(a){try{localStorage.setItem('hwp_apply_alerts',JSON.stringify(a))}catch(e){}}
+let MY_STATE=null;
+async function loadCandidateState(){
+ if(!applyToken()){MY_STATE=null;updateAlertBadge();renderMyApplications();renderResumeStatus();return null;}
+ try{
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'getJobCandidateState',applyToken:applyToken()})});
+  const data=await res.json();
+  if(data.ok){MY_STATE={resume:data.resume||{uploaded:false},applications:data.applications||[]};}
+ }catch(e){/* network fail par purana state rahega, fake status nahi banega */}
+ updateAlertBadge();renderMyApplications();renderResumeStatus();
+ if(document.getElementById('jobsView').style.display==='block')renderJobs();
+ return MY_STATE;
+}
+function myApplicationFor(jobId){
+ if(!MY_STATE)return null;
+ return MY_STATE.applications.find(a=>a.jobId===jobId&&a.status!=='Withdrawn')||null;
+}
+const APP_STAGES=['Applied','Under Review','Shortlisted','Interview','Selected','Offer','Joined'];
+function stageTrackHtml(status){
+ if(status==='Rejected'||status==='Withdrawn')return '';
+ const idx=APP_STAGES.indexOf(status);
+ return '<div class="stageTrack">'+APP_STAGES.map((s,i)=>'<span class="stage'+(i<=idx?' on':'')+'">'+s+'</span>').join('')+'</div>';
+}
+function applicationCardHtml(a){
+ const pillCls=a.status==='Rejected'||a.status==='Withdrawn'?' bad':a.status==='Joined'?' done':'';
+ const hist=(a.history||[]).slice().reverse().map(h=>'<li>'+esc(h.step||h.status)+(h.at?' · '+esc(new Date(h.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+(h.note?' — '+esc(h.note):'')+'</li>').join('');
+ const canWithdraw=['Rejected','Withdrawn','Joined'].indexOf(a.status)<0;
+ return '<div class="appCard"><h3>'+esc(a.jobTitle)+'<span class="statusPill'+pillCls+'">'+esc(a.status)+'</span></h3>'
+  +'<div class="appMeta"><b>'+esc(a.company)+'</b>'+(a.createdAt?' · Applied '+esc(planDate(a.createdAt)):'')
+  +(a.interviewDate?'<br>Interview: '+esc(a.interviewDate):'')
+  +(a.joiningDate?'<br>Joining date: '+esc(a.joiningDate):'')+'</div>'
+  +stageTrackHtml(a.status)
+  +(hist?'<ul class="appHist">'+hist+'</ul>':'')
+  +(canWithdraw?'<button type="button" class="withdrawBtn" onclick="withdrawApplication(\''+esc(a.id)+'\')">Withdraw application</button>':'')
+  +'</div>';
+}
+function renderMyApplications(){
+ const panel=document.getElementById('myAppsPanel');if(!panel)return;
+ if(!applyToken()){panel.style.display='none';return;}
+ panel.style.display='block';
+ if(!MY_STATE){panel.innerHTML='<h2>My Applications</h2><p class="myAppsSub">Loading your application status…</p>';return;}
+ const apps=MY_STATE.applications;
+ panel.innerHTML='<h2>My Applications</h2><p class="myAppsSub">'
+  +(apps.length?'Live status from HR World Prime. We update this as your application moves forward.'
+               :'You have not applied to any job yet. Apply to a job below and track its status here.')
+  +'</p>'+apps.map(applicationCardHtml).join('');
+}
+async function withdrawApplication(id){
+ if(!confirm('Withdraw this application?'))return;
+ try{
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'withdrawJobApplication',applyToken:applyToken(),id:id})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'Could not withdraw.');
+  showShareToast('Application withdrawn.');
+  await loadCandidateState();loadApplyCounts();
+ }catch(e){showShareToast(e.message);}
+}
+function renderResumeStatus(){
+ const el=document.getElementById('resumeStatus');if(!el)return;
+ const btn=document.getElementById('uploadResumeBtn');
+ const r=MY_STATE&&MY_STATE.resume;
+ if(r&&r.uploaded){
+  el.className='resumeStatus';
+  el.textContent='✓ Resume uploaded'+(r.fileName?' — '+r.fileName:'')+(r.uploadedAt?' · '+planDate(r.uploadedAt):'');
+  if(btn)btn.textContent='Replace Resume';
+ }else{
+  el.className='resumeStatus none';
+  el.textContent=applyToken()?'No resume uploaded yet.':'Choose your resume, then save your profile — it will upload privately.';
+  if(btn)btn.textContent='Upload Resume';
+ }
+ const f=document.getElementById('resumeFile');
+ if(f&&f.files.length)updateStrength();
+}
+function fileToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
+  reader.onerror=()=>reject(new Error('Resume file could not be read. Please choose it again.'));
+  reader.readAsDataURL(file);
+ });
+}
+async function uploadSelectedResume(manual){
+ const input=document.getElementById('resumeFile');
+ const file=input.files[0];
+ if(!file){if(manual)showShareToast('Please choose your resume file first (PDF, DOC or DOCX, maximum 3 MB).');return false;}
+ if(!fileCheck(input,'resumeName',['.pdf','.doc','.docx'],3))return false;
+ if(!applyToken()){
+  if(manual)showShareToast('Save your profile first — your resume will upload with it.');
+  return false;
+ }
+ const btn=document.getElementById('uploadResumeBtn');
+ if(btn){btn.disabled=true;btn.textContent='Uploading…';}
+ try{
+  const base64=await fileToBase64(file);
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'uploadJobResume',applyToken:applyToken(),
+    data:{fileName:file.name,mimeType:file.type,base64:base64}})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'Resume could not be uploaded.');
+  if(!MY_STATE)MY_STATE={resume:data.resume,applications:[]};else MY_STATE.resume=data.resume;
+  input.value='';document.getElementById('resumeName').textContent='';
+  renderResumeStatus();updateStrength();
+  showShareToast('✓ Resume uploaded securely.');
+  return true;
+ }catch(e){
+  showShareToast(e.message);
+  const el=document.getElementById('resumeStatus');
+  if(el){el.className='resumeStatus';el.style.color='#9b2226';el.textContent=e.message;}
+  return false;
+ }finally{if(btn)btn.disabled=false;renderResumeStatus();}
+}
 let DEMO_ALERTS=null;
 /* Har job post par apply count: CRM Applications se aata hai (sab ko ek
    jaisa dikhta hai). Source platform ke total applicants ka data hamare
    paas nahi hai, isliye fake total kabhi nahi dikhaya jayega. */
 function applyCounts(){
  if(BACKEND_COUNTS)return DATA.map((r,i)=>BACKEND_COUNTS[JOB_IDS[i]]||0);
- const counts=DATA.map(()=>0);
- loadAlerts().forEach(a=>{
-  if(a.example)return;
-  let idx=Number.isInteger(a.jobIndex)?a.jobIndex:DATA.findIndex((r,i)=>COMPANIES[i][0]===a.company&&r[0]===a.role&&r[1]===a.location);
-  if(idx>=0&&idx<counts.length)counts[idx]++;
- });
- return counts;
+ return DATA.map(()=>0);
 }
 function applyCountHtml(n){
  /* Nidhi rule: count 0 ho to line hi na dikhe, 1+ ho tabhi dikhe. */
@@ -683,35 +812,51 @@ function recordApply(i,option,demo){
   source:'HWP AI HUB — Job Openings',status:'Apply Done',
   time:now.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
   at:now.toISOString(),example:!!demo};
- if(!demo){const a=loadAlerts();a.unshift(entry);saveAlerts(a);updateAlertBadge();render();if(document.getElementById('jobsView').style.display==='block')renderJobs();
+ if(!demo){
   const alertLine=document.getElementById('successAlertLine');
   alertLine.textContent='Recording your application with HR World Prime…';
   fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,
    body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:option})})
    .then(r=>r.json()).then(data=>{
     if(data.ok&&data.planRequired){if(data.plan){CAND_PLAN=data.plan;renderPlan();}openPayScreen(i);return;}
-    if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
-     alertLine.textContent='✓ Alert sent to HR World Prime — we have received which company you applied to.';loadApplyCounts();}
+     if(data.ok&&data.already){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
+      document.getElementById('successTitle').textContent='Already applied';
+      alertLine.textContent='✓ '+(data.message||'You have already applied for this job.')+' This did not use another free apply.';
+      loadCandidateState();loadApplyCounts();}
+     else if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
+      document.getElementById('successTitle').textContent='Application submitted!';
+      alertLine.textContent='✓ Application recorded with HR World Prime. Track its status in My Applications.';
+      loadCandidateState();loadApplyCounts();}
     else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
    }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
  }else{document.getElementById('successAlertLine').textContent='Example preview — no real application was recorded.';}
  document.getElementById('applyMain').style.display='none';
  document.getElementById('applySuccess').style.display='block';
+ document.getElementById('successTitle').textContent=demo?'Application submitted! (example)':'Application submitted!';
  document.getElementById('successLine').innerHTML='<b>'+esc(company)+'</b> — '+esc(r[0])+'<br>Applied via '+esc(option)+(demo?' (example)':'');
  const msg=encodeURIComponent('Hello HR World Prime, I applied for the '+r[0]+' role at '+company+' via '+option+'. — '+cand.name+(cand.mobile?', '+cand.mobile:''));
  document.getElementById('waInform').href='https://wa.me/918700722831?text='+msg;
  return true;
 }
-function updateAlertBadge(){document.getElementById('alertCnt').textContent=loadAlerts().length;}
+function updateAlertBadge(){
+ const el=document.getElementById('alertCnt');if(!el)return;
+ const n=MY_STATE?MY_STATE.applications.length:0;
+ el.textContent=n;el.style.display=n>0?'inline-block':'none';
+}
 function renderAlerts(){
- const list=DEMO_ALERTS||loadAlerts();
- document.getElementById('chatList').innerHTML=list.length?list.map(a=>`
- <div class="bubble"><span class="newTag">New Application${a.example?' · Example':''}</span><br>
- 👤 <b>${esc(a.candidate)}</b>${a.mobile?' · 📱 '+esc(a.mobile):''}${a.city?' · 📍 '+esc(a.city):''}${a.email?'<br>✉️ '+esc(a.email):''}<br>
- 🏢 Company: <b>${esc(a.company)}</b><br>
- 💼 Role: ${esc(a.role)} · ${esc(a.location)} · ${esc(a.mode)}<br>
- ✅ Apply option: <b>${esc(a.option)}</b><span class="t">${esc(a.time)}</span></div>`).join("")
- :'<div class="chatEmpty">No apply alerts yet.<br>As soon as a candidate applies to a job, the alert will appear here.</div>';
+ const box=document.getElementById('chatList');
+ if(DEMO_ALERTS){
+  box.innerHTML=DEMO_ALERTS.map(a=>'<div class="bubble"><span class="newTag">Example</span><br><b>'+esc(a.company)+'</b><br>'+esc(a.role)+' · '+esc(a.location)+'</div>').join('');
+  return;
+ }
+ if(!applyToken()){
+  box.innerHTML='<div class="chatEmpty">Register free first, then apply to a job.<br>Your application status will appear here.</div>';
+  return;
+ }
+ if(!MY_STATE){box.innerHTML='<div class="chatEmpty">Loading your application status…</div>';return;}
+ box.innerHTML=MY_STATE.applications.length
+  ?MY_STATE.applications.map(applicationCardHtml).join('')
+  :'<div class="chatEmpty">No applications yet.<br>Apply to a job and track its status here.</div>';
 }
 function showAlerts(){
  ['modal','jdModal','applyModal','shareModal'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
@@ -719,7 +864,7 @@ function showAlerts(){
  document.getElementById('profileView').style.display='none';
  const av=document.getElementById('alertsView');
  av.style.display='block';
- try{renderAlerts();}catch(e){document.getElementById('chatList').innerHTML='<div class="chatEmpty">No apply alerts yet.</div>';}
+ renderAlerts();loadCandidateState().then(renderAlerts);
  window.scrollTo(0,0);
 }
 
@@ -1128,7 +1273,9 @@ async function openApply(i,demo){
  if(c.phone)html+='<a class="optBtn" onclick="recordApply('+i+',\'Call\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="tel:'+esc(c.phone.replace(/[^+\d]/g,''))+'"')+'><span class="ic icCall">📞</span><span><b>Call HR</b><span>'+esc(c.phone)+'</span></span><span class="arr">›</span></a>';
  if(c.whatsapp)html+='<a class="optBtn" onclick="recordApply('+i+',\'WhatsApp\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="https://wa.me/'+esc(c.whatsapp.replace(/\D/g,''))+'?text='+waText+'" target="_blank" rel="noopener"')+'><span class="ic icWa">💬</span><span><b>Apply on WhatsApp</b><span>'+esc(c.whatsapp)+'</span></span><span class="arr">›</span></a>';
  if(site)html+='<a class="optBtn" onclick="recordApply('+i+',\'Company site\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" href="'+esc(site)+'" target="_blank" rel="noopener"><span class="ic icSite">🌐</span><span><b>Apply through company site</b><span>The company career / apply page will open</span></span><span class="arr">›</span></a>';
- document.getElementById('applyOptions').innerHTML=html;
+ const alreadyApp=demo?null:myApplicationFor(JOB_IDS[i]);
+ document.getElementById('applyOptions').innerHTML=(alreadyApp
+  ?'<div class="alreadyBanner">✓ Already applied — current status: '+esc(alreadyApp.status)+'. Applying again will not use another free apply.</div>':'')+html;
  document.getElementById('applyNote').textContent=demo
   ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
   :((fetched&&fetched.error)?fetched.error
@@ -1348,19 +1495,20 @@ function hideMain(){
 function showProfile(){
  hideMain();
  document.getElementById('profileView').style.display='block';
+ loadCandidateState();
  updateStrength();window.scrollTo(0,0);
 }
 const PROFILE_FIELDS=['pName','pHeadline','pMobile','pEmail','pCity','pState','pLang','pExp','pTitle','pCompany','pCurSal','pIndustry','pQual','pCourse','pInstitute','pPassYear','pSkills','pSummary','pPrefLoc','pJobType','pExpSal','pNotice'];
 function updateStrength(){
  let filled=PROFILE_FIELDS.filter(id=>document.getElementById(id).value.trim()).length;
  let total=PROFILE_FIELDS.length+3;
- if(document.getElementById('resumeFile').files.length)filled++;
+ if(document.getElementById('resumeFile').files.length||(MY_STATE&&MY_STATE.resume&&MY_STATE.resume.uploaded))filled++;
  if(document.getElementById('photoFile').files.length)filled++;
  if(document.querySelector('.pmode:checked'))filled++;
  const pct=Math.round(filled/total*100);
  document.getElementById('strengthPct').textContent=pct+'%';
  document.getElementById('strengthBar').style.width=pct+'%';
- document.getElementById('strengthHint').textContent=pct>=80?'Great — your profile is almost complete':pct>=40?'Going well — please fill the remaining details':'Start by uploading your resume';
+ document.getElementById('strengthHint').textContent=pct>=80?'Great — your profile is almost complete':pct>=40?'Going well — please fill the remaining details':((MY_STATE&&MY_STATE.resume&&MY_STATE.resume.uploaded)?'Resume uploaded — fill the remaining details':'Start by uploading your resume');
  const nm=document.getElementById('pName').value.trim();
  document.getElementById('pHeadName').textContent=nm||'Candidate Profile';
  document.getElementById('avatar').textContent=nm?nm[0].toUpperCase():'C';
@@ -1384,7 +1532,7 @@ async function saveProfile(){
  const v=id=>document.getElementById(id).value.trim();
  const name=v('pName'),mob=v('pMobile'),email=v('pEmail');
  if(!name||mob.replace(/\D/g,'').length<10||!email.includes('@')){msg.style.color='#9b2226';msg.textContent='Please fill name, correct mobile number and email.';return;}
- if(!fileCheck(document.getElementById('resumeFile'),'resumeName',['.pdf','.doc','.docx'],5))return;
+ if(!fileCheck(document.getElementById('resumeFile'),'resumeName',['.pdf','.doc','.docx'],3))return;
  if(!fileCheck(document.getElementById('photoFile'),'photoName',['.jpg','.jpeg','.png'],2))return;
  const resumeName=document.getElementById('resumeFile').files[0]?document.getElementById('resumeFile').files[0].name:'';
  const notes=['Registered from Job Openings page (HWP AI HUB).',
@@ -1394,7 +1542,7 @@ async function saveProfile(){
   v('pTitle')?'Current title: '+v('pTitle')+(v('pCompany')?' at '+v('pCompany'):''):'',
   v('pPrefLoc')?'Preferred location: '+v('pPrefLoc'):'',
   v('pSummary')?'Summary: '+v('pSummary'):'',
-  resumeName?'Resume file selected by candidate: '+resumeName+' (candidate to share the file on WhatsApp 8700722831)':'',
+  resumeName?'Resume file selected by candidate: '+resumeName:'',
   'Preview consent: Yes'].filter(Boolean).join('\n');
  msg.style.color='#173F35';msg.textContent='Saving your profile with HR World Prime…';
  try{
@@ -1412,9 +1560,13 @@ async function saveProfile(){
    return;
   }
   if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
-  msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
+  const resumeOk=await uploadSelectedResume(false);
+  await loadCandidateState();
+  msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime.')
+   +(resumeName?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
+   +' Now view jobs and apply.';
   setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
- }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' You can WhatsApp your resume to 8700722831.';}
+ }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' Please try again, or WhatsApp 8700722831.';}
 }
 async function verifyRegOtp(){
  const msg=document.getElementById('pMsg');
@@ -1430,7 +1582,11 @@ async function verifyRegOtp(){
   if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
   document.getElementById('regOtpBox').style.display='none';
   try{saveMatchProfile();if(candMatchProfile().ready){F.sort='match';syncFilterPanels(null);}}catch(e){}
-  msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
+  const resumeOk=await uploadSelectedResume(false);
+  await loadCandidateState();
+  msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime.')
+   +(document.getElementById('resumeFile').files.length||resumeOk?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
+   +' Now view jobs and apply.';
   setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent=e.message;}
  finally{btn.disabled=false;}
@@ -1444,14 +1600,14 @@ function renderJobs(){
  document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
  <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span><span class="badge jobIdTag">${JOB_CODES[i]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}${matchHtml(i,prof)}
- <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
+ <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":(myApplicationFor(JOB_IDS[i])?"Already Applied ✓":"Apply")}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
 function showJobs(){
  hideMain();
  document.getElementById('profileView').style.display='none';
  const jv=document.getElementById('jobsView');jv.style.display='block';
- renderJobs();loadCandidatePlan();
+ renderJobs();loadCandidatePlan();loadCandidateState();
  window.scrollTo(0,0);
 }
 PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',updateStrength));
@@ -1459,7 +1615,7 @@ restoreMatchProfile();
 PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',saveMatchProfile));
 document.querySelectorAll('.pmode').forEach(c=>c.addEventListener('change',saveMatchProfile));
 document.querySelectorAll('.pmode').forEach(c=>c.addEventListener('change',updateStrength));
-document.getElementById('resumeFile').addEventListener('change',e=>fileCheck(e.target,'resumeName',['.pdf','.doc','.docx'],5));
+document.getElementById('resumeFile').addEventListener('change',e=>fileCheck(e.target,'resumeName',['.pdf','.doc','.docx'],3));
 document.getElementById('photoFile').addEventListener('change',e=>fileCheck(e.target,'photoName',['.jpg','.jpeg','.png'],2));
 if(location.hash==='#register')openRegister();
 if(location.hash==='#jobs')showJobs();
@@ -1546,7 +1702,7 @@ updateAlertBadge();
 buildFilterPanel('publicFilters','pub');
 buildFilterPanel('candFilters','cand');
 document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.id==='applyModal')closeApply();});
-render();loadApplyCounts();
+render();loadApplyCounts();loadCandidateState();
 document.getElementById('shareCopy').onclick=copyJobLink;
 document.getElementById('shareNative').onclick=nativeShare;
 document.getElementById('proModal').addEventListener('click',e=>{if(e.target.id==='proModal')closePro();});
