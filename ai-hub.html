@@ -3905,7 +3905,6 @@ img,svg,video{max-width:100%}
         <li><a href="#how" data-public-screen="candidate" data-anchor="how">How it works</a></li>
         <li><a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact us</a></li>
         <li><a href="#author" data-public-screen="author" data-anchor="authorScreen">Author — Nidhi Tanwar</a></li>
-        <li><a href="ats-resume-builder.html">ATS Resume Builder</a></li>
       </ul>
     </div>
     <div>
@@ -4974,13 +4973,14 @@ function loadAtsTool() {
   }
 }
 if ($("atsOpenBtn")) $("atsOpenBtn").onclick = () => window.open(ATS_TOOL_URL, "_blank", "noopener");
+const ATS_ACCOUNT_URL = "https://hrworldprime.github.io/HR-World-Prime-/job-openings.html";
 if ($("atsShareBtn")) $("atsShareBtn").onclick = () => {
-  const text = "Build your ATS resume with HWP AI HUB: " + ATS_TOOL_URL;
+  const text = "Register free on HWP AI HUB and build your ATS resume inside your candidate account after plan activation: " + ATS_ACCOUNT_URL;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 };
 if ($("atsCopyLinkBtn")) $("atsCopyLinkBtn").onclick = async () => {
-  try { await navigator.clipboard.writeText(ATS_TOOL_URL); showMsg($("atsTabMsg"), "ATS tool link copied.", true); }
-  catch (e) { showMsg($("atsTabMsg"), ATS_TOOL_URL, true); }
+  try { await navigator.clipboard.writeText(ATS_ACCOUNT_URL); showMsg($("atsTabMsg"), "Candidate account link copied.", true); }
+  catch (e) { showMsg($("atsTabMsg"), ATS_ACCOUNT_URL, true); }
 };
 
 /* ===== Owner Security Centre (sirf owner; data backend action "securityCentre" se) ===== */

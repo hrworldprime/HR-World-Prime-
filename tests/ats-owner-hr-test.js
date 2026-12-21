@@ -13,7 +13,7 @@ ok('freelancer allowed tabs exclude ats', hub.includes('session.role === "freela
 ok('tab visibility owner+hr only', hub.includes('$("atsTab").classList.toggle("hidden", !(isOwner || session.role === "hr"))'));
 ok('showTab loads tool', hub.includes('if (tab === "ats") loadAtsTool();'));
 ok('load guard owner+hr', hub.includes('session.role !== "owner" && session.role !== "hr"'));
-ok('share text only public tool link', hub.includes('Build your ATS resume with HWP AI HUB: " + ATS_TOOL_URL'));
+ok('share text candidate account link only', hub.includes('build your ATS resume inside your candidate account after plan activation: " + ATS_ACCOUNT_URL'));
 ok('no Pan India in ATS panel', !hub.split('id="tab-ats"')[1].split('id="tab-clients"')[0].includes('Pan India'));
 
 // DOM-stub click test: extract ATS tab JS and run it
@@ -41,10 +41,10 @@ ok('ready message shown', el('atsTabMsg').textContent.includes('ATS Resume Build
 el('atsOpenBtn').onclick();
 ok('open full screen click', opened[0].endsWith('ats-resume-builder.html#atsTool'));
 el('atsShareBtn').onclick();
-ok('share click WhatsApp with tool link only', opened[1].startsWith('https://wa.me/?text=') && decodeURIComponent(opened[1]).includes('ats-resume-builder.html#atsTool'));
+ok('share click WhatsApp with account link only', opened[1].startsWith('https://wa.me/?text=') && decodeURIComponent(opened[1]).includes('job-openings.html') && !decodeURIComponent(opened[1]).includes('ats-resume-builder'));
 (async () => {
   await el('atsCopyLinkBtn').onclick();
-  ok('copy link click', (global.__copied || '').endsWith('ats-resume-builder.html#atsTool'));
+  ok('copy link click', (global.__copied || '').endsWith('job-openings.html'));
   // freelancer guard: fresh frame, role freelancer -> no load
   delete els.atsToolFrame;
   global.session = { role: 'freelancer' };
