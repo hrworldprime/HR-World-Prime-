@@ -80,6 +80,15 @@ const datePostedOf = j => {
   return m ? m[1] : null; // month-only / missing -> omit, never invent
 };
 
+// CRM ClientJobOpenings.lastReviewedAt (asal 7-day review date) — jobs.json me
+// sync hota hai. Date na ho to row hi nahi; guess stamp kabhi nahi.
+const lastReviewedOf = j => {
+  const m = String(j.lastReviewedAt || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(m[3], 10)} ${months[parseInt(m[2], 10) - 1]} ${m[1]}`;
+};
+
 function schemaFor(j, url) {
   if (j.status !== 'Active') return null; // expired job: no JobPosting schema (Google guideline)
   const desc = [
@@ -163,6 +172,7 @@ function pageFor(j) {
     metaRow('Education', notStated(j.education) ? 'Not stated' : clean(j.education)),
     notStated(j.category) ? '' : metaRow('Category', clean(j.category)),
     notStated(display(j.shift)) ? '' : metaRow('Shift', display(j.shift)),
+    lastReviewedOf(j) ? metaRow('Last Reviewed', lastReviewedOf(j)) : '',
   ].filter(Boolean).join('');
   const resp = (j.responsibilities || []).map(r => `<li>${esc(clean(r))}</li>`).join('');
   const applyBtn = active
