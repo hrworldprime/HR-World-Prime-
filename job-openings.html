@@ -220,10 +220,49 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 .alertMsg{font:700 14.5px Arial;margin-top:14px;color:#E3CD96}.alertMsg.err{color:#FFC9C9}
 .alertMsg a{color:#E3CD96;font-weight:700}
 @media(max-width:640px){.alertCard{padding:20px}.alertCard h2{font-size:23px}.alertGo{width:100%}}
+
+/* HWP Pro Rs399 (21 Dec) — premium candidate plan */
+.proPanel{max-width:1200px;margin:18px auto 4px;padding:0 5vw}
+.proCard{position:relative;overflow:hidden;background:linear-gradient(125deg,#0D2A22,#173F35 55%,#245C4A);color:#F7F3E8;border:1px solid #C5A15B;border-radius:24px;padding:30px;box-shadow:0 22px 48px rgba(16,47,39,.32);animation:hwpFadeUp .45s ease both}
+.proCard::after{content:"PRO";position:absolute;right:-18px;top:22px;transform:rotate(35deg);background:linear-gradient(120deg,#D9B878,#C5A15B);color:#173F35;font:800 13px Arial;letter-spacing:3px;padding:7px 46px}
+.proEyebrow{font:800 12px Arial;letter-spacing:2.5px;color:#E3CD96;text-transform:uppercase}
+.proCard h2{margin:6px 0 6px;font-size:34px;color:#fff;letter-spacing:.3px}
+.proCard h2 .proPrice{color:#E3CD96}
+.proSub{font:15px/1.6 Arial;color:#DCE6DF;margin:0;max-width:780px}
+.proGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;margin:22px 0}
+.proFeature{background:rgba(247,243,232,.08);border:1px solid rgba(227,205,150,.45);border-radius:18px;padding:18px}
+.proFeature .pfIcon{width:46px;height:46px;border-radius:14px;background:linear-gradient(120deg,#D9B878,#C5A15B);display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:12px}
+.proFeature h3{margin:0 0 6px;font-size:19px;color:#E3CD96}
+.proFeature p{font:14px/1.55 Arial;color:#DCE6DF;margin:0}
+.proFoot{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.proGo{background:linear-gradient(120deg,#E7CD92,#C5A15B);border:0;color:#173F35;border-radius:999px;padding:16px 34px;font:700 17px Georgia;cursor:pointer;box-shadow:0 10px 22px rgba(197,161,91,.4)}
+.proGo:hover{filter:brightness(1.06)}.proGo:disabled{opacity:.55;cursor:not-allowed}
+.proFine{font:13px/1.55 Arial;color:#DCE6DF;max-width:620px}
+.proBadge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(120deg,#D9B878,#C5A15B);color:#173F35;border-radius:999px;padding:5px 14px;font:800 12.5px Arial;letter-spacing:1px;margin-left:10px;vertical-align:middle;box-shadow:0 6px 14px rgba(197,161,91,.35)}
+.proDash{margin-top:18px}
+.proDash .proCard{padding:26px}
+.recoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.recoCard{background:#FFFDF6;color:#202923;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;padding:18px;text-align:left}
+.recoCard h3{margin:0 0 8px;color:#173F35;font-size:18px;line-height:1.3}
+.recoCard p{font:13.5px/1.6 Arial;color:#46534B;margin:0 0 12px}
+.recoWhy{display:inline-block;background:#EEF3EE;border:1px solid #B9C9BF;color:#173F35;border-radius:999px;padding:4px 11px;font:700 12px Arial;margin-bottom:10px}
+.proMsg{margin-top:20px;background:rgba(247,243,232,.08);border:1px solid rgba(227,205,150,.45);border-radius:18px;padding:20px}
+.proMsg h3{margin:0 0 6px;color:#E3CD96;font-size:20px}
+.proMsg p{font:14px/1.55 Arial;color:#DCE6DF;margin:0 0 12px}
+.proMsg textarea{width:100%;min-height:92px;padding:14px;border:1px solid rgba(227,205,150,.55);border-radius:14px;font:15px Arial;background:#FFFDF8;color:#202923;resize:vertical}
+.proMsg textarea:focus{outline:2px solid #C5A15B;outline-offset:1px}
+.proStatus{font:700 14.5px Arial;color:#E3CD96;margin-top:12px}.proStatus.err{color:#FFC9C9}
+.proModalBox{max-width:560px;text-align:left;max-height:92vh;overflow:auto}
+.proModalBox h2{text-align:center}
+.proList{list-style:none;padding:0;margin:16px 0;font:15px/1.5 Arial;color:#3E4A42}
+.proList li{padding:9px 0;border-bottom:1px solid #EEE3C8;display:flex;gap:10px}
+.proList li b{color:#173F35}
+@media(max-width:640px){.proCard{padding:22px}.proCard h2{font-size:27px}.proGo{width:100%}}
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goPro()">⭐ HWP Pro ₹399</button>
+<button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
 <button class="alertBtn" onclick="showAlerts()">💬 Apply Alerts<span class="cnt" id="alertCnt">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
 <div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
@@ -258,12 +297,27 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <p class="alertMsg" id="jaMsg" role="status"></p>
 </form>
 </div></section>
+
+<section class="proPanel" id="proPanel"><div class="proCard">
+<div class="proEyebrow">HWP AI HUB · Candidate Pro</div>
+<h2>Get noticed first with HWP Pro — <span class="proPrice">only ₹399</span></h2>
+<p class="proSub">90 days of priority visibility for serious job seekers. Applying stays free — Pro puts your profile ahead when recruiters search candidates.</p>
+<div class="proGrid">
+<div class="proFeature"><div class="pfIcon">⭐</div><h3>Priority Badge</h3><p>A gold HWP Pro badge on your candidate profile, visible to recruiters.</p></div>
+<div class="proFeature"><div class="pfIcon">🚀</div><h3>Profile Boost</h3><p>Your profile is shown higher in recruiter candidate search results.</p></div>
+<div class="proFeature"><div class="pfIcon">🎯</div><h3>Job Recommendations</h3><p>Live openings matched to your profile, skills and preferred location.</p></div>
+<div class="proFeature"><div class="pfIcon">💬</div><h3>Recruiter Direct Message</h3><p>Send a direct message to the HR World Prime recruiter from your dashboard.</p></div>
+</div>
+<div class="proFoot"><button class="proGo" type="button" onclick="openPro()">Get HWP Pro — ₹399 / 90 days</button>
+<span class="proFine">One-time payment for 90 days. UPI details appear only on the Pay screen. Pro activates after HR World Prime verifies your payment.</span></div>
+</div></section>
 <div class="filterWrap" id="publicFilters"></div>
 <main class="grid" id="grid"></main>
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
 <button class="loginBtn" onclick="showProfile()">Complete My Profile</button>
 <div id="planPanel" class="planPanel" style="display:none"></div>
+<div id="proDash" class="proDash" style="display:none"></div>
 <div id="benefitsWrap" style="display:none">
 <div class="benefitsGrid" id="benefitsGrid"></div>
 </div>
@@ -272,7 +326,7 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 </section>
 <section id="profileView" style="display:none"><div class="profileWrap">
 <div class="profileHead"><div class="avatar" id="avatar">C</div>
-<div><h1 id="pHeadName">Candidate Profile</h1><p>Complete your details — a complete profile gets a faster response from companies.</p></div>
+<div><h1><span id="pHeadName">Candidate Profile</span><span class="proBadge" id="profileProBadge" style="display:none">⭐ HWP PRO</span></h1><p>Complete your details — a complete profile gets a faster response from companies.</p></div>
 <div class="strength"><b id="strengthPct">0%</b> <span>Profile strength</span><div class="bar"><i id="strengthBar"></i></div><span id="strengthHint">Start by uploading your resume</span></div></div>
 <div class="pgrid">
 <div>
@@ -385,6 +439,32 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 <div style="text-align:center;margin-top:14px"><button class="shareBtn" id="applyShareBtn">↗ Share this job</button></div>
 <div style="text-align:center"><button class="close" onclick="closeApply()">← Back to All Jobs</button></div>
 </div></div></div>
+
+<div class="modal" id="proModal"><div class="box proModalBox">
+<div style="text-align:center"><span class="proBadge" style="margin-left:0">⭐ HWP PRO</span></div>
+<h2>Candidate Pro Plan</h2>
+<p style="text-align:center">Priority visibility for serious job seekers.</p>
+<div class="payAmount">₹399<span style="font-size:16px;color:#66716A"> / 90 days</span></div>
+<ul class="proList">
+<li><span>⭐</span><span><b>Priority badge</b> on your candidate profile</span></li>
+<li><span>🚀</span><span><b>Profile boost</b> — shown higher in recruiter candidate search</span></li>
+<li><span>🎯</span><span><b>Job recommendations</b> matched to your profile and location</span></li>
+<li><span>💬</span><span><b>Recruiter direct message</b> from your candidate dashboard</span></li>
+</ul>
+<div id="proPayStart">
+<button class="go" id="proPayBtn" type="button" onclick="startProPayment()">Pay ₹399 for HWP Pro</button>
+<p class="optNote">UPI payment details will appear here after you click Pay. Pro activates only after HR World Prime verifies your UTR and payment screenshot.</p>
+</div>
+<div id="proPayUtr" style="display:none;margin-top:14px">
+<div class="payUpi" id="proUpiId"></div>
+<a id="proUpiLink" class="optBtn" style="margin-top:12px" href="#"><span class="ic icSite">₹</span><span><b>Pay with UPI app</b><span>₹399 · HWP Pro · 90 days</span></span><span class="arr">›</span></a>
+<input id="proUtrInput" placeholder="Enter UTR / transaction reference" style="width:100%;padding:14px;border:1px solid #B9C9BF;border-radius:10px;font:16px Arial;margin:4px 0 10px">
+<button class="go" type="button" onclick="submitProUtr()">Submit UTR</button>
+<a id="proWa" class="optBtn" style="margin-top:12px" href="https://wa.me/918700722831" target="_blank" rel="noopener"><span class="ic icWa">💬</span><span><b>Send payment screenshot</b><span>WhatsApp 8700722831</span></span><span class="arr">›</span></a>
+</div>
+<p class="optNote" id="proPayMsg" role="status"></p>
+<div style="text-align:center"><button class="close" type="button" onclick="closePro()">← Close</button></div>
+</div></div>
 <div class="modal" id="benefitModal"><div class="box jdBox">
 <div id="benefitContent"></div>
 <div style="text-align:center;margin-top:16px"><button class="close" onclick="document.getElementById('benefitModal').style.display='none'">← Close</button></div>
@@ -639,6 +719,7 @@ function renderPlan(){
  panel.innerHTML='<h2>My Plan</h2><div class="planGrid">'+stats+'</div>'
   +(p.paymentPendingVerification&&!p.paidActive?'<p class="planNote">Payment received for verification. Unlimited applies activate after HR World Prime verifies your UTR.</p>':'')
   +(!p.paidActive?'<p class="planNote">ATS resume formats, interview tips and guidelines are free with the ₹99/month service plan.</p>':'');
+ renderProDash();
  renderBenefits();
 }
 function renderBenefits(){
@@ -727,6 +808,125 @@ async function submitServiceUtr(){
   if(d.plan){CAND_PLAN=d.plan;renderPlan();}
   msg.textContent=d.message;
  }catch(e){msg.textContent=e.message;}
+}
+
+/* ===== HWP Pro Rs399/90 days (21 Dec): priority badge, profile boost,
+   job recommendations, recruiter direct message. UPI sirf Pay click
+   ke baad backend se aata hai — page source me UPI ID nahi hai. ===== */
+let proPaymentId='';
+function proState(){return (CAND_PLAN&&CAND_PLAN.pro)||{active:false,amount:399,days:90};}
+function goPro(){
+ if(applyToken()){showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
+ document.querySelector('.hero').style.display='block';
+ document.getElementById('jobAlertPanel').style.display='block';
+ document.getElementById('proPanel').style.display='block';
+ document.getElementById('publicFilters').style.display='block';
+ document.getElementById('grid').style.display='grid';
+ document.getElementById('jobsView').style.display='none';
+ document.getElementById('profileView').style.display='none';
+ document.getElementById('alertsView').style.display='none';
+ document.getElementById('proPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function openPro(){
+ if(!applyToken()){window.__pendingPro=true;openRegister();
+  document.getElementById('rerr').textContent='Register free first — then pay ₹399 to activate HWP Pro.';return;}
+ if(proState().active){showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
+ document.getElementById('proPayStart').style.display='block';
+ document.getElementById('proPayUtr').style.display='none';
+ document.getElementById('proPayMsg').textContent=proState().paymentPendingVerification
+  ?'Your Pro payment is received for verification. Benefits activate after HR World Prime verifies your UTR.':'';
+ document.getElementById('proModal').style.display='flex';
+}
+function closePro(){document.getElementById('proModal').style.display='none';}
+async function startProPayment(){
+ const msg=document.getElementById('proPayMsg'),btn=document.getElementById('proPayBtn');
+ btn.disabled=true;msg.textContent='Preparing payment…';
+ try{const d=await planApi('requestCandidateProPlan');
+  if(!d.ok)throw new Error(d.error||'Could not start payment.');
+  if(d.alreadyActive){if(d.plan)CAND_PLAN=d.plan;renderPlan();msg.textContent=d.message;return;}
+  proPaymentId=d.paymentId;
+  document.getElementById('proPayStart').style.display='none';
+  document.getElementById('proPayUtr').style.display='block';
+  document.getElementById('proUpiId').textContent='UPI ID: '+d.upiId;
+  document.getElementById('proUpiLink').href=d.upiLink;
+  document.getElementById('proWa').href='https://wa.me/918700722831?text='
+   +encodeURIComponent('Hello HR World Prime, I paid Rs399 for HWP Pro (90 days). Payment ID: '+d.paymentId+'. I am sending the payment screenshot. UTR: ');
+  msg.textContent=d.message;
+ }catch(e){msg.textContent=e.message;}
+ finally{btn.disabled=false;}
+}
+async function submitProUtr(){
+ const msg=document.getElementById('proPayMsg');
+ const utr=document.getElementById('proUtrInput').value.trim();
+ if(utr.length<6){msg.textContent='Please enter a valid UTR / transaction reference.';return;}
+ msg.textContent='Submitting UTR…';
+ try{const d=await planApi('submitCandidateProPaymentProof',{id:proPaymentId,utr:utr});
+  if(!d.ok)throw new Error(d.error||'Could not submit UTR.');
+  if(d.plan){CAND_PLAN=d.plan;renderPlan();}
+  msg.textContent=d.message;
+ }catch(e){msg.textContent=e.message;}
+}
+function proRecommendations(){
+ const val=id=>{const el=document.getElementById(id);return el?el.value.trim().toLowerCase():'';};
+ const profileText=[val('pTitle'),val('pHeadline'),val('pSkills'),val('pIndustry')].join(' ');
+ const locText=[val('pCity'),val('pPrefLoc')].join(' ');
+ const words=[...new Set(profileText.split(/[^a-z0-9+#]+/).filter(w=>w.length>2))];
+ const scored=DATA.map((r,i)=>{
+  if(REVIEW[i]==='Inactive')return null;
+  const hay=(r[0]+' '+CATS[i]+' '+eligibilityOf(i).skills).toLowerCase();
+  let score=0;const why=[];
+  words.forEach(w=>{if(hay.includes(w)){score+=3;}});
+  if(words.some(w=>r[0].toLowerCase().includes(w)))why.push('Matches your profile');
+  if(locText&&locText.split(/[^a-z]+/).filter(w=>w.length>2).some(w=>r[1].toLowerCase().includes(w))){score+=4;why.push('Preferred location');}
+  if(r[2]==='Remote'){score+=1;why.push('Remote');}
+  return {i:i,score:score,why:why[0]||'Live opening'};
+ }).filter(Boolean).sort((a,b)=>b.score-a.score);
+ return scored.slice(0,6);
+}
+function renderProDash(){
+ const wrap=document.getElementById('proDash');if(!wrap)return;
+ const badge=document.getElementById('profileProBadge');
+ if(!applyToken()||!CAND_PLAN){wrap.style.display='none';if(badge)badge.style.display='none';return;}
+ const pro=proState();
+ if(badge)badge.style.display=pro.active?'inline-flex':'none';
+ wrap.style.display='block';
+ if(!pro.active){
+  wrap.innerHTML='<div class="proCard"><div class="proEyebrow">HWP AI HUB · Candidate Pro</div>'
+   +'<h2>Get noticed first — <span class="proPrice">only ₹399</span></h2>'
+   +'<p class="proSub">90 days: priority badge, profile boost in recruiter search, job recommendations matched to you, and direct message to the recruiter.</p>'
+   +(pro.paymentPendingVerification?'<p class="proStatus">Payment received for verification. Pro benefits activate after HR World Prime verifies your UTR.</p>':'')
+   +'<div class="proFoot" style="margin-top:18px"><button class="proGo" type="button" onclick="openPro()">Get HWP Pro — ₹399 / 90 days</button>'
+   +'<span class="proFine">UPI details appear only on the Pay screen.</span></div></div>';
+  return;
+ }
+ const recos=proRecommendations();
+ wrap.innerHTML='<div class="proCard"><div class="proEyebrow">⭐ HWP Pro Active</div>'
+  +'<h2>Your Pro benefits are live</h2>'
+  +'<p class="proSub"><span class="proBadge" style="margin-left:0">⭐ PRIORITY BADGE</span> '
+  +'Profile boost is on in recruiter candidate search · Active till '+esc(planDate(pro.activeTill))+'</p>'
+  +'<h3 style="color:#E3CD96;margin:22px 0 0;font-size:21px">🎯 Recommended jobs for you</h3>'
+  +'<div class="recoGrid">'+recos.map(x=>'<div class="recoCard"><span class="recoWhy">'+esc(x.why)+'</span>'
+    +'<h3>'+esc(DATA[x.i][0])+'</h3><p><b>🏢 '+esc(COMPANIES[x.i][0])+'</b><br>📍 '+esc(DATA[x.i][1])+' · '+esc(DATA[x.i][2])
+    +'<br>💼 '+esc(CATS[x.i])+'<br>💰 Package: '+esc(packageOf(x.i)||'Package not disclosed')+'</p>'
+    +'<button class="benefitBtn" type="button" onclick="openJD('+x.i+',true)">View Full JD</button>'
+    +'<button class="benefitBtn gold" type="button" onclick="openApply('+x.i+')">Apply</button></div>').join('')+'</div>'
+  +'<div class="proMsg"><h3>💬 Message the recruiter directly</h3>'
+  +'<p>Write to the HR World Prime recruiter — your message is saved in our CRM and shared with the recruitment team.</p>'
+  +'<textarea id="proMsgText" maxlength="1000" placeholder="Hello, I am looking for … My experience is … Please consider my profile for suitable openings."></textarea>'
+  +'<div style="margin-top:12px"><button class="proGo" type="button" id="proMsgBtn" onclick="sendProMessage()">Send to Recruiter</button></div>'
+  +'<p class="proStatus" id="proMsgStatus" role="status"></p></div></div>';
+}
+async function sendProMessage(){
+ const status=document.getElementById('proMsgStatus'),btn=document.getElementById('proMsgBtn');
+ const text=document.getElementById('proMsgText').value.trim();
+ if(text.length<5){status.className='proStatus err';status.textContent='Please write your message for the recruiter.';return;}
+ btn.disabled=true;status.className='proStatus';status.textContent='Sending your message…';
+ try{const d=await planApi('sendCandidateProMessage',{message:text});
+  if(!d.ok)throw new Error(d.error||'Could not send message.');
+  document.getElementById('proMsgText').value='';
+  status.textContent='✓ '+d.message;
+ }catch(e){status.className='proStatus err';status.textContent=e.message;}
+ finally{btn.disabled=false;}
 }
 function openJD(i,fromJobs){
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
@@ -989,6 +1189,8 @@ function submitRegister(){
 }
 function hideMain(){
  document.querySelector('.hero').style.display='none';
+ const jap=document.getElementById('jobAlertPanel');if(jap)jap.style.display='none';
+ const pp=document.getElementById('proPanel');if(pp)pp.style.display='none';
  document.getElementById('publicFilters').style.display='none';
  document.getElementById('grid').style.display='none';
  document.getElementById('jobsView').style.display='none';
@@ -1055,7 +1257,7 @@ async function saveProfile(){
   if(!data.ok)throw new Error(data.error||'Something went wrong');
   if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
   msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
-  setTimeout(showJobs,1800);
+  setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' You can WhatsApp your resume to 8700722831.';}
 }
 function renderJobs(){
@@ -1094,7 +1296,12 @@ if(location.hash==='#alerts-demo'){
 
 /* ---- Job Alerts (21 Dec): profile/location/category + WhatsApp/Email preference, backend me save ---- */
 function goJobAlerts(){
- hideMain();document.getElementById('profileView').style.display='none';
+ document.querySelector('.hero').style.display='block';
+ document.getElementById('jobAlertPanel').style.display='block';
+ document.getElementById('proPanel').style.display='block';
+ hideMain();document.querySelector('.hero').style.display='block';
+ document.getElementById('jobAlertPanel').style.display='block';
+ document.getElementById('proPanel').style.display='block';document.getElementById('profileView').style.display='none';
  document.getElementById('jobsView').style.display='none';
  document.getElementById('alertsView').style.display='none';
  prefillJobAlert();
@@ -1152,6 +1359,7 @@ async function submitJobAlert(e){
 buildJobAlertOptions();
 document.getElementById('jobAlertForm').addEventListener('submit',submitJobAlert);
 if(location.hash==='#job-alerts')goJobAlerts();
+if(location.hash==='#pro')goPro();
 
 updateAlertBadge();
 buildFilterPanel('publicFilters','pub');
@@ -1160,6 +1368,7 @@ document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.i
 render();loadApplyCounts();
 document.getElementById('shareCopy').onclick=copyJobLink;
 document.getElementById('shareNative').onclick=nativeShare;
+document.getElementById('proModal').addEventListener('click',e=>{if(e.target.id==='proModal')closePro();});
 document.getElementById('benefitModal').addEventListener('click',e=>{if(e.target.id==='benefitModal')e.target.style.display='none';});
 document.getElementById('shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')closeShare();});
 /* Shared link (?job=HWP-XXXXXX) khulte hi wahi job highlight + Full JD khule */
