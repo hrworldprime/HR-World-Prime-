@@ -262,6 +262,11 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 .proList li{padding:9px 0;border-bottom:1px solid #EEE3C8;display:flex;gap:10px}
 .proList li b{color:#173F35}
 @media(max-width:640px){.proCard{padding:22px}.proCard h2{font-size:27px}.proGo{width:100%}}
+.matchBox{margin-top:12px;background:linear-gradient(135deg,#173F35,#1E5245);border:1px solid #C9A44C;border-radius:14px;padding:10px 14px;color:#FFF8E6}
+.matchScore{display:inline-flex;align-items:center;gap:6px;font:800 15px Arial;color:#E3CD96}
+.matchWhy{display:block;margin-top:4px;font:500 13px/1.5 Arial;color:#FFF8E6}
+.matchNote{max-width:1200px;margin:16px auto 0;background:#FFF8E6;border:1px solid #C9A44C;border-radius:14px;padding:14px 18px;color:#173F35;font:600 14px/1.6 Arial}
+.matchNote button{margin-left:10px}
 </style><style id="hwp-ds2">
 :root{--forest-950:#081B14;--forest-900:#102F28;--forest-800:#173F35;--forest-700:#1E5040;--cream-50:#FFFDF6;--cream-100:#F7F3E8;--cream-200:#EFE7D3;--gold-300:#E3CD96;--gold-500:#C5A15B;--gold-700:#77591F;--ink:#202923;--ink-2:#5C6860;--line:#DCE3DA;--line-strong:#8FA89A;--error:#B83B3B;--font-ui:'Inter',system-ui,'Segoe UI',Arial,sans-serif;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;--shadow-sm:0 1px 2px rgba(16,47,40,.06),0 8px 24px rgba(16,47,40,.08);--focus:0 0 0 3px rgba(197,161,91,.45)}
 :focus-visible{outline:2px solid var(--gold-700)!important;outline-offset:2px}
@@ -340,6 +345,7 @@ label{letter-spacing:.02em}
 <div id="benefitsWrap" style="display:none">
 <div class="benefitsGrid" id="benefitsGrid"></div>
 </div>
+<div id="matchNote"></div>
 <div id="candFilters" style="margin-top:18px"></div>
 <div class="grid" id="jobsGrid" style="padding:22px 0"></div>
 </section>
@@ -391,13 +397,7 @@ label{letter-spacing:.02em}
 <div class="saveRow"><button class="saveBtn" onclick="saveProfile()">Save Profile</button>
 <button class="skipBtn" onclick="showJobs()">Skip &amp; View Jobs</button></div>
 <p class="pmsg" id="pMsg"></p>
-<div id="regOtpBox" style="display:none;margin-top:12px">
-<div class="field"><label>Verification code (sent to your email)</label>
-<input id="pOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
-<div class="saveRow"><button class="saveBtn" id="regOtpVerifyBtn" onclick="verifyRegOtp()">Verify &amp; Complete Registration</button>
-<button class="skipBtn" onclick="saveProfile()">Resend Code</button></div>
-<p class="sub" style="margin-top:8px">Registration completes only after this code is verified. The code expires in 10 minutes.</p></div>
-<p class="sub" style="margin-top:10px">When you click Save Profile, a verification code is sent to your email. Your profile is saved in the HR World Prime CRM after the code is verified. The resume file itself is shared on WhatsApp 8700722831.</p></div>
+<p class="sub" style="margin-top:10px">Your profile details are saved in the HR World Prime CRM when you click Save Profile. The resume file itself is shared on WhatsApp 8700722831.</p></div>
 </div></div></div></section>
 <section id="alertsView" style="display:none"><div class="chatWrap">
 <h1 style="color:#173F35;margin:0 0 8px">Apply Alerts</h1>
@@ -891,22 +891,129 @@ async function submitProUtr(){
   msg.textContent=d.message;
  }catch(e){msg.textContent=e.message;}
 }
+/* ===== Rule-based job match (21 Dec): score sirf candidate ke apne profile
+   (skills / title / location / experience / mode) aur job ke asal data
+   (title, category, skills, location, experience) se banta hai.
+   Koi guarantee claim nahi — reason hamesha dikhta hai ki score kyu mila.
+   Profile adhoora ho to score nahi, profile complete karne ka note dikhta hai. */
+const MATCH_STOP=new Set(['the','and','for','with','years','year','experience','executive','senior','junior','india','delhi','ncr','looking','work','job','jobs','role','profile']);
+function matchVal(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function candMatchProfile(){
+ const skills=matchVal('pSkills').split(/[,;|]/).map(x=>x.trim()).filter(x=>x.length>1);
+ const roleText=[matchVal('pTitle'),matchVal('pHeadline'),matchVal('pIndustry')].join(' ');
+ const roleWords=[...new Set(roleText.toLowerCase().split(/[^a-z0-9+#]+/)
+   .filter(w=>(w.length>2||['hr','it','qa','ui','ux'].includes(w))&&!MATCH_STOP.has(w)))];
+ const locText=[matchVal('pPrefLoc'),matchVal('pCity')].join(' ');
+ const locWords=[...new Set(locText.toLowerCase().split(/[^a-z]+/)
+   .filter(w=>w.length>2&&!['india','preferred','location'].includes(w)))];
+ const expRaw=matchVal('pExp').toLowerCase();
+ let expYears=null;
+ if(/fresher|no experience/.test(expRaw))expYears=0;
+ else{const m=expRaw.match(/(\d+(?:\.\d+)?)/);if(m)expYears=parseFloat(m[1]);}
+ const modes=[...document.querySelectorAll('.pmode:checked')].map(c=>c.value);
+ const jobType=matchVal('pJobType');
+ const ready=(skills.length>0||roleWords.length>0)&&(locWords.length>0||expYears!==null);
+ return {skills,roleWords,locWords,locText,expYears,expRaw:matchVal('pExp'),modes,jobType,ready};
+}
+function skillMatches(skill,hay){
+ const s=skill.toLowerCase().trim();
+ if(hay.includes(s))return true;
+ const toks=s.split(/[^a-z0-9+#]+/).filter(w=>w.length>2);
+ return toks.length>0&&toks.every(t=>hay.includes(t));
+}
+function matchFor(i,prof){
+ prof=prof||candMatchProfile();
+ if(!prof.ready)return null;
+ const r=DATA[i];
+ const jobSkills=(eligibilityOf(i).skills||'').toLowerCase();
+ const hay=(r[0]+' '+CATS[i]+' '+jobSkills).toLowerCase();
+ let got=0,max=0;const reasons=[];
+ if(prof.skills.length){
+  max+=40;
+  const matched=prof.skills.filter(s=>skillMatches(s,hay));
+  got+=40*Math.min(1,matched.length/Math.min(prof.skills.length,5));
+  if(matched.length)reasons.push('Skills match: '+matched.slice(0,4).join(', '));
+ }
+ if(prof.roleWords.length){
+  max+=20;
+  const titleHay=(r[0]+' '+CATS[i]).toLowerCase();
+  const matched=prof.roleWords.filter(w=>new RegExp('\\b'+w.replace(/[+#]/g,'\\$&')+'\\b').test(titleHay));
+  got+=20*Math.min(1,matched.length/Math.min(prof.roleWords.length,4));
+  if(matched.length)reasons.push('Role match: '+r[0]);
+ }
+ if(prof.locWords.length){
+  max+=20;
+  const locHay=r[1].toLowerCase(), city=cityOf(i);
+  const hit=prof.locWords.find(w=>locHay.includes(w)||city.toLowerCase()===w);
+  const remoteHit=/remote/.test(prof.locText.toLowerCase())&&/remote/i.test(r[2]+' '+r[1]);
+  if(hit){got+=20;reasons.push('Location match: '+(city!=='Remote / India'?city:r[1]));}
+  else if(remoteHit){got+=20;reasons.push('Location match: Remote');}
+ }
+ const er=expRange(i);
+ if(prof.expYears!==null&&er){
+  max+=10;
+  if(prof.expYears>=er.min&&prof.expYears<=er.max){
+   got+=10;reasons.push('Experience fit: '+(prof.expYears===0?'Fresher':prof.expRaw));
+  }
+ }
+ if(prof.modes.length){
+  max+=5;
+  if(prof.modes.some(m=>r[2].toLowerCase().includes(m.toLowerCase()))){
+   got+=5;reasons.push('Work mode match: '+r[2]);
+  }
+ }
+ if(prof.jobType){
+  max+=5;
+  if(jobTypeOf(i)===prof.jobType){got+=5;reasons.push('Job type match: '+prof.jobType);}
+ }
+ if(!max)return null;
+ const score=Math.round(got/max*100);
+ return {score,reasons};
+}
+function matchHtml(i,prof){
+ const m=matchFor(i,prof);
+ if(!m)return '';
+ const why=m.reasons.length?m.reasons.join(' · ')
+   :'Low match — your skills or location differ from this opening';
+ return '<div class="matchBox"><span class="matchScore">✦ '+m.score+'% match for your profile</span>'
+  +'<span class="matchWhy">'+esc(why)+'</span></div>';
+}
+function matchNoteHtml(prof){
+ if(prof.ready)return '';
+ return '<div class="matchNote">Add your skills, experience and preferred location in your profile to see your match score and reason for every job.'
+  +'<button class="loginBtn" type="button" onclick="showProfile()">Complete My Profile</button></div>';
+}
+function saveMatchProfile(){
+ try{
+  const ids=['pSkills','pTitle','pHeadline','pIndustry','pCity','pPrefLoc','pExp','pJobType'];
+  const data={};ids.forEach(id=>data[id]=matchVal(id));
+  data.modes=[...document.querySelectorAll('.pmode:checked')].map(c=>c.value);
+  sessionStorage.setItem('hwp_match_profile',JSON.stringify(data));
+ }catch(e){}
+}
+function restoreMatchProfile(){
+ try{
+  const data=JSON.parse(sessionStorage.getItem('hwp_match_profile')||'null');
+  if(!data)return;
+  Object.keys(data).forEach(id=>{
+   if(id==='modes')return;
+   const el=document.getElementById(id);
+   if(el&&!el.value&&data[id])el.value=data[id];
+  });
+  document.querySelectorAll('.pmode').forEach(c=>{
+   if((data.modes||[]).includes(c.value))c.checked=true;
+  });
+ }catch(e){}
+}
 function proRecommendations(){
- const val=id=>{const el=document.getElementById(id);return el?el.value.trim().toLowerCase():'';};
- const profileText=[val('pTitle'),val('pHeadline'),val('pSkills'),val('pIndustry')].join(' ');
- const locText=[val('pCity'),val('pPrefLoc')].join(' ');
- const words=[...new Set(profileText.split(/[^a-z0-9+#]+/).filter(w=>w.length>2))];
- const scored=DATA.map((r,i)=>{
+ const prof=candMatchProfile();
+ if(!prof.ready)return [];
+ return DATA.map((r,i)=>{
   if(REVIEW[i]==='Inactive')return null;
-  const hay=(r[0]+' '+CATS[i]+' '+eligibilityOf(i).skills).toLowerCase();
-  let score=0;const why=[];
-  words.forEach(w=>{if(hay.includes(w)){score+=3;}});
-  if(words.some(w=>r[0].toLowerCase().includes(w)))why.push('Matches your profile');
-  if(locText&&locText.split(/[^a-z]+/).filter(w=>w.length>2).some(w=>r[1].toLowerCase().includes(w))){score+=4;why.push('Preferred location');}
-  if(r[2]==='Remote'){score+=1;why.push('Remote');}
-  return {i:i,score:score,why:why[0]||'Live opening'};
- }).filter(Boolean).sort((a,b)=>b.score-a.score);
- return scored.slice(0,6);
+  const m=matchFor(i,prof);
+  if(!m)return null;
+  return {i:i,score:m.score,why:m.score+'% match'+(m.reasons.length?' · '+m.reasons.join(' · '):'')};
+ }).filter(Boolean).sort((a,b)=>b.score-a.score||b.i-a.i).slice(0,6);
 }
 function renderProDash(){
  const wrap=document.getElementById('proDash');if(!wrap)return;
@@ -958,7 +1065,7 @@ function openJD(i,fromJobs){
  const row=(k,v)=>v&&v!=="Not stated"?'<div><b>'+k+':</b> '+esc(v)+'</div>':'';
  document.getElementById('jdContent').innerHTML=
  '<span class="badge">'+esc(r[2])+'</span><span class="badge jobIdTag">'+JOB_CODES[i]+'</span>'+(REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':'')+'<h2>'+esc(r[0])+'</h2>'+
- '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(r[3])+'</p>'+applyCountHtml(applyCounts()[i])+
+ '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(r[3])+'</p>'+applyCountHtml(applyCounts()[i])+(fromJobs?matchHtml(i):'')+
  '<h3>About the Company</h3><p>'+esc(j[0])+'</p>'
   +(WEBSITES[i]?'<p>🌐 Company website: <a href="'+esc(WEBSITES[i])+'" target="_blank" rel="noopener">'+esc(WEBSITES[i].replace(/^https:\/\//,'').replace(/\/$/,''))+'</a></p>':'')+
  '<div class="jdGrid"><div><b>Package:</b> '+esc(packageOf(i)||'Package not disclosed')+'</div>'+row('Job Type',j[2])+row('Shift / Timing',j[3])
@@ -978,19 +1085,16 @@ function openJD(i,fromJobs){
  document.getElementById('jdModal').style.display='flex';
 }
 function closeJD(){document.getElementById('jdModal').style.display='none'}
-/* Security: pehle application CRM me record hoti hai, tabhi us job ke
-   HR contacts milte hain. Bina record backend contacts deta hi nahi. */
 async function fetchApplyContacts(i){
  if(!applyToken())return null;
  try{
   const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-   body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:'Apply'})});
+   body:JSON.stringify({action:'getJobApplyContacts',applyToken:applyToken(),jobId:JOB_IDS[i]})});
   const data=await res.json();
   if(data.ok&&data.plan){CAND_PLAN=data.plan;renderPlan();}
   if(data.ok&&data.planRequired)return{planRequired:true,mail:'',phone:'',whatsapp:''};
-  if(data.ok&&data.recorded&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp),alreadyApplied:!!data.already};
-  if(!data.ok)return{error:data.error||'Could not record your application right now.',mail:'',phone:'',whatsapp:''};
- }catch(e){return{error:'Could not reach the server. Please check your internet and tap Apply again.',mail:'',phone:'',whatsapp:''};}
+  if(data.ok&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp)};
+ }catch(e){}
  return null;
 }
 async function openApply(i,demo){
@@ -1018,10 +1122,9 @@ async function openApply(i,demo){
  document.getElementById('applyOptions').innerHTML=html;
  document.getElementById('applyNote').textContent=demo
   ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
-  :((fetched&&fetched.error)?fetched.error
-   :(c.mail||c.phone||c.whatsapp)?'Your application is recorded with HR World Prime. Apply through whichever option suits you best.'
+  :((c.mail||c.phone||c.whatsapp)?'Apply through whichever option suits you best.'
    :(!applyToken()?'Register free to view the email / call / WhatsApp options given by the company. You can also apply through the company site.'
-   :'Your application is recorded with HR World Prime. This company has not given an email / call / WhatsApp option — apply through the company site.'));
+   :'This company has not given an email / call / WhatsApp option — apply through the company site.'));
  document.getElementById('applyShareBtn').onclick=()=>openShare(i);
  document.getElementById('successShareBtn').onclick=()=>openShare(i);
  document.getElementById('applyModal').style.display='flex';
@@ -1124,7 +1227,14 @@ function filteredRows(){
   if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company)&&!JOB_CODES[i].toLowerCase().includes(F.company.replace(/[\s-]/g,'')))return false;
   return true;
  });
- if(F.sort==='new')rows.sort((a,b)=>b.i-a.i);
+ if(F.sort==='match'){
+  const prof=candMatchProfile();
+  if(prof.ready){
+   const scores={};rows.forEach(x=>{const m=matchFor(x.i,prof);scores[x.i]=m?m.score:-1;});
+   rows.sort((a,b)=>scores[b.i]-scores[a.i]||b.i-a.i);
+  }else rows.sort((a,b)=>b.i-a.i);
+ }
+ else if(F.sort==='new')rows.sort((a,b)=>b.i-a.i);
  else if(F.sort==='pkgHigh'||F.sort==='pkgLow'){
   rows.sort((a,b)=>{
    const pa=packageLPA(a.i),pb=packageLPA(b.i);
@@ -1155,7 +1265,7 @@ function buildFilterPanel(mountId,prefix){
  +'<div class="fField"><label>Category</label><select id="'+prefix+'Cat">'+filterOptions(cats,'All Categories')+'</select></div>'
  +'<div class="fField"><label>Experience</label><select id="'+prefix+'Exp"><option value="All">All Experience</option><option value="fresher">Fresher</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5plus">5+ years</option></select></div>'
  +'<div class="fField"><label>Job Type</label><select id="'+prefix+'Jtype">'+filterOptions(jtypes,'All Job Types')+'</select></div>'
- +'<div class="fField"><label>Sort By</label><select id="'+prefix+'Sort"><option value="new">Newest first</option><option value="pkgHigh">Package: High to Low</option><option value="pkgLow">Package: Low to High</option></select></div>'
+ +'<div class="fField"><label>Sort By</label><select id="'+prefix+'Sort"><option value="new">Newest first</option><option value="match">Best match for my profile</option><option value="pkgHigh">Package: High to Low</option><option value="pkgLow">Package: Low to High</option></select></div>'
  +'</div><div class="filterFoot"><span class="jobsFound" id="'+prefix+'Count"></span>'
  +'<button class="clearBtn" type="button" onclick="clearFilters()">Clear all filters</button></div></div>';
  const bind=(id,key,lower)=>{
@@ -1284,42 +1394,22 @@ async function saveProfile(){
     expectedSalary:v('pExpSal'),notes:notes,consent:'yes',source:'AI Hub'}})});
   const data=await res.json();
   if(!data.ok)throw new Error(data.error||'Something went wrong');
-  if(data.otpRequired){
-   window.__regOtpEmail=data.email||email;
-   document.getElementById('regOtpBox').style.display='block';
-   msg.textContent=data.message||'We sent a 6-digit verification code to your email. Enter the code to complete your registration.';
-   document.getElementById('pOtpCode').focus();
-   return;
-  }
   if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
+  saveMatchProfile();
+  if(candMatchProfile().ready){F.sort='match';syncFilterPanels(null);}
   msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
   setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' You can WhatsApp your resume to 8700722831.';}
 }
-async function verifyRegOtp(){
- const msg=document.getElementById('pMsg');
- const code=document.getElementById('pOtpCode').value.trim();
- const btn=document.getElementById('regOtpVerifyBtn');
- if(!/^\d{6}$/.test(code)){msg.style.color='#9b2226';msg.textContent='Please enter the 6-digit code sent to your email.';return;}
- btn.disabled=true;msg.style.color='#173F35';msg.textContent='Verifying your code…';
- try{
-  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-   body:JSON.stringify({action:'verifyCandidateRegistrationOtp',email:window.__regOtpEmail||'',code:code})});
-  const data=await res.json();
-  if(!data.ok)throw new Error(data.error||'Something went wrong');
-  if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
-  document.getElementById('regOtpBox').style.display='none';
-  msg.textContent=data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime. Please also WhatsApp your resume file to 8700722831. Now view jobs and apply.';
-  setTimeout(()=>{showJobs();if(window.__pendingPro){window.__pendingPro=false;openPro();}},1800);
- }catch(e){msg.style.color='#9b2226';msg.textContent=e.message;}
- finally{btn.disabled=false;}
-}
 function renderJobs(){
  const counts=applyCounts();
+ const prof=candMatchProfile();
+ const note=document.getElementById('matchNote');
+ if(note)note.innerHTML=matchNoteHtml(prof);
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
  <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span><span class="badge jobIdTag">${JOB_CODES[i]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
- <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}
+ <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}${matchHtml(i,prof)}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
@@ -1331,6 +1421,9 @@ function showJobs(){
  window.scrollTo(0,0);
 }
 PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',updateStrength));
+restoreMatchProfile();
+PROFILE_FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',saveMatchProfile));
+document.querySelectorAll('.pmode').forEach(c=>c.addEventListener('change',saveMatchProfile));
 document.querySelectorAll('.pmode').forEach(c=>c.addEventListener('change',updateStrength));
 document.getElementById('resumeFile').addEventListener('change',e=>fileCheck(e.target,'resumeName',['.pdf','.doc','.docx'],5));
 document.getElementById('photoFile').addEventListener('change',e=>fileCheck(e.target,'photoName',['.jpg','.jpeg','.png'],2));
