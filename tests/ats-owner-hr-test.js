@@ -8,8 +8,8 @@ ok('ATS tab button in CRM tabs', hub.includes('<button data-tab="ats" id="atsTab
 ok('ATS tab panel + iframe', hub.includes('id="tab-ats"') && hub.includes('id="atsToolFrame"'));
 ok('panel buttons open/share/copy', ['atsOpenBtn', 'atsShareBtn', 'atsCopyLinkBtn'].every(id => hub.includes('id="' + id + '"')));
 ok('owner tabs include ats', /const OWNER_TABS = \[[^\]]*"ats"/.test(hub));
-ok('hr allowed tabs include ats', hub.includes('session.role === "hr") return ["candidates","jobs","institutes","ats",'));
-ok('freelancer allowed tabs exclude ats', hub.includes('session.role === "freelancer") return ["candidates","jobs","report","attendance","incentives","teamdash"];'));
+ok('hr allowed tabs include ats', hub.includes('session.role === "hr") return ["candidates","aimatching","jobs","institutes","ats",'));
+ok('freelancer allowed tabs exclude ats', hub.includes('session.role === "freelancer") return ["candidates","aimatching","jobs","report","attendance","incentives","teamdash"];'));
 ok('tab visibility owner+hr only', hub.includes('$("atsTab").classList.toggle("hidden", !(isOwner || session.role === "hr"))'));
 ok('showTab loads tool', hub.includes('if (tab === "ats") loadAtsTool();'));
 ok('load guard owner+hr', hub.includes('session.role !== "owner" && session.role !== "hr"'));

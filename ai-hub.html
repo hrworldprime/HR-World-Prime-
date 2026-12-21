@@ -3099,6 +3099,7 @@ img,svg,video{max-width:100%}
       <button data-tab="commandcentre" id="commandCentreTab" class="hidden">Command Centre</button>
       <button data-tab="securitycentre" id="securityCentreTab" class="hidden">Security Centre</button>
       <button data-tab="candidates">Candidates</button>
+      <button data-tab="aimatching" id="aiMatchingTab" class="hidden">AI Matching</button>
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
@@ -3240,6 +3241,37 @@ img,svg,video{max-width:100%}
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
 
+
+    <div id="tab-aimatching" class="hidden">
+      <div class="toolbar"><h3>AI Matching</h3>
+        <span><button class="small ghost" type="button" onclick="loadMatchDashboard()">Refresh</button></span></div>
+      <p class="sub">Ranked candidate matches for every live vacancy, and best jobs for every candidate. Score is a screening aid with reasons — not a suitability guarantee.</p>
+      <div class="msg" id="matchMsg" role="status"></div>
+      <div class="stats" id="matchStats"></div>
+      <div id="matchNotifications"></div>
+      <div class="filters" style="align-items:end">
+        <label style="flex:2;min-width:220px">Vacancy
+          <select id="matchJobSelect" style="width:100%"></select></label>
+        <label>Location<input id="matchFilterLocation" placeholder="e.g. Delhi"></label>
+        <label>Skill<input id="matchFilterSkill" placeholder="e.g. Excel"></label>
+        <label>Min experience (years)<input id="matchFilterExp" type="number" min="0" step="0.5"></label>
+        <label>Max expected (LPA)<input id="matchFilterSalary" type="number" min="0" step="0.5"></label>
+        <label>Availability<select id="matchFilterAvail">
+          <option value="">Any</option><option value="immediate">Immediate joiner</option>
+          <option value="30">Within 30 days</option></select></label>
+        <button class="small" type="button" onclick="runMatchForJob()">Find Best Candidates</button>
+      </div>
+      <div id="matchResults"></div>
+      <div class="toolbar" style="margin-top:26px"><h3>Best Jobs for a Candidate</h3></div>
+      <div class="filters" style="align-items:end">
+        <label style="flex:2;min-width:220px">Candidate ID
+          <input id="matchCandidateId" placeholder="Paste Candidate ID from Candidates tab"></label>
+        <button class="small" type="button" onclick="runMatchForCandidate()">Find Best Jobs</button>
+      </div>
+      <div id="matchCandidateResults"></div>
+      <div id="matchWeightsBox"></div>
+      <p class="sub" id="matchMethod"></p>
+    </div>
 
     <div id="tab-ats" class="hidden">
       <div class="toolbar"><h3>ATS Resume Builder</h3>
@@ -4579,6 +4611,7 @@ async function enterCrm() {
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   if($("atsTab"))$("atsTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
+  if($("aiMatchingTab"))$("aiMatchingTab").classList.toggle("hidden", !(isOwner || session.role === "hr" || session.role === "freelancer"));
   $("statewiseTab").classList.toggle("hidden", !isOwner);
   $("msgboxTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
@@ -4724,7 +4757,7 @@ async function loadOwnerTokenPayments(){
     var d=await api("portalAdmin"); var rows=d.pendingTokenPayments||[];
     $("ownerTokenGrid").innerHTML=rows.length?rows.map(function(x){
       var prod=String(x.product||""); var isCandPlan=prod.indexOf("Candidate Service")===0||prod.indexOf("Candidate Pro")===0;
-      var planNote=prod.indexOf("Candidate Pro")===0?' · Candidate Pro plan (90 days)':' · Candidate plan (1 month)';
+      var planNote=prod.indexOf("Candidate Pro")===0?(Number(x.amount)===999?' · All Features plan (12 months, unlimited)':' · Candidate Pro plan (90 days)'):' · Candidate plan (1 month)';
       return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>'+pEsc(x.clientEmail)+
       '<br>Amount: \u20B9'+pEsc(x.amount)+(isCandPlan?planNote:' · Tokens: '+pEsc(x.tokens))+
       '<br>UTR: '+pEsc(x.utr||x.gatewayRef||"Not submitted yet")+
@@ -4932,12 +4965,12 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr") return ["candidates","jobs","institutes","ats","report","attendance","incentives","teamdash"];
-  if (session.role === "freelancer") return ["candidates","jobs","report","attendance","incentives","teamdash"];
+  if (session.role === "hr") return ["candidates","aimatching","jobs","institutes","ats","report","attendance","incentives","teamdash"];
+  if (session.role === "freelancer") return ["candidates","aimatching","jobs","report","attendance","incentives","teamdash"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
 function showTab(tab) {
@@ -4952,6 +4985,7 @@ function showTab(tab) {
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
   if (tab === "ats") loadAtsTool();
+  if (tab === "aimatching") loadMatchDashboard();
   if (tab === "statewise") renderStatewise();
   if (tab === "msgbox") renderMsgbox();
   if (tab === "payroll") loadPayroll();
@@ -4962,6 +4996,163 @@ function showTab(tab) {
   if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ===== AI Matching recruiter dashboard (21 Dec) ===== */
+let matchVacanciesCache = [];
+function matchScoreBadge(score, band) {
+  const color = score >= 80 ? "#14532d" : score >= 65 ? "#1E4A3E" : score >= 50 ? "#8a6d2f" : "#7a4a2b";
+  return `<span style="display:inline-block;background:${color};color:#F7F3E8;border:1px solid #C5A15B;
+    border-radius:999px;padding:4px 12px;font-weight:700">${score}% · ${esc(band)}</span>`;
+}
+async function loadMatchDashboard() {
+  const msg = $("matchMsg");
+  try {
+    showMsg(msg, "Loading AI Matching…", true);
+    const d = await api("matchDashboard");
+    matchVacanciesCache = d.vacancies || [];
+    const a = d.activity || {};
+    $("matchStats").innerHTML = `
+      <div class="stat"><b>${matchVacanciesCache.length}</b><span>Live vacancies</span></div>
+      <div class="stat"><b>${a.strong || 0}</b><span>Strong matches (70%+)</span></div>
+      <div class="stat"><b>${a.computedToday || 0}</b><span>Matches computed today</span></div>
+      <div class="stat"><b>${a.shortlisted || 0}</b><span>Shortlisted</span></div>
+      <div class="stat"><b>${a.saved || 0}</b><span>Saved</span></div>
+      <div class="stat"><b>${a.contacted || 0}</b><span>Contacted</span></div>`;
+    $("matchJobSelect").innerHTML = matchVacanciesCache.map(j =>
+      `<option value="${esc(j.jobKey)}">${esc(j.title)} — ${esc(j.company)} (${esc(j.location || "Location not stated")}) · ${esc(j.jobId)}</option>`).join("")
+      || `<option value="">No live vacancy</option>`;
+    const notes = (d.notifications || []).filter(n => n.status !== "Read").slice(0, 8);
+    $("matchNotifications").innerHTML = notes.length
+      ? `<div class="card" style="border-left:4px solid #C5A15B"><b>New strong matches</b>` +
+        notes.map(n => `<div style="margin-top:6px">${esc(n.message)} <span class="sub">${esc(String(n.createdAt || "").slice(0, 10))}</span></div>`).join("") + `</div>`
+      : "";
+    $("matchMethod").textContent = d.method || "";
+    renderMatchWeights(d.weights || {});
+    showMsg(msg, "AI Matching ready. Choose a vacancy and find best candidates.", true);
+  } catch (e) { showMsg(msg, e.message, false); }
+}
+function renderMatchWeights(w) {
+  const box = $("matchWeightsBox");
+  if (!session || session.role !== "owner") { box.innerHTML = ""; return; }
+  const labels = { skills: "Skills", qualification: "Qualification", experience: "Experience",
+    location: "Location", salary: "Salary", role: "Role / Industry", notice: "Notice period",
+    modeType: "Mode / Type", communication: "Communication" };
+  box.innerHTML = `<div class="toolbar" style="margin-top:26px"><h3>Matching Weights (Owner)</h3></div>
+    <div class="filters" style="align-items:end">` +
+    Object.keys(labels).map(k =>
+      `<label>${labels[k]}<input id="matchW_${k}" type="number" min="0" max="100" value="${Number(w[k] || 0)}"></label>`).join("") +
+    `<button class="small" type="button" onclick="saveMatchWeights()">Save Weights</button></div>`;
+}
+async function saveMatchWeights() {
+  const keys = ["skills","qualification","experience","location","salary","role","notice","modeType","communication"];
+  const data = {};
+  keys.forEach(k => data[k] = Number($("matchW_" + k).value || 0));
+  try {
+    await api("matchSetWeights", { data });
+    showMsg($("matchMsg"), "Matching weights saved. New scores will use these weights.", true);
+  } catch (e) { showMsg($("matchMsg"), e.message, false); }
+}
+async function runMatchForJob() {
+  const jobKey = $("matchJobSelect").value;
+  if (!jobKey) { showMsg($("matchMsg"), "No live vacancy selected.", false); return; }
+  const msg = $("matchMsg");
+  try {
+    showMsg(msg, "Scoring candidates for this vacancy…", true);
+    const d = await api("matchForJob", { data: { jobKey,
+      location: $("matchFilterLocation").value.trim(),
+      skill: $("matchFilterSkill").value.trim(),
+      minExp: $("matchFilterExp").value,
+      maxSalaryLpa: $("matchFilterSalary").value,
+      availability: $("matchFilterAvail").value } });
+    const list = d.matches || [];
+    $("matchResults").innerHTML =
+      `<p class="sub"><b>${esc(d.job.title)}</b> at ${esc(d.job.company)} · ${esc(d.job.location || "")} · ${list.length} ranked candidate(s), best match first.</p>` +
+      (list.length ? list.map(m => `
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+          <div><b style="font-size:17px">${esc(m.name)}</b>
+            <div class="sub">${esc(m.profile || "Profile not stated")} · ${esc(m.location || "Location not stated")} · ${esc(m.experience || "Experience not stated")}</div>
+            <div class="sub">Skills: ${esc((m.skills || []).join(", ") || "Not in profile")} · Expected: ${esc(m.expectedSalary || "Not stated")} · Notice: ${esc(m.notice || "Not stated")} · Status: <b>${esc(m.actionStatus || "New")}</b></div></div>
+          ${matchScoreBadge(m.score, m.band)}
+        </div>
+        ${m.matched.length ? `<div style="margin-top:8px">✓ ${esc(m.matched.join(" · "))}</div>` : ""}
+        ${m.missing.length ? `<div style="margin-top:4px;color:#8a4b2b">Missing: ${esc(m.missing.join(" · "))}</div>` : ""}
+        <div class="sub" style="margin-top:4px">Next action: ${esc(m.nextAction)}</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="small" type="button" onclick="matchAct('${esc(m.jobKey)}','${esc(m.candidateId)}','Shortlisted')">Shortlist</button>
+          <button class="small ghost" type="button" onclick="matchAct('${esc(m.jobKey)}','${esc(m.candidateId)}','Saved')">Save</button>
+          <button class="small ghost" type="button" onclick="matchAct('${esc(m.jobKey)}','${esc(m.candidateId)}','Contacted')">Contact</button>
+          <button class="small ghost" type="button" onclick="matchAct('${esc(m.jobKey)}','${esc(m.candidateId)}','Rejected')">Reject</button>
+          <button class="small ghost" type="button" onclick="matchViewProfile('${esc(m.candidateId)}')">Profile</button>
+          ${m.resumeUploaded ? `<button class="small ghost" type="button" onclick="matchViewResume('${esc(m.candidateId)}')">CV</button>` : ""}
+          <button class="small ghost" type="button" onclick="matchBestJobs('${esc(m.candidateId)}')">Best Jobs</button>
+        </div>
+        <div class="msg" id="matchCardMsg_${esc(m.candidateId)}" role="status"></div>
+      </div>`).join("") : `<p class="sub">No candidate scored 25% or above for this vacancy with these filters. Clear filters or add candidate skills in CRM.</p>`);
+    showMsg(msg, "Ranked shortlist ready — " + list.length + " candidate(s).", true);
+  } catch (e) { showMsg(msg, e.message, false); }
+}
+async function matchAct(jobKey, candidateId, status) {
+  const el = $("matchCardMsg_" + candidateId);
+  try {
+    const d = await api("matchAction", { data: { jobKey, candidateId, status } });
+    let text = "Marked " + status + ".";
+    if (d.contact) text += " " + d.contact.name + " · " + (d.contact.phone || "phone not in CRM") +
+      (d.contact.email ? " · " + d.contact.email : "");
+    if (el) showMsg(el, text, true);
+    if (d.contact && d.contact.whatsapp) window.open(d.contact.whatsapp, "_blank", "noopener");
+  } catch (e) { if (el) showMsg(el, e.message, false); }
+}
+async function matchViewProfile(candidateId) {
+  const el = $("matchCardMsg_" + candidateId);
+  try {
+    const d = await api("matchCandidateProfile", { data: { candidateId } });
+    const p = d.profile;
+    if (el) showMsg(el, [p.name, p.profile, p.location, p.experience,
+      (p.skills || []).join(", "), p.qualification, p.phone, p.email]
+      .filter(Boolean).join(" · "), true);
+  } catch (e) { if (el) showMsg(el, e.message, false); }
+}
+async function matchViewResume(candidateId) {
+  const el = $("matchCardMsg_" + candidateId);
+  try {
+    const d = await api("matchResume", { data: { candidateId } });
+    const bytes = atob(d.base64 || "");
+    const arr = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: d.mimeType || "application/pdf" }));
+    window.open(url, "_blank", "noopener");
+    if (el) showMsg(el, "CV opened in a new tab.", true);
+  } catch (e) { if (el) showMsg(el, e.message, false); }
+}
+function matchBestJobs(candidateId) {
+  $("matchCandidateId").value = candidateId;
+  runMatchForCandidate();
+}
+async function runMatchForCandidate() {
+  const candidateId = $("matchCandidateId").value.trim();
+  if (!candidateId) { showMsg($("matchMsg"), "Enter a Candidate ID first.", false); return; }
+  try {
+    showMsg($("matchMsg"), "Finding best jobs for this candidate…", true);
+    const d = await api("matchForCandidate", { data: { candidateId } });
+    const list = d.jobs || [];
+    $("matchCandidateResults").innerHTML =
+      `<p class="sub">Best jobs for <b>${esc(d.candidate.name)}</b> (${esc(d.candidate.profile || "")}) — ${list.length} ranked opening(s).</p>` +
+      (list.length ? list.map(j => `
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+          <div><b style="font-size:17px">${esc(j.title)}</b>
+            <div class="sub">${esc(j.company)} · ${esc(j.location || "")} · ${esc(j.mode || "")} · ${esc(j.experience || "")} · ${esc(j.salary || "Package not disclosed")} · ${esc(j.jobId)}</div></div>
+          ${matchScoreBadge(j.score, j.band)}
+        </div>
+        ${j.matched.length ? `<div style="margin-top:8px">✓ ${esc(j.matched.join(" · "))}</div>` : ""}
+        ${j.missing.length ? `<div style="margin-top:4px;color:#8a4b2b">Missing: ${esc(j.missing.join(" · "))}</div>` : ""}
+        <div class="sub" style="margin-top:4px">Next action: ${esc(j.nextAction)}</div>
+      </div>`).join("") : `<p class="sub">No opening scored 35% or above for this candidate yet. Add skills, location and experience to the CRM profile.</p>`);
+    showMsg($("matchMsg"), "Best jobs ready — " + list.length + " opening(s).", true);
+  } catch (e) { showMsg($("matchMsg"), e.message, false); }
+}
+
 /* ===== ATS Resume Builder — Owner + HR Team account tab (21 Dec) ===== */
 const ATS_TOOL_URL = "https://hrworldprime.github.io/HR-World-Prime-/ats-resume-builder.html#atsTool";
 function loadAtsTool() {
