@@ -146,6 +146,7 @@ var ANALYTICS_FIELDS = ['id','createdAt','event','page','source','detail'];
 var SYSTEM_EVENT_FIELDS = ['id','createdAt','level','area','message','detail'];
 var BOOK_CATEGORY_SEED = ['HR & Human Resources','Recruitment & Talent Acquisition','Career Development','Business & Entrepreneurship','Leadership & Management','Psychology & Human Behaviour','Self-Development','Fiction & Novels','HWP Original Publications','Other Categories'];
 var OWN_BOOK_ID = 'hwp-own-the-real-side-of-hr';
+var RESUME_FILE_FIELDS = ['id','createdAt','candidateEmail','fileName','mimeType','size','chunkIndex','chunkCount','data'];
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','On Hold','Interview Scheduled','Interview Done','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
@@ -169,6 +170,7 @@ function setup() {
   ensureSheet_(ss, 'CandidateProPlans', CANDIDATE_PRO_PLAN_FIELDS); // candidate Pro Rs399/90 days
   ensureSheet_(ss, 'CandidateProMessages', CANDIDATE_PRO_MESSAGE_FIELDS); // Pro recruiter direct messages
   ensureSheet_(ss, 'Unlocks', UNLOCK_FIELDS);
+  ensureSheet_(ss, 'ResumeFiles', RESUME_FILE_FIELDS); // private resume chunks (backend reference)
   ensureSheet_(ss, 'PortalPayments', PORTAL_PAYMENT_FIELDS);
   ensureSheet_(ss, 'TokenLedger', TOKEN_LEDGER_FIELDS);
   ensureSheet_(ss, 'TeamTasks', TEAM_TASK_FIELDS); // individual task/checklist/progress
@@ -283,7 +285,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, ResumeFiles: RESUME_FILE_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -2477,12 +2479,33 @@ function submitCompanyRegistration_(d) {
       '\n\n' + notes +
       '\n\nLogin to the AI Hub (Clients, status Lead) to view full details.');
   } catch (e) { /* notification is best-effort; records are already saved */ }
+  /* Welcome mail sirf naye account par, sirf registered email par.
+     Client ID mail me dena safe hai (usi ka inbox hai); screen/API
+     response me clientId ab bhi kabhi nahi jata. */
+  var welcomeEmailSent = false;
+  if (!existingClient) {
+    try {
+      MailApp.sendEmail(email,
+        'Welcome to HR World Prime — your employer account is ready',
+        'Welcome to HR World Prime, ' + c.contactPerson + '.\n\n' +
+        'Your employer account for ' + c.company + ' has been created on the HWP AI Hub.\n' +
+        'Your Client ID: ' + c.id + '\n\n' +
+        'Login: open https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html and choose Employer Login. ' +
+        'Enter your registered WhatsApp number — a one-time OTP will be sent to this email.\n\n' +
+        'Job posting is free and unlimited. Every job is reviewed by HR World Prime and published after approval. ' +
+        'You can directly connect with the first 5 candidates free.\n\n' +
+        'HR World Prime\nWhatsApp: 8700722831');
+      welcomeEmailSent = true;
+    } catch (e2) { /* welcome mail best-effort hai; account already saved hai */ }
+  }
   /* Security: candidate preview / clientId / freeJob state bina login
      kabhi return nahi hota. Preview sirf OTP-login ke baad employer
      dashboard me milta hai, taaki fake registration se candidate data
      scrape na ho. */
-  return { submitted: true, accountCreated: !existingClient,
-    message: 'Welcome to HR World Prime. Job posting is FREE and unlimited; every job is published after HR World Prime approval, and you can directly connect with the first 5 candidates free. Please login with your WhatsApp number — OTP will come on your email — to see matched candidates and post a job.' };
+  return { submitted: true, accountCreated: !existingClient, welcomeEmailSent: welcomeEmailSent,
+    message: 'Welcome to HR World Prime. ' +
+      (welcomeEmailSent ? 'A welcome email with your Client ID has been sent to your registered email. ' : '') +
+      'Job posting is FREE and unlimited; every job is published after HR World Prime approval, and you can directly connect with the first 5 candidates free. Please login with your WhatsApp number — OTP will come on your email — to see matched candidates and post a job.' };
 }
 
 
@@ -4787,12 +4810,51 @@ function candidateRowByEmail_(email) {
   });
   return rows[0] || null;
 }
+/* Drive permission owner ke one-time Apps Script authorization se milti
+ * hai. Tab tak resume private backend reference store me rehta hai:
+ * base64 chunks ResumeFiles tab me (CRM sheet owner-only), reference
+ * Candidates.resumeLink me 'hwp-resume:<id>'. Public URL banta hi nahi,
+ * download sirf authorised backend action se hota hai. Drive authorize
+ * hote hi naye upload khud private Drive me jayenge. */
+function resumeChunkRows_(id) {
+  return readAll_('ResumeFiles', RESUME_FILE_FIELDS)
+    .filter(function (r) { return r.id === id; })
+    .sort(function (a, b) { return Number(a.chunkIndex) - Number(b.chunkIndex); });
+}
+function saveResumeChunks_(email, checked) {
+  var id = Utilities.getUuid();
+  var b64 = Utilities.base64Encode(checked.bytes);
+  var size = 40000, count = Math.ceil(b64.length / size), now = new Date().toISOString();
+  for (var i = 0; i < count; i++) {
+    appendRow_('ResumeFiles', RESUME_FILE_FIELDS, { id: id, createdAt: now,
+      candidateEmail: normEmail_(email), fileName: checked.name,
+      mimeType: checked.mime, size: checked.size, chunkIndex: i,
+      chunkCount: count, data: b64.slice(i * size, (i + 1) * size) });
+  }
+  return 'hwp-resume:' + id;
+}
+function deleteResumeChunks_(ref) {
+  if (String(ref || '').indexOf('hwp-resume:') !== 0) return;
+  var id = String(ref).slice('hwp-resume:'.length);
+  var sh = sheet_('ResumeFiles'), rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--)
+    if (rows[i][0] === id) sh.deleteRow(i + 1);
+}
 function resumeMeta_(email) {
   var c = candidateRowByEmail_(email);
   if (!c || !clean_(c.resumeLink, 10))
     return { uploaded: false, fileName: '', size: 0, uploadedAt: '' };
   var meta = { uploaded: true, fileName: '', size: 0,
                uploadedAt: c.updatedAt || '' };
+  if (String(c.resumeLink).indexOf('hwp-resume:') === 0) {
+    var chunks = resumeChunkRows_(String(c.resumeLink).slice(11));
+    if (chunks.length) {
+      meta.fileName = clean_(chunks[0].fileName, 120);
+      meta.size = Number(chunks[0].size) || 0;
+      meta.uploadedAt = chunks[0].createdAt || meta.uploadedAt;
+    }
+    return meta;
+  }
   var id = driveFileIdFromLink_(c.resumeLink);
   if (id) {
     try {
@@ -4812,15 +4874,20 @@ function saveResumeForEmail_(email, name, phone, d) {
   if (!validObject_(d) || !d.base64)
     throw new Error('Please choose a resume file under 3 MB.');
   var checked = validateUpload_(d, 'resume'); // PDF/DOC/DOCX, max 3 MB, magic bytes
-  var folders = DriveApp.getFoldersByName('HR World Prime Resumes');
-  var folder = folders.hasNext() ? folders.next()
-    : DriveApp.createFolder('HR World Prime Resumes');
   var existing = candidateRowByEmail_(email);
-  var blob = Utilities.newBlob(checked.bytes, checked.mime,
-    normEmail_(email) + ' - ' + checked.name);
-  var file = folder.createFile(blob); // private by default; no public sharing
-  try { file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (e0) {}
-  var link = file.getUrl(); // internal CRM reference only, kabhi return nahi
+  var link = '', file = null;
+  try {
+    var folders = DriveApp.getFoldersByName('HR World Prime Resumes');
+    var folder = folders.hasNext() ? folders.next()
+      : DriveApp.createFolder('HR World Prime Resumes');
+    var blob = Utilities.newBlob(checked.bytes, checked.mime,
+      normEmail_(email) + ' - ' + checked.name);
+    file = folder.createFile(blob); // private by default; no public sharing
+    try { file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (e0) {}
+    link = file.getUrl(); // internal CRM reference only, kabhi return nahi
+  } catch (driveErr) {
+    link = saveResumeChunks_(email, checked); // private backend reference
+  }
   var now = new Date().toISOString();
   if (existing) {
     var oldId = driveFileIdFromLink_(existing.resumeLink);
@@ -4830,8 +4897,12 @@ function saveResumeForEmail_(email, name, phone, d) {
       sh.getRange(i + 1, CANDIDATE_FIELDS.indexOf('updatedAt') + 1).setValue(now);
       break;
     }
-    if (oldId && oldId !== file.getId()) {
+    if (oldId && (!file || oldId !== file.getId())) {
       try { DriveApp.getFileById(oldId).setTrashed(true); } catch (e1) {}
+    }
+    if (String(existing.resumeLink || '').indexOf('hwp-resume:') === 0 &&
+        existing.resumeLink !== link) {
+      try { deleteResumeChunks_(existing.resumeLink); } catch (e2) {}
     }
   } else {
     appendRow_('Candidates', CANDIDATE_FIELDS, {
@@ -4900,6 +4971,14 @@ function resumeDownload_(email) {
   var c = candidateRowByEmail_(email);
   if (!c || !clean_(c.resumeLink, 10))
     throw new Error('No resume is uploaded for this candidate yet.');
+  if (String(c.resumeLink).indexOf('hwp-resume:') === 0) {
+    var chunks = resumeChunkRows_(String(c.resumeLink).slice(11));
+    if (!chunks.length) throw new Error('No resume is uploaded for this candidate yet.');
+    return { fileName: clean_(chunks[0].fileName, 120) || 'resume.pdf',
+             mimeType: clean_(chunks[0].mimeType, 100) || 'application/pdf',
+             size: Number(chunks[0].size) || 0,
+             base64: chunks.map(function (r) { return String(r.data || ''); }).join('') };
+  }
   var id = driveFileIdFromLink_(c.resumeLink);
   if (!id) throw new Error('Resume is an external link saved in CRM. Open it from the candidate record.');
   var f = DriveApp.getFileById(id);

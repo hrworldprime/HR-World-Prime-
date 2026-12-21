@@ -2504,7 +2504,7 @@ label{letter-spacing:.02em}
           <h2>Post your first job <em>free.</em></h2>
           <p class="sub">Your first job post is free for 7 days, with your first 5 candidate responses
              routed through HR World Prime at no cost. After the 5th response, payment is required to
-             continue receiving responses. You can post unlimited jobs — every post stays live, and
+             continue receiving responses. You can post unlimited jobs — every job is reviewed by HR World Prime and published after approval, and
              responses after the free limit are held safely until payment is completed. After payment,
              candidates connect with you directly.</p>
         </div>
@@ -2701,14 +2701,14 @@ label{letter-spacing:.02em}
     <nav class="portal-tabs client-sections" aria-label="Client dashboard sections">
       <a href="#clientOverview">Overview</a><a href="#companyProfilePanel">Company Profile</a>
       <a href="#postJobPanel">Post a Job</a><a href="#myJobsPanel">Manage Jobs</a>
-      <a href="#candSearchPanel">Search Candidates</a><a href="#candSearchPanel">Candidate Database</a>
+      <a href="#candSearchPanel" data-client-view="search">Search Candidates</a><a href="#candSearchPanel" data-client-view="database">Candidate Database</a>
       <a href="#savedCandPanel">Saved Candidates</a><a href="#unlockPanel">Unlocked Profiles</a>
-      <a href="#clientAppsPanel">Applications Received</a><a href="#clientAppsPanel">Shortlisted</a>
-      <a href="#clientAppsPanel">Interview Scheduling</a><a href="#clientAppsPanel">Hiring Pipeline</a>
-      <a href="#clientAppsPanel">Offers &amp; Joining</a><a href="#walletPanel">Token Wallet</a><a href="#paymentsPanel">Payments &amp; Transactions</a>
-      <a href="#paymentsPanel">Invoices / Receipts</a><a href="#clientSupportPanel">Team Members</a>
-      <a href="#clientSupportPanel">Notifications</a><a href="#clientSupportPanel">Support</a>
-      <a href="#clientSupportPanel">Account Settings</a>
+      <a href="#clientAppsPanel" data-client-view="apps-all">Applications Received</a><a href="#clientAppsPanel" data-client-view="apps-Shortlisted">Shortlisted</a>
+      <a href="#clientAppsPanel" data-client-view="apps-Interview Scheduled">Interview Scheduling</a><a href="#clientAppsPanel" data-client-view="apps-pipeline">Hiring Pipeline</a>
+      <a href="#clientAppsPanel" data-client-view="apps-offers">Offers &amp; Joining</a><a href="#walletPanel">Token Wallet</a><a href="#paymentsPanel" data-client-view="payments">Payments &amp; Transactions</a>
+      <a href="#paymentsPanel" data-client-view="invoices">Invoices / Receipts</a><a href="#clientSupportPanel" data-client-view="support-team">Team Members</a>
+      <a href="#clientSupportPanel" data-client-view="support-notifications">Notifications</a><a href="#clientSupportPanel" data-client-view="support-help">Support</a>
+      <a href="#clientSupportPanel" data-client-view="support-settings">Account Settings</a>
     </nav>
     <div class="pd-panel" id="clientOverview"><h3>Overview</h3>
       <div class="dash-grid" id="clientSummary">
@@ -2719,7 +2719,7 @@ label{letter-spacing:.02em}
         <div class="dash-card"><b id="sumHired">–</b><br>Hired / joined</div>
         <div class="dash-card"><b id="sumTokens">–</b><br>Wallet credits / tokens</div>
         <div class="dash-card"><b id="sumUnlockCredits">–</b><br>Candidate unlock credits remaining</div>
-        <div class="dash-card"><b id="sumFreeJob">–</b><br><span id="sumFreeJobNote">1 free job post · permanent live · 5 free direct connect</span></div>
+        <div class="dash-card"><b id="sumFreeJob">–</b><br><span id="sumFreeJobNote">1 free job post · published after approval · 5 free direct connect</span></div>
       </div>
       <h4>Candidate Pipeline</h4>
       <div class="pipeline-strip" id="clientPipeline" aria-label="Candidate pipeline status"></div>
@@ -2802,7 +2802,7 @@ label{letter-spacing:.02em}
         <button type="button" class="small ghost" data-clear="jobFilterForm">Clear All</button>
       </form><p class="sub" id="jobFilterCount"></p><div class="filter-chips" id="jobChips"></div>
       <div class="dash-grid" id="myJobsGrid"></div></div>
-    <div class="pd-panel" id="candSearchPanel"><h3>Search Candidates</h3>
+    <div class="pd-panel" id="candSearchPanel"><h3 id="candSearchTitle">Search Candidates</h3>
       <form id="candSearchForm">
       <div class="row"><div><label>Keyword / profile</label><input name="q" placeholder="Sales, Tally, HR"></div>
       <div><label>Job role / designation</label><input name="profile" placeholder="Sales Executive"></div></div>
@@ -2844,7 +2844,7 @@ label{letter-spacing:.02em}
       <button class="small" type="submit">Filter</button>
       <button class="small ghost" type="button" data-clear="unlockFilterForm">Clear</button></form>
       <p class="sub" id="unlockFilterCount"></p><div class="dash-grid" id="myUnlocksGrid"></div></div>
-    <div class="pd-panel" id="clientAppsPanel"><h3>Applications / Shortlisted / Interviews / Hiring Pipeline / Offers &amp; Joining</h3>
+    <div class="pd-panel" id="clientAppsPanel"><h3 id="clientAppsTitle">Applications Received</h3>
       <form class="filter-bar" id="appFilterForm"><input name="q" placeholder="Candidate / job / skill">
       <select name="status"><option value="">All stages</option><option>Applied</option><option>Under Review</option>
       <option>Shortlisted</option><option>Interview Scheduled</option><option>Selected</option>
@@ -2858,7 +2858,7 @@ label{letter-spacing:.02em}
       <div class="dash-grid">
         <div class="dash-card"><div class="credit-value" id="walletBalance">–</div>Wallet credits / tokens</div>
         <div class="dash-card"><div class="credit-value" id="walletJobCredits">–</div>Job post credits remaining</div>
-        <div class="dash-card"><div class="credit-value" id="walletFreeJob">–</div><span id="walletFreeJobNote">Free job post · permanent live · 5 free direct connect</span></div>
+        <div class="dash-card"><div class="credit-value" id="walletFreeJob">–</div><span id="walletFreeJobNote">Free job post · published after approval · 5 free direct connect</span></div>
         <div class="dash-card"><div class="credit-value" id="walletUnlockCredits">–</div>Candidate resume &amp; number unlocks remaining</div>
         <div class="dash-card"><b>1 unlock credit</b><br>1 candidate resume &amp; number<br><span class="sub">or 100 tokens without a plan credit</span></div>
         <div class="dash-card"><b>1 token free</b><br>On login · 1 more free on your next login after 48 hours</div>
@@ -2885,7 +2885,7 @@ label{letter-spacing:.02em}
         </form>
       </div>
       <h4>Token Ledger</h4><div class="dash-grid" id="tokenLedgerGrid"></div></div>
-    <div class="pd-panel" id="paymentsPanel"><h3>Payments &amp; Transactions / Invoices</h3>
+    <div class="pd-panel" id="paymentsPanel"><h3 id="paymentsTitle">Payments &amp; Transactions</h3>
       <form class="filter-bar" id="payFilterForm"><input name="q" placeholder="Transaction / candidate / product">
       <select name="status"><option value="">All status</option><option>Pending</option><option>Successful</option>
       <option>Failed</option><option>Refunded</option></select>
@@ -2893,13 +2893,13 @@ label{letter-spacing:.02em}
       <button class="small ghost" type="button" data-clear="payFilterForm">Clear</button></form>
       <p class="sub" id="payFilterCount"></p><div class="dash-grid" id="myPaymentsGrid"></div>
       <div id="paymentInvoicePreview"></div></div>
-    <div class="pd-panel" id="clientSupportPanel"><h3>Team Members / Notifications / Support / Account Settings</h3>
+    <div class="pd-panel" id="clientSupportPanel"><h3 id="clientSupportTitle">Support</h3>
       <div class="dash-grid">
-        <div class="dash-card"><b>Team Members</b></div>
-        <div class="dash-card"><b>Notifications</b></div>
-        <div class="dash-card"><b>Support / Raise a Request</b><br><a href="https://wa.me/918700722831">WhatsApp 8700722831</a><br>
+        <div class="dash-card" id="supportCard-team"><b>Team Members</b><br><span class="sub">Your employer account is managed by your registered contact person. To add a team member, message HR World Prime on WhatsApp and we will set up their access.</span><br><a href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20add%20a%20team%20member%20to%20our%20employer%20account.">Request team access on WhatsApp</a></div>
+        <div class="dash-card" id="supportCard-notifications"><b>Notifications</b><br><span class="sub">Login OTP, job approval updates and payment confirmations are sent to your registered email. New candidate responses appear in Applications Received.</span><br><a href="#clientAppsPanel" data-client-view="apps-all">View Applications Received</a></div>
+        <div class="dash-card" id="supportCard-help"><b>Support / Raise a Request</b><br><a href="https://wa.me/918700722831">WhatsApp 8700722831</a><br>
         <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></div>
-        <div class="dash-card"><b>Account Settings</b></div>
+        <div class="dash-card" id="supportCard-settings"><b>Account Settings</b><br><span class="sub">Update your company details from Company Profile. Login is by OTP on your registered email — there is no password to change.</span><br><a href="#companyProfilePanel">Open Company Profile</a></div>
       </div></div>
   </section>
 
@@ -8316,14 +8316,20 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
   (j.status==="Open"?'<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> ':'<br>')+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
   (["Draft","Paused","Rejected","Closed"].indexOf(j.status)>=0?'<button class="small" data-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Review</button> ':"")+
-  (String(j.freeJob)==="1"&&j.status==="Open"?'<br><span class="cand-job-meta">FREE job · permanent live · first 5 candidate se direct connect free</span><br>':"")+
+  (String(j.freeJob)==="1"&&j.status==="Open"?'<br><span class="cand-job-meta">FREE job · published after approval · direct connect with the first 5 candidates free</span><br>':"")+
   shareJobButtons(j)+'</div>';}).join("")
   :'<p class="sub">No job matches this filter. Clear all filters and try again.</p>';
  document.querySelectorAll("[data-job-status]").forEach(function(b){b.onclick=async function(){var p=b.dataset.jobStatus.split("|");
   try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});loadClientPortal();}catch(e){alert(e.message);}};});}
 function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
+ var view=portalState.appsView||"all";
+ var viewStages={"all":null,"Shortlisted":["Shortlisted"],"Interview Scheduled":["Interview Scheduled","Interview Done"],
+  "pipeline":["Applied","Under Review","Shortlisted","On Hold","Interview Scheduled","Interview Done","Selected"],
+  "offers":["Selected","Offer Released","Hired","Joined"]};
+ var stagesForView=viewStages[view]===undefined?null:viewStages[view];
  var rows=portalState.apps.filter(function(a){var hay=[a.candidateName,a.jobTitle,a.status].join(" ").toLowerCase();
-  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||a.status===d.status);});
+  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||a.status===d.status)
+   &&(!stagesForView||stagesForView.indexOf(a.status)>=0);});
  if(d.sort==="old")rows=rows.slice().reverse();
  if(d.sort==="status")rows.sort(function(a,b){return String(a.status).localeCompare(String(b.status));});
  chips("appChips",d,"appFilterForm");
@@ -8349,7 +8355,7 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
   '<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
    return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select></div>';}).join("")
-  :'<p class="sub">No application matches this filter.</p>';
+  :'<p class="sub">No candidate is at this stage yet.</p>';
  document.querySelectorAll("[data-client-resume]").forEach(function(b){b.onclick=function(){
   openAuthorisedResume("clientGetApplicationResume",{applicationId:b.dataset.clientResume},b);};});
  document.querySelectorAll("[data-app-stage]").forEach(function(sel){sel.onchange=async function(){
@@ -8381,8 +8387,8 @@ function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
  var fj=w&&w.freeJob;
  if(fj){var fjTxt=fj.available?"1 FREE bacha hai":(fj.jobStatus==="Open"?"Use ho gaya · live hai":"Use ho gaya");
-  var fjNote=fj.available?"Pehli job FREE · permanent live · 5 candidate se direct connect free (5/5 bache)"
-   :"Free job: "+(fj.jobTitle||"")+" · permanent live"+
+  var fjNote=fj.available?"First job FREE · published after approval · direct connect with 5 candidates free (5/5 left)"
+   :"Free job: "+(fj.jobTitle||"")+" · published after approval"+
     " · Free responses "+fj.responsesUsed+"/5 use, "+fj.responsesRemaining+" bache";
   if($("walletFreeJob"))$("walletFreeJob").textContent=fjTxt;
   if($("walletFreeJobNote"))$("walletFreeJobNote").textContent=fjNote;
@@ -8440,9 +8446,13 @@ function openTokenInvoice(x){
  w.document.close();setTimeout(function(){try{w.focus();}catch(e){}},200);
 }
 function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
+ var invoicesOnly=portalState.payView==="invoices";
  var rows=portalState.payments.filter(function(x){var hay=[x.id,x.candidateId,x.product,x.gatewayRef,x.invoiceNo,x.company,x.confirmationStatus].join(" ").toLowerCase();
-  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||x.status===d.status);});
- if($("payFilterCount"))$("payFilterCount").textContent=rows.length+" payment record(s). Verified token invoices are emailed automatically and saved in your client account.";
+  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||x.status===d.status)
+   &&(!invoicesOnly||!!x.invoiceNo);});
+ if($("payFilterCount"))$("payFilterCount").textContent=invoicesOnly
+  ?rows.length+" invoice(s) / receipt(s). Verified token invoices are emailed automatically and saved in your client account."
+  :rows.length+" payment record(s). Verified token invoices are emailed automatically and saved in your client account.";
  $("myPaymentsGrid").innerHTML=rows.length?rows.map(function(x,i){return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>Status: '+
   pEsc(x.status)+'<br>Amount: ₹'+pEsc(x.amount||"")+(x.tokens?'<br>Tokens: '+pEsc(x.tokens):"")+
   (x.invoiceNo?'<br>Invoice: <b>'+pEsc(x.invoiceNo)+'</b> · '+pEsc(x.invoiceDate||""):"")+
@@ -8450,7 +8460,8 @@ function renderPayments(){var f=$("payFilterForm");var d=f?Object.fromEntries(ne
   '<br>'+pEsc(String(x.createdAt||"").slice(0,10))+
   (x.invoiceNo?'<br><button class="small" type="button" data-view-token-invoice="'+i+'">View Invoice</button>':"")+
   (x.whatsappLink?' <a class="small ghost" href="'+pEsc(x.whatsappLink)+'" target="_blank" rel="noopener">WhatsApp Confirmation</a>':"")+'</div>';}).join("")
-  :'<p class="sub">No payment records found.</p>';
+  :(invoicesOnly?'<p class="sub">No invoice yet. Your invoice appears here after a verified payment.</p>'
+   :'<p class="sub">No payment records found.</p>');
  document.querySelectorAll("[data-view-token-invoice]").forEach(function(b){b.onclick=function(){openTokenInvoice(rows[Number(b.dataset.viewTokenInvoice)]);};});}
 
 function savedCands(){try{return JSON.parse(localStorage.getItem("hwpSavedCandidates")||"[]");}catch(e){return[];}}
@@ -8647,6 +8658,38 @@ document.addEventListener("DOMContentLoaded",function(){});
  .forEach(function(pair){var f=$(pair[0]);if(f)f.addEventListener("submit",function(e){e.preventDefault();pair[1]();});});
  document.querySelectorAll("[data-clear]").forEach(function(b){b.onclick=function(){var f=$(b.dataset.clear);
   if(f){f.reset();f.requestSubmit();}};});
+ /* Duplicate-looking client tabs: har tab ka asal alag view/filter.
+    Search = keyword focus, Database = full list (filters clear);
+    Applications tabs = stage filter; Invoices = sirf invoice wale
+    records; Team/Notifications/Support/Settings = apna card highlight. */
+ document.querySelectorAll("[data-client-view]").forEach(function(a){
+  a.addEventListener("click",function(){
+   var v=a.dataset.clientView;
+   if(v==="search"||v==="database"){
+    if($("candSearchTitle"))$("candSearchTitle").textContent=v==="database"?"Candidate Database":"Search Candidates";
+    if(v==="database"){var cf2=$("candSearchForm");if(cf2)cf2.reset();runCandSearch(1);}
+    else{var q=$("candSearchForm")&&$("candSearchForm").elements.q;if(q)setTimeout(function(){q.focus();},350);}
+   }else if(v.indexOf("apps-")===0){
+    portalState.appsView=v.slice(5);
+    var titles={"all":"Applications Received","Shortlisted":"Shortlisted Candidates",
+     "Interview Scheduled":"Interview Scheduling","pipeline":"Hiring Pipeline","offers":"Offers & Joining"};
+    if($("clientAppsTitle"))$("clientAppsTitle").textContent=titles[portalState.appsView]||"Applications Received";
+    var af=$("appFilterForm");if(af&&af.elements.status)af.elements.status.value="";
+    renderApps();
+   }else if(v==="payments"||v==="invoices"){
+    portalState.payView=v;
+    if($("paymentsTitle"))$("paymentsTitle").textContent=v==="invoices"?"Invoices / Receipts":"Payments & Transactions";
+    renderPayments();
+   }else if(v.indexOf("support-")===0){
+    var key=v.slice(8);
+    var st={"team":"Team Members","notifications":"Notifications","help":"Support","settings":"Account Settings"};
+    if($("clientSupportTitle"))$("clientSupportTitle").textContent=st[key]||"Support";
+    ["team","notifications","help","settings"].forEach(function(k){
+     var card=$("supportCard-"+k);if(!card)return;
+     card.style.outline=k===key?"2px solid #C9A227":"";
+     card.style.opacity=k===key?"1":"0.55";});
+   }
+  });});
  var currentTokenPayment=null;
  document.querySelectorAll("[data-token-plan]").forEach(function(b){b.onclick=async function(){
   try{var r=await api("requestTokenPlan",{amount:Number(b.dataset.tokenPlan)});
