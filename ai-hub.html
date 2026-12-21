@@ -2526,6 +2526,13 @@ img,svg,video{max-width:100%}
                 <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
                 <div><label>Work email *</label><input name="email" type="email" required maxlength="120" autocomplete="email"></div>
               </div>
+              <div class="row">
+                <div><label>Services required</label><select name="servicesRequired"><option value="">Select</option>
+                <option>Recruitment</option><option>Bulk Hiring</option><option>HR Outsourcing</option>
+                <option>Payroll</option><option>HR Documentation</option><option>Career Consulting</option>
+                <option>Other</option></select></div>
+                <div><label>Hiring requirement</label><input name="requirement" maxlength="200" placeholder="e.g. 5 Telecallers in Delhi"></div>
+              </div>
               <label class="check-line"><input type="checkbox" name="termsAccepted" value="yes" required> I accept the terms and privacy policy.</label>
               <div class="form-foot">
                 <button type="submit" id="companySubmitBtn">Create Employer Account</button>

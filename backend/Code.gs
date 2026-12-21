@@ -43,6 +43,7 @@ var MAX_OTP_REQUESTS_PER_IDENTIFIER = 5;  // CacheService, per identifier / 15 m
 var MAX_OTP_VERIFY_PER_IDENTIFIER = 15;   // CacheService, per identifier / 15 min (per-OTP 5 attempts alag se rehta hai)
 var MAX_REQUEST_CHARS = 20 * 1024 * 1024; // book 10MB + cover 3MB base64 ke upar ki hard cap
 var CURRENT_ACTION_ = '';
+var CURRENT_ROLE_ = ''; // json_ notes-strip guard ke liye (withAuth_ set karta hai)
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
@@ -320,6 +321,7 @@ function doPost(e) {
       case 'verifyCandidateRegistrationOtp': return json_(verifyCandidateRegistrationOtp_(req)); // public: email code verify -> registration + apply token
       case 'getLoiCc': return json_(withAuth_(req, ['owner'], function () { return { cc: loiCcEmails_() }; })); // owner only
       case 'getJobApplyContacts': return json_(getJobApplyContacts_(req)); // registered candidate only (apply token)
+      case 'getJobPackages': return json_(getJobPackages_(req)); // package internal: registered candidate only
       case 'recordJobApplication': return json_(recordJobApplication_(req)); // registered candidate only (apply token)
       case 'getCandidatePlan': return json_(getCandidatePlan_(req)); // candidate tab: free applies + Rs99 plan status
       case 'requestCandidateServicePlan': return json_(requestCandidateServicePlan_(req)); // Rs99/month service charges
@@ -565,8 +567,33 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
+/* NOTES LEAK GUARD (Q23, 2026-12-21): internal CRM notes sirf owner/team
+   (owner/hr/freelancer) response me ja sakte hain. Candidate/employer/
+   public/bookuser response se notes-family keys har nesting level par
+   strip hoti hain — koi naya endpoint galti se raw CRM row return kar
+   de to bhi leak nahi hoga. Ekmatra exception: candidate ki apni profile
+   (myCandidateProfile/updateMyCandidateProfile) jahan notes field me
+   candidate ka APNA candidateSummary alias hai, internal note nahi. */
+function stripInternalNotes_(v, depth) {
+  if (!v || typeof v !== 'object' || depth > 8) return v;
+  if (Array.isArray(v)) {
+    for (var i = 0; i < v.length; i++) stripInternalNotes_(v[i], depth + 1);
+    return v;
+  }
+  var drop = { notes: 1, internalNotes: 1, internalNote: 1, crmNotes: 1, approvedBy: 1 };
+  if (CURRENT_ROLE_ !== 'client') drop.feedback = 1; // employer feedback candidate/public ko nahi
+  Object.keys(v).forEach(function (k) {
+    if (drop[k]) delete v[k];
+    else stripInternalNotes_(v[k], depth + 1);
+  });
+  return v;
+}
 function json_(obj) {
   if (obj && obj.ok === undefined) obj.ok = true;
+  var teamRole = ['owner', 'hr', 'freelancer'].indexOf(CURRENT_ROLE_) >= 0;
+  var ownProfileAlias = CURRENT_ACTION_ === 'myCandidateProfile' ||
+    CURRENT_ACTION_ === 'updateMyCandidateProfile';
+  if (!teamRole && !ownProfileAlias) stripInternalNotes_(obj, 0);
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -999,9 +1026,15 @@ function verifyOtp_(identifier, otp, ownerPin) {
       sessSh.appendRow([hash_(token), email, role, now + SESSION_EXPIRY_MS, now]); // token hash store, asli token sheet me nahi
       cleanupSessions_();
       var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
-      if (role === 'hr' || role === 'freelancer')
+      if (role === 'hr' || role === 'freelancer') {
         logActivity_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }, 'login',
           'Login \u2014 ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
+        /* Attendance policy (Nidhi, 2026-12-21): login par attendance auto
+           mark. Pehla login hi check-in time hai; dobara login par duplicate
+           nahi banta. Attendance fail ho jaye to bhi login nahi rukega. */
+        try { autoAttendanceOnLogin_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }); }
+        catch (attErr) { /* login attendance ki wajah se kabhi fail nahi */ }
+      }
       logSecurityEvent_('login_success', 'info', identity, identifier, 'Login successful.');
       return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone, tokenGrant: tokenGrant };
     }
@@ -1049,6 +1082,7 @@ function withAuth_(req, allowedRoles, fn) {
         ' (allowed: ' + allowedRoles.join(',') + ').');
     throw new Error('Not allowed for your role.');
   }
+  CURRENT_ROLE_ = s.role;
   return fn(s);
 }
 function actorLabel_(s) {
@@ -1198,12 +1232,40 @@ function istMinutes_(iso) {
   var ist = new Date(d.getTime() + (5 * 60 + 30) * 60 * 1000);
   return ist.getUTCHours() * 60 + ist.getUTCMinutes();
 }
-/* Office timing 9 AM - 5 PM, 5 days (Mon-Fri). Grace nahi: 9:00 sharp ke baad Late. */
+/* Attendance policy (Nidhi, 2026-12-21) — login par auto mark:
+   9:30 AM tak login = Present; 9:31-10:00 = Present (Late);
+   10:00 AM ke baad = Short Day; 11:30 AM ke baad = Half Day.
+   Office 9 AM - 5 PM, Mon-Fri; Sat-Sun weekly off. */
+function attendanceStatusFor_(checkInIso) {
+  var inMin = checkInIso ? istMinutes_(checkInIso) : -1;
+  if (inMin < 0) return 'Present';
+  if (inMin > 11 * 60 + 30) return 'Half Day';
+  if (inMin > 10 * 60) return 'Short Day';
+  return 'Present';
+}
 function lateEarly_(checkInIso, checkOutIso) {
   var inMin = checkInIso ? istMinutes_(checkInIso) : -1;
   var outMin = checkOutIso ? istMinutes_(checkOutIso) : -1;
-  return { lateMinutes: inMin > 9 * 60 ? inMin - 9 * 60 : 0,
+  return { lateMinutes: inMin > 9 * 60 + 30 ? inMin - (9 * 60 + 30) : 0,
            earlyOutMinutes: (outMin >= 0 && outMin < 17 * 60) ? 17 * 60 - outMin : 0 };
+}
+/* Login par auto check-in (sirf Mon-Fri). Aaj ka record pehle se hai to
+   wahi rehta hai — pehla login time hi attendance time hai. */
+function autoAttendanceOnLogin_(s) {
+  var dow = new Date(Date.UTC.apply(null, istParts_(new Date()).date.split('-')
+    .map(function (x, i) { return i === 1 ? Number(x) - 1 : Number(x); }))).getUTCDay();
+  if (dow === 0 || dow === 6) return null;      // weekly off par auto mark nahi
+  return attendanceMark_(s, 'checkIn');
+}
+/* Sheets date-only cell getValues() me Date object ban kar aata hai;
+   String(date).slice(0,10) "Mon Dec 21" deta hai, "2026-12-21" nahi —
+   isiliye duplicate check-in guard fail ho raha tha (21 Dec: Siddhi 2x,
+   Jyoti 5x check-in). Har date comparison is helper se karo. */
+function sheetDateStr_(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) return istParts_(v).date;
+  var s = String(v || '');
+  var m = s.match(/^\d{4}-\d{2}-\d{2}/);
+  return m ? m[0] : s.slice(0, 10);
 }
 function attendanceMark_(s, kind) {
   var today = istParts_(new Date()).date;
@@ -1211,20 +1273,21 @@ function attendanceMark_(s, kind) {
   var rows = sh.getDataRange().getValues();
   var nowIso = new Date().toISOString();
   for (var i = 1; i < rows.length; i++) {
-    if (String(rows[i][1]).slice(0, 10) === today && normEmail_(rows[i][4]) === normEmail_(s.email)) {
-      if (kind === 'checkIn') return { date: today, checkIn: rows[i][5], checkOut: rows[i][6], status: 'Present', already: true };
+    if (sheetDateStr_(rows[i][1]) === today && normEmail_(rows[i][4]) === normEmail_(s.email)) {
+      if (kind === 'checkIn') return { date: today, checkIn: rows[i][5], checkOut: rows[i][6], status: attendanceStatusFor_(rows[i][5]), already: true };
       if (!rows[i][5]) throw new Error('Pehle check-in karo, phir check-out.');
       sh.getRange(i + 1, 7).setValue(nowIso);
       logActivity_(s, 'check_out', 'Check-out — ' + istParts_(new Date()).time);
-      return { date: today, checkIn: rows[i][5], checkOut: nowIso, status: 'Present' };
+      return { date: today, checkIn: rows[i][5], checkOut: nowIso, status: attendanceStatusFor_(rows[i][5]) };
     }
   }
   if (kind === 'checkOut') throw new Error('Aaj check-in nahi hua hai. Pehle check-in karo.');
+  var attStatus = attendanceStatusFor_(nowIso);
   appendRow_('Attendance', ATTENDANCE_FIELDS, { id: Utilities.getUuid(), date: today,
     actorName: s.name || s.email, actorRole: s.role, actorEmail: s.email,
-    checkIn: nowIso, checkOut: '', status: 'Present', actorEmpCode: s.empCode || '' });
-  logActivity_(s, 'check_in', 'Check-in — ' + istParts_(new Date()).time);
-  return { date: today, checkIn: nowIso, checkOut: '', status: 'Present' };
+    checkIn: nowIso, checkOut: '', status: attStatus, actorEmpCode: s.empCode || '' });
+  logActivity_(s, 'check_in', 'Check-in (' + attStatus + ') — ' + istParts_(new Date()).time);
+  return { date: today, checkIn: nowIso, checkOut: '', status: attStatus };
 }
 function attendanceList_(session, monthStr) {
   var today = istParts_(new Date()).date;
@@ -1234,21 +1297,25 @@ function attendanceList_(session, monthStr) {
     var role = storedRole_(u.role);
     if (role !== 'hr' && role !== 'freelancer') return;
     members[normEmail_(u.email)] = { name: clean_(u.name, 80) || u.email, role: role, empCode: clean_(u.empCode, 30),
-      email: normEmail_(u.email), records: {}, counts: { present: 0, absent: 0, weeklyOff: 0 } };
+      email: normEmail_(u.email), records: {}, counts: { present: 0, shortDay: 0, halfDay: 0, absent: 0, weeklyOff: 0 } };
   });
   if (session.role !== 'owner') {           // one user one visibility
     var mine = members[normEmail_(session.email)];
     members = {};
     members[normEmail_(session.email)] = mine || { name: session.name || session.email,
       role: session.role, empCode: session.empCode || '', email: normEmail_(session.email), records: {},
-      counts: { present: 0, absent: 0, weeklyOff: 0 } };
+      counts: { present: 0, shortDay: 0, halfDay: 0, absent: 0, weeklyOff: 0 } };
   }
   readAll_('Attendance', ATTENDANCE_FIELDS).forEach(function (r) {
-    var date = String(r.date).slice(0, 10);
+    var date = sheetDateStr_(r.date);
     if (date.slice(0, 7) !== month) return;
     var m = members[normEmail_(r.actorEmail)];
     if (!m) return;                          // team ko dusre ka record kabhi nahi
-    m.records[date] = { checkIn: r.checkIn || '', checkOut: r.checkOut || '' };
+    var prev = m.records[date];
+    if (!prev) { m.records[date] = { checkIn: r.checkIn || '', checkOut: r.checkOut || '' }; return; }
+    /* Duplicate rows (purana bug) me sabse pehla check-in hi asli hai. */
+    if (r.checkIn && (!prev.checkIn || String(r.checkIn) < String(prev.checkIn))) prev.checkIn = r.checkIn;
+    if (r.checkOut && (!prev.checkOut || String(r.checkOut) > String(prev.checkOut))) prev.checkOut = r.checkOut;
   });
   var year = Number(month.slice(0, 4)), mon = Number(month.slice(5, 7));
   var daysInMonth = new Date(Date.UTC(year, mon, 0)).getUTCDate();
@@ -1260,13 +1327,15 @@ function attendanceList_(session, monthStr) {
       var dow = new Date(Date.UTC(year, mon - 1, d)).getUTCDay();
       var rec = m.records[date];
       var status;
-      if (rec && rec.checkIn) status = 'Present';
+      if (rec && rec.checkIn) status = attendanceStatusFor_(rec.checkIn);
       else if (dow === 0 || dow === 6) status = 'Weekly Off';
       else if (date < today) status = 'Absent';
       else if (date === today) status = 'Not checked in';
       else status = '—';
       if (date <= today) {
         if (status === 'Present') m.counts.present++;
+        else if (status === 'Short Day') m.counts.shortDay++;
+        else if (status === 'Half Day') m.counts.halfDay++;
         else if (status === 'Absent') m.counts.absent++;
         else if (status === 'Weekly Off') m.counts.weeklyOff++;
       }
@@ -1623,6 +1692,7 @@ function jobApplySession_(token) {
 function requireJobApplySession_(req) {
   var s = jobApplySession_(req && req.applyToken);
   if (!s) throw new Error('Please register free first to view the apply options given by the company.');
+  CURRENT_ROLE_ = 'candidate';
   return s;
 }
 /* ClientJobOpenings header-based read: columns aage badhe to bhi safe.
@@ -1646,11 +1716,15 @@ function clientJobOpeningRow_(pageJobId) {
   }
   throw new Error('Job not found.');
 }
+/* Q16 (2026-12-21): Inactive/Closed/Removed ke saath Filled/Expired bhi
+   live NAHI hai — apply, contacts, package aur matching sab band.
+   Record delete nahi hota, historical CRM me rehta hai. */
 function jobOpeningIsLive_(row) {
   var review = clean_(row.reviewStatus, 80).toLowerCase();
   var status = clean_(row.status, 120).toLowerCase();
-  if (review.indexOf('inactive') === 0) return false;
-  if (status.indexOf('removed') >= 0 || status.indexOf('closed') >= 0) return false;
+  var dead = ['inactive', 'closed', 'removed', 'filled', 'expired', 'paused'];
+  for (var i = 0; i < dead.length; i++)
+    if (review.indexOf(dead[i]) >= 0 || status.indexOf(dead[i]) >= 0) return false;
   return true;
 }
 function statedContact_(v) {
@@ -2330,6 +2404,30 @@ function existingJobApplication_(email, jobId) {
    candidate ka CRM Applications record hona lazmi hai. Bina record direct
    API call par contacts khaali milte hain (applyRequired), chahe token
    sahi ho. Record banane ka ek hi rasta recordJobApplication hai. */
+/* Package/cost public screen par nahi (Nidhi, 2026-12-21): sirf
+   registered candidate ko login ke baad backend se milta hai.
+   CRM ClientJobOpenings data waisa hi rehta hai, remove nahi hota. */
+function getJobPackages_(req) {
+  var s = requireJobApplySession_(req);
+  publicRateLimit_('jobpackages', s.email || s.phone, 60, 3000);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('ClientJobOpenings');
+  var packages = {};
+  if (!sh) return { packages: packages };
+  var rows = sh.getDataRange().getValues();
+  var head = rows[0].map(function (h) { return String(h).trim(); });
+  var idx = {}; head.forEach(function (h, j) { idx[h] = j; });
+  if (idx.pageJobId === undefined) return { packages: packages };
+  for (var i = 1; i < rows.length; i++) {
+    var obj = {}; head.forEach(function (h, j) { obj[h] = rows[i][j]; });
+    if (!jobOpeningIsLive_(obj)) continue;
+    var id = clean_(obj.pageJobId, 40);
+    if (!id) continue;
+    var pkg = clean_(obj.salary || obj.package, 160);
+    if (/^not stated$/i.test(pkg) || /not disclosed/i.test(pkg)) pkg = '';
+    packages[id] = pkg;
+  }
+  return { packages: packages };
+}
 function getJobApplyContacts_(req) {
   var s = requireJobApplySession_(req);
   publicRateLimit_('jobcontacts', s.email || s.phone, 120, 3000);
@@ -2484,6 +2582,8 @@ function submitCompanyRegistration_(d) {
     'Designation: ' + clean_(d.designation, 80),
     clean_(d.address, 300) ? 'Address: ' + clean_(d.address, 300) : '',
     clean_(d.website, 200) ? 'Website: ' + clean_(d.website, 200) : '',
+    clean_(d.servicesRequired, 120) ? 'Services required: ' + clean_(d.servicesRequired, 120) : '',
+    clean_(d.requirement, 200) ? 'Requirement: ' + clean_(d.requirement, 200) : '',
     'Verification status: Pending HWP review',
     clean_(d.termsAccepted,20)?'Terms/privacy acknowledged: Yes':'',
   ].filter(function (x) { return x; }).join('\n');
@@ -2493,14 +2593,14 @@ function submitCompanyRegistration_(d) {
     phone: phone,
     email: email,
     location: d.location,
-    requirement: '',
+    requirement: clean_(d.requirement, 200),
     status: 'Lead',
     notes: notes,
     industry: d.industry,
     ownerName: '',
     mailSentDate: '',
     companyType: 'Company',
-    website: d.website, servicesRequired: '',
+    website: d.website, servicesRequired: clean_(d.servicesRequired, 120),
     verificationStatus: 'Pending HWP review', syncStatus: 'Synced',
     registrationSource: 'Client Portal'
   });
@@ -2531,8 +2631,8 @@ function submitCompanyRegistration_(d) {
     c.lastPaymentAt = existingRow.lastPaymentAt || '';
     c.purchaseHistory = existingRow.purchaseHistory || '';
     c.verificationStatus = existingRow.verificationStatus || 'Pending HWP review';
-    c.requirement = existingRow.requirement || '';
-    c.servicesRequired = existingRow.servicesRequired || '';
+    c.requirement = clean_(d.requirement, 200) || existingRow.requirement || '';
+    c.servicesRequired = clean_(d.servicesRequired, 120) || existingRow.servicesRequired || '';
     // Re-registration must never wipe internal CRM history.
     c.ownerName = existingRow.ownerName || '';
     c.mailSentDate = existingRow.mailSentDate || '';
@@ -3298,19 +3398,21 @@ function listJobApplications_(s) {
 function candidatePreview_(c) {
   var notes = String(c.notes || '');
   function pick(label){ var m = notes.match(new RegExp(label + '\\s*:[ ]*([^\\n|]+)','i')); return m ? clean_(m[1],160) : ''; }
-  var skills = pick('Skills') || pick('Key Skills') || pick('Skill Set') || pick('Skills & Expertise') || pick('Skill');
+  // Profile fields pehle; notes se sirf labeled candidate-profile data
+  // (Skills:/Qualification:) fallback hai — internal note ka free text kabhi nahi.
+  var skills = clean_(c.skills, 600) || pick('Skills') || pick('Key Skills') || pick('Skill Set') || pick('Skills & Expertise') || pick('Skill');
   if (!skills) { var sm = notes.match(/skill[^:\n]*:[ ]*([^\n]+)/i); if (sm) skills = clean_(sm[1],160); }
-  var edu = pick('Qualification') || pick('Education');
+  var edu = clean_(c.qualification, 160) || pick('Qualification') || pick('Education');
   if (!edu) { var dm = notes.match(/\b(B\.?\s?Com|M\.?\s?Com|B\.?\s?Tech|M\.?\s?Tech|MBA|BBA|BCA|MCA|B\.?\s?Sc|M\.?\s?Sc|B\.?\s?Pharm|D\.?\s?Pharm|GNM|ANM|ITI|Diploma|12th(\s?pass)?|10th(\s?pass)?|Post\s?Graduate|Graduate)\b/i); if (dm) edu = clean_(dm[0],40); }
   var upd = c.updatedAt || c.addedAt || c.createdAt || '';
   return { candidateId: c.id, code: 'HWP-CAND-' + String(c.id).slice(0,6).toUpperCase(),
     name: stripContact_(clean_(c.name,100)),
     profile: stripContact_(clean_(c.profile,120)), location: stripContact_(clean_(c.location,80)), experience: stripContact_(clean_(c.experience,60)),
-    currentCompany: stripContact_(pick('Current company') || pick('Current Company') || pick('Company')),
+    currentCompany: stripContact_(pick('Current company') || pick('Current Company')),
     currentSalary: stripContact_(clean_(c.currentSalary,40)),
     expectedSalary: stripContact_(clean_(c.expectedSalary,40)), skills: stripContact_(skills || clean_(c.profile,120)),
     qualification: stripContact_(edu), education: stripContact_(edu),
-    headline: stripContact_(pick('Headline') || pick('Profile headline') || pick('Summary')),
+    headline: stripContact_(clean_(c.candidateSummary, 300)), // internal notes ka Summary/Headline leak nahi hoga
     workMode: stripContact_(pick('Work mode')), notice: stripContact_(pick('Notice/Joining') || pick('Notice period') || pick('Notice Period')),
     languages: stripContact_(pick('Languages')),
     availability: stripContact_(pick('Availability')), preferredLocation: stripContact_(pick('Preferred location')),
@@ -3384,16 +3486,16 @@ function searchCandidatePreviews_(d, s) {
     if (['Placed','Rejected'].indexOf(clean_(c.status,30))>=0) return false;
     if (candidateConsentState_(c) === 'no') return false; // explicit consent refusal: preview me kabhi nahi
     var pv=candidatePreview_(c);
-    var hay=stripContact_([c.profile,c.location,c.experience,c.notes,pv.skills,pv.qualification].join(' ')).toLowerCase(); // notes ka number/email search se probe nahi hoga
+    var hay=stripContact_([c.profile,c.location,c.experience,pv.skills,pv.qualification,pv.currentCompany,pv.industry,pv.languages].join(' ')).toLowerCase(); // raw internal notes search se probe nahi honge
     if(q && hay.indexOf(q)<0) return false;
     if(profile && String(c.profile||'').toLowerCase().indexOf(profile)<0) return false;
     if(loc && String(c.location||'').toLowerCase().indexOf(loc)<0) return false;
     if(state && hay.indexOf(state)<0) return false;
     if(pref && (pv.preferredLocation+' '+c.location).toLowerCase().indexOf(pref)<0) return false;
-    if(qual && stripContact_(pv.qualification+' '+c.notes).toLowerCase().indexOf(qual)<0) return false;
+    if(qual && stripContact_(pv.qualification).toLowerCase().indexOf(qual)<0) return false;
     if(notice && (pv.notice+' '+pv.availability).toLowerCase().indexOf(notice)<0) return false;
     if(mode && pv.workMode.toLowerCase().indexOf(mode)<0) return false;
-    if(lang && stripContact_(pv.languages+' '+c.notes).toLowerCase().indexOf(lang)<0) return false;
+    if(lang && stripContact_(pv.languages).toLowerCase().indexOf(lang)<0) return false;
     if(industry && hay.indexOf(industry)<0) return false;
     if(resumeOnly && !pv.resumeAvailable) return false;
     if(skills.length){ var hits=skills.filter(function(k){return hay.indexOf(k)>=0;}).length;
@@ -4004,10 +4106,54 @@ function readAll_(sheetName, fields) {
 function appendRow_(sheetName, fields, obj) {
   sheet_(sheetName).appendRow(fields.map(function (f) { return safeCell_(obj[f]); }));
 }
+/* DUPLICATE GUARD manual add/edit (Q22, 2026-12-21): team/owner manually
+   candidate/client/institute add kare to wahi matching jo public paths
+   par hai — same normalized phone OR same email = duplicate. Contact na
+   ho to name+profile+location (candidate) / company+location (client) /
+   institute+location exact normalized match bhi duplicate. Edit par
+   apni hi row (excludeId) kabhi block nahi hoti. Data remove nahi hota,
+   sirf naya duplicate record banna rukta hai aur purani entry dikhti hai. */
+function dupKey_(v) {
+  return clean_(v, 160).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function manualDuplicate_(sheetName, obj, excludeId) {
+  var fields = sheetName === 'Candidates' ? CANDIDATE_FIELDS
+    : sheetName === 'Institutes' ? INSTITUTE_FIELDS : CLIENT_FIELDS;
+  var phone = normPhone_(obj.phone), email = normEmail_(obj.email);
+  var rows = readAll_(sheetName, fields);
+  for (var i = 0; i < rows.length; i++) {
+    var x = rows[i];
+    if (excludeId && String(x.id) === String(excludeId)) continue;
+    if (phone && normPhone_(x.phone) === phone) return x;
+    if (email && normEmail_(x.email) === email) return x;
+    if (sheetName === 'Candidates') {
+      if (dupKey_(obj.name) && dupKey_(obj.name) === dupKey_(x.name) &&
+          dupKey_(obj.profile) && dupKey_(obj.profile) === dupKey_(x.profile) &&
+          dupKey_(obj.location) && dupKey_(obj.location) === dupKey_(x.location)) return x;
+    } else if (sheetName === 'Clients') {
+      if (dupKey_(obj.company) && dupKey_(obj.company) === dupKey_(x.company) &&
+          dupKey_(obj.location) && dupKey_(obj.location) === dupKey_(x.location)) return x;
+    } else {
+      if (dupKey_(obj.institute) && dupKey_(obj.institute) === dupKey_(x.institute) &&
+          dupKey_(obj.location) && dupKey_(obj.location) === dupKey_(x.location)) return x;
+    }
+  }
+  return null;
+}
 function saveRow_(sheetName, fields, data, statuses, addedBy) {
   var obj = sheetName === 'Candidates' ? cleanCandidate_(data)
     : sheetName === 'Institutes' ? cleanInstitute_(data) : cleanClient_(data);
   if (statuses.indexOf(obj.status) < 0) obj.status = statuses[0];
+  var dupRow = manualDuplicate_(sheetName, obj, data.id || '');
+  if (dupRow) {
+    var dupName = clean_(dupRow.name || dupRow.company || dupRow.institute, 120);
+    throw new Error('Duplicate entry: ye ' +
+      (sheetName === 'Candidates' ? 'candidate' : sheetName === 'Clients' ? 'client' : 'institute') +
+      ' pehle se CRM me hai (' + dupName + ', added ' +
+      String(dupRow.addedAt || dupRow.createdAt || '').slice(0, 10) +
+      (dupRow.addedBy ? ' by ' + clean_(dupRow.addedBy, 80) : '') +
+      '). Naya record nahi bana — purani entry hi update karo.');
+  }
   var sh = sheet_(sheetName);
   var now = new Date().toISOString();
   if (data.id) {
@@ -4506,7 +4652,7 @@ function accountsSummary_() {
   rows.forEach(function (r) {
     var amt = Number(r.amount) || 0;
     var cat = String(r.category || 'Other');
-    var inMonth = String(r.date).slice(0, 7) === month;
+    var inMonth = sheetDateStr_(r.date).slice(0, 7) === month;
     if (r.type === 'Income' && /Payment:\s*Pending/i.test(String(r.notes || ''))) {
       out.totalReceivable = (out.totalReceivable || 0) + amt; // pending invoice, not income yet
     } else if (r.type === 'Income') {
@@ -6863,14 +7009,27 @@ function matchScore_(cand, job, weights) {
     part('communication', /communication|english|hindi|speaking|fluent/.test(commHay) ? 1 : 0.3,
       'Communication skills in profile', 'Communication skill not confirmed in profile', false);
   else part('communication', null, '', '', false);
+  var totalWeight = Object.keys(w).reduce(function (a, k) { return a + (Number(w[k]) || 0); }, 0) || 100;
+  var coverage = Math.round(max / totalWeight * 100); // kitne criteria par asal data tha
   if (!max) return { score: 0, band: 'Not enough data', matched: matched, missing: missing,
-    mandatoryMissing: mandatoryMissing, breakdown: breakdown };
+    mandatoryMissing: mandatoryMissing, breakdown: breakdown,
+    coverage: 0, confidence: 'Low', confidenceNote: 'Profile/job data bahut kam hai — score reliable nahi hai.' };
   var score = Math.round(got / max * 100);
   if (mandatoryMissing.length && score > 59) score = 59; // mandatory gap = cap, saaf dikhega
+  /* THIN-DATA CAP (Q10, 2026-12-21): missing criteria max se bahar the,
+     isliye 1-2 criteria match par 100% ban jata tha. Ab coverage kam ho
+     to score cap hoga — kam data par high % ka jhootha bharosa nahi. */
+  var cap = coverage < 35 ? 59 : coverage < 60 ? 74 : coverage < 85 ? 89 : 100;
+  if (score > cap) score = cap;
+  var confidence = coverage >= 85 ? 'High' : coverage >= 60 ? 'Medium' : 'Low';
+  var confidenceNote = confidence === 'High' ? ''
+    : 'Limited data (' + coverage + '% criteria available) — profile complete hone par score badal sakta hai.';
+  if (confidenceNote) missing.push(confidenceNote);
   var band = score >= 80 ? 'Excellent match' : score >= 65 ? 'Strong match'
     : score >= 50 ? 'Good match' : score >= 35 ? 'Partial match' : 'Low match';
   return { score: score, band: band, matched: matched, missing: missing,
-    mandatoryMissing: mandatoryMissing, breakdown: breakdown };
+    mandatoryMissing: mandatoryMissing, breakdown: breakdown,
+    coverage: coverage, confidence: confidence, confidenceNote: confidenceNote };
 }
 function matchNextAction_(r) {
   if (r.mandatoryMissing.length) return 'Screen mandatory gap first: ' + r.mandatoryMissing[0];
@@ -7038,6 +7197,7 @@ function matchPublicCandidate_(x, job) {
     resumeUploaded: c.resumeUploaded, score: r.score, band: r.band,
     matched: r.matched, missing: r.missing, mandatoryMissing: r.mandatoryMissing,
     breakdown: r.breakdown, nextAction: matchNextAction_(r),
+    coverage: r.coverage, confidence: r.confidence, confidenceNote: r.confidenceNote,
     jobKey: job.jobKey, jobId: job.jobId };
 }
 function matchDashboard_(s) {
@@ -7172,12 +7332,22 @@ function matchResumeAction_(s, d) {
 function matchMyJobs_(email, profileOverride) {
   var rows = readAll_('Candidates', CANDIDATE_FIELDS)
     .filter(function (c) { return normEmail_(c.email) === normEmail_(email); });
+  // Recruiter side wali hi row: sabse recently updated CRM record.
+  rows.sort(function (a, b) {
+    return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
+  });
   var base = rows[0] || { id: '', name: '', email: email, profile: '', location: '' };
+  /* EK SCORE DONO TARAF (Q10, 2026-12-21): candidate-side aur recruiter-side
+     ek hi matchScore_ + ek hi weights + ek hi saved CRM profile use karte
+     hain. Frontend override saved CRM field ko overwrite NAHI karega —
+     sirf khali field bharega, warna candidate ko alag % aur recruiter ko
+     alag % dikhta tha. */
   if (profileOverride) {
     ['skills','qualification','preferredLocation','noticePeriod','preferredMode',
      'employmentType','industry','communicationSkills','currentTitle','experience',
      'expectedSalary','location','profile'].forEach(function (f) {
-      if (clean_(profileOverride[f], 300)) base[f] = clean_(profileOverride[f], 300);
+      if (!clean_(base[f], 300) && clean_(profileOverride[f], 300))
+        base[f] = clean_(profileOverride[f], 300);
     });
   }
   var prof = matchCandProfile_(base);
@@ -7193,7 +7363,9 @@ function matchMyJobs_(email, profileOverride) {
     return { jobKey: x.job.jobKey, jobId: x.job.jobId, title: x.job.title,
       company: x.job.company, location: x.job.location, mode: x.job.mode,
       experience: x.job.experience, salary: x.job.salaryRaw, score: x.result.score,
-      band: x.result.band, matched: x.result.matched, missing: x.result.missing };
+      band: x.result.band, matched: x.result.matched, missing: x.result.missing,
+      coverage: x.result.coverage, confidence: x.result.confidence,
+      confidenceNote: x.result.confidenceNote, nextAction: matchNextAction_(x.result) };
   }) };
 }
 /* Auto-recalculate hooks: nayi vacancy publish / profile update. */
