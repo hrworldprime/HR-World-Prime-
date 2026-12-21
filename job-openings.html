@@ -399,7 +399,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 </head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goPro()">⭐ HWP Pro ₹399</button>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goPro()">⭐ HWP Pro</button>
 <button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
 <button class="alertBtn" onclick="showAlerts()">📋 Application Tracker<span class="cnt" id="alertCnt" style="display:none">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
@@ -1264,6 +1264,7 @@ function proPlanDef(k){return PRO_PLANS[k]||PRO_PLANS.pro399;}
 function proPlanLabel(pro){return (pro&&(pro.plan==='all999'||Number(pro.amount)>=999))?'All Features Unlock Unlimited':'HWP AI Pro';}
 function proState(){return (CAND_PLAN&&CAND_PLAN.pro)||{active:false,amount:399,days:90};}
 function goPro(){
+ if(!applyToken()){openRegister();document.getElementById('rerr').textContent='Register free first to view candidate plans.';return;}
  if(applyToken()){showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
  (function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
@@ -2050,10 +2051,9 @@ if(location.hash==='#alerts-demo'){
 function goJobAlerts(){
  (function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
- document.getElementById('proPanel').style.display='block';
  hideMain();(function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
- document.getElementById('proPanel').style.display='block';document.getElementById('profileView').style.display='none';
+ document.getElementById('profileView').style.display='none';
  document.getElementById('jobsView').style.display='none';
  document.getElementById('alertsView').style.display='none';
  prefillJobAlert();
