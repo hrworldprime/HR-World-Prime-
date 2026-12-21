@@ -41,7 +41,130 @@
 <div class="topbar"><div class="wrap"><span>Recruitment, campus placement and career opportunities across India</span><span>WhatsApp <a href="https://wa.me/918700722831">8700722831</a></span></div></div>
 <header><div class="wrap header-in"><a class="brand" href="ai-hub.html" aria-label="HR World Prime AI Hub"><img src="logo.svg" alt="HR World Prime" width="686" height="125" decoding="async" fetchpriority="high"></a><nav aria-label="Popular HR World Prime pages"><a href="hire-staff.html">Hire Staff</a><a href="jobs.html">Jobs in India</a><a href="campus-placement.html">Campus Placement</a><a href="fresher-jobs.html">Fresher Jobs</a><a href="about-hr-world-prime.html">About</a><a href="books.html">Books</a><a href="contact.html">Contact</a></nav></div></header>
 <main>
-<section class="hero"><div class="wrap"><div class="eyebrow">Career Tools · HR World Prime</div><h1>ATS Resume Builder — HR World Prime</h1><p class="lead">Build an ATS-friendly resume with professional templates, live score guidance and profile-wise keywords.</p><div class="actions"><a class="btn" href="ai-hub.html">Open HWP AI Hub</a><a class="btn secondary" href="https://wa.me/918700722831">WhatsApp 8700722831</a></div></div></section>
+<section class="hero"><div class="wrap"><div class="eyebrow">Career Tools · HR World Prime</div><h1>ATS Resume Builder — HR World Prime</h1><p class="lead">Build an ATS-friendly resume with professional templates, live score guidance and profile-wise keywords.</p><div class="actions"><a class="btn" href="#atsTool">Build My Resume</a><a class="btn secondary" href="ai-hub.html">Open HWP AI Hub</a><a class="btn secondary" href="https://wa.me/918700722831">WhatsApp 8700722831</a></div></div></section>
+
+<!-- HWP ATS TOOL 21DEC: real builder (form + templates + score + keyword match + print/download) -->
+<section id="atsTool" aria-label="ATS Resume Builder tool">
+<div class="wrap">
+<div class="section-head"><h2>Build your ATS resume</h2>
+<p>Fill your details, choose a template, check your ATS score and download. Your details stay in your browser — nothing is uploaded.</p></div>
+<style>
+#atsTool .atsGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:820px){#atsTool .atsGrid{grid-template-columns:1fr}}
+#atsTool .atsForm{background:#FFFDF6;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;padding:20px}
+#atsTool label{display:block;font:700 12px Arial;letter-spacing:.06em;text-transform:uppercase;color:#173F35;margin:12px 0 5px}
+#atsTool input,#atsTool textarea,#atsTool select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #D8C99A;border-radius:10px;font:15px Arial;color:#14231B;background:#fff}
+#atsTool textarea{min-height:74px;resize:vertical}
+#atsTool .atsBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#atsTool .atsBtn{background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:12px 20px;font:700 14px Arial;cursor:pointer}
+#atsTool .atsBtn.gold{background:#C5A15B;color:#102F28}
+#atsTool .atsBtn.ghost{background:#fff;color:#173F35;border:1px solid #173F35}
+#atsTool .atsScore{background:#173F35;color:#F7F3E8;border-radius:14px;padding:14px 16px;margin-bottom:14px;font:14px/1.6 Arial}
+#atsTool .atsScore b{color:#E9D9AE;font-size:20px}
+#atsPreview{background:#fff;border:1px solid #DDD;border-radius:8px;padding:30px 34px;color:#14231B;font:14px/1.55 Arial;min-height:420px}
+#atsPreview h2{margin:0;font-size:26px;color:#173F35}
+#atsPreview .atsRole{font-weight:700;color:#8A6D2F;margin:2px 0 6px}
+#atsPreview h3{margin:16px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#173F35;border-bottom:2px solid #C5A15B;padding-bottom:3px}
+#atsPreview ul{margin:4px 0 4px 18px;padding:0}
+#atsPreview.modern h2{color:#fff;background:#173F35;margin:-30px -34px 12px;padding:22px 34px}
+#atsPreview.modern .atsRole{color:#E9D9AE}
+#atsPreview.fresher h3{color:#8A6D2F}
+@media print{body *{visibility:hidden}#atsPreview,#atsPreview *{visibility:visible}#atsPreview{position:absolute;left:0;top:0;width:100%;border:0}}
+</style>
+<div class="atsGrid">
+<form class="atsForm" id="atsForm" autocomplete="off">
+<label for="atsTemplate">Template</label>
+<select id="atsTemplate"><option value="classic">Classic</option><option value="modern">Modern</option><option value="fresher">Fresher</option></select>
+<label for="atsName">Full name *</label><input id="atsName" maxlength="80" placeholder="Your full name">
+<label for="atsRole">Job title / profile *</label><input id="atsRole" maxlength="90" placeholder="e.g. HR Executive">
+<label for="atsCity">City</label><input id="atsCity" maxlength="60" placeholder="e.g. Delhi">
+<label for="atsPhone">Phone</label><input id="atsPhone" maxlength="15" inputmode="tel" placeholder="10-digit mobile number">
+<label for="atsEmail">Email</label><input id="atsEmail" maxlength="90" inputmode="email" placeholder="Email address">
+<label for="atsSummary">Professional summary</label><textarea id="atsSummary" maxlength="600" placeholder="2-3 lines about your experience and strengths"></textarea>
+<label for="atsSkills">Skills (comma separated) *</label><textarea id="atsSkills" maxlength="600" placeholder="Recruitment, Screening, Excel, Communication"></textarea>
+<label for="atsExp">Experience (one point per line)</label><textarea id="atsExp" maxlength="1500" placeholder="HR Executive, Company Name, 2024-2026&#10;Screened 200+ candidates for sales roles"></textarea>
+<label for="atsEdu">Education</label><textarea id="atsEdu" maxlength="500" placeholder="BBA, University Name, 2023"></textarea>
+<label for="atsExtra">Projects / Languages / Certifications</label><textarea id="atsExtra" maxlength="700" placeholder="One point per line"></textarea>
+<label for="atsJD">Target job description (for keyword match)</label><textarea id="atsJD" maxlength="3000" placeholder="Paste the job description here to check keyword match"></textarea>
+<div class="atsBtns">
+<button class="atsBtn gold" type="button" id="atsDownload">Download / Print PDF</button>
+<button class="atsBtn" type="button" id="atsCopy">Copy Resume Text</button>
+<button class="atsBtn ghost" type="button" id="atsClear">Clear</button>
+</div>
+<p id="atsMsg" role="status" style="font:14px Arial;color:#173F35"></p>
+</form>
+<div>
+<div class="atsScore" id="atsScore">ATS Score: <b>0/100</b><br>Fill your name, profile and skills to start.</div>
+<div id="atsPreview" aria-label="Resume preview"></div>
+</div>
+</div>
+</div>
+</section>
+<script>
+(function(){
+var ids=['atsTemplate','atsName','atsRole','atsCity','atsPhone','atsEmail','atsSummary','atsSkills','atsExp','atsEdu','atsExtra','atsJD'];
+function v(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function lines(s){return s.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);}
+function keywords(jd){var stop={the:1,and:1,for:1,with:1,you:1,will:1,are:1,our:1,this:1,that:1,have:1,from:1,work:1,team:1,role:1,job:1,experience:1,years:1,skills:1,ability:1,strong:1,good:1};
+ var seen={},out=[];String(jd||'').toLowerCase().replace(/[^a-z0-9+#. ]/g,' ').split(/\s+/).forEach(function(w){if(w.length>2&&!stop[w]&&!seen[w]){seen[w]=1;out.push(w);}});return out.slice(0,40);}
+function resumeText(){var p=[];p.push(v('atsName')||'Your Name');if(v('atsRole'))p.push(v('atsRole'));
+ var contact=[v('atsCity'),v('atsPhone'),v('atsEmail')].filter(Boolean).join(' | ');if(contact)p.push(contact);
+ if(v('atsSummary'))p.push('\nSUMMARY\n'+v('atsSummary'));
+ if(v('atsSkills'))p.push('\nSKILLS\n'+v('atsSkills'));
+ if(v('atsExp'))p.push('\nEXPERIENCE\n'+lines(v('atsExp')).map(function(x){return '- '+x;}).join('\n'));
+ if(v('atsEdu'))p.push('\nEDUCATION\n'+lines(v('atsEdu')).map(function(x){return '- '+x;}).join('\n'));
+ if(v('atsExtra'))p.push('\nADDITIONAL\n'+lines(v('atsExtra')).map(function(x){return '- '+x;}).join('\n'));
+ return p.join('\n');}
+function score(){var s=0,tips=[];
+ if(v('atsName'))s+=10;else tips.push('add your name');
+ if(v('atsRole'))s+=10;else tips.push('add your job title');
+ if(v('atsPhone').replace(/\D/g,'').length>=10)s+=10;else tips.push('add a valid phone number');
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('atsEmail')))s+=10;else tips.push('add a valid email');
+ if(v('atsSummary').length>=60)s+=10;else tips.push('write a 2-3 line summary');
+ var sk=v('atsSkills').split(',').map(function(x){return x.trim();}).filter(Boolean);
+ if(sk.length>=5)s+=15;else if(sk.length)s+=8;else tips.push('add at least 5 skills');
+ if(lines(v('atsExp')).length>=2)s+=15;else if(v('atsExp'))s+=8;else tips.push('add experience points');
+ if(v('atsEdu'))s+=10;else tips.push('add education');
+ var jd=v('atsJD'),kw=keywords(jd),matched=[];
+ if(jd){var hay=resumeText().toLowerCase();matched=kw.filter(function(k){return hay.indexOf(k)>-1;});
+  s+=kw.length?Math.round(10*matched.length/kw.length):0;
+  var missing=kw.filter(function(k){return matched.indexOf(k)<0;}).slice(0,8);
+  if(missing.length)tips.push('missing keywords: '+missing.join(', '));}
+ else s+=0;
+ return {score:Math.min(100,s),tips:tips,matched:matched.length,total:kw.length};}
+function render(){var pv=document.getElementById('atsPreview');if(!pv)return;
+ pv.className=v('atsTemplate')||'classic';
+ var contact=[v('atsCity'),v('atsPhone'),v('atsEmail')].filter(Boolean).join(' | ');
+ var h='<h2>'+esc(v('atsName')||'Your Name')+'</h2>';
+ if(v('atsRole'))h+='<div class="atsRole">'+esc(v('atsRole'))+'</div>';
+ if(contact)h+='<div>'+esc(contact)+'</div>';
+ if(v('atsSummary'))h+='<h3>Summary</h3><p>'+esc(v('atsSummary'))+'</p>';
+ if(v('atsSkills'))h+='<h3>Skills</h3><p>'+esc(v('atsSkills'))+'</p>';
+ if(v('atsExp'))h+='<h3>Experience</h3><ul>'+lines(v('atsExp')).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+ if(v('atsEdu'))h+='<h3>Education</h3><ul>'+lines(v('atsEdu')).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+ if(v('atsExtra'))h+='<h3>Additional</h3><ul>'+lines(v('atsExtra')).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+ pv.innerHTML=h;
+ var r=score(),box=document.getElementById('atsScore');
+ box.innerHTML='ATS Score: <b>'+r.score+'/100</b>'+(r.total?'<br>Keyword match: '+r.matched+'/'+r.total:'')+(r.tips.length?'<br>Improve: '+esc(r.tips.join('; ')):'<br>Your resume looks complete.');
+}
+ids.forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('input',render);e.addEventListener('change',render);}});
+var dl=document.getElementById('atsDownload');
+if(dl)dl.addEventListener('click',function(){var m=document.getElementById('atsMsg');
+ if(!v('atsName')||!v('atsRole')){m.textContent='Please add your name and job title first.';return;}
+ m.textContent='Opening print — choose Save as PDF.';window.print();});
+var cp=document.getElementById('atsCopy');
+if(cp)cp.addEventListener('click',function(){var m=document.getElementById('atsMsg'),t=resumeText();
+ function done(){m.textContent='Resume text copied.';}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){m.textContent=t;});}
+ else m.textContent=t;});
+var cl=document.getElementById('atsClear');
+if(cl)cl.addEventListener('click',function(){ids.forEach(function(id){var e=document.getElementById(id);if(e&&id!=='atsTemplate')e.value='';});
+ document.getElementById('atsMsg').textContent='Cleared.';render();});
+render();
+window.__hwpAts={score:score,resumeText:resumeText,render:render};
+})();
+</script>
 <section><div class="wrap"><div class="section-head"><h2>Hiring support for startups and growing companies</h2><p>HR World Prime helps companies hire across India — from first hires to bulk requirements.</p></div><div class="grid">
 <article class="card"><h3>Candidate Sourcing &amp; Screening</h3><p>Matching candidates by role, city, skills and experience, with screening before profiles reach your team. <a href="hire-staff.html">Hire staff</a>.</p></article>
 <article class="card"><h3>Sales &amp; Real Estate Hiring</h3><p>Sales executives, telecallers, BDE/BDM and field sales hiring, including real estate sales teams. <a href="sales-jobs.html">Sales hiring</a>.</p></article>

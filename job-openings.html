@@ -316,6 +316,64 @@ label{letter-spacing:.02em}
 .nextStep{font:13.5px/1.55 Arial;color:#173F35;background:#FBF6E9;border-left:4px solid #C5A15B;border-radius:8px;padding:9px 12px;margin:10px 0 0}
 .appUpdated{font:12px Arial;color:#66716A;margin-top:6px}
 </style>
+<style id="hwp-size-fix-21dec">
+/* Size fix only (21 Dec): purani screen, phone/laptop same pehchan.
+   Header button ek line me swipe, stats cut nahi, overflow nahi. */
+img,svg,video{max-width:100%}
+html,body{overflow-x:clip}
+.stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));flex-wrap:initial!important;overflow:visible!important}
+.stat{min-width:0!important}
+.stat span{overflow-wrap:break-word}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.benefitsGrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.proGrid{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))}
+.alertGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.recoGrid{grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))}
+@media(max-width:640px){
+  header{padding:14px 16px;gap:10px 12px}
+  header>div:first-child{gap:12px!important;min-width:0}
+  .logo{padding:5px 8px;flex:none}
+  .logo img{height:34px;width:auto;max-width:118px;object-fit:contain}
+  .hub{font-size:19px;letter-spacing:2px;white-space:nowrap}
+  .hub small{display:block;font-size:8.5px;letter-spacing:1.3px;white-space:nowrap}
+  header>div:last-child{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  header>div:last-child::-webkit-scrollbar{display:none}
+  header>div:last-child button{flex:0 0 auto;white-space:nowrap}
+  .alertBtn,.loginBtn{padding:10px 15px;font-size:13.5px}
+  .preview{font-size:13px;padding:8px 12px}
+  .hero{padding:30px 16px 6px}
+  .hero h1,#jobsView h1,#alertsView h1{font-size:34px}
+  .hero p{font-size:15.5px}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:18px 0}
+  .stat{padding:14px 16px}
+  .stat b{font-size:27px}
+  .filterWrap,.alertPanel,.proPanel{padding-left:16px;padding-right:16px}
+  .filterPanel{padding:18px 16px}
+  .grid{padding:20px 16px 48px;gap:14px}
+  .card{padding:20px}
+  .alertCard,.proCard{padding:20px 18px}
+  .profileWrap,.chatWrap{padding:26px 16px 48px}
+  .profileHead{padding:22px 20px;gap:14px}
+  .strength{min-width:0;width:100%}
+  .planStat{min-width:0;flex:1 1 132px}
+  .box{max-height:92vh;overflow:auto}
+  .modal{padding:12px}
+  footer{padding:24px 16px}
+  input,select,textarea{font-size:16px}
+}
+@media(max-width:400px){
+  .hub{font-size:17px;letter-spacing:1.4px}
+  .hub small{font-size:7.5px;letter-spacing:1px}
+  .logo img{height:30px;max-width:102px}
+  .stats{grid-template-columns:1fr 1fr}
+  .filterGrid{grid-template-columns:1fr}
+}
+header{flex-wrap:nowrap}
+header>div:last-child{flex-wrap:nowrap!important}
+header>div:last-child button{flex:0 0 auto;white-space:nowrap}
+.hub small{white-space:nowrap}
+@media(max-width:1100px){header{gap:12px;padding-left:20px;padding-right:20px}.hub{font-size:23px;letter-spacing:2px}.alertBtn,.loginBtn{padding:10px 14px;font-size:13.5px}}
+</style>
 </head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
@@ -993,7 +1051,7 @@ function renderBenefits(){
                :'<span class="lockTag">🔒 Free with ₹99/month plan</span>';
  document.getElementById('benefitsGrid').innerHTML=
   '<div class="benefitCard">'+tag+'<h3>ATS Resume Formats</h3><p>Three ready formats — Classic, Modern and Fresher. Download and fill your details.</p>'
-  +(paid?'<button class="benefitBtn" onclick="downloadAts(0)">Classic</button><button class="benefitBtn" onclick="downloadAts(1)">Modern</button><button class="benefitBtn" onclick="downloadAts(2)">Fresher</button>'
+  +(paid?'<button class="benefitBtn" onclick="downloadAts(0)">Classic</button><button class="benefitBtn" onclick="downloadAts(1)">Modern</button><button class="benefitBtn" onclick="downloadAts(2)">Fresher</button><a class="benefitBtn" href="ats-resume-builder.html#atsTool">Open ATS Builder</a>'
         :'<button class="benefitBtn gold" onclick="openPayScreen()">Unlock with ₹99/month</button>')+'</div>'
   +'<div class="benefitCard">'+tag+'<h3>Interview Tips</h3><p>Preparation, common questions and answers, salary discussion and follow-up.</p>'
   +(paid?'<button class="benefitBtn" onclick="showBenefit(\'tips\')">Read Interview Tips</button>'
@@ -1466,8 +1524,8 @@ function filteredRows(){
   if(F.jtype!=='All'&&jobTypeOf(i)!==F.jtype)return false;
   if(!budgetOk(i))return false;
   if(!expOk(i))return false;
-  if(F.q&&!x.r[0].toLowerCase().includes(F.q)&&!JOB_CODES[i].toLowerCase().includes(F.q.replace(/[\s-]/g,''))&&!JOB_IDS[i].toLowerCase().includes(F.q))return false;
-  if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company)&&!JOB_CODES[i].toLowerCase().includes(F.company.replace(/[\s-]/g,'')))return false;
+  if(F.q&&!x.r[0].toLowerCase().includes(F.q)&&!(JOB_CODES[i]||'').toLowerCase().includes(F.q.replace(/[\s-]/g,''))&&!(JOB_IDS[i]||'').toLowerCase().includes(F.q))return false;
+  if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company)&&!(JOB_CODES[i]||'').toLowerCase().includes(F.company.replace(/[\s-]/g,'')))return false;
   return true;
  });
  if(F.sort==='match'){
