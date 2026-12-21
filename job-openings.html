@@ -196,16 +196,68 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 .payUpi{background:#FBF6E9;border:1px dashed #C5A15B;border-radius:12px;padding:13px;text-align:center;font:700 16px Arial;color:#173F35;overflow-wrap:anywhere}
 .planMini{font:700 13.5px Arial;color:#173F35;background:#EEF3EE;border:1px solid #B9C9BF;border-radius:999px;padding:7px 14px;display:inline-block;margin-top:10px}
 @media(max-width:640px){.planPanel{padding:18px}.planStat{min-width:140px}}
+
+/* Job Alerts panel (21 Dec) */
+.alertPanel{max-width:1200px;margin:18px auto 4px;padding:0 5vw}
+.alertCard{background:linear-gradient(120deg,#102F27,#173F35 60%,#1E4A3E);color:#F7F3E8;border:1px solid #C5A15B;border-radius:22px;padding:26px 28px;box-shadow:0 18px 40px rgba(16,47,39,.28);animation:hwpFadeUp .45s ease both}
+.alertCard h2{margin:0 0 4px;font-size:27px;color:#E3CD96;letter-spacing:.3px}
+.alertCard .alertSub{font:14.5px/1.55 Arial;color:#DCE6DF;margin:0 0 18px;max-width:760px}
+.alertGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px}
+.alertGrid label{display:block;font:700 11.5px Arial;color:#E3CD96;text-transform:uppercase;letter-spacing:1.1px;margin-bottom:6px}
+.alertGrid input,.alertGrid select{width:100%;padding:12px 14px;border:1px solid rgba(227,205,150,.55);border-radius:12px;font:15px Arial;background:#FFFDF8;color:#202923}
+.alertGrid input:focus,.alertGrid select:focus{outline:2px solid #C5A15B;outline-offset:1px}
+.prefRow{display:flex;gap:9px;flex-wrap:wrap}
+.prefRow label{flex:1;min-width:104px;margin:0;text-transform:none;letter-spacing:0}
+.prefRow input{position:absolute;opacity:0;pointer-events:none}
+.prefRow span{display:block;text-align:center;padding:12px 8px;border:1px solid rgba(227,205,150,.55);border-radius:999px;font:700 14px Arial;color:#F7F3E8;cursor:pointer;background:rgba(247,243,232,.07)}
+.prefRow input:checked+span{background:linear-gradient(120deg,#D9B878,#C5A15B);color:#173F35;border-color:#C5A15B}
+.prefRow input:focus-visible+span{outline:2px solid #E3CD96;outline-offset:2px}
+.alertFoot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.alertGo{background:linear-gradient(120deg,#D9B878,#C5A15B);border:0;color:#173F35;border-radius:999px;padding:15px 32px;font:700 16px Georgia;cursor:pointer;box-shadow:0 8px 18px rgba(197,161,91,.35)}
+.alertGo:hover{filter:brightness(1.05)}.alertGo:disabled{opacity:.55;cursor:not-allowed}
+.alertConsent{font:13px/1.5 Arial;color:#DCE6DF;display:flex;gap:8px;align-items:flex-start;max-width:560px;cursor:pointer}
+.alertConsent input{width:auto;margin-top:2px}
+.alertMsg{font:700 14.5px Arial;margin-top:14px;color:#E3CD96}.alertMsg.err{color:#FFC9C9}
+.alertMsg a{color:#E3CD96;font-weight:700}
+@media(max-width:640px){.alertCard{padding:20px}.alertCard h2{font-size:23px}.alertGo{width:100%}}
 </style></head><body>
 <header><div style="display:flex;align-items:center;gap:18px"><div class="logo"><img src="logo.svg" alt="HR World Prime"></div>
 <div class="hub">HWP AI HUB<small>ONE PROFESSIONAL PARTNER. ALL SOLUTIONS.</small></div></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="showAlerts()">💬 Apply Alerts<span class="cnt" id="alertCnt">0</span></button>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
+<button class="alertBtn" onclick="showAlerts()">💬 Apply Alerts<span class="cnt" id="alertCnt">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
 <div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
 <section class="hero"><h1>Job Openings</h1>
 <p>Live December 2026 client openings — every job post is individually verified with original company name, full JD and its source. Choose a role and click Apply to register free.</p>
 <div class="stats"><div class="stat"><b>373</b><span>Live openings</span></div><div class="stat"><b>4</b><span>Inactive (closed)</span></div><div class="stat"><b>80</b><span>Accounts &amp; Finance</span></div><div class="stat"><b>72</b><span>Sales &amp; Operations</span></div><div class="stat"><b>58</b><span>Digital Marketing</span></div><div class="stat"><b>40</b><span>Product &amp; Analytics</span></div><div class="stat"><b>32</b><span>HR / Recruitment</span></div><div class="stat"><b>23</b><span>Engineering &amp; IT</span></div><div class="stat"><b>19</b><span>Backend Developer</span></div><div class="stat"><b>14</b><span>Sales &amp; Telecalling</span></div><div class="stat"><b>10</b><span>Frontend Developer</span></div><div class="stat"><b>7</b><span>AI / ML / Data</span></div><div class="stat"><b>3</b><span>Human Resources</span></div><div class="stat"><b>2</b><span>Hospitality &amp; Retail</span></div><div class="stat"><b>1</b><span>Admin &amp; Office Support</span></div><div class="stat"><b>1</b><span>Content Writing</span></div><div class="stat"><b>1</b><span>Customer Support</span></div><div class="stat"><b>1</b><span>Education &amp; Teaching</span></div><div class="stat"><b>1</b><span>Front Office &amp; Administration</span></div><div class="stat"><b>1</b><span>Healthcare</span></div><div class="stat"><b>1</b><span>Hospitality</span></div><div class="stat"><b>1</b><span>IT &amp; Technical Support</span></div><div class="stat"><b>1</b><span>Insurance Sales</span></div><div class="stat"><b>1</b><span>Manufacturing &amp; Operations</span></div><div class="stat"><b>1</b><span>Operations</span></div><div class="stat"><b>1</b><span>Retail &amp; Store Operations</span></div><div class="stat"><b>1</b><span>Travel &amp; Tourism</span></div><div class="stat"><b>11</b><span>Remote</span></div><div class="stat"><b>50</b><span>Hybrid</span></div><div class="stat"><b>205</b><span>On-site</span></div><div class="stat"><b>2</b><span>On-site or Hybrid</span></div><div class="stat"><b>105</b><span>Mode not stated</span></div></div>
 </section>
+
+<section class="alertPanel" id="jobAlertPanel"><div class="alertCard">
+<h2>🔔 Free Job Alerts</h2>
+<p class="alertSub">Tell us your profile, location and category — new matching openings will be shared with you on WhatsApp, email, or both. Free for candidates, no spam.</p>
+<form id="jobAlertForm" novalidate>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<div class="alertGrid">
+<div><label for="jaName">Your Name</label><input id="jaName" name="name" maxlength="80" placeholder="Your full name" autocomplete="name"></div>
+<div><label for="jaRole">Profile / Role</label><input id="jaRole" name="role" maxlength="80" placeholder="e.g. HR Executive, Sales" list="jaRoleList"><datalist id="jaRoleList"></datalist></div>
+<div><label for="jaCity">Location</label><select id="jaCity" name="city"><option value="">All Locations</option></select></div>
+<div><label for="jaCategory">Category</label><select id="jaCategory" name="category"><option value="">All Categories</option></select></div>
+<div><label for="jaPhone">WhatsApp Number</label><input id="jaPhone" name="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="10-digit WhatsApp number"></div>
+<div><label for="jaEmail">Email</label><input id="jaEmail" name="email" type="email" maxlength="120" autocomplete="email" placeholder="Email address"></div>
+</div>
+<div style="margin-top:16px"><label style="display:block;font:700 11.5px Arial;color:#E3CD96;text-transform:uppercase;letter-spacing:1.1px;margin-bottom:8px">Send my alerts on</label>
+<div class="prefRow">
+<label><input type="radio" name="preference" value="WhatsApp"><span>💬 WhatsApp</span></label>
+<label><input type="radio" name="preference" value="Email"><span>✉️ Email</span></label>
+<label><input type="radio" name="preference" value="WhatsApp + Email" checked><span>💬 + ✉️ Both</span></label>
+</div></div>
+<div class="alertFoot">
+<button class="alertGo" type="submit" id="jaSubmit">Set My Job Alert</button>
+<label class="alertConsent"><input type="checkbox" id="jaConsent"> I agree that HR World Prime can save my details and send me matching job alerts.</label>
+</div>
+<p class="alertMsg" id="jaMsg" role="status"></p>
+</form>
+</div></section>
 <div class="filterWrap" id="publicFilters"></div>
 <main class="grid" id="grid"></main>
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
@@ -1039,6 +1091,68 @@ if(location.hash==='#alerts-demo'){
   {candidate:'Example Candidate 2',mobile:'97XXXXXXXX',city:'Gurugram',company:COMPANIES[12][0],role:DATA[12][0],location:DATA[12][1],mode:DATA[12][2],option:'Company site',time:'21 Dec, 03:45 am',example:true}];
  showAlerts();
 }
+
+/* ---- Job Alerts (21 Dec): profile/location/category + WhatsApp/Email preference, backend me save ---- */
+function goJobAlerts(){
+ hideMain();document.getElementById('profileView').style.display='none';
+ document.getElementById('jobsView').style.display='none';
+ document.getElementById('alertsView').style.display='none';
+ prefillJobAlert();
+ document.getElementById('jobAlertPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function prefillJobAlert(){
+ try{
+  if(F.q&&!document.getElementById('jaRole').value)document.getElementById('jaRole').value=F.q;
+  if(F.city&&F.city!=='All')document.getElementById('jaCity').value=F.city;
+  if(F.cat&&F.cat!=='All')document.getElementById('jaCategory').value=F.cat;
+ }catch(e){}
+}
+function buildJobAlertOptions(){
+ const cities=[...new Set(DATA.map((r,i)=>cityOf(i)))].filter(Boolean).sort();
+ const cats=[...new Set(CATS)].filter(Boolean).sort();
+ const roles=[...new Set(DATA.map(r=>r[0]))].filter(Boolean).sort().slice(0,120);
+ document.getElementById('jaCity').innerHTML='<option value="">All Locations</option>'+cities.map(c=>'<option>'+esc(c)+'</option>').join('');
+ document.getElementById('jaCategory').innerHTML='<option value="">All Categories</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+ document.getElementById('jaRoleList').innerHTML=roles.map(r=>'<option value="'+esc(r)+'">').join('');
+}
+async function submitJobAlert(e){
+ e.preventDefault();
+ const msg=document.getElementById('jaMsg'),btn=document.getElementById('jaSubmit');
+ const v=id=>document.getElementById(id).value.trim();
+ const pref=(document.querySelector('input[name="preference"]:checked')||{}).value||'WhatsApp + Email';
+ const fail=t=>{msg.className='alertMsg err';msg.textContent=t;};
+ const phone=v('jaPhone').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
+ const email=v('jaEmail');
+ if(!v('jaRole')&&!v('jaCategory'))return fail('Please choose your profile / role or a category for matching alerts.');
+ if(pref.indexOf('WhatsApp')>=0&&!/^[6-9]\d{9}$/.test(phone))return fail('Please enter your correct 10-digit WhatsApp number, or choose Email alerts.');
+ if(pref.indexOf('Email')>=0&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('Please enter a valid email address, or choose WhatsApp alerts.');
+ if(!document.getElementById('jaConsent').checked)return fail('Please tick the consent box so we can save your alert.');
+ btn.disabled=true;msg.className='alertMsg';msg.textContent='Saving your job alert…';
+ try{
+  const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'jobAlertSubscribe',data:{name:v('jaName'),role:v('jaRole'),city:v('jaCity'),
+    category:v('jaCategory'),preference:pref,phone:phone,email:email,
+    website:document.querySelector('#jobAlertForm input[name="website"]').value,
+    source:'Job Openings Page'}})});
+  const data=await res.json();
+  if(!data.ok)throw new Error(data.error||'Something went wrong');
+  msg.className='alertMsg';
+  msg.textContent='✓ '+(data.message||'Job alert subscribed.')+' Alerts on: '+pref+'.';
+  if(pref.indexOf('WhatsApp')>=0){
+   const a=document.createElement('a');
+   a.href='https://wa.me/918700722831?text='+encodeURIComponent('Hi HR World Prime, I set a job alert ('+pref+'). Profile: '+(v('jaRole')||'-')+', Category: '+(v('jaCategory')||'All')+', Location: '+(v('jaCity')||'All Locations')+'. Please send matching openings.');
+   a.target='_blank';a.rel='noopener';a.textContent=' Confirm on WhatsApp →';
+   msg.appendChild(a);
+  }
+  document.getElementById('jobAlertForm').reset();
+  document.querySelector('input[name="preference"][value="WhatsApp + Email"]').checked=true;
+ }catch(err){fail('Could not save right now: '+err.message+' You can WhatsApp 8700722831.');}
+ finally{btn.disabled=false;}
+}
+buildJobAlertOptions();
+document.getElementById('jobAlertForm').addEventListener('submit',submitJobAlert);
+if(location.hash==='#job-alerts')goJobAlerts();
+
 updateAlertBadge();
 buildFilterPanel('publicFilters','pub');
 buildFilterPanel('candFilters','cand');
