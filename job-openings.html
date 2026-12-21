@@ -392,6 +392,8 @@ const JOB_IDS=(()=>{const seen={};return DATA.map((r,i)=>{
    Number CRM opening number se banta hai, isliye stable hai aur duplicate nahi hota;
    nayi job ko agla number milega, purani job ka ID kabhi nahi badlega. */
 const JOB_CODES=["HWP00000002", "HWP00000004", "HWP00000011", "HWP00000012", "HWP00000013", "HWP00000014", "HWP00000019", "HWP00000020", "HWP00000031", "HWP00000032", "HWP00000033", "HWP00000039", "HWP00000040", "HWP00000044", "HWP00000051", "HWP00000052", "HWP00000053", "HWP00000054", "HWP00000055", "HWP00000058", "HWP00000060", "HWP00000062", "HWP00000065", "HWP00000072", "HWP00000091", "HWP00000099", "HWP00000100", "HWP00000101", "HWP00000102", "HWP00000103", "HWP00000104", "HWP00000105", "HWP00000106", "HWP00000107", "HWP00000108", "HWP00000111", "HWP00000113", "HWP00000114", "HWP00000117", "HWP00000120", "HWP00000121", "HWP00000124", "HWP00000126", "HWP00000128", "HWP00000129", "HWP00000130", "HWP00000132", "HWP00000133", "HWP00000139", "HWP00000140", "HWP00000141", "HWP00000142", "HWP00000144", "HWP00000145", "HWP00000146", "HWP00000147", "HWP00000148", "HWP00000172", "HWP00000173", "HWP00000174", "HWP00000177", "HWP00000178", "HWP00000095", "HWP00000096", "HWP00000116", "HWP00000182", "HWP00000183", "HWP00000186", "HWP00000188", "HWP00000191", "HWP00000192", "HWP00000195", "HWP00000196", "HWP00000197", "HWP00000199", "HWP00000200", "HWP00000202", "HWP00000203", "HWP00000204", "HWP00000205", "HWP00000208", "HWP00000209", "HWP00000210", "HWP00000214", "HWP00000215", "HWP00000216", "HWP00000217", "HWP00000218", "HWP00000219", "HWP00000220", "HWP00000221", "HWP00000222", "HWP00000229", "HWP00000230", "HWP00000231", "HWP00000232", "HWP00000238", "HWP00000239", "HWP00000240", "HWP00000241", "HWP00000242", "HWP00000243", "HWP00000244", "HWP00000245", "HWP00000246", "HWP00000247", "HWP00000248", "HWP00000249", "HWP00000256", "HWP00000262", "HWP00000263", "HWP00000265"];
+/* Nayi live jobs jinka CRM code abhi array me nahi, unka stable JOB_IDS code use hoga — undefined kabhi nahi. */
+for(let ci=0;ci<DATA.length;ci++){if(!JOB_CODES[ci])JOB_CODES[ci]=JOB_IDS[ci];}
 let shareIndex=0;
 function jobUrl(i){
  const base=(location.protocol==="http:"||location.protocol==="https:")
@@ -806,7 +808,7 @@ function jobTypeOf(i){
 function budgetOk(i){
  if(F.budget==='All')return true;
  const p=packageLPA(i);
- if(F.budget==='undisclosed')return p===null;
+ if(F.budget==='undisclosed')return !packageOf(i);
  if(!p)return false;
  const ranges={'upto3':[0,3],'3-6':[3,6],'6-10':[6,10],'10plus':[10,999]};
  const r=ranges[F.budget]; if(!r)return true;
@@ -915,10 +917,11 @@ function render(){
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
  <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span><span class="badge jobIdTag">${JOB_CODES[x.i]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${x.r[3]}${packageHtml(x.i)}${eligibilityHtml(x.i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[x.i][1]))}</b>${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
- <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
+ <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister(${x.i})">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
-function openRegister(){document.getElementById('modal').style.display='flex'}
+let pendingApply=-1;
+function openRegister(i){pendingApply=(typeof i==='number')?i:-1;document.getElementById('modal').style.display='flex'}
 function closeRegister(){document.getElementById('modal').style.display='none'}
 function submitRegister(){
  const name=document.getElementById('rname').value.trim(), mob=document.getElementById('rmobile').value.trim();
@@ -930,6 +933,7 @@ function submitRegister(){
  document.getElementById('pEmail').value=document.getElementById('remail').value.trim();
  document.getElementById('pCity').value=document.getElementById('rcity').value.trim();
  document.getElementById('pExp').value=document.getElementById('rexp').value.trim();
+ if(pendingApply>=0){const pi=pendingApply;pendingApply=-1;showJobs();openApply(pi);return;}
  showProfile();
 }
 function hideMain(){
