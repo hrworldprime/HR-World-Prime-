@@ -1311,14 +1311,12 @@ function matchFor(i,prof){
  const r=DATA[i];
  const jobSkills=(eligibilityOf(i).skills||'').toLowerCase();
  const hay=(r[0]+' '+CATS[i]+' '+jobSkills).toLowerCase();
- let got=0,max=0;const reasons=[];const missing=[];
+ let got=0,max=0;const reasons=[];
  if(prof.skills.length){
   max+=40;
   const matched=prof.skills.filter(s=>skillMatches(s,hay));
   got+=40*Math.min(1,matched.length/Math.min(prof.skills.length,5));
   if(matched.length)reasons.push('Skills match: '+matched.slice(0,4).join(', '));
-  const missSkills=prof.skills.filter(s=>!skillMatches(s,hay));
-  if(missSkills.length)missing.push('Your other skills not in this job: '+missSkills.slice(0,3).join(', '));
  }
  if(prof.roleWords.length){
   max+=20;
@@ -1334,14 +1332,13 @@ function matchFor(i,prof){
   const remoteHit=/remote/.test(prof.locText.toLowerCase())&&/remote/i.test(r[2]+' '+r[1]);
   if(hit){got+=20;reasons.push('Location match: '+(city!=='Remote / India'?city:r[1]));}
   else if(remoteHit){got+=20;reasons.push('Location match: Remote');}
-  else missing.push('Location differs: job in '+r[1]);
  }
  const er=expRange(i);
  if(prof.expYears!==null&&er){
   max+=10;
   if(prof.expYears>=er.min&&prof.expYears<=er.max){
    got+=10;reasons.push('Experience fit: '+(prof.expYears===0?'Fresher':prof.expRaw));
-  }else missing.push('Experience gap for this opening');
+  }
  }
  if(prof.modes.length){
   max+=5;
@@ -1355,7 +1352,7 @@ function matchFor(i,prof){
  }
  if(!max)return null;
  const score=Math.round(got/max*100);
- return {score,reasons,missing};
+ return {score,reasons};
 }
 function matchHtml(i,prof){
  if(!applyToken())return ''; /* AI Matching sirf candidate login ke baad, public home par nahi */
@@ -1364,9 +1361,7 @@ function matchHtml(i,prof){
  const why=m.reasons.length?m.reasons.join(' · ')
    :'Low match — your skills or location differ from this opening';
  return '<div class="matchBox"><span class="matchScore">✦ '+m.score+'% match for your profile</span>'
-  +'<span class="matchWhy">'+esc(why)+'</span>'
-  +(m.missing&&m.missing.length?'<span class="matchWhy">Missing: '+esc(m.missing.join(' · '))+'</span>':'')
-  +'</div>';
+  +'<span class="matchWhy">'+esc(why)+'</span></div>';
 }
 function matchNoteHtml(prof){
  if(!applyToken())return ''; /* bina login matching note bhi nahi */
@@ -1858,11 +1853,7 @@ async function saveProfile(){
   const res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
    body:JSON.stringify({action:'submitCandidate',data:{name:name,phone:mob,email:email,location:v('pCity'),
     profile:v('pTitle')||v('pHeadline')||'Job Seeker',experience:v('pExp'),currentSalary:v('pCurSal'),
-    expectedSalary:v('pExpSal'),notes:notes,consent:'yes',source:'AI Hub',
-    skills:v('pSkills'),qualification:v('pQual'),preferredLocation:v('pPrefLoc'),
-    noticePeriod:v('pNotice'),preferredMode:[...document.querySelectorAll('.pmode:checked')].map(c=>c.value).join(', '),
-    employmentType:v('pJobType'),industry:v('pIndustry'),currentTitle:v('pTitle'),
-    communicationSkills:v('pLang')}})});
+    expectedSalary:v('pExpSal'),notes:notes,consent:'yes',source:'AI Hub'}})});
   const data=await res.json();
   if(!data.ok)throw new Error(data.error||'Something went wrong');
   if(data.otpRequired){
@@ -1921,8 +1912,7 @@ function renderJobs(){
    ?'<div class="woEmpty"><b>No part-time openings are live right now.</b><br>We only show real, verified openings. Set a free job alert and we will share part-time roles when they go live.<br><button class="benefitBtn gold" style="margin-top:14px" type="button" onclick="goJobAlerts()">Set Free Job Alert</button></div>'
    :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>');
 }
-
-/* AI Matching recommendations (server-side, sirf apna profile) */
+/* AI Matching recommendations (server-side, sirf candidate login ke baad) */
 let matchRecoLoaded=false;
 async function loadMyMatches(){
  const wrap=document.getElementById('matchReco');if(!wrap)return;
