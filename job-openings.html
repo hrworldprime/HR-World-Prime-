@@ -730,17 +730,53 @@ function packageOf(i){
  return (!v||/^not stated/i.test(v)||/not disclosed/i.test(v))?"":v;
 }
 async function loadJobPackages(){
- if(!applyToken()||PACKAGE_STATE==='loading'||PACKAGE_STATE==='ready')return;
- PACKAGE_STATE='loading';
+ if(!applyToken()){updateBudgetFilterState();return;}
+ if(PACKAGE_STATE==='loading'||PACKAGE_STATE==='ready'){updateBudgetFilterState();return;}
+ PACKAGE_STATE='loading';updateBudgetFilterState();
  try{
   const d=await planApi('getJobPackages',{});
   if(!d||!d.ok||!d.packages)throw new Error('packages unavailable');
   PACKAGE_CACHE=d.packages;PACKAGE_STATE='ready';
   document.body.classList.add('candidate-in');
- }catch(e){PACKAGE_STATE='error';return;}
+ }catch(e){PACKAGE_STATE='error';updateBudgetFilterState();return;}
+ updateBudgetFilterState();
  render();renderJobs();
  if(typeof renderAiMatch==='function')renderAiMatch();
  if(typeof renderProDash==='function')renderProDash();
+}
+/* Budget filter state (21 Dec fix): package public nahi hai, isliye
+   bina candidate login ke filter LOCKED dikhta hai (dead control nahi) —
+   click par registration khulta hai. Login ke baad package backend se
+   aane par hi filter enable hota hai; load fail ho to wajah screen par
+   dikhti hai aur click par dobara try hota hai. Koi package value ya
+   band-code public file/source me nahi jata. */
+function budgetFilterReady(){return !!applyToken()&&PACKAGE_STATE==='ready';}
+function updateBudgetFilterState(){
+ const ready=budgetFilterReady();
+ if(!ready&&typeof F!=='undefined'&&F.budget!=='All'){F.budget='All';}
+ ['pub','cand'].forEach(function(prefix){
+  const sel=document.getElementById(prefix+'Budget');
+  const note=document.getElementById(prefix+'BudgetNote');
+  if(sel){sel.disabled=!ready;if(!ready)sel.value='All';}
+  if(note){
+   note.textContent=ready?''
+    :(!applyToken()?'🔒 Register free to filter by package'
+    :(PACKAGE_STATE==='loading'?'Loading packages…'
+    :'Package filter unavailable — tap to retry'));
+   note.style.display=ready?'none':'block';
+  }
+  const sort=document.getElementById(prefix+'Sort');
+  if(sort&&ready&&!sort.querySelector('option[value="pkgHigh"]')){
+   sort.insertAdjacentHTML('beforeend','<option value="pkgHigh">Package: High to Low</option><option value="pkgLow">Package: Low to High</option>');
+  }
+  if(sort&&!ready&&(sort.value==='pkgHigh'||sort.value==='pkgLow'))sort.value='new';
+ });
+ if(!ready&&typeof F!=='undefined'&&(F.sort==='pkgHigh'||F.sort==='pkgLow'))F.sort='new';
+}
+function budgetFieldTap(){
+ if(budgetFilterReady())return;
+ if(!applyToken()){openRegister();return;}
+ if(PACKAGE_STATE==='error'){PACKAGE_STATE='idle';loadJobPackages();}
 }
 function statedVal(v){
  const t=(v===undefined||v===null)?"":String(v).trim();
@@ -1624,17 +1660,29 @@ function cityOf(i){
 }
 function packageLPA(i){
  const p=packageOf(i); if(!p)return null;
- const s=p.replace(/,/g,'').replace(/[–—]/g,'-');
- let m=s.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*LPA/i);
- if(m)return {min:parseFloat(m[1]),max:parseFloat(m[2])};
- m=s.match(/(?:up to\s*)?(?:rs\.?|₹|ctc:?)?\s*(\d+(?:\.\d+)?)\s*LPA/i);
- if(m)return {min:0,max:parseFloat(m[1])};
- m=s.match(/(\d{4,})\s*(?:-|to)\s*(\d{4,})/);
- if(m){const a=parseFloat(m[1]),b=parseFloat(m[2]);
-   if(/month/i.test(s))return {min:a*12/100000,max:b*12/100000};
-   return {min:a/100000,max:b/100000};}
- m=s.match(/(\d{4,})/);
- if(m){const a=parseFloat(m[1]);return /month/i.test(s)?{min:0,max:a*12/100000}:{min:0,max:a/100000};}
+ /* CRM package formats alag-alag hain (LPA / lakh / monthly / annual,
+    currency dono numbers par ho sakta hai) — pehle saaf karo, phir parse. */
+ const s=p.replace(/,/g,'').replace(/[–—]/g,'-')
+   .replace(/₹/g,' ').replace(/\brs\.?\b/gi,' ').replace(/\bctc\b:?/gi,' ');
+ const monthly=/month|\/\s*mo\b|p\.m\./i.test(s);
+ const toLPA=function(v,unit){
+   unit=(unit||'').toLowerCase();
+   if(unit==='k')v=v*1000;
+   if(/lakh|lpa|lac/.test(unit))return v;
+   if(v>=10000)return monthly?v*12/100000:v/100000;
+   return monthly?v*12/100000:v; /* chhota number bina unit = LPA */
+ };
+ let m=s.match(/(\d+(?:\.\d+)?)\s*(k|lakh|lpa|lac)?\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*(k|lakh|lpa|lac)?/i);
+ if(m&&(m[2]||m[4]||parseFloat(m[1])>=1000)){
+   const unit=m[4]||m[2]||'';
+   const a=toLPA(parseFloat(m[1]),m[2]||unit),b=toLPA(parseFloat(m[3]),unit);
+   if(a>0&&b>0)return {min:Math.min(a,b),max:Math.max(a,b)};
+ }
+ m=s.match(/(\d+(?:\.\d+)?)\s*(k|lakh|lpa|lac)?/i);
+ if(m&&(m[2]||parseFloat(m[1])>=1000||monthly)){
+   const v=toLPA(parseFloat(m[1]),m[2]||'');
+   if(v>0)return /up\s*to|max(imum)?/i.test(s)?{min:0,max:v}:{min:v,max:v};
+ }
  return null;
 }
 function expRange(i){
@@ -1663,13 +1711,14 @@ function jobTypeOf(i){
  return best||'Not stated';
 }
 function budgetOk(i){
- if(!applyToken()||F.budget==='All')return true;
+ if(F.budget==='All')return true;
+ if(!budgetFilterReady())return true; /* band tabhi select hota hai jab ready ho; state guard F.budget reset karta hai */
  const p=packageLPA(i);
  if(F.budget==='undisclosed')return p===null;
  if(!p)return false;
  const ranges={'upto3':[0,3],'3-6':[3,6],'6-10':[6,10],'10plus':[10,999]};
  const r=ranges[F.budget]; if(!r)return true;
- return p.max>r[0]&&p.min<r[1]||(F.budget==='upto3'&&p.min<=3&&p.max>0);
+ return p.max>=r[0]&&p.min<=r[1]; /* range-overlap, boundary package dono band me (exact 6 LPA = 3-6 aur 6-10) */
 }
 function expOk(i){
  if(F.exp==='All')return true;
@@ -1741,7 +1790,7 @@ function buildFilterPanel(mountId,prefix){
  +'<div class="fField wide"><label>Profile / Role / Skills</label><input id="'+prefix+'Q" placeholder="e.g. HR Executive, Tally"></div>'
  +'<div class="fField"><label>Company</label><input id="'+prefix+'Company" placeholder="Search company name"></div>'
  +'<div class="fField"><label>Location / City</label><select id="'+prefix+'City">'+filterOptions(cities,'All Locations')+'</select></div>'
- +'<div class="fField budgetField"><label>Budget / Package</label><select id="'+prefix+'Budget"><option value="All">All Packages</option><option value="upto3">Up to ₹3 LPA</option><option value="3-6">₹3–6 LPA</option><option value="6-10">₹6–10 LPA</option><option value="10plus">₹10 LPA &amp; above</option><option value="undisclosed">Package not disclosed</option></select></div>'
+ +'<div class="fField budgetField" onclick="budgetFieldTap()"><label>Budget / Package</label><select id="'+prefix+'Budget" disabled><option value="All">All Packages</option><option value="upto3">Up to ₹3 LPA</option><option value="3-6">₹3–6 LPA</option><option value="6-10">₹6–10 LPA</option><option value="10plus">₹10 LPA &amp; above</option><option value="undisclosed">Package not disclosed</option></select><small class="budgetNote" id="'+prefix+'BudgetNote">🔒 Register free to filter by package</small></div>'
  +'<div class="fField"><label>Work Mode</label><select id="'+prefix+'Mode">'+filterOptions(['On-site','Remote','Hybrid','Not stated'],'All Modes')+'</select></div>'
  +'<div class="fField"><label>Category</label><select id="'+prefix+'Cat">'+filterOptions(cats,'All Categories')+'</select></div>'
  +'<div class="fField"><label>Experience</label><select id="'+prefix+'Exp"><option value="All">All Experience</option><option value="fresher">Fresher</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5plus">5+ years</option></select></div>'
@@ -1750,10 +1799,14 @@ function buildFilterPanel(mountId,prefix){
  +'</div><div class="filterFoot"><span class="jobsFound" id="'+prefix+'Count"></span>'
  +'<button class="clearBtn" type="button" onclick="clearFilters()">Clear all filters</button></div></div>';
  const bind=(id,key,lower)=>{
-  document.getElementById(prefix+id).addEventListener('input',e=>{
+  const el=document.getElementById(prefix+id);
+  const onChange=e=>{
+   if(key==='budget'&&!budgetFilterReady()){e.target.value='All';F.budget='All';budgetFieldTap();return;}
    F[key]=lower?e.target.value.trim().toLowerCase():e.target.value;
    syncFilterPanels(prefix);render();renderJobs();
-  });
+  };
+  el.addEventListener('input',onChange);
+  el.addEventListener('change',onChange);
  };
  bind('Q','q',true);bind('Company','company',true);bind('City','city');
  bind('Budget','budget');bind('Mode','mode');bind('Cat','cat');
@@ -2063,6 +2116,8 @@ if(location.hash==='#pro')goPro();
 updateAlertBadge();
 buildFilterPanel('publicFilters','pub');
 buildFilterPanel('candFilters','cand');
+updateBudgetFilterState();
+if(applyToken())loadJobPackages();
 document.getElementById('applyModal').addEventListener('click',e=>{if(e.target.id==='applyModal')closeApply();});
 render();loadApplyCounts();loadCandidateState();startTrackerLive();
 document.getElementById('shareCopy').onclick=copyJobLink;
@@ -2093,7 +2148,8 @@ html,body{overflow-x:clip}
 .portalChips button.on{background:#173F35;color:#F3EAD2}
 .pkgBig{display:block;margin-top:8px;font-size:19px;font-weight:800;color:#173F35}
 .pkgBig small{font-size:13px;font-weight:600;color:#8a6d2f}
-body:not(.candidate-in) .budgetField{display:none}
+.budgetField select:disabled{opacity:.65;cursor:not-allowed;background:#F3EFE3}
+.budgetNote{display:block;margin-top:5px;font:12.5px Arial;color:#8a6d2f}
 .pkgNormal{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#6b7280}
 .cardActions .view{font-size:16px!important;padding:13px 26px!important;font-weight:800}
 @media(max-width:640px){header{flex-wrap:wrap!important}header>div:last-child{order:3}.portalSearch{margin:16px 12px 4px}.portalSearch input{font-size:16px;padding:12px}.portalSearch button{padding:0 18px}.portalChips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.portalChips::-webkit-scrollbar{display:none}}
