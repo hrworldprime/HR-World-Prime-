@@ -403,13 +403,8 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
 <button class="alertBtn" onclick="showAlerts()">📋 Application Tracker<span class="cnt" id="alertCnt" style="display:none">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
-<div class="preview">Live openings — Click Apply to register free. Your registration is saved with HR World Prime.</div>
-<section class="hero"><h1>Job Openings</h1>
-<p>Live December 2026 client openings — every job post is individually verified with original company name, full JD and its source. Choose a role and click Apply to register free.</p>
-<div class="stats"><div class="stat"><b>387</b><span>Live openings</span></div><div class="stat"><b>4</b><span>Inactive (closed)</span></div><div class="stat"><b>80</b><span>Accounts & Finance</span></div><div class="stat"><b>72</b><span>Sales & Operations</span></div><div class="stat"><b>58</b><span>Digital Marketing</span></div><div class="stat"><b>40</b><span>Product & Analytics</span></div><div class="stat"><b>32</b><span>HR / Recruitment</span></div><div class="stat"><b>23</b><span>Engineering & IT</span></div><div class="stat"><b>19</b><span>Backend Developer</span></div><div class="stat"><b>14</b><span>Sales & Telecalling</span></div><div class="stat"><b>10</b><span>Frontend Developer</span></div><div class="stat"><b>7</b><span>AI / ML / Data</span></div><div class="stat"><b>3</b><span>Human Resources</span></div><div class="stat"><b>2</b><span>Hospitality & Retail</span></div><div class="stat"><b>2</b><span>Real Estate</span></div><div class="stat"><b>1</b><span>Content Writing</span></div><div class="stat"><b>1</b><span>Operations</span></div><div class="stat"><b>1</b><span>IT & Technical Support</span></div><div class="stat"><b>1</b><span>Travel & Tourism</span></div><div class="stat"><b>1</b><span>Healthcare</span></div><div class="stat"><b>1</b><span>Hospitality</span></div><div class="stat"><b>1</b><span>Manufacturing & Operations</span></div><div class="stat"><b>1</b><span>Front Office & Administration</span></div><div class="stat"><b>1</b><span>Admin & Office Support</span></div><div class="stat"><b>1</b><span>Education & Teaching</span></div><div class="stat"><b>1</b><span>Retail & Store Operations</span></div><div class="stat"><b>1</b><span>Customer Support</span></div><div class="stat"><b>1</b><span>Insurance Sales</span></div><div class="stat"><b>1</b><span>Hardware Retail</span></div><div class="stat"><b>1</b><span>Hydraulic Solutions</span></div><div class="stat"><b>1</b><span>Diversified</span></div><div class="stat"><b>1</b><span>Tooling Manufacturing</span></div><div class="stat"><b>1</b><span>Digital Marketing Agency</span></div><div class="stat"><b>1</b><span>Education</span></div><div class="stat"><b>1</b><span>Think Tanks / Public Policy</span></div><div class="stat"><b>1</b><span>Technology / IT Services</span></div><div class="stat"><b>1</b><span>Stainless Steel Houseware Manufacturing</span></div><div class="stat"><b>1</b><span>Iron & Hardware Trading</span></div><div class="stat"><b>1</b><span>Cosmetics and Personal Care Ingredients</span></div><div class="stat"><b>1</b><span>Refurbished Laptops and IT Hardware</span></div><div class="stat"><b>14</b><span>Remote</span></div><div class="stat"><b>50</b><span>Hybrid</span></div><div class="stat"><b>192</b><span>On-site</span></div><div class="stat"><b>2</b><span>On-site or Hybrid</span></div></div>
-</section>
 
-<section class="alertPanel" id="jobAlertPanel"><div class="alertCard">
+<section class="alertPanel" id="jobAlertPanel" style="display:none"><div class="alertCard">
 <h2>🔔 Free Job Alerts</h2>
 <p class="alertSub">Tell us your profile, location and category — new matching openings will be shared with you on WhatsApp, email, or both. Free for candidates, no spam.</p>
 <form id="jobAlertForm" novalidate>
@@ -436,7 +431,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 </form>
 </div></section>
 
-<section class="proPanel" id="proPanel"><div class="proCard">
+<section class="proPanel" id="proPanel" style="display:none"><div class="proCard">
 <div class="proEyebrow">HWP AI HUB · Candidate Plans<span class="launchTag">Launching Pricing</span></div>
 <h2>Choose your plan — <span class="proPrice">apply more, get noticed first</span></h2>
 <p class="proSub">Registration is free. Pick the plan that fits your job search — every plan activates only after HR World Prime verifies your payment.</p>
@@ -771,7 +766,7 @@ function shareText(i,withUrl){
 function showShareToast(msg){const t=document.getElementById('shareToast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
 function openShare(i){
  shareIndex=i;const r=DATA[i],company=COMPANIES[i][0],url=jobUrl(i);
- document.getElementById('shareJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(r[0])+'</b><br>'+esc(company)+' · 📍 '+esc(r[1])+' · '+esc(r[2])
+ document.getElementById('shareJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+(JOB_CODES[i]||'')+'</span><br><b>'+esc(r[0])+'</b><br>'+esc(company)+' · 📍 '+esc(r[1])+' · '+esc(r[2])
   +(REVIEW[i]==="Inactive"?'<br><b style="color:#9b2226">Inactive — this opening is closed</b>':'');
  document.getElementById('shareWhatsApp').href='https://wa.me/?text='+encodeURIComponent(shareText(i,true));
  document.getElementById('shareTelegram').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(shareText(i,false));
@@ -1215,7 +1210,7 @@ function proPlanLabel(pro){return (pro&&(pro.plan==='all999'||Number(pro.amount)
 function proState(){return (CAND_PLAN&&CAND_PLAN.pro)||{active:false,amount:399,days:90};}
 function goPro(){
  if(applyToken()){showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
- document.querySelector('.hero').style.display='block';
+ (function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
  document.getElementById('proPanel').style.display='block';
  document.getElementById('publicFilters').style.display='block';
@@ -1566,7 +1561,7 @@ async function openApply(i,demo){
   :(fetched||{mail:"",phone:"",whatsapp:""});
  document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
  document.getElementById('applyTitle').textContent='Apply — '+r[0];
- document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(cleanSrc(r[3]))+packageHtml(i)+eligibilityHtml(i)+'<br>'+applyCountHtml(applyCounts()[i])
+ document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+(JOB_CODES[i]||'')+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(cleanSrc(r[3]))+packageHtml(i)+eligibilityHtml(i)+'<br>'+applyCountHtml(applyCounts()[i])
   +(CAND_PLAN&&applyToken()?'<br><span class="planMini">'+(CAND_PLAN.paidActive?'Unlimited applies · plan active till '+esc(planDate(CAND_PLAN.paidTill)):'Free applies left: '+CAND_PLAN.freeLeft+' of '+CAND_PLAN.freeTotal+(CAND_PLAN.freeLeft===0?(CAND_PLAN.monthlyFreeAvailable?' · this month free apply available':' · this month free apply used'):''))+'</span>':'');
  const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
  const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
@@ -1768,7 +1763,7 @@ function render(){
  const counts=applyCounts();
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
- <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span><span class="badge jobIdTag">${JOB_CODES[x.i]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
+ <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span>${JOB_CODES[x.i]?`<span class="badge jobIdTag">${JOB_CODES[x.i]}</span>`:``}${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${esc(cleanSrc(x.r[3]))}${packageHtml(x.i)}${eligibilityHtml(x.i)}${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
@@ -1788,7 +1783,7 @@ function submitRegister(){
  showProfile();
 }
 function hideMain(){
- document.querySelector('.hero').style.display='none';
+ (function(){var h=document.querySelector('.hero');if(h)h.style.display='none';})();
  const jap=document.getElementById('jobAlertPanel');if(jap)jap.style.display='none';
  const pp=document.getElementById('proPanel');if(pp)pp.style.display='none';
  document.getElementById('publicFilters').style.display='none';
@@ -1903,7 +1898,7 @@ function renderJobs(){
  if(note)note.innerHTML=matchNoteHtml(prof);
  const rows=filteredRows(true);updateFilterCounts(rows.length);
  document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
- <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span><span class="badge jobIdTag">${JOB_CODES[i]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
+ <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span>${JOB_CODES[i]?`<span class="badge jobIdTag">${JOB_CODES[i]}</span>`:``}${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${esc(cleanSrc(r[3]))}${packageHtml(i)}${eligibilityHtml(i)}${websiteHtml(i)}</div>${applyCountHtml(counts[i])}${matchHtml(i,prof)}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":(myApplicationFor(JOB_IDS[i])?"Already Applied ✓":"Apply")}</button></div></article>`).join("")
  :(WORK_OPT==='Freelancing'
@@ -1971,10 +1966,10 @@ if(location.hash==='#alerts-demo'){
 
 /* ---- Job Alerts (21 Dec): profile/location/category + WhatsApp/Email preference, backend me save ---- */
 function goJobAlerts(){
- document.querySelector('.hero').style.display='block';
+ (function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
  document.getElementById('proPanel').style.display='block';
- hideMain();document.querySelector('.hero').style.display='block';
+ hideMain();(function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
  document.getElementById('jobAlertPanel').style.display='block';
  document.getElementById('proPanel').style.display='block';document.getElementById('profileView').style.display='none';
  document.getElementById('jobsView').style.display='none';
@@ -2078,12 +2073,11 @@ html,body{overflow-x:clip}
   if(typeof packageHtml==="function"){
     packageHtml=function(i){var p=packageOf(i);return '<span class="pkgBig">'+(p?esc(p):'Package not disclosed')+' <small>Package</small></span>';};
   }
-  var hero=document.querySelector('.hero');
+  var hero=document.getElementById('publicFilters');
   if(hero&&typeof F!=="undefined"){
     var wrap=document.createElement('div');
     wrap.innerHTML='<div class="portalSearch"><input id="portalQ" type="search" placeholder="Search job, profile or company" aria-label="Search jobs"><button type="button" id="portalSearchBtn">Search</button></div><div class="portalChips" id="portalChips"></div>';
-    var stats=hero.querySelector('.stats');
-    if(stats)hero.insertBefore(wrap,stats);else hero.appendChild(wrap);
+    hero.parentNode.insertBefore(wrap,hero);
     var counts={};CATS.forEach(function(c){counts[c]=(counts[c]||0)+1;});
     var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,8);
     var chips=document.getElementById('portalChips');
