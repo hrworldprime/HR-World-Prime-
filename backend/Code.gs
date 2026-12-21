@@ -46,7 +46,9 @@ var CURRENT_ACTION_ = '';
 
 var CANDIDATE_FIELDS = ['id','createdAt','name','phone','email','location','profile',
   'experience','currentSalary','expectedSalary','resumeLink','notes','status','updatedAt','source',
-  'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy','invoiceNo']; // invoiceNo additive: number only, never full invoice
+  'placedCompany','joiningDate','placedSalary','serviceTillDate','addedAt','addedBy','invoiceNo',
+  'skills','qualification','preferredLocation','noticePeriod','availability','preferredMode',
+  'employmentType','industry','communicationSkills','currentTitle']; // additive AI Matching profile fields
 var CLIENT_FIELDS = ['id','createdAt','company','contactPerson','phone','email','location',
   'requirement','status','notes','updatedAt','industry','ownerName','mailSentDate','companyType','addedAt','addedBy',
   'website','servicesRequired','verificationStatus','syncStatus','assignedManager','lastContactDate','nextFollowUpDate','registrationSource',
@@ -285,7 +287,7 @@ function ensureSheet_(ss, name, headers) {
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, ResumeFiles: RESUME_FILE_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, ResumeFiles: RESUME_FILE_FIELDS, MatchResults: MATCH_RESULT_FIELDS, MatchNotifications: MATCH_NOTIFICATION_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
     Sessions: ['token','email','role','expiresAt','createdAt'] };
   return ensureSheet_(ss, name, map[name]);
@@ -323,7 +325,7 @@ function doPost(e) {
       case 'requestCandidateServicePlan': return json_(requestCandidateServicePlan_(req)); // Rs99/month service charges
       case 'submitCandidateServicePaymentProof': return json_(submitCandidateServicePaymentProof_(req)); // UTR proof, owner verifies
       case 'getCandidateBenefits': return json_(getCandidateBenefits_(req)); // paid plan only: ATS formats + tips
-      case 'requestCandidateProPlan': return json_(requestCandidateProPlan_(req)); // Pro Rs399/90 days, UPI only after Pay click
+      case 'requestCandidateProPlan': return json_(requestCandidateProPlan_(req)); // Pro Rs399/90d ya All Rs999/365d (req.plan), UPI only after Pay click
       case 'submitCandidateProPaymentProof': return json_(submitCandidateProPaymentProof_(req)); // UTR proof, owner verifies
       case 'sendCandidateProMessage': return json_(sendCandidateProMessage_(req)); // Pro only: direct message to recruiter
       case 'jobApplyCounts': return json_(jobApplyCounts_()); // public counts only, no candidate data
@@ -543,6 +545,15 @@ function doPost(e) {
       case 'saveMarketingContent': return json_(withAuth_(req, ['owner'], function (s) { return saveMarketingContent_(s, req.data || {}); }));
       case 'systemHealth': return json_(withAuth_(req, ['owner'], function () { return systemHealth_(); }));
       case 'securityCentre': return json_(withAuth_(req, ['owner'], function () { return securityCentre_(req); }));
+      case 'matchDashboard': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchDashboard_(s); }));
+      case 'matchForJob': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchForJobAction_(s, req.data || {}); }));
+      case 'matchForCandidate': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchForCandidateAction_(s, req.data || {}); }));
+      case 'matchAction': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchAction_(s, req.data || {}); }));
+      case 'matchCandidateProfile': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchCandidateProfileAction_(s, req.data || {}); }));
+      case 'matchResume': return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) { return matchResumeAction_(s, req.data || {}); }));
+      case 'matchSetWeights': return json_(withAuth_(req, ['owner'], function (s) { var r = matchSetWeights_(req.data || {}); logAudit_(s, 'matchSetWeights', 'MatchWeights', '', JSON.stringify(r.weights)); return r; }));
+      case 'matchMyJobs': return json_(withAuth_(req, ['candidate'], function (s) { return matchMyJobs_(s.email, req.data || {}); }));
+      case 'getMyJobMatches': return json_(matchMyJobs_(requireJobApplySession_(req).email, req.data || {})); // registered candidate only (apply token)
       default:
         if (securityEventThrottled_('unknown:' + action, 60))
           logSecurityEvent_('unknown_action', 'warning', null, '', 'Unknown action rejected: ' + action);
@@ -1662,6 +1673,17 @@ var CANDIDATE_PRO_PLAN_FIELDS = ['id','createdAt','candidateEmail','candidatePho
 var CANDIDATE_PRO_MESSAGE_FIELDS = ['id','createdAt','candidateEmail','candidatePhone','candidateName','message','status','updatedAt'];
 var CANDIDATE_PRO_AMOUNT = 399;
 var CANDIDATE_PRO_DAYS = 90;
+/* All Features plan (Nidhi, 2026-12-21, launching pricing): Rs999/12 months
+   = unlimited apply + Pro badge/boost/recommendations/recruiter message +
+   ATS/benefits, sab unlock. Product string 'Candidate Pro' se hi shuru
+   hoti hai taaki owner verify route + pending list dono me aaye. */
+var CANDIDATE_ALL_AMOUNT = 999;
+var CANDIDATE_ALL_DAYS = 365;
+function candidateProPlanSpec_(planKey) {
+  return clean_(planKey, 20) === 'all999'
+    ? { key: 'all999', amount: CANDIDATE_ALL_AMOUNT, days: CANDIDATE_ALL_DAYS }
+    : { key: 'pro399', amount: CANDIDATE_PRO_AMOUNT, days: CANDIDATE_PRO_DAYS };
+}
 var PRO_EMAIL_CACHE_ = null;
 function candidateMonthKey_(ms) {
   return Utilities.formatDate(new Date(ms), 'Asia/Kolkata', 'yyyy-MM');
@@ -1866,19 +1888,23 @@ function verifyCandidateServicePayment_(payment, paymentRef) {
 }
 
 
-/* Candidate Pro (Nidhi, 2026-12-21): sirf Rs399 / 90 days.
+/* Candidate Pro (Nidhi, 2026-12-21): Rs399/90 days HWP Pro, aur
+   Rs999/365 days All Features (unlimited apply + Pro + ATS/benefits).
    Features: priority badge, profile boost (recruiter candidate search me
    upar), personalised job recommendations, recruiter direct message.
    UPI ID frontend source me nahi hai — Pay click par backend deta hai.
    Payment owner UTR verification ke baad hi active hota hai. */
 function candidateProState_(email) {
-  var now = Date.now(), activeTill = 0;
+  var now = Date.now(), activeTill = 0, activeAmount = 0;
   try {
     readAll_('CandidateProPlans', CANDIDATE_PRO_PLAN_FIELDS).forEach(function (x) {
       if (normEmail_(x.candidateEmail) !== email) return;
       if (clean_(x.status, 30) !== 'Active') return;
       var st = Date.parse(x.startsAt) || 0, en = Date.parse(x.endsAt) || 0;
-      if (now >= st && now < en && en > activeTill) activeTill = en;
+      if (now >= st && now < en && en > activeTill) {
+        activeTill = en;
+        activeAmount = Number(x.amount) || CANDIDATE_PRO_AMOUNT;
+      }
     });
   } catch (e) {}
   var pending = false;
@@ -1892,6 +1918,11 @@ function candidateProState_(email) {
   return { active: !!activeTill,
     activeTill: activeTill ? new Date(activeTill).toISOString() : '',
     amount: CANDIDATE_PRO_AMOUNT, days: CANDIDATE_PRO_DAYS,
+    allAmount: CANDIDATE_ALL_AMOUNT, allDays: CANDIDATE_ALL_DAYS,
+    activeAmount: activeTill ? activeAmount : 0,
+    activeDays: activeTill
+      ? (activeAmount === CANDIDATE_ALL_AMOUNT ? CANDIDATE_ALL_DAYS : CANDIDATE_PRO_DAYS) : 0,
+    allFeatures: !!activeTill && activeAmount === CANDIDATE_ALL_AMOUNT,
     paymentPendingVerification: pending };
 }
 function activeProEmails_() {
@@ -1910,32 +1941,44 @@ function activeProEmails_() {
 function requestCandidateProPlan_(req) {
   var s = requireJobApplySession_(req);
   publicRateLimit_('candpro', s.email || s.phone, 10, 100);
+  /* req.plan: 'pro399' (default, purana behaviour) ya 'all999'
+     (Rs999/365 days, all features unlock unlimited). */
+  var spec = candidateProPlanSpec_(req.plan);
+  var isAll = spec.key === 'all999';
   var pro = candidateProState_(s.email);
-  if (pro.active)
+  /* Active 999 sab cover karta hai; active 399 par 999 upgrade allowed hai. */
+  if (pro.active && (!isAll || pro.allFeatures))
     return { alreadyActive: true, pro: pro, plan: candidatePlanState_(s.email),
-      message: 'Your HWP Pro is already active till ' +
+      message: 'Your ' + (pro.allFeatures ? 'All Features plan' : 'HWP Pro') +
+        ' is already active till ' +
         Utilities.formatDate(new Date(pro.activeTill), 'Asia/Kolkata', 'dd MMM yyyy') + '.' };
   var now = new Date().toISOString(), id = Utilities.getUuid();
   appendRow_('PortalPayments', PORTAL_PAYMENT_FIELDS, { id: id, createdAt: now,
     clientEmail: s.email, candidateId: '',
-    product: 'Candidate Pro Rs399/90 days - priority badge, profile boost, recommendations, recruiter message',
-    amount: CANDIDATE_PRO_AMOUNT, status: 'Pending',
+    product: isAll
+      ? 'Candidate Pro Rs999/365 days - all features unlock unlimited'
+      : 'Candidate Pro Rs399/90 days - priority badge, profile boost, recommendations, recruiter message',
+    amount: spec.amount, status: 'Pending',
     gateway: 'UPI (' + UPI_ID + ') - manual verify', gatewayRef: '',
     updatedAt: now, tokens: 0, utr: '', proofNote: 'Candidate: ' + s.name +
       ' (' + s.phone + ')' });
   try {
     MailApp.sendEmail(NOTIFY_EMAIL,
       'Candidate Pro payment started: ' + s.name,
-      'A candidate started the Rs399 HWP Pro (90 days) payment.\n\n' +
+      'A candidate started the Rs' + spec.amount + ' ' +
+      (isAll ? 'All Features (365 days)' : 'HWP Pro (90 days)') + ' payment.\n\n' +
       'Candidate: ' + s.name + '\nPhone: ' + s.phone + '\nEmail: ' + s.email +
-      '\nPayment ID: ' + id + '\n\nPro activates only after you verify the UTR in AI Hub owner payments.');
+      '\nPayment ID: ' + id + '\n\nPlan activates only after you verify the UTR in AI Hub owner payments.');
   } catch (e) {}
-  return { paymentId: id, amount: CANDIDATE_PRO_AMOUNT, days: CANDIDATE_PRO_DAYS,
-    upiId: UPI_ID, upiLink: upiLink_(CANDIDATE_PRO_AMOUNT, 'HWPPRO399-' + id.slice(0, 8)),
+  return { paymentId: id, amount: spec.amount, days: spec.days, planKey: spec.key,
+    upiId: UPI_ID,
+    upiLink: upiLink_(spec.amount, (isAll ? 'HWPALL999-' : 'HWPPRO399-') + id.slice(0, 8)),
     pro: pro,
-    message: 'Pay Rs399 for HWP Pro (90 days) via UPI to ' + UPI_ID +
+    message: 'Pay Rs' + spec.amount + ' for ' +
+      (isAll ? 'All Features unlock unlimited (12 months)' : 'HWP Pro (90 days)') +
+      ' via UPI to ' + UPI_ID +
       ', then submit your UTR and send the payment screenshot on WhatsApp 8700722831. ' +
-      'Pro activates only after HR World Prime verifies the payment.' };
+      'Plan activates only after HR World Prime verifies the payment.' };
 }
 function submitCandidateProPaymentProof_(req) {
   var s = requireJobApplySession_(req);
@@ -1967,58 +2010,96 @@ function submitCandidateProPaymentProof_(req) {
     .setValue('UTR submitted; screenshot via WhatsApp 8700722831. Candidate: ' +
       s.name + ' (' + s.phone + ')');
   sh.getRange(found + 1, PORTAL_PAYMENT_FIELDS.indexOf('updatedAt') + 1).setValue(now);
+  var payAmount = Number(rows[found][PORTAL_PAYMENT_FIELDS.indexOf('amount')]) || CANDIDATE_PRO_AMOUNT;
+  var isAllPay = payAmount === CANDIDATE_ALL_AMOUNT;
   try {
     MailApp.sendEmail(NOTIFY_EMAIL,
-      'Candidate Pro Rs399 payment UTR submitted: ' + s.name,
-      'Candidate submitted UTR for HWP Pro Rs399 (90 days).\n\n' +
+      'Candidate Pro Rs' + payAmount + ' payment UTR submitted: ' + s.name,
+      'Candidate submitted UTR for ' +
+      (isAllPay ? 'All Features Rs999 (365 days)' : 'HWP Pro Rs399 (90 days)') + '.\n\n' +
       'Candidate: ' + s.name + '\nPhone: ' + s.phone + '\nEmail: ' + s.email +
-      '\nUTR: ' + utr + '\nPayment ID: ' + id +
-      '\n\nVerify in AI Hub owner payments to activate priority badge, profile boost, recommendations and recruiter direct message.');
+      '\nAmount: Rs' + payAmount + '\nUTR: ' + utr + '\nPayment ID: ' + id +
+      '\n\nVerify in AI Hub owner payments to activate ' +
+      (isAllPay ? 'all features unlock unlimited (unlimited apply, priority badge, profile boost, recommendations, recruiter direct message and ATS benefits).'
+                : 'priority badge, profile boost, recommendations and recruiter direct message.'));
   } catch (e) {}
   return { submitted: true, status: 'Pending', plan: candidatePlanState_(s.email),
     message: 'UTR submitted. Please also send the payment screenshot on WhatsApp 8700722831. ' +
-      'HWP Pro activates after HR World Prime verifies the payment.' };
+      'Your plan activates after HR World Prime verifies the payment.' };
 }
 function verifyCandidateProPayment_(payment, paymentRef) {
   var email = normEmail_(payment.clientEmail);
+  /* Amount hi plan batata hai: 999 = All Features 365 days, warna 399/90. */
+  var amount = Number(payment.amount) === CANDIDATE_ALL_AMOUNT
+    ? CANDIDATE_ALL_AMOUNT : CANDIDATE_PRO_AMOUNT;
+  var days = amount === CANDIDATE_ALL_AMOUNT ? CANDIDATE_ALL_DAYS : CANDIDATE_PRO_DAYS;
+  var isAll = amount === CANDIDATE_ALL_AMOUNT;
   var existing = readAll_('CandidateProPlans', CANDIDATE_PRO_PLAN_FIELDS)
     .filter(function (x) { return clean_(x.paymentId, 80) === clean_(payment.id, 80); })[0];
-  var now = Date.now(), startsAt, endsAt;
+  var now = Date.now(), startsAt, endsAt, phone = '';
+  try {
+    var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function (c) {
+      return normEmail_(c.email) === email;
+    })[0];
+    if (cand) phone = normPhone_(cand.phone);
+  } catch (e0) {}
   if (existing) {
     startsAt = Date.parse(existing.startsAt) || now;
     endsAt = Date.parse(existing.endsAt) || now;
   } else {
     var state = candidateProState_(email);
-    startsAt = state.active && state.activeTill ? Date.parse(state.activeTill) : now;
-    endsAt = startsAt + CANDIDATE_PRO_DAYS * 24 * 60 * 60 * 1000;
-    var phone = '';
-    try {
-      var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function (c) {
-        return normEmail_(c.email) === email;
-      })[0];
-      if (cand) phone = normPhone_(cand.phone);
-    } catch (e0) {}
+    /* Renewal activeTill ke baad se judta hai (din waste nahi). Sirf
+       399 -> 999 upgrade turant shuru hota hai, warna unlimited apply
+       purane plan ke khatm hone tak ruk jata. */
+    startsAt = state.active && state.activeTill &&
+      !(isAll && !state.allFeatures) ? Date.parse(state.activeTill) : now;
+    endsAt = startsAt + days * 24 * 60 * 60 * 1000;
     appendRow_('CandidateProPlans', CANDIDATE_PRO_PLAN_FIELDS, {
       id: Utilities.getUuid(), createdAt: new Date(now).toISOString(),
       candidateEmail: email, candidatePhone: phone, paymentId: payment.id,
-      amount: CANDIDATE_PRO_AMOUNT, status: 'Active',
+      amount: amount, status: 'Active',
       startsAt: new Date(startsAt).toISOString(),
       endsAt: new Date(endsAt).toISOString(),
       updatedAt: new Date(now).toISOString() });
     PRO_EMAIL_CACHE_ = null;
   }
+  /* 999 = unlimited apply + ATS/benefits bhi: wahi period ka
+     CandidateServicePlans Active row, paymentId se dedupe, taaki
+     candidatePlanState paidActive true ho (benefits isi par khulte hain). */
+  if (isAll) {
+    var svcExists = readAll_('CandidateServicePlans', CANDIDATE_SERVICE_PLAN_FIELDS)
+      .some(function (x) { return clean_(x.paymentId, 80) === clean_(payment.id, 80); });
+    if (!svcExists)
+      appendRow_('CandidateServicePlans', CANDIDATE_SERVICE_PLAN_FIELDS, {
+        id: Utilities.getUuid(), createdAt: new Date(now).toISOString(),
+        candidateEmail: email, candidatePhone: phone, paymentId: payment.id,
+        amount: CANDIDATE_ALL_AMOUNT, status: 'Active',
+        startsAt: new Date(startsAt).toISOString(),
+        endsAt: new Date(endsAt).toISOString(),
+        updatedAt: new Date(now).toISOString() });
+  }
   try { creditInternalWalletFromClientPayment_(payment); } catch (e) {}
+  var tillText = Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy');
   try {
-    MailApp.sendEmail(email, 'HR World Prime — your HWP Pro is active',
-      'Hello,\n\nYour Rs399 HWP Pro payment is verified (UTR: ' + paymentRef + ').\n' +
-      'Priority badge, profile boost, job recommendations and recruiter direct message are active till ' +
-      Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy') + '.\n\n' +
-      'Open HWP AI HUB Job Openings to use your Pro benefits.\n\nHR World Prime\nWhatsApp: 8700722831');
+    MailApp.sendEmail(email,
+      'HR World Prime — Payment done, Congratulations! Your ' +
+        (isAll ? 'All Features' : 'HWP AI Pro') + ' plan is unlocked',
+      'Hello,\n\nPayment done, Congratulations! Your ' +
+      (isAll ? 'AI Pro / All Features' : 'HWP AI Pro') +
+      ' plan is unlocked till ' + tillText + '.\n\n' +
+      'Your Rs' + amount + ' payment is verified (UTR: ' + paymentRef + ') for ' +
+      days + ' days.\n' +
+      (isAll
+        ? 'All features are unlocked unlimited: unlimited job applies, priority badge, profile boost, job recommendations, recruiter direct message, ATS resume formats, interview tips and guidelines.\n'
+        : 'Priority badge, profile boost, job recommendations and recruiter direct message are active.\n') +
+      '\nOpen HWP AI HUB Job Openings to use your benefits.\n\nHR World Prime\nWhatsApp: 8700722831');
   } catch (e2) {}
-  return { verified: true, candidatePro: true,
+  return { verified: true, candidatePro: true, candidateAll: isAll,
+    amount: amount, days: days,
     plan: candidatePlanState_(email),
-    message: 'Candidate Pro verified. Priority badge and profile boost active till ' +
-      Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy') + '.' };
+    message: 'Payment done, Congratulations! Candidate ' +
+      (isAll ? 'All Features (Rs999/365 days, unlimited apply included)' : 'Pro (Rs399/90 days)') +
+      ' verified and unlocked till ' + tillText + '.' };
 }
 function sendCandidateProMessage_(req) {
   var s = requireJobApplySession_(req);
@@ -2228,9 +2309,16 @@ function candidateBenefitsContent_() {
   };
 }
 function jobContacts_(row) {
+  /* Source (platform + original URL) sirf internal CRM me rehta hai
+     (Nidhi, 2026-12-21). Public page par source kabhi nahi dikhta;
+     apply URL bhi contacts ki tarah sirf apply-record ke baad,
+     registered candidate ko server se milta hai. */
+  var url = clean_(row.source, 600);
+  if (!/^https:\/\//i.test(url)) url = '';
   return { mail: statedContact_(row.applyMail),
            phone: statedContact_(row.applyPhone),
-           whatsapp: statedContact_(row.applyWhatsApp) };
+           whatsapp: statedContact_(row.applyWhatsApp),
+           applyUrl: url };
 }
 function existingJobApplication_(email, jobId) {
   return readAll_('Applications', APPLICATION_FIELDS).filter(function (a) {
@@ -2250,13 +2338,13 @@ function getJobApplyContacts_(req) {
   var jobId = clean_(req.jobId, 40);
   var existing = existingJobApplication_(s.email, jobId);
   if (!existing)
-    return { contacts: { mail: '', phone: '', whatsapp: '' }, hasContacts: false,
+    return { contacts: { mail: '', phone: '', whatsapp: '', applyUrl: '' }, hasContacts: false,
              applyRequired: true, alreadyApplied: false,
              plan: candidatePlanState_(s.email) };
   var contacts = jobContacts_(row);
   return { contacts: contacts, plan: candidatePlanState_(s.email),
            alreadyApplied: true, applicationId: existing.id,
-           hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp) };
+           hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp || contacts.applyUrl) };
 }
 /* Apply ka pehla step: pehle CRM Applications me record (candidate, job
    ID, company, date-time), tabhi us job ke HR contacts candidate ko
@@ -2297,14 +2385,14 @@ function recordJobApplicationInner_(req) {
     var dupContacts = jobContacts_(row);
     return { recorded: true, already: true, applicationId: dup.id,
       appliedAt: dup.createdAt, contacts: dupContacts,
-      hasContacts: !!(dupContacts.mail || dupContacts.phone || dupContacts.whatsapp),
+      hasContacts: !!(dupContacts.mail || dupContacts.phone || dupContacts.whatsapp || dupContacts.applyUrl),
       plan: candidatePlanState_(s.email),
       message: 'Your application for this job is already recorded with HR World Prime.' };
   }
   var gate = candidatePlanGate_(s, jobId);
   if (!gate.allowed)
     return { recorded: false, planRequired: true, plan: gate.plan,
-      contacts: { mail: '', phone: '', whatsapp: '' }, hasContacts: false,
+      contacts: { mail: '', phone: '', whatsapp: '', applyUrl: '' }, hasContacts: false,
       message: 'Your free applies are used. Pay Rs99/month service charges for unlimited applies, or use next month free apply.' };
   var candId = '';
   try {
@@ -2339,7 +2427,7 @@ function recordJobApplicationInner_(req) {
   var contacts = jobContacts_(row);
   return { recorded: true, already: false, applicationId: appId, appliedAt: now,
     contacts: contacts,
-    hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp),
+    hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp || contacts.applyUrl),
     plan: candidatePlanState_(s.email),
     message: 'Application recorded with HR World Prime.' };
 }
@@ -2785,6 +2873,7 @@ function postJob_(s, d) {
          'under review and will be published after HR World Prime approves it.') };
   }
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
+  if (j.status === 'Open') matchAutoForPosting_(j.id); // AI Matching auto-recommendations
   if (s.role === 'client' && !isDraft) {
     try {
       MailApp.sendEmail(NOTIFY_EMAIL,
@@ -2828,6 +2917,7 @@ function updateJobPostingStatus_(s, id, status) {
     }
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
     sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    if (status === 'Open' && !wasOpen) matchAutoForPosting_(id); // publish par auto-recommendations
     return { updated: true, status: status };
   }
   throw new Error('Job nahi mili.');
@@ -2986,7 +3076,12 @@ function myCandidateProfile_(s) {
   return { name: c.name || '', phone: c.phone || '', email: normEmail_(c.email), location: c.location || '',
     profile: c.profile || '', experience: c.experience || '', currentSalary: c.currentSalary || '',
     expectedSalary: c.expectedSalary || '', resumeLink: '', resumeUploaded: !!clean_(c.resumeLink,10), notes: c.notes || '',
-    status: c.status || 'New', updatedAt: c.updatedAt || c.createdAt || '' };
+    status: c.status || 'New', updatedAt: c.updatedAt || c.createdAt || '',
+    skills: c.skills || '', qualification: c.qualification || '',
+    preferredLocation: c.preferredLocation || '', noticePeriod: c.noticePeriod || '',
+    preferredMode: c.preferredMode || '', employmentType: c.employmentType || '',
+    industry: c.industry || '', communicationSkills: c.communicationSkills || '',
+    currentTitle: c.currentTitle || '' };
 }
 function updateMyCandidateProfile_(s, d) {
   var name = clean_(d.name, 100), profile = clean_(d.profile, 120), phone = normPhone_(d.phone);
@@ -3000,9 +3095,15 @@ function updateMyCandidateProfile_(s, d) {
       currentSalary: clean_(d.currentSalary,40), expectedSalary: clean_(d.expectedSalary,40),
       resumeLink: safeHttpsUrl_(d.resumeLink), notes: clean_(d.notes,1500), status: 'New', updatedAt: now,
       source: 'Candidate Portal', placedCompany: '', joiningDate: '', placedSalary: '', serviceTillDate: '',
-      addedAt: now, addedBy: 'Candidate (self)', invoiceNo: '' };
+      addedAt: now, addedBy: 'Candidate (self)', invoiceNo: '',
+      skills: clean_(d.skills,600), qualification: clean_(d.qualification,160),
+      preferredLocation: clean_(d.preferredLocation,160), noticePeriod: clean_(d.noticePeriod,60),
+      availability: clean_(d.availability,60), preferredMode: clean_(d.preferredMode,60),
+      employmentType: clean_(d.employmentType,60), industry: clean_(d.industry,100),
+      communicationSkills: clean_(d.communicationSkills,200), currentTitle: clean_(d.currentTitle,120) };
     appendRow_('Candidates', CANDIDATE_FIELDS, c);
   try { autoFollowUp_('Candidate ko call karo: ' + c.name, 'Candidate', c.id, 'Candidate registration'); } catch (e3) {}
+    matchAutoForCandidate_(s.email);
     return myCandidateProfile_(s);
   }
   var sh = sheet_('Candidates'), rows = sh.getDataRange().getValues();
@@ -3010,11 +3111,17 @@ function updateMyCandidateProfile_(s, d) {
     experience: clean_(d.experience,60), currentSalary: clean_(d.currentSalary,40),
     expectedSalary: clean_(d.expectedSalary,40),
     resumeLink: safeHttpsUrl_(d.resumeLink) || (existing.resumeLink || ''),
-    notes: clean_(d.notes,1500), updatedAt: now };
+    notes: clean_(d.notes,1500), updatedAt: now,
+    skills: clean_(d.skills,600), qualification: clean_(d.qualification,160),
+    preferredLocation: clean_(d.preferredLocation,160), noticePeriod: clean_(d.noticePeriod,60),
+    availability: clean_(d.availability,60), preferredMode: clean_(d.preferredMode,60),
+    employmentType: clean_(d.employmentType,60), industry: clean_(d.industry,100),
+    communicationSkills: clean_(d.communicationSkills,200), currentTitle: clean_(d.currentTitle,120) };
   for (var i = 1; i < rows.length; i++) if (rows[i][0] === existing.id) {
     Object.keys(editable).forEach(function(f){
       sh.getRange(i + 1, CANDIDATE_FIELDS.indexOf(f) + 1).setValue(safeCell_(editable[f]));
     });
+    matchAutoForCandidate_(s.email);
     return myCandidateProfile_(s);
   }
   throw new Error('Profile record not found. Please contact HR World Prime on 8700722831.');
@@ -4459,7 +4566,12 @@ function cleanCandidate_(d) {
     joiningDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.joiningDate, 20)) ? clean_(d.joiningDate, 20) : '',
     placedSalary: clean_(d.placedSalary, 40),
     serviceTillDate: /^\d{4}-\d{2}-\d{2}$/.test(clean_(d.serviceTillDate, 20)) ? clean_(d.serviceTillDate, 20) : '',
-    invoiceNo: clean_(d.invoiceNo, 60)
+    invoiceNo: clean_(d.invoiceNo, 60),
+    skills: clean_(d.skills, 600), qualification: clean_(d.qualification, 160),
+    preferredLocation: clean_(d.preferredLocation, 160), noticePeriod: clean_(d.noticePeriod, 60),
+    availability: clean_(d.availability, 60), preferredMode: clean_(d.preferredMode, 60),
+    employmentType: clean_(d.employmentType, 60), industry: clean_(d.industry, 100),
+    communicationSkills: clean_(d.communicationSkills, 200), currentTitle: clean_(d.currentTitle, 120)
   };
 }
 function cleanClient_(d) {
@@ -6473,3 +6585,603 @@ function liveCounts_(role){
   out.grandTotalRecords=cands.length+clients.length+insts.length;
   return out;
 }
+
+/* ================= AI Matching System (21 Dec 2026) =================
+ * Rule-based matching engine (koi external AI provider/API key nahi hai,
+ * isliye deterministic scoring hi asal engine hai — AI live ka jhootha
+ * claim nahi). Score 0-100, har score ke saath matched + missing criteria
+ * ka saaf explanation. Score suitability ki guarantee nahi hai.
+ * Data wahi existing CRM: Candidates + JobPostings + ClientJobOpenings.
+ * Match results naye additive tabs MatchResults / MatchNotifications me
+ * persist hote hain, unique candidateId + jobKey par upsert (duplicate
+ * match row kabhi nahi). Weights owner Script Properties se badal sakti
+ * hai (MATCH_WEIGHTS_JSON). Private candidate data sirf authorized
+ * recruiter (owner/hr, freelancer sirf apne added candidates) ko milta
+ * hai; candidate ko sirf apni recommendations, koi dusra candidate ya
+ * internal note kabhi nahi. */
+var MATCH_RESULT_FIELDS = ['id','createdAt','updatedAt','jobKey','jobId','jobTitle','company',
+  'candidateId','candidateEmail','candidateName','score','band','matchedJson','missingJson',
+  'breakdownJson','mandatoryMissing','actionStatus','actionBy','actionAt','source',
+  'lastComputedAt','firstSeenAt'];
+var MATCH_NOTIFICATION_FIELDS = ['id','createdAt','type','jobKey','jobTitle','company',
+  'candidateId','candidateName','score','message','readBy','status'];
+var MATCH_DEFAULT_WEIGHTS = { skills: 28, qualification: 7, experience: 15, location: 13,
+  salary: 10, role: 10, notice: 5, modeType: 6, communication: 6 };
+var MATCH_ACTIONS = ['New','Saved','Shortlisted','Rejected','Contacted'];
+function matchWeights_() {
+  var w = {};
+  Object.keys(MATCH_DEFAULT_WEIGHTS).forEach(function (k) { w[k] = MATCH_DEFAULT_WEIGHTS[k]; });
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty('MATCH_WEIGHTS_JSON');
+    if (raw) {
+      var saved = JSON.parse(raw);
+      Object.keys(w).forEach(function (k) {
+        var v = Number(saved[k]);
+        if (isFinite(v) && v >= 0 && v <= 100) w[k] = v;
+      });
+    }
+  } catch (e) {}
+  return w;
+}
+function matchSetWeights_(d) {
+  var w = matchWeights_();
+  Object.keys(w).forEach(function (k) {
+    if (d && d[k] !== undefined) {
+      var v = Number(d[k]);
+      if (!isFinite(v) || v < 0 || v > 100) throw new Error('Weight must be 0-100: ' + k);
+      w[k] = v;
+    }
+  });
+  var total = Object.keys(w).reduce(function (a, k) { return a + w[k]; }, 0);
+  if (total <= 0) throw new Error('Total weight cannot be zero.');
+  PropertiesService.getScriptProperties().setProperty('MATCH_WEIGHTS_JSON', JSON.stringify(w));
+  return { weights: w, total: total };
+}
+function matchNorm_(v) { return String(v == null ? '' : v).toLowerCase(); }
+function matchTokens_(v) {
+  var stop = { the:1, and:1, for:1, with:1, years:1, year:1, experience:1, india:1,
+    looking:1, work:1, job:1, jobs:1, role:1, profile:1, required:1, good:1, strong:1 };
+  var seen = {}, out = [];
+  matchNorm_(v).split(/[^a-z0-9+#.]+/).forEach(function (t) {
+    t = t.replace(/^\.+|\.+$/g, '');
+    if ((t.length > 2 || ['hr','it','qa','ui','ux','ai','ml'].indexOf(t) >= 0) && !stop[t] && !seen[t]) {
+      seen[t] = 1; out.push(t);
+    }
+  });
+  return out;
+}
+function matchSkillList_(v) {
+  var seen = {}, out = [];
+  String(v == null ? '' : v).split(/[,;|\/\n]+/).forEach(function (s) {
+    s = clean_(s, 60);
+    var k = s.toLowerCase();
+    if (s.length > 1 && !seen[k] && !/^not stated$/i.test(s)) { seen[k] = 1; out.push(s); }
+  });
+  return out.slice(0, 30);
+}
+function matchExpYears_(v) {
+  var t = matchNorm_(v);
+  if (!t || /not stated/.test(t)) return null;
+  if (/fresher|no experience|0\s*year/.test(t)) return 0;
+  var range = t.match(/(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)/);
+  if (range) return { min: parseFloat(range[1]), max: parseFloat(range[2]) };
+  var m = t.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)/) || t.match(/^(\d+(?:\.\d+)?)$/);
+  if (m) return { min: parseFloat(m[1]), max: parseFloat(m[1]) + 3 };
+  return null;
+}
+function matchCandExp_(v) {
+  var t = matchNorm_(v);
+  if (!t) return null;
+  if (/fresher|no experience/.test(t)) return 0;
+  var y = t.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?)/);
+  var mo = t.match(/(\d+)\s*(?:months?|mos?)/);
+  if (y || mo) return (y ? parseFloat(y[1]) : 0) + (mo ? parseInt(mo[1], 10) / 12 : 0);
+  var n = t.match(/^(\d+(?:\.\d+)?)$/);
+  return n ? parseFloat(n[1]) : null;
+}
+/* Salary ko annual LPA me badlo; samajh na aaye to null (guess nahi). */
+function matchSalaryLpa_(v) {
+  var t = matchNorm_(v).replace(/,/g, '');
+  if (!t || /not disclosed|not stated|negotiable/.test(t)) return null;
+  var nums = (t.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(function (n) { return n > 0; });
+  if (!nums.length) return null;
+  var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+  if (/lpa|lakh|lac|per annum|annually|ctc/.test(t) && hi < 1000) return { min: lo, max: hi };
+  if (/per month|monthly|\/month|pm\b/.test(t) || (hi >= 5000 && hi <= 500000))
+    return { min: lo * 12 / 100000, max: hi * 12 / 100000 };
+  if (hi >= 100000) return { min: lo / 100000, max: hi / 100000 };
+  if (hi < 200) return { min: lo, max: hi }; // plain LPA number
+  return null;
+}
+function matchNoticeDays_(v) {
+  var t = matchNorm_(v);
+  if (!t || /not stated/.test(t)) return null;
+  if (/immediate|urgent|asap/.test(t)) return 0;
+  var m = t.match(/(\d+)\s*(days?|weeks?|months?)/);
+  if (m) return parseInt(m[1], 10) * (m[2].indexOf('week') === 0 ? 7 : m[2].indexOf('month') === 0 ? 30 : 1);
+  return null;
+}
+function matchQualLevel_(v) {
+  var t = matchNorm_(v);
+  if (!t || /not stated/.test(t)) return null;
+  if (/phd|doctorate/.test(t)) return 5;
+  if (/mba|m\.?tech|m\.?sc|m\.?com|m\.?a\b|master|pgdm|post.?grad/.test(t)) return 4;
+  if (/b\.?tech|b\.?e\b|b\.?sc|b\.?com|b\.?a\b|bba|bca|bachelor|graduate|degree/.test(t)) return 3;
+  if (/diploma|iti|polytechnic/.test(t)) return 2;
+  if (/12th|hsc|intermediate|senior secondary/.test(t)) return 1;
+  if (/10th|ssc|matric/.test(t)) return 0;
+  return null;
+}
+function matchCandProfile_(c) {
+  var notes = String(c.notes || '');
+  var skillText = clean_(c.skills, 600);
+  if (!skillText) {
+    var m = notes.match(/skills?\s*[:\-]\s*([^\n]+)/i);
+    if (m) skillText = m[1];
+  }
+  return {
+    id: clean_(c.id, 80), name: clean_(c.name, 100), email: normEmail_(c.email),
+    phone: normPhone_(c.phone), location: clean_(c.location, 100),
+    preferredLocation: clean_(c.preferredLocation, 160),
+    profile: clean_(c.profile, 140), title: clean_(c.currentTitle, 120),
+    industry: clean_(c.industry, 100), skills: matchSkillList_(skillText),
+    qualification: clean_(c.qualification, 160),
+    expYears: matchCandExp_(c.experience), experience: clean_(c.experience, 60),
+    expected: matchSalaryLpa_(c.expectedSalary), expectedRaw: clean_(c.expectedSalary, 60),
+    noticeDays: matchNoticeDays_(c.noticePeriod || c.availability),
+    noticeRaw: clean_(c.noticePeriod || c.availability, 60),
+    mode: clean_(c.preferredMode, 60), type: clean_(c.employmentType, 60),
+    communication: clean_(c.communicationSkills, 200),
+    status: clean_(c.status, 30), addedBy: String(c.addedBy || ''),
+    resumeUploaded: !!clean_(c.resumeLink, 10), updatedAt: c.updatedAt || c.createdAt || ''
+  };
+}
+function matchJobNorm_(j) {
+  return {
+    jobKey: j.jobKey, jobId: j.jobId, title: clean_(j.title, 160),
+    company: clean_(j.company, 140), location: clean_(j.location, 140),
+    mode: clean_(j.mode, 60), type: clean_(j.type, 60),
+    skills: matchSkillList_(j.skills), qualification: clean_(j.qualification, 200),
+    experience: clean_(j.experience, 80), expRange: matchExpYears_(j.experience),
+    salary: matchSalaryLpa_(j.salary), salaryRaw: clean_(j.salary, 80),
+    industry: clean_(j.industry, 120), category: clean_(j.category, 100),
+    noticeDays: matchNoticeDays_(j.notice), noticeRaw: clean_(j.notice, 80),
+    languages: clean_(j.languages, 160),
+    description: clean_(j.description, 1500), status: clean_(j.status, 40),
+    source: j.source || ''
+  };
+}
+/* Core engine: candidate profile + normalized job -> score + explanation.
+ * Mandatory = job skills, qualification, minimum experience.
+ * Preferred = baaki criteria. Data missing ho to wo criterion score se
+ * bahar rehta hai (max me nahi ginta), missing list me saaf likhta hai. */
+function matchScore_(cand, job, weights) {
+  var w = weights || matchWeights_();
+  var got = 0, max = 0, matched = [], missing = [], mandatoryMissing = [], breakdown = {};
+  function part(key, fraction, okText, missText, isMandatory) {
+    if (fraction === null) {
+      if (missText) { missing.push(missText); if (isMandatory) mandatoryMissing.push(missText); }
+      breakdown[key] = null;
+      return;
+    }
+    max += w[key];
+    var pts = w[key] * Math.max(0, Math.min(1, fraction));
+    got += pts;
+    breakdown[key] = Math.round(pts * 10) / 10;
+    if (fraction >= 0.6 && okText) matched.push(okText);
+    else if (missText) { missing.push(missText); if (isMandatory) mandatoryMissing.push(missText); }
+  }
+  var candHay = matchNorm_([cand.skills.join(', '), cand.profile, cand.title, cand.industry].join(' '));
+  if (job.skills.length) {
+    var hit = job.skills.filter(function (s) {
+      var toks = matchTokens_(s);
+      return candHay.indexOf(s.toLowerCase()) >= 0 ||
+        (toks.length && toks.every(function (t) { return candHay.indexOf(t) >= 0; }));
+    });
+    part('skills', hit.length / job.skills.length,
+      hit.length ? 'Skills: ' + hit.slice(0, 6).join(', ') : '',
+      'Missing skills: ' + job.skills.filter(function (s) { return hit.indexOf(s) < 0; }).slice(0, 6).join(', '), true);
+  } else part('skills', null, '', 'Job skills not stated in listing', false);
+  var jq = matchQualLevel_(job.qualification), cq = matchQualLevel_(cand.qualification);
+  if (jq !== null && cq !== null)
+    part('qualification', cq >= jq ? 1 : cq === jq - 1 ? 0.5 : 0,
+      'Qualification: ' + cand.qualification,
+      'Qualification below requirement (' + job.qualification + ')', true);
+  else part('qualification', null, '', jq === null ? '' : 'Candidate qualification not in profile', jq !== null);
+  if (job.expRange && cand.expYears !== null) {
+    var er = job.expRange, cy = cand.expYears, f;
+    if (cy >= er.min && cy <= er.max) f = 1;
+    else if (cy < er.min) f = Math.max(0, 1 - (er.min - cy) / Math.max(1, er.min));
+    else f = Math.max(0.4, 1 - (cy - er.max) / 10);
+    part('experience', f, 'Experience fit: ' + (cand.experience || cy + ' years'),
+      'Experience gap: job needs ' + job.experience + ', candidate has ' + (cand.experience || cy + ' years'), cy < er.min);
+  } else part('experience', null, '', job.expRange ? 'Candidate experience not in profile' : '', !!job.expRange);
+  var jobLoc = matchTokens_(job.location), candLoc = matchTokens_(cand.preferredLocation + ' ' + cand.location);
+  var remoteJob = /remote|work from home|wfh/.test(matchNorm_(job.mode + ' ' + job.location));
+  if (remoteJob) part('location', 1, 'Location: Remote opening', '', false);
+  else if (jobLoc.length && candLoc.length) {
+    var locHit = jobLoc.some(function (t) { return candLoc.indexOf(t) >= 0; });
+    part('location', locHit ? 1 : 0, 'Location: ' + job.location,
+      'Location differs: job in ' + job.location + ', candidate in ' + (cand.preferredLocation || cand.location), false);
+  } else part('location', null, '', 'Location preference not in profile', false);
+  if (job.salary && cand.expected) {
+    var sf = cand.expected.min <= job.salary.max ? 1
+      : Math.max(0, 1 - (cand.expected.min - job.salary.max) / Math.max(1, job.salary.max));
+    part('salary', sf, 'Salary compatible: expected ' + cand.expectedRaw + ', offered ' + job.salaryRaw,
+      'Salary gap: expected ' + cand.expectedRaw + ', offered ' + job.salaryRaw, false);
+  } else part('salary', null, '', job.salary ? 'Expected salary not in profile' : 'Package not disclosed in listing', false);
+  var roleToks = matchTokens_(job.title + ' ' + job.category + ' ' + job.industry);
+  var candRole = matchTokens_(cand.profile + ' ' + cand.title + ' ' + cand.industry);
+  if (roleToks.length && candRole.length) {
+    var roleHit = roleToks.filter(function (t) { return candRole.indexOf(t) >= 0; });
+    part('role', Math.min(1, roleHit.length / Math.min(3, roleToks.length)),
+      roleHit.length ? 'Role/industry: ' + job.title : '',
+      'Role differs: candidate profile is ' + (cand.profile || cand.title || 'not stated'), false);
+  } else part('role', null, '', '', false);
+  if (job.noticeDays !== null && cand.noticeDays !== null)
+    part('notice', cand.noticeDays <= job.noticeDays ? 1 : Math.max(0, 1 - (cand.noticeDays - job.noticeDays) / 60),
+      'Availability: ' + (cand.noticeRaw || cand.noticeDays + ' days'),
+      'Notice period longer: candidate ' + cand.noticeRaw + ', job prefers ' + job.noticeRaw, false);
+  else part('notice', null, '', job.noticeDays !== null ? 'Notice period not in profile' : '', false);
+  var modeF = null, modeOk = '', modeMiss = '';
+  if (job.mode && cand.mode) {
+    modeF = matchNorm_(cand.mode).indexOf(matchNorm_(job.mode).split(' ')[0]) >= 0 || remoteJob ? 1 : 0;
+    modeOk = 'Work mode: ' + job.mode; modeMiss = 'Work mode differs: job is ' + job.mode + ', candidate prefers ' + cand.mode;
+  }
+  if (job.type && cand.type) {
+    var typeHit = matchNorm_(cand.type).indexOf(matchNorm_(job.type).split(' ')[0]) >= 0;
+    modeF = modeF === null ? (typeHit ? 1 : 0) : (modeF + (typeHit ? 1 : 0)) / 2;
+    if (typeHit && !modeOk) modeOk = 'Job type: ' + job.type;
+    if (!typeHit) modeMiss = (modeMiss ? modeMiss + '; ' : '') + 'Job type differs: ' + job.type;
+  }
+  part('modeType', modeF, modeOk, modeMiss, false);
+  var commHay = matchNorm_(cand.communication + ' ' + cand.skills.join(', '));
+  var commNeed = /communication|english|hindi|language|speaking/.test(matchNorm_(job.languages + ' ' + job.description + ' ' + job.skills.join(',')));
+  if (commNeed)
+    part('communication', /communication|english|hindi|speaking|fluent/.test(commHay) ? 1 : 0.3,
+      'Communication skills in profile', 'Communication skill not confirmed in profile', false);
+  else part('communication', null, '', '', false);
+  if (!max) return { score: 0, band: 'Not enough data', matched: matched, missing: missing,
+    mandatoryMissing: mandatoryMissing, breakdown: breakdown };
+  var score = Math.round(got / max * 100);
+  if (mandatoryMissing.length && score > 59) score = 59; // mandatory gap = cap, saaf dikhega
+  var band = score >= 80 ? 'Excellent match' : score >= 65 ? 'Strong match'
+    : score >= 50 ? 'Good match' : score >= 35 ? 'Partial match' : 'Low match';
+  return { score: score, band: band, matched: matched, missing: missing,
+    mandatoryMissing: mandatoryMissing, breakdown: breakdown };
+}
+function matchNextAction_(r) {
+  if (r.mandatoryMissing.length) return 'Screen mandatory gap first: ' + r.mandatoryMissing[0];
+  if (r.score >= 80) return 'Shortlist and call for interview';
+  if (r.score >= 65) return 'Call and screen';
+  if (r.score >= 50) return 'Review profile, then decide';
+  return 'Keep as backup';
+}
+/* Vacancies: employer JobPostings (Open) + verified ClientJobOpenings live. */
+function matchVacancies_(limit) {
+  var out = [];
+  readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function (j) {
+    if (clean_(j.status, 30) !== 'Open') return;
+    out.push(matchJobNorm_({ jobKey: 'posting:' + j.id, jobId: clean_(j.id, 40),
+      title: j.title, company: j.company, location: j.location, mode: j.workMode,
+      type: j.employmentType, skills: j.skills, qualification: j.qualification,
+      experience: j.experience, salary: j.salary, industry: j.industry,
+      category: j.department, notice: j.noticePreference, languages: j.languages,
+      description: j.description, status: j.status, source: 'Employer posting' }));
+  });
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('ClientJobOpenings');
+  if (sh) {
+    var rows = sh.getDataRange().getValues();
+    var head = rows[0].map(function (h) { return String(h).trim(); });
+    var idx = {}; head.forEach(function (h, j) { idx[h] = j; });
+    function pick(row, names) {
+      for (var i = 0; i < names.length; i++)
+        if (idx[names[i]] !== undefined && clean_(row[idx[names[i]]], 200)) return row[idx[names[i]]];
+      return '';
+    }
+    for (var i = rows.length - 1; i >= 1 && out.length < (limit || 400); i--) {
+      var row = rows[i], obj = {};
+      head.forEach(function (h, j) { obj[h] = row[j]; });
+      if (!jobOpeningIsLive_(obj)) continue;
+      var pageId = clean_(pick(row, ['pageJobId']), 40);
+      var displayId = clean_(pick(row, ['jobId']), 40) || pageId;
+      if (!displayId) continue;
+      out.push(matchJobNorm_({ jobKey: 'opening:' + (pageId || displayId), jobId: displayId,
+        title: pick(row, ['title','role','profile','jobTitle']),
+        company: pick(row, ['company','companyName']),
+        location: pick(row, ['location','city']), mode: pick(row, ['mode','workMode']),
+        type: pick(row, ['jobType','employmentType']), skills: pick(row, ['skills']),
+        qualification: pick(row, ['education','qualification']),
+        experience: pick(row, ['experience']), salary: pick(row, ['salary','package']),
+        industry: pick(row, ['industry']), category: pick(row, ['category','department']),
+        notice: pick(row, ['noticePeriod','notice']), languages: pick(row, ['languages']),
+        description: pick(row, ['responsibilities','description','jd']),
+        status: 'Live', source: clean_(pick(row, ['sourcePlatform','source']), 60) || 'Verified opening' }));
+    }
+  }
+  return out;
+}
+function matchJobByKey_(jobKey) {
+  var all = matchVacancies_(600);
+  for (var i = 0; i < all.length; i++) if (all[i].jobKey === jobKey) return all[i];
+  return null;
+}
+/* Candidate scan: 27k+ rows — raw rows par quick keyword prefilter,
+ * phir top candidates ka pura score. Team visibility rule wahi:
+ * freelancer sirf apne added candidates dekhega. */
+function matchCandidatesForJob_(s, job, filters, limit) {
+  var w = matchWeights_();
+  var rows = sheet_('Candidates').getDataRange().getValues();
+  var jobToks = matchTokens_(job.title + ' ' + job.skills.join(' ') + ' ' + job.category);
+  var scored = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][0]) continue;
+    var c = {};
+    CANDIDATE_FIELDS.forEach(function (f, j) { c[f] = rows[i][j]; });
+    if (s && s.role === 'freelancer' && !visibleRowsForTeam_(s, [c]).length) continue;
+    if (/placed|rejected/i.test(clean_(c.status, 30))) continue;
+    var hay = matchNorm_([c.profile, c.skills, c.notes, c.location].join(' ')).slice(0, 1200);
+    var quick = jobToks.some(function (t) { return hay.indexOf(t) >= 0; });
+    if (!quick && jobToks.length) continue;
+    var prof = matchCandProfile_(c);
+    if (filters) {
+      if (filters.location && matchNorm_(prof.location + ' ' + prof.preferredLocation)
+          .indexOf(matchNorm_(filters.location)) < 0) continue;
+      if (filters.skill && matchNorm_(prof.skills.join(',') + ' ' + prof.profile)
+          .indexOf(matchNorm_(filters.skill)) < 0) continue;
+      if (filters.minExp !== '' && filters.minExp != null &&
+          (prof.expYears === null || prof.expYears < Number(filters.minExp))) continue;
+      if (filters.maxSalaryLpa !== '' && filters.maxSalaryLpa != null &&
+          prof.expected && prof.expected.min > Number(filters.maxSalaryLpa)) continue;
+      if (filters.availability === 'immediate' && prof.noticeDays !== 0) continue;
+      if (filters.availability === '30' && (prof.noticeDays === null || prof.noticeDays > 30)) continue;
+    }
+    var r = matchScore_(prof, job, w);
+    if (r.score < 25) continue;
+    scored.push({ candidate: prof, result: r });
+  }
+  scored.sort(function (a, b) { return b.result.score - a.result.score; });
+  return scored.slice(0, limit || 50);
+}
+function matchPersist_(job, scored, source) {
+  var sh = sheet_('MatchResults');
+  var rows = sh.getDataRange().getValues();
+  var head = rows[0].map(function (h) { return String(h).trim(); });
+  var keyIdx = head.indexOf('jobKey'), candIdx = head.indexOf('candidateId');
+  var existing = {};
+  for (var i = 1; i < rows.length; i++)
+    existing[String(rows[i][keyIdx]) + '|' + String(rows[i][candIdx])] = i + 1;
+  var now = new Date().toISOString(), newHigh = [];
+  scored.forEach(function (x) {
+    var key = job.jobKey + '|' + x.candidate.id;
+    var rowNum = existing[key];
+    var prevStatus = 'New', firstSeen = now, createdAt = now, id = Utilities.getUuid();
+    if (rowNum) {
+      var prev = {};
+      MATCH_RESULT_FIELDS.forEach(function (f, j) { prev[f] = rows[rowNum - 1][head.indexOf(f)]; });
+      prevStatus = clean_(prev.actionStatus, 30) || 'New';
+      firstSeen = prev.firstSeenAt || now; createdAt = prev.createdAt || now; id = prev.id || id;
+    } else if (x.result.score >= 70) newHigh.push(x);
+    var obj = { id: id, createdAt: createdAt, updatedAt: now, jobKey: job.jobKey,
+      jobId: job.jobId, jobTitle: job.title, company: job.company,
+      candidateId: x.candidate.id, candidateEmail: x.candidate.email,
+      candidateName: x.candidate.name, score: x.result.score, band: x.result.band,
+      matchedJson: JSON.stringify(x.result.matched), missingJson: JSON.stringify(x.result.missing),
+      breakdownJson: JSON.stringify(x.result.breakdown),
+      mandatoryMissing: x.result.mandatoryMissing.join(' | '),
+      actionStatus: prevStatus, actionBy: rowNum ? '' : '', actionAt: '',
+      source: source || 'AI Matching', lastComputedAt: now, firstSeenAt: firstSeen };
+    if (rowNum) {
+      // actionBy/actionAt purana rakho — recalculate se recruiter action na mite
+      obj.actionBy = rows[rowNum - 1][head.indexOf('actionBy')] || '';
+      obj.actionAt = rows[rowNum - 1][head.indexOf('actionAt')] || '';
+      sh.getRange(rowNum, 1, 1, MATCH_RESULT_FIELDS.length)
+        .setValues([MATCH_RESULT_FIELDS.map(function (f) { return safeCell_(obj[f]); })]);
+    } else appendRow_('MatchResults', MATCH_RESULT_FIELDS, obj);
+  });
+  return newHigh;
+}
+function matchNotify_(job, newHigh) {
+  if (!newHigh.length) return;
+  var now = new Date().toISOString();
+  newHigh.slice(0, 20).forEach(function (x) {
+    appendRow_('MatchNotifications', MATCH_NOTIFICATION_FIELDS, {
+      id: Utilities.getUuid(), createdAt: now, type: 'new_match', jobKey: job.jobKey,
+      jobTitle: job.title, company: job.company, candidateId: x.candidate.id,
+      candidateName: x.candidate.name, score: x.result.score,
+      message: x.candidate.name + ' is a ' + x.result.score + '% match for ' + job.title +
+        ' at ' + job.company + '. ' + matchNextAction_(x.result) + '.',
+      readBy: '', status: 'Unread' });
+  });
+  try {
+    MailApp.sendEmail(NOTIFY_EMAIL,
+      'AI Matching: ' + newHigh.length + ' strong match(es) for ' + job.title,
+      newHigh.length + ' candidate(s) scored 70% or above for ' + job.title + ' at ' +
+      job.company + ' (' + job.jobId + '). Open HWP AI HUB > AI Matching to review the ranked shortlist.' +
+      '\n\nScore is a screening aid, not a suitability guarantee.');
+  } catch (e) {}
+}
+function matchComputeForJob_(s, job, filters, source) {
+  var scored = matchCandidatesForJob_(s, job, filters, 50);
+  var newHigh = matchPersist_(job, scored, source);
+  matchNotify_(job, newHigh);
+  return scored;
+}
+function matchPublicCandidate_(x, job) {
+  var c = x.candidate, r = x.result;
+  return { candidateId: c.id, name: c.name, profile: c.profile || c.title,
+    location: c.location, preferredLocation: c.preferredLocation,
+    experience: c.experience, skills: c.skills, qualification: c.qualification,
+    expectedSalary: c.expectedRaw, notice: c.noticeRaw, mode: c.mode,
+    resumeUploaded: c.resumeUploaded, score: r.score, band: r.band,
+    matched: r.matched, missing: r.missing, mandatoryMissing: r.mandatoryMissing,
+    breakdown: r.breakdown, nextAction: matchNextAction_(r),
+    jobKey: job.jobKey, jobId: job.jobId };
+}
+function matchDashboard_(s) {
+  var vacancies = matchVacancies_(200);
+  var results = readAll_('MatchResults', MATCH_RESULT_FIELDS);
+  var today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+  var activity = { computedToday: 0, shortlisted: 0, saved: 0, contacted: 0, rejected: 0, strong: 0 };
+  results.forEach(function (r) {
+    if (String(r.lastComputedAt || '').slice(0, 10) === today) activity.computedToday++;
+    if (Number(r.score) >= 70) activity.strong++;
+    var st = clean_(r.actionStatus, 30);
+    if (st === 'Shortlisted') activity.shortlisted++;
+    else if (st === 'Saved') activity.saved++;
+    else if (st === 'Contacted') activity.contacted++;
+    else if (st === 'Rejected') activity.rejected++;
+  });
+  var notifications = readAll_('MatchNotifications', MATCH_NOTIFICATION_FIELDS)
+    .slice(0, 30).map(function (n) {
+      return { id: n.id, createdAt: n.createdAt, message: n.message, score: Number(n.score) || 0,
+        jobTitle: n.jobTitle, company: n.company, status: n.status };
+    });
+  return { weights: matchWeights_(), activity: activity, notifications: notifications,
+    vacancies: vacancies.map(function (j) {
+      return { jobKey: j.jobKey, jobId: j.jobId, title: j.title, company: j.company,
+        location: j.location, mode: j.mode, experience: j.experience,
+        salary: j.salaryRaw, source: j.source };
+    }),
+    method: 'Rule-based scoring on skills, qualification, experience, location, salary, role, notice period, work mode and communication. Mandatory gaps cap the score at 59%. Score is a screening aid, not a suitability guarantee.' };
+}
+function matchForJobAction_(s, d) {
+  var job = matchJobByKey_(clean_(d.jobKey, 120));
+  if (!job) throw new Error('Vacancy not found or no longer live.');
+  var filters = { location: clean_(d.location, 60), skill: clean_(d.skill, 60),
+    minExp: d.minExp, maxSalaryLpa: d.maxSalaryLpa, availability: clean_(d.availability, 20) };
+  var scored = matchComputeForJob_(s, job, filters, 'Recruiter dashboard');
+  var saved = {};
+  readAll_('MatchResults', MATCH_RESULT_FIELDS).forEach(function (r) {
+    if (r.jobKey === job.jobKey) saved[r.candidateId] = clean_(r.actionStatus, 30) || 'New';
+  });
+  return { job: { jobKey: job.jobKey, jobId: job.jobId, title: job.title, company: job.company,
+      location: job.location, mode: job.mode, experience: job.experience, salary: job.salaryRaw },
+    matches: scored.map(function (x) {
+      var o = matchPublicCandidate_(x, job);
+      o.actionStatus = saved[x.candidate.id] || 'New';
+      return o;
+    }) };
+}
+function matchCandidateRow_(candidateId) {
+  var rows = readAll_('Candidates', CANDIDATE_FIELDS)
+    .filter(function (c) { return clean_(c.id, 80) === clean_(candidateId, 80); });
+  return rows[0] || null;
+}
+function matchForCandidateAction_(s, d) {
+  var c = matchCandidateRow_(d.candidateId);
+  if (!c) throw new Error('Candidate not found.');
+  if (s.role === 'freelancer' && !visibleRowsForTeam_(s, [c]).length)
+    throw new Error('This candidate is not in your assigned list.');
+  var prof = matchCandProfile_(c);
+  var w = matchWeights_();
+  var scored = matchVacancies_(400).map(function (job) {
+    return { job: job, result: matchScore_(prof, job, w) };
+  }).filter(function (x) { return x.result.score >= 25; })
+    .sort(function (a, b) { return b.result.score - a.result.score; }).slice(0, 30);
+  scored.forEach(function (x) {
+    matchPersist_(x.job, [{ candidate: prof, result: x.result }], 'Candidate view');
+  });
+  return { candidate: { candidateId: prof.id, name: prof.name, profile: prof.profile,
+      location: prof.location, experience: prof.experience, skills: prof.skills },
+    jobs: scored.map(function (x) {
+      return { jobKey: x.job.jobKey, jobId: x.job.jobId, title: x.job.title,
+        company: x.job.company, location: x.job.location, mode: x.job.mode,
+        experience: x.job.experience, salary: x.job.salaryRaw, score: x.result.score,
+        band: x.result.band, matched: x.result.matched, missing: x.result.missing,
+        mandatoryMissing: x.result.mandatoryMissing, nextAction: matchNextAction_(x.result) };
+    }) };
+}
+function matchAction_(s, d) {
+  var status = clean_(d.status, 30);
+  if (MATCH_ACTIONS.indexOf(status) < 0) throw new Error('Invalid match action.');
+  var jobKey = clean_(d.jobKey, 120), candidateId = clean_(d.candidateId, 80);
+  var c = matchCandidateRow_(candidateId);
+  if (!c) throw new Error('Candidate not found.');
+  if (s.role === 'freelancer' && !visibleRowsForTeam_(s, [c]).length)
+    throw new Error('This candidate is not in your assigned list.');
+  var sh = sheet_('MatchResults'), rows = sh.getDataRange().getValues();
+  var head = rows[0].map(function (h) { return String(h).trim(); });
+  var now = new Date().toISOString(), found = false;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][head.indexOf('jobKey')]) === jobKey &&
+        String(rows[i][head.indexOf('candidateId')]) === candidateId) {
+      sh.getRange(i + 1, head.indexOf('actionStatus') + 1).setValue(status);
+      sh.getRange(i + 1, head.indexOf('actionBy') + 1).setValue(actorLabel_(s));
+      sh.getRange(i + 1, head.indexOf('actionAt') + 1).setValue(now);
+      sh.getRange(i + 1, head.indexOf('updatedAt') + 1).setValue(now);
+      found = true; break;
+    }
+  }
+  if (!found) throw new Error('Match not computed yet. Open the vacancy matches first.');
+  logAudit_(s, 'matchAction', 'MatchResults', candidateId, status + ' for ' + jobKey);
+  var out = { updated: true, status: status };
+  if (status === 'Contacted') {
+    out.contact = { name: clean_(c.name, 100), phone: normPhone_(c.phone),
+      email: normEmail_(c.email),
+      whatsapp: normPhone_(c.phone) ? 'https://wa.me/91' + normPhone_(c.phone) : '' };
+  }
+  return out;
+}
+function matchCandidateProfileAction_(s, d) {
+  var c = matchCandidateRow_(d.candidateId);
+  if (!c) throw new Error('Candidate not found.');
+  if (s.role === 'freelancer' && !visibleRowsForTeam_(s, [c]).length)
+    throw new Error('This candidate is not in your assigned list.');
+  var p = matchCandProfile_(c);
+  logAudit_(s, 'matchProfileView', 'Candidates', p.id, 'profile viewed from AI Matching');
+  return { profile: { candidateId: p.id, name: p.name, phone: p.phone, email: p.email,
+    location: p.location, preferredLocation: p.preferredLocation, profile: p.profile,
+    title: p.title, industry: p.industry, skills: p.skills, qualification: p.qualification,
+    experience: p.experience, expectedSalary: p.expectedRaw, notice: p.noticeRaw,
+    mode: p.mode, type: p.type, communication: p.communication,
+    resumeUploaded: p.resumeUploaded, status: p.status } };
+}
+function matchResumeAction_(s, d) {
+  var c = matchCandidateRow_(d.candidateId);
+  if (!c) throw new Error('Candidate not found.');
+  if (s.role === 'freelancer' && !visibleRowsForTeam_(s, [c]).length)
+    throw new Error('This candidate is not in your assigned list.');
+  logAudit_(s, 'matchResumeView', 'Candidates', clean_(c.id, 80), 'resume viewed from AI Matching');
+  return resumeDownload_(normEmail_(c.email));
+}
+/* Candidate apni recommendations: sirf apna profile, koi confidential
+ * client detail / recruiter note / dusra candidate nahi. */
+function matchMyJobs_(email, profileOverride) {
+  var rows = readAll_('Candidates', CANDIDATE_FIELDS)
+    .filter(function (c) { return normEmail_(c.email) === normEmail_(email); });
+  var base = rows[0] || { id: '', name: '', email: email, profile: '', location: '' };
+  if (profileOverride) {
+    ['skills','qualification','preferredLocation','noticePeriod','preferredMode',
+     'employmentType','industry','communicationSkills','currentTitle','experience',
+     'expectedSalary','location','profile'].forEach(function (f) {
+      if (clean_(profileOverride[f], 300)) base[f] = clean_(profileOverride[f], 300);
+    });
+  }
+  var prof = matchCandProfile_(base);
+  var w = matchWeights_();
+  var scored = matchVacancies_(400).map(function (job) {
+    return { job: job, result: matchScore_(prof, job, w) };
+  }).filter(function (x) { return x.result.score >= 35; })
+    .sort(function (a, b) { return b.result.score - a.result.score; }).slice(0, 12);
+  if (prof.id) scored.forEach(function (x) {
+    matchPersist_(x.job, [{ candidate: prof, result: x.result }], 'Candidate recommendations');
+  });
+  return { recommendations: scored.map(function (x) {
+    return { jobKey: x.job.jobKey, jobId: x.job.jobId, title: x.job.title,
+      company: x.job.company, location: x.job.location, mode: x.job.mode,
+      experience: x.job.experience, salary: x.job.salaryRaw, score: x.result.score,
+      band: x.result.band, matched: x.result.matched, missing: x.result.missing };
+  }) };
+}
+/* Auto-recalculate hooks: nayi vacancy publish / profile update. */
+function matchAutoForPosting_(jobId) {
+  try {
+    var job = matchJobByKey_('posting:' + jobId);
+    if (job) matchComputeForJob_({ role: 'owner' }, job, null, 'Auto: vacancy published');
+  } catch (e) {}
+}
+function matchAutoForCandidate_(email) {
+  try { matchMyJobs_(email, null); } catch (e) {}
+}
+
