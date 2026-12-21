@@ -567,6 +567,15 @@ Object.assign(INSTRUCTIONS,{
 23:"Apply through the company listing. Last date 2 Jan 2027."});
 function sourceName(u){ if(u.includes("jobs.heromotocorp.com"))return "Hero MotoCorp Careers (official)"; if(u.includes("builtindelhi.in"))return "Built In Delhi"; if(u.includes("internshala.com"))return "Internshala";const m=[["naukri.com","Naukri"],["greenhouse.io","Greenhouse (company career page)"],["keka.com","Keka (company careers)"],["linkedin.com","LinkedIn"],["apna.co","Apna"],["indeed.com","Indeed"],["shine.com","Shine"],["workable.com","Workable (company career page)"],["dynamitejobs.com","Dynamite Jobs"],["remoteworkjobs.ai","RemoteWorkJobs"],["cutshort.io","Cutshort"],["breezy.hr","Breezy HR (company career page)"],["landed.jobs","Landed"],["fundocareer.com","FundoCareer"],["jobsfrontrunner.com","JobsFrontrunner"],["upnxtwork.in","Upnxtwork"],["builtin.com","Built In"],["weekday.works","Weekday"],["firstmonday.ai","FirstMonday"],["careers.ihg.com","IHG Careers (official)"],["careers.wipro.com","Wipro Careers (official)"],["realanalystjobs.com","Real Analyst Jobs"],["jibeapply.com","Dish Careers (Jibe)"],["careers.soprasteria.in","Sopra Steria Careers (official)"]];let host="";try{host=new URL(u).hostname.toLowerCase()}catch(e){}for(const [k,v] of m)if(host.includes(k))return v;return host.replace("www.","")}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+/* Source sirf backend/CRM me rahega — post screen par source attribution
+   (jaise "(Apna field)") display se saaf hota hai, CRM data same rehta hai. */
+function cleanSrc(s){return String(s==null?'':s)
+ .replace(/\s*\((?:Apna|Naukri|LinkedIn|Internshala|Indeed|Shine|Cutshort) field\)/gi,'')
+ .replace(/;\s*(?:Apna|Naukri|LinkedIn|Internshala|Indeed|Shine|Cutshort) (?:field|header)[: ][^;)]*/gi,'')
+ .replace(/\b(?:Apna|Naukri|LinkedIn|Internshala|Indeed|Shine|Cutshort) (?:field|header)[: ]/gi,'')
+ .replace(/as listed on (?:Apna|Naukri|LinkedIn|Internshala|Indeed|Shine|Cutshort)/gi,'as listed')
+ .replace(/per (?:Apna|Naukri|LinkedIn|Internshala) FAQ/gi,'per company FAQ')
+ .replace(/\s{2,}/g,' ').trim()}
 /* Job Share: har job ka apna stable link (?job=HWP-XXXXXX).
    ID role+company+location+source se banta hai, isliye nayi jobs add
    hone ya order badalne par purana shared link nahi tootta. */
@@ -588,7 +597,7 @@ function jobUrl(i){
  return base+"?job="+JOB_CODES[i];
 }
 function packageOf(i){
- const v=(JD[i]&&JD[i][1])?String(JD[i][1]).trim():"";
+ const v=(JD[i]&&JD[i][1])?cleanSrc(JD[i][1]):"";
  return (!v||/^not stated/i.test(v))?"":v;
 }
 function statedVal(v){
@@ -596,9 +605,9 @@ function statedVal(v){
  return (!t||t==="-"||/^not stated/i.test(t))?"":t;
 }
 function eligibilityOf(i){
- return {education:statedVal(JD[i]&&JD[i][4]),
-         experience:statedVal(DATA[i][3]),
-         skills:statedVal(JD[i]&&JD[i][5])};
+ return {education:cleanSrc(statedVal(JD[i]&&JD[i][4])),
+         experience:cleanSrc(statedVal(DATA[i][3])),
+         skills:cleanSrc(statedVal(JD[i]&&JD[i][5]))};
 }
 function eligibilityHtml(i){
  const e=eligibilityOf(i);
@@ -620,7 +629,7 @@ function shareText(i,withUrl){
  let t=(REVIEW[i]==="Inactive"?"This opening is currently Inactive (closed).\n":"")
   +"Job Opening: "+r[0]+" at "+company
   +"\nJob ID: "+JOB_CODES[i]
-  +"\nLocation: "+r[1]+" | Mode: "+r[2]+" | Experience: "+r[3]
+  +"\nLocation: "+r[1]+" | Mode: "+r[2]+" | Experience: "+cleanSrc(r[3])
   +(salary?"\nPackage: "+salary:"");
  const el=eligibilityOf(i);
  if(el.education)t+="\nEducation: "+el.education;
@@ -1213,20 +1222,20 @@ async function sendProMessage(){
 }
 function openJD(i,fromJobs){
  const r=DATA[i],company=COMPANIES[i][0],site=COMPANIES[i][1],j=JD[i];
- const row=(k,v)=>v&&v!=="Not stated"?'<div><b>'+k+':</b> '+esc(v)+'</div>':'';
+ const row=(k,v)=>v&&v!=="Not stated"?'<div><b>'+k+':</b> '+esc(cleanSrc(v))+'</div>':'';
  document.getElementById('jdContent').innerHTML=
  '<span class="badge">'+esc(r[2])+'</span><span class="badge jobIdTag">'+JOB_CODES[i]+'</span>'+(REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':'')+'<h2>'+esc(r[0])+'</h2>'+
- '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(r[3])+'</p>'+applyCountHtml(applyCounts()[i])+(fromJobs?matchHtml(i):'')+
- '<h3>About the Company</h3><p>'+esc(j[0])+'</p>'
+ '<p><b>\u{1F3E2} '+esc(company)+'</b> \u00B7 \u{1F4CD} '+esc(r[1])+' \u00B7 \u2B50 '+esc(cleanSrc(r[3]))+'</p>'+applyCountHtml(applyCounts()[i])+(fromJobs?matchHtml(i):'')+
+ '<h3>About the Company</h3><p>'+esc(cleanSrc(j[0]))+'</p>'
   +(WEBSITES[i]?'<p>🌐 Company website: <a href="'+esc(WEBSITES[i])+'" target="_blank" rel="noopener">'+esc(WEBSITES[i].replace(/^https:\/\//,'').replace(/\/$/,''))+'</a></p>':'')+
  '<div class="jdGrid"><div><b>Package:</b> '+esc(packageOf(i)||'Package not disclosed')+'</div>'+row('Job Type',j[2])+row('Shift / Timing',j[3])
   +'<div><b>Experience:</b> '+esc(eligibilityOf(i).experience||'Not stated')+'</div>'
   +'<div><b>Education:</b> '+esc(eligibilityOf(i).education||'Not stated')+'</div>'
   +'<div><b>Skills:</b> '+esc(eligibilityOf(i).skills||'Not stated')+'</div>'
   +row('Perks / Benefits',j[8])+'</div>'+
- (j[6].length?'<h3>Job Description \u2014 Responsibilities</h3><ul>'+j[6].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
- '<h3>Requirements</h3><p>'+esc(j[7])+'</p>'+
- '<p style="color:#66716A;font-size:13px">JD details as given in the company listing ('+esc(j[9])+'). Source: <b>'+esc(sourceName(site))+'</b> — <a href="'+esc(site)+'" target="_blank" rel="noopener">original listing</a></p>';
+ (j[6].length?'<h3>Job Description \u2014 Responsibilities</h3><ul>'+j[6].map(x=>'<li>'+esc(cleanSrc(x))+'</li>').join('')+'</ul>':'')+
+ '<h3>Requirements</h3><p>'+esc(cleanSrc(j[7]))+'</p>'+
+ '<p style="color:#66716A;font-size:13px">JD details as given in the company listing.'+((j[9].match(/Posted ([0-9-]+)/)||[])[1]?' Posted: '+esc((j[9].match(/Posted ([0-9-]+)/)||[])[1]):'')+'</p>';
  const btn=document.getElementById('jdApplyBtn');
  const inactive=REVIEW[i]==="Inactive";
  btn.disabled=inactive;btn.textContent=inactive?"Inactive":"Apply";
@@ -1264,7 +1273,7 @@ async function openApply(i,demo){
   :(fetched||{mail:"",phone:"",whatsapp:""});
  document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
  document.getElementById('applyTitle').textContent='Apply — '+r[0];
- document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(r[3])+packageHtml(i)+eligibilityHtml(i)+'<br>🔗 Source: <b>'+esc(sourceName(site))+'</b><br>'+applyCountHtml(applyCounts()[i])
+ document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+JOB_CODES[i]+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(cleanSrc(r[3]))+packageHtml(i)+eligibilityHtml(i)+'<br>'+applyCountHtml(applyCounts()[i])
   +(CAND_PLAN&&applyToken()?'<br><span class="planMini">'+(CAND_PLAN.paidActive?'Unlimited applies · plan active till '+esc(planDate(CAND_PLAN.paidTill)):'Free applies left: '+CAND_PLAN.freeLeft+' of '+CAND_PLAN.freeTotal+(CAND_PLAN.freeLeft===0?(CAND_PLAN.monthlyFreeAvailable?' · this month free apply available':' · this month free apply used'):''))+'</span>':'');
  const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
  const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
@@ -1465,7 +1474,7 @@ function render(){
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
  <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span><span class="badge jobIdTag">${JOB_CODES[x.i]}</span>${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
- <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${x.r[3]}${packageHtml(x.i)}${eligibilityHtml(x.i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[x.i][1]))}</b>${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
+ <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${esc(cleanSrc(x.r[3]))}${packageHtml(x.i)}${eligibilityHtml(x.i)}${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
@@ -1599,7 +1608,7 @@ function renderJobs(){
  const rows=filteredRows();updateFilterCounts(rows.length);
  document.getElementById('jobsGrid').innerHTML=rows.length?rows.map(({r,i})=>`
  <article class="card" data-job="${JOB_CODES[i]}"><span class="badge">${r[2]}</span><span class="badge jobIdTag">${JOB_CODES[i]}</span>${REVIEW[i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${r[0]}</h2>
- <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${r[3]}${packageHtml(i)}${eligibilityHtml(i)}<br>🔗 Source: <b>${esc(sourceName(COMPANIES[i][1]))}</b>${websiteHtml(i)}</div>${applyCountHtml(counts[i])}${matchHtml(i,prof)}
+ <div class="meta"><b>🏢 ${esc(COMPANIES[i][0])}</b><br>📍 ${r[1]}<br>💼 ${CATS[i]}<br>⭐ ${esc(cleanSrc(r[3]))}${packageHtml(i)}${eligibilityHtml(i)}${websiteHtml(i)}</div>${applyCountHtml(counts[i])}${matchHtml(i,prof)}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${i},true)">View Full JD</button><button class="shareBtn" onclick="openShare(${i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openApply(${i})">${REVIEW[i]==="Inactive"?"Inactive":(myApplicationFor(JOB_IDS[i])?"Already Applied ✓":"Apply")}</button></div></article>`).join("")
  :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
 }
