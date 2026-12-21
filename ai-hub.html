@@ -3102,6 +3102,7 @@ img,svg,video{max-width:100%}
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
+      <button data-tab="ats" id="atsTab" class="hidden">ATS Resume Builder</button>
       <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
       <button data-tab="msgbox" id="msgboxTab" class="hidden">Message Box</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
@@ -3237,6 +3238,19 @@ img,svg,video{max-width:100%}
       <div class="tablewrap"><table><thead><tr id="candHead">
         <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
+    </div>
+
+
+    <div id="tab-ats" class="hidden">
+      <div class="toolbar"><h3>ATS Resume Builder</h3>
+        <span>
+          <button class="small" type="button" id="atsOpenBtn">Open Full Screen</button>
+          <button class="small ghost" type="button" id="atsShareBtn">Share on WhatsApp</button>
+          <button class="small ghost" type="button" id="atsCopyLinkBtn">Copy Tool Link</button>
+        </span></div>
+      <p class="sub">Owner and HR Team tool — build a candidate resume with Classic, Modern or Fresher templates, check the ATS score and keyword match, then download, print or copy the resume text. Details stay in the browser and are not uploaded.</p>
+      <div class="msg" id="atsTabMsg" role="status"></div>
+      <iframe id="atsToolFrame" title="ATS Resume Builder tool" loading="lazy" style="width:100%;height:920px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
     </div>
 
     <div id="tab-clients" class="hidden">
@@ -4565,6 +4579,7 @@ async function enterCrm() {
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
+  if($("atsTab"))$("atsTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   $("statewiseTab").classList.toggle("hidden", !isOwner);
   $("msgboxTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
@@ -4918,11 +4933,11 @@ function renderStats(d) {
      <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
-const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","jobs","clients","institutes","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
-  if (session.role === "hr") return ["candidates","jobs","institutes","report","attendance","incentives","teamdash"];
+  if (session.role === "hr") return ["candidates","jobs","institutes","ats","report","attendance","incentives","teamdash"];
   if (session.role === "freelancer") return ["candidates","jobs","report","attendance","incentives","teamdash"];
   return []; // client accounts: no CRM tabs/data until the full system
 }
@@ -4937,6 +4952,7 @@ function showTab(tab) {
   document.querySelectorAll(".tabs button").forEach(x =>
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
+  if (tab === "ats") loadAtsTool();
   if (tab === "statewise") renderStatewise();
   if (tab === "msgbox") renderMsgbox();
   if (tab === "payroll") loadPayroll();
@@ -4947,6 +4963,25 @@ function showTab(tab) {
   if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+/* ===== ATS Resume Builder — Owner + HR Team account tab (21 Dec) ===== */
+const ATS_TOOL_URL = "https://hrworldprime.github.io/HR-World-Prime-/ats-resume-builder.html#atsTool";
+function loadAtsTool() {
+  if (!session || (session.role !== "owner" && session.role !== "hr")) return;
+  const frame = $("atsToolFrame"); if (!frame) return;
+  if (!frame.getAttribute("src")) {
+    frame.setAttribute("src", "ats-resume-builder.html#atsTool");
+    frame.onload = () => showMsg($("atsTabMsg"), "ATS Resume Builder ready — templates, score, keyword match, download and print are available below.", true);
+  }
+}
+if ($("atsOpenBtn")) $("atsOpenBtn").onclick = () => window.open(ATS_TOOL_URL, "_blank", "noopener");
+if ($("atsShareBtn")) $("atsShareBtn").onclick = () => {
+  const text = "Build your ATS resume with HWP AI HUB: " + ATS_TOOL_URL;
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+};
+if ($("atsCopyLinkBtn")) $("atsCopyLinkBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(ATS_TOOL_URL); showMsg($("atsTabMsg"), "ATS tool link copied.", true); }
+  catch (e) { showMsg($("atsTabMsg"), ATS_TOOL_URL, true); }
+};
 
 /* ===== Owner Security Centre (sirf owner; data backend action "securityCentre" se) ===== */
 function secLabel(key) {
