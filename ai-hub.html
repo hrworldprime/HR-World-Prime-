@@ -3285,10 +3285,12 @@ img,svg,video{max-width:100%}
           <button class="small" type="button" id="atsOpenBtn">Open Full Screen</button>
           <button class="small ghost" type="button" id="atsShareBtn">Share on WhatsApp</button>
           <button class="small ghost" type="button" id="atsCopyLinkBtn">Copy Tool Link</button>
+          <button class="small ghost" type="button" id="atsRetryBtn" style="display:none">Retry</button>
         </span></div>
       <p class="sub">Owner and HR Team tool — build a candidate resume with Classic, Modern or Fresher templates, check the ATS score and keyword match, then download, print or copy the resume text. Details stay in the browser and are not uploaded.</p>
-      <div class="msg" id="atsTabMsg" role="status"></div>
-      <iframe id="atsToolFrame" title="ATS Resume Builder tool" loading="lazy" style="width:100%;height:920px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
+      <p class="sub" style="font-weight:700;color:#173F35">Scroll down — Template, form, live preview, ATS score and download are below.</p>
+      <div class="msg" id="atsTabMsg" role="status">Checking ATS access…</div>
+      <iframe id="atsToolFrame" title="ATS Resume Builder tool" loading="lazy" style="width:100%;height:min(920px,85vh);min-height:640px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
     </div>
 
     <div id="tab-clients" class="hidden">
@@ -5127,14 +5129,20 @@ async function runMatchForCandidate() {
 
 /* ===== ATS Resume Builder — Owner + HR Team account tab (21 Dec) ===== */
 const ATS_TOOL_URL = "https://hrworldprime.github.io/HR-World-Prime-/ats-resume-builder.html#atsTool";
-function loadAtsTool() {
+function loadAtsTool(force) {
   if (!session || (session.role !== "owner" && session.role !== "hr")) return;
   const frame = $("atsToolFrame"); if (!frame) return;
-  if (!frame.getAttribute("src")) {
-    frame.setAttribute("src", "ats-resume-builder.html#atsTool");
-    frame.onload = () => showMsg($("atsTabMsg"), "ATS Resume Builder ready — templates, score, keyword match, download and print are available below.", true);
-  }
+  const old = $("crmMsg"); if (old) { old.textContent = ""; old.className = "msg"; }
+  if ($("atsRetryBtn")) $("atsRetryBtn").style.display = "none";
+  showMsg($("atsTabMsg"), "Checking ATS access…", true);
+  if (force || !frame.getAttribute("src")) frame.setAttribute("src", "ats-resume-builder.html#atsTool" + (force ? "&retry=" + Date.now() : ""));
 }
+window.addEventListener("message", (e) => {
+  const d = e.data || {}; if (d.type !== "hwp-ats-status") return;
+  showMsg($("atsTabMsg"), d.text || "", d.state === "unlocked");
+  if ($("atsRetryBtn")) $("atsRetryBtn").style.display = d.state === "server-error" ? "inline-block" : "none";
+});
+if ($("atsRetryBtn")) $("atsRetryBtn").onclick = () => loadAtsTool(true);
 if ($("atsOpenBtn")) $("atsOpenBtn").onclick = () => window.open(ATS_TOOL_URL, "_blank", "noopener");
 const ATS_ACCOUNT_URL = "https://hrworldprime.github.io/HR-World-Prime-/job-openings.html";
 if ($("atsShareBtn")) $("atsShareBtn").onclick = () => {

@@ -469,6 +469,19 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <div id="benefitsWrap" style="display:none">
 <div class="benefitsGrid" id="benefitsGrid"></div>
 </div>
+<div id="candidateAtsPanel" style="display:none;margin:22px 0;background:#FFFDF6;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;padding:20px">
+<h2 style="color:#173F35;margin:0 0 8px">ATS Resume Builder</h2>
+<p style="font:15px/1.6 Arial;color:#3E4A42;margin:0 0 10px">Classic, Modern and Fresher templates with live preview, ATS score, keyword match, download, print, copy and share.</p>
+<p style="font:700 14px Arial;color:#173F35">Scroll down — Template, form, live preview, ATS score and download are below.</p>
+<div id="candidateAtsMsg" role="status" style="font:14px Arial;color:#173F35;margin:10px 0"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+<button class="benefitBtn" type="button" onclick="openCandidateAtsFull()">Open Full Screen</button>
+<button class="benefitBtn" type="button" onclick="shareCandidateAts()">Share on WhatsApp</button>
+<button class="benefitBtn" type="button" onclick="copyCandidateAtsLink()">Copy Tool Link</button>
+<button class="benefitBtn gold" type="button" id="candidateAtsRetry" style="display:none" onclick="loadCandidateAts(true)">Retry</button>
+</div>
+<iframe id="candidateAtsFrame" title="ATS Resume Builder" loading="lazy" style="display:none;width:100%;height:min(920px,85vh);min-height:640px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
+</div>
 <div id="aiMatchPanel" style="display:none"></div>
 <div id="workOptions" style="display:none"></div>
 <div id="matchNote"></div>
@@ -1132,7 +1145,7 @@ async function planApi(action,extra){
 function planDate(iso){try{return new Date(iso).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}}
 function renderPlan(){
  const panel=document.getElementById('planPanel');if(!panel)return;
- if(!applyToken()){panel.style.display='none';document.getElementById('benefitsWrap').style.display='none';return;}
+ if(!applyToken()){panel.style.display='none';document.getElementById('benefitsWrap').style.display='none';var ap=document.getElementById('candidateAtsPanel');if(ap)ap.style.display='none';return;}
  const p=CAND_PLAN;
  panel.style.display='block';
  if(!p){panel.innerHTML='<h2>My Plan</h2><p class="planNote">Loading your free applies…</p>';return;}
@@ -1150,6 +1163,7 @@ function renderPlan(){
   +(proState().active?'<p class="planNote">⭐ '+esc(proPlanLabel(proState()))+' active till '+esc(planDate(proState().activeTill))+'.</p>':'');
  renderProDash();
  renderBenefits();
+ renderCandidateAts();
 }
 function renderBenefits(){
  const wrap=document.getElementById('benefitsWrap');if(!wrap)return;
@@ -1169,6 +1183,25 @@ function renderBenefits(){
   +(paid?'<button class="benefitBtn" onclick="showBenefit(\'guide\')">Read Guidelines</button>'
         :'<button class="benefitBtn gold" onclick="openPayScreen()">Unlock with ₹99/month</button>')+'</div>';
 }
+function candidateAtsPaid(){return !!(CAND_PLAN&&(CAND_PLAN.paidActive||proState().active));}
+function renderCandidateAts(){
+ const panel=document.getElementById('candidateAtsPanel');if(!panel)return;
+ if(!applyToken()||!CAND_PLAN){panel.style.display='none';return;}
+ panel.style.display='block';
+ const msg=document.getElementById('candidateAtsMsg'),frame=document.getElementById('candidateAtsFrame');
+ if(!candidateAtsPaid()){frame.style.display='none';msg.innerHTML='🔒 ATS Resume Builder opens after registration and payment activation. Until then, your uploaded resume will be used for job applications. <button class="benefitBtn gold" type="button" onclick="openPayScreen()">Unlock ATS Builder</button>';return;}
+ loadCandidateAts(false);
+}
+function loadCandidateAts(force){
+ const frame=document.getElementById('candidateAtsFrame'),msg=document.getElementById('candidateAtsMsg'),retry=document.getElementById('candidateAtsRetry');
+ if(!frame||!candidateAtsPaid())return;
+ frame.style.display='block';if(retry)retry.style.display='none';msg.textContent='Checking ATS access…';
+ if(force||!frame.getAttribute('src'))frame.setAttribute('src','ats-resume-builder.html#atsTool'+(force?'&retry='+Date.now():''));
+}
+function openCandidateAtsFull(){window.open('ats-resume-builder.html#atsTool','_blank','noopener');}
+function shareCandidateAts(){const text='Build your ATS resume inside your HWP AI HUB candidate account: https://hrworldprime.github.io/HR-World-Prime-/job-openings.html';window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');}
+async function copyCandidateAtsLink(){const url='https://hrworldprime.github.io/HR-World-Prime-/job-openings.html';try{await navigator.clipboard.writeText(url);showShareToast('Candidate account link copied.');}catch(e){showShareToast(url);}}
+window.addEventListener('message',function(e){const d=e.data||{};if(d.type!=='hwp-ats-status')return;const msg=document.getElementById('candidateAtsMsg'),retry=document.getElementById('candidateAtsRetry');if(msg)msg.textContent=d.text||'';if(retry)retry.style.display=d.state==='server-error'?'inline-block':'none';});
 async function loadCandidatePlan(){
  if(!applyToken()){renderPlan();return;}
  try{const d=await planApi('getCandidatePlan');

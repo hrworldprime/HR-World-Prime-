@@ -40,6 +40,7 @@
 #atsTool{display:none}
 body.ats-unlocked #atsTool{display:block}
 body.ats-unlocked #atsGate{display:none}
+body.ats-unlocked .hero{display:none}
 #atsGate .gateCard{background:#173F35;color:#F7F3E8;border:1px solid #C5A15B;border-top:4px solid #C5A15B;border-radius:18px;padding:28px 24px;max-width:760px;margin:0 auto;text-align:center}
 #atsGate .gateCard h2{color:#E9D9AE;margin:0 0 10px}
 #atsGate .gateCard p{font:15px/1.65 Arial;margin:0 0 18px}
@@ -59,7 +60,7 @@ body.ats-unlocked #atsGate{display:none}
 <div class="wrap"><div class="gateCard">
 <h2>ATS Resume Builder — Account Access</h2>
 <p id="atsGateMsg">Checking your account access…</p>
-<div class="gateBtns">
+<div class="gateBtns"><button class="gateBtn" type="button" id="atsRetryBtn" style="display:none;border:0;cursor:pointer">Retry</button>
 <a class="gateBtn" href="job-openings.html">Candidate Account</a>
 <a class="gateBtn ghost" href="ai-hub.html">Owner / HR Team Login</a>
 </div>
@@ -111,6 +112,7 @@ body.ats-unlocked #atsGate{display:none}
 <div class="atsBtns">
 <button class="atsBtn gold" type="button" id="atsDownload">Download / Print PDF</button>
 <button class="atsBtn" type="button" id="atsCopy">Copy Resume Text</button>
+<button class="atsBtn ghost" type="button" id="atsShare">Share</button>
 <button class="atsBtn ghost" type="button" id="atsClear">Clear</button>
 </div>
 <p id="atsMsg" role="status" style="font:14px Arial;color:#173F35"></p>
@@ -129,9 +131,11 @@ body.ats-unlocked #atsGate{display:none}
 (function(){
 var BACKEND_URL="https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
 function msg(s){var e=document.getElementById('atsGateMsg');if(e)e.textContent=s;}
-function unlock(){document.body.classList.add('ats-unlocked');}
+function notify(state,text){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'hwp-ats-status',state:state,text:text||''},'*');}catch(e){}}
+function unlock(){document.body.classList.add('ats-unlocked');var t=document.getElementById('atsTool');if(t)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'});},50);notify('unlocked','ATS Resume Builder ready — templates, score, keyword match, download, print, copy and share are available below.');}
 function api(body){return fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
-function locked(){msg('This tool opens inside your candidate account after registration and payment. If you have already paid, open your candidate account and use the ATS Resume Builder from there. Owner and HR Team can sign in through Team Login.');}
+function serverError(){msg('Server se connect nahi ho raha. Please check your internet and tap Retry.');var b=document.getElementById('atsRetryBtn');if(b)b.style.display='inline-block';notify('server-error','Server se connect nahi ho raha. Please tap Retry.');}
+function locked(){notify('locked','ATS Resume Builder opens after registration and payment activation.');msg('This tool opens inside your candidate account after registration and payment. If you have already paid, open your candidate account and use the ATS Resume Builder from there. Owner and HR Team can sign in through Team Login.');}
 var applyToken='';try{applyToken=sessionStorage.getItem('hwp_apply_token')||'';}catch(e){}
 var team=null;try{team=JSON.parse(sessionStorage.getItem('hwpSession')||'null');}catch(e){}
 function checkTeam(){
@@ -139,7 +143,7 @@ function checkTeam(){
     return api({action:'me',token:team.token}).then(function(d){
       if(d&&d.ok&&(d.role==='owner'||d.role==='hr')){unlock();return true;}
       return false;
-    }).catch(function(){return false;});
+    }).catch(function(){return 'error';});
   }
   return Promise.resolve(false);
 }
@@ -149,9 +153,12 @@ function checkCandidate(){
     var p=d&&d.plan;
     if(p&&(p.paidActive||(p.pro&&p.pro.active))){unlock();return true;}
     return false;
-  }).catch(function(){return false;});
+  }).catch(function(){return 'error';});
 }
-checkCandidate().then(function(ok){if(!ok)return checkTeam();}).then(function(ok){
+function runGate(){var b=document.getElementById('atsRetryBtn');if(b)b.style.display='none';msg('Checking your account access…');checkCandidate().then(function(ok){if(ok===true)return true;if(ok==='error')return checkTeam().then(function(t){return t===true?true:'error';});return checkTeam();}).then(function(ok){if(document.body.classList.contains('ats-unlocked'))return;if(ok==='error')serverError();else locked();}).catch(serverError);}
+var rb=document.getElementById('atsRetryBtn');if(rb)rb.addEventListener('click',runGate);
+runGate();
+if(false)checkCandidate().then(function(ok){if(!ok)return checkTeam();}).then(function(ok){
   if(!document.body.classList.contains('ats-unlocked'))locked();
 }).catch(locked);
 window.__hwpAtsGate={checkCandidate:checkCandidate,checkTeam:checkTeam,locked:locked};
@@ -215,6 +222,10 @@ if(cp)cp.addEventListener('click',function(){var m=document.getElementById('atsM
  function done(){m.textContent='Resume text copied.';}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){m.textContent=t;});}
  else m.textContent=t;});
+var sh=document.getElementById('atsShare');
+if(sh)sh.addEventListener('click',function(){var m=document.getElementById('atsMsg');var text='Build your ATS resume inside your HWP AI HUB candidate account: https://hrworldprime.github.io/HR-World-Prime-/job-openings.html';
+ if(navigator.share){navigator.share({title:'ATS Resume Builder',text:text}).then(function(){m.textContent='Share opened.';},function(){});}
+ else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');});
 var cl=document.getElementById('atsClear');
 if(cl)cl.addEventListener('click',function(){ids.forEach(function(id){var e=document.getElementById(id);if(e&&id!=='atsTemplate')e.value='';});
  document.getElementById('atsMsg').textContent='Cleared.';render();});
