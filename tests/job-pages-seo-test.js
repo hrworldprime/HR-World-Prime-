@@ -39,6 +39,7 @@ for (const j of jobs) {
         (posting.applicantLocationRequirements && posting.applicantLocationRequirements.name === 'India')) remoteOk++;
   } else {
     if (!posting && html.includes('badge-inactive') && html.includes('Applications Closed') &&
+        html.includes('<meta name="robots" content="noindex, follow">') &&
         !html.includes(`job-openings.html?job=${j.trueCode}`)) inactiveOk++;
   }
 }
@@ -53,16 +54,20 @@ t('employmentType schema enum hi hai', enumOk === activeCount);
 t('datePosted format sahi ya omitted (invent nahi)', dateOk === activeCount);
 t('remote schema TELECOMMUTE + India requirement', remoteOk === activeCount);
 t(`active apply button sahi Job ID ke saath`, applyOk === activeCount);
-t(`inactive ${inactiveCount} pages: badge + apply band + schema removed`, inactiveOk === inactiveCount);
+t(`inactive ${inactiveCount} pages: badge + apply band + schema removed + noindex`, inactiveOk === inactiveCount);
 
 const smJobs = fs.readFileSync(path.join(root, 'sitemap-jobs.xml'), 'utf8');
 const smMain = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-t('sitemap-jobs.xml 392 URLs (391 jobs + job-openings)', (smJobs.match(/<loc>/g) || []).length === 392 &&
-  JOB_CODES.every(c => smJobs.includes(`${BASE}jobs/${c}.html`)));
-t('main sitemap.xml 631 URLs (238 purane + 391 job pages + privacy + terms)',
-  (smMain.match(/<loc>/g) || []).length === 631 &&
+const activeCodes = jobs.filter(j => j.status === 'Active').map(j => j.trueCode);
+const inactiveCodes = jobs.filter(j => j.status !== 'Active').map(j => j.trueCode);
+t('sitemap-jobs.xml 388 URLs (387 active jobs + job-openings, inactive bahar)', (smJobs.match(/<loc>/g) || []).length === 388 &&
+  activeCodes.every(c => smJobs.includes(`${BASE}jobs/${c}.html`)) &&
+  inactiveCodes.every(c => !smJobs.includes(`${BASE}jobs/${c}.html`)));
+t('main sitemap.xml 627 URLs (238 purane + 387 active job pages + privacy + terms)',
+  (smMain.match(/<loc>/g) || []).length === 627 &&
   smMain.includes(`${BASE}privacy-policy.html`) && smMain.includes(`${BASE}terms.html`) &&
-  JOB_CODES.every(c => smMain.includes(`${BASE}jobs/${c}.html`)));
+  activeCodes.every(c => smMain.includes(`${BASE}jobs/${c}.html`)) &&
+  inactiveCodes.every(c => !smMain.includes(`${BASE}jobs/${c}.html`)));
 const titles = files.map(f => (fs.readFileSync(path.join(root, 'jobs', f), 'utf8').match(/<title>(.*?)<\/title>/s) || [])[1]);
 t('sab 391 titles unique', new Set(titles).size === 391);
 t('job-openings.html me Option A dynamic title/meta/schema script', openings.includes('dynamic-job-seo-21dec'));

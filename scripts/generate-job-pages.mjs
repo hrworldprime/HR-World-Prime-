@@ -175,7 +175,7 @@ function pageFor(j) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(metaDesc)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="${active ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, follow'}">
 <meta name="theme-color" content="#103729">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -246,17 +246,20 @@ for (const j of jobs) {
 // --- sitemap-jobs.xml (sirf job pages; main sitemap.xml neeche sync hota hai) ---
 const today = new Date().toISOString().slice(0, 10);
 const urls = [`<url><loc>${BASE}job-openings.html</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>`]
-  .concat(jobs.map(j => `<url><loc>${BASE}jobs/${j.code}.html</loc><lastmod>${datePostedOf(j) || today}</lastmod><priority>${j.status === 'Active' ? '0.8' : '0.3'}</priority></url>`));
+  .concat(jobs.filter(j => j.status === 'Active').map(j => `<url><loc>${BASE}jobs/${j.code}.html</loc><lastmod>${datePostedOf(j) || today}</lastmod><priority>0.8</priority></url>`)); // inactive: page rehta hai (noindex), sitemap me nahi
 fs.writeFileSync(path.join(root, 'sitemap-jobs.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 
 // --- sitemap.xml: existing entries preserve, privacy/terms + job pages add (dedupe by loc) ---
 const mainSmPath = path.join(root, 'sitemap.xml');
 let mainSm = fs.readFileSync(mainSmPath, 'utf8');
+// inactive job pages sitemap se hatao (page delete nahi, sirf noindex + Inactive badge)
+for (const j of jobs.filter(j => j.status !== 'Active'))
+  mainSm = mainSm.replace(new RegExp('<url><loc>' + (BASE + 'jobs/' + j.code + '.html').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>[^<]*(<[^>]+>[^<]*</[^>]+>)*</url>\\n?'), '');
 const existingLocs = new Set([...mainSm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
 const additions = [
   ['privacy-policy.html', '0.5'], ['terms.html', '0.5'],
-  ...jobs.map(j => [`jobs/${j.code}.html`, j.status === 'Active' ? '0.8' : '0.3']),
+  ...jobs.filter(j => j.status === 'Active').map(j => [`jobs/${j.code}.html`, '0.8']),
 ].filter(([p]) => !existingLocs.has(BASE + p))
   .map(([p, pr]) => `<url><loc>${BASE}${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`);
 if (additions.length)
