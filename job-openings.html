@@ -719,7 +719,7 @@ function jobUrl(i){
 }
 function packageOf(i){
  const v=(JD[i]&&JD[i][1])?cleanSrc(JD[i][1]):"";
- return (!v||/^not stated/i.test(v))?"":v;
+ return (!v||/^not stated/i.test(v)||/not disclosed/i.test(v))?"":v;
 }
 function statedVal(v){
  const t=(v===undefined||v===null)?"":String(v).trim();
@@ -2063,6 +2063,7 @@ html,body{overflow-x:clip}
 .portalChips button.on{background:#173F35;color:#F3EAD2}
 .pkgBig{display:block;margin-top:8px;font-size:19px;font-weight:800;color:#173F35}
 .pkgBig small{font-size:13px;font-weight:600;color:#8a6d2f}
+.pkgNormal{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#6b7280}
 .cardActions .view{font-size:16px!important;padding:13px 26px!important;font-weight:800}
 @media(max-width:640px){header{flex-wrap:wrap!important}header>div:last-child{order:3}.portalSearch{margin:16px 12px 4px}.portalSearch input{font-size:16px;padding:12px}.portalSearch button{padding:0 18px}.portalChips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.portalChips::-webkit-scrollbar{display:none}}
 </style>
@@ -2070,7 +2071,7 @@ html,body{overflow-x:clip}
 (function(){
  try{
   if(typeof packageHtml==="function"){
-    packageHtml=function(i){var p=packageOf(i);return '<span class="pkgBig">'+(p?esc(p):'Package not disclosed')+' <small>Package</small></span>';};
+    packageHtml=function(i){var p=packageOf(i);return p?'<span class="pkgBig">'+esc(p)+' <small>Package</small></span>':'<span class="pkgNormal">Package not disclosed</span>';};
   }
   var hero=document.getElementById('publicFilters');
   if(hero&&typeof F!=="undefined"){
