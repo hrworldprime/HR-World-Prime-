@@ -320,7 +320,7 @@ tfoot td{font-weight:700;background:var(--primary-tint)}
 
 /* ---------- footer ---------- */
 footer{background:#071711;border-top:3px solid var(--accent);color:#B9C9BF}
-.footer-in{max-width:var(--wrap);margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.3fr .8fr 1fr .9fr;gap:36px}
+.footer-in{max-width:var(--wrap);margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:1.3fr .75fr .8fr .95fr .8fr .95fr;gap:32px}
 .footer-brand{font-family:var(--font-head);font-weight:700;color:#fff;letter-spacing:.05em;font-size:18px}
 .footer-brand span{border-bottom:3px solid var(--accent);padding-bottom:1px}
 footer p{font-size:14px;line-height:1.75;margin:14px 0 0;max-width:340px}
@@ -362,7 +362,8 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
   .form-card{padding:26px 22px}
   .apply-aside,.trust-panel{padding:28px 24px}
   .cta-band{padding:40px 24px}
-  .footer-in{grid-template-columns:1fr;padding:44px 20px 32px}
+  .footer-in{grid-template-columns:1fr 1fr;padding:44px 20px 32px;gap:28px 20px}
+  .footer-in>div:first-child{grid-column:1/-1}
   .tabs{border-radius:var(--r-md);width:100%}
   .tabs button{flex:1;padding:9px 10px}
   dialog{padding:26px 22px}
@@ -1625,6 +1626,68 @@ label{letter-spacing:.02em}
 <script id="hwp-a11y">
 (function(){function fix(){var n=0;document.querySelectorAll('label').forEach(function(l){if(l.htmlFor||l.querySelector('input,select,textarea'))return;var f=l.parentElement?l.parentElement.querySelector('input,select,textarea'):null;if(!f&&l.nextElementSibling&&/INPUT|SELECT|TEXTAREA/.test(l.nextElementSibling.tagName))f=l.nextElementSibling;if(f){if(!f.id)f.id='hwp-f-'+(++n);l.htmlFor=f.id}});document.querySelectorAll('.modal').forEach(function(m){m.setAttribute('role','dialog');m.setAttribute('aria-modal','true')})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,1500)})();
 </script>
+<style id="hwp-size-fix-21dec">
+/* Size fix only (21 Dec): purani screen, phone/laptop same pehchan.
+   Menu ek line me swipe, button cut nahi, overflow nahi. */
+img,svg,video{max-width:100%}
+@media(max-width:920px){
+  body.ref-first nav.main-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  body.ref-first nav.main-nav::-webkit-scrollbar{display:none}
+  body.ref-first nav.main-nav a.nav-link{flex:0 0 auto;white-space:nowrap}
+  .tabs,.subtabs,.portal-tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .tabs::-webkit-scrollbar,.subtabs::-webkit-scrollbar,.portal-tabs::-webkit-scrollbar{display:none}
+  .tabs button,.subtabs button,.portal-tabs a,.portal-tabs button{flex:0 0 auto;white-space:nowrap}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:640px){
+  body.ref-first main{padding:0 12px 56px}
+  body.ref-first .header-in{padding:10px 12px;gap:8px 10px}
+  .brand .brand-logo{width:42px;height:42px;border-radius:10px}
+  body.ref-first .brand{font-size:13.5px;gap:9px;letter-spacing:.08em}
+  body.ref-first .brand .ref-brand-sub{font-size:8.5px;letter-spacing:.16em}
+  body.ref-first #loginBtn{padding:9px 15px;font-size:13.5px;white-space:nowrap}
+  body.ref-first nav.main-nav{gap:20px;padding-bottom:2px}
+  body.ref-first nav.main-nav a.nav-link{font-size:13.5px;padding:7px 1px}
+  .first-tabs{margin-bottom:24px}
+  .hwp-hero{padding:34px 20px 4px}
+  .hwp-eyebrow{font-size:10.5px;letter-spacing:.22em;flex-wrap:wrap;row-gap:6px}
+  .first-tabs .hwp-hero h1{font-size:clamp(38px,11vw,46px);line-height:1.05;margin:16px 0 14px}
+  .hwp-lead{font-size:15.5px;line-height:1.62}
+  .hwp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+  .hwp-btn-gold,.hwp-btn-outline{justify-content:center;text-align:center;white-space:nowrap;padding:14px 8px;font-size:13.5px}
+  .ref-visual{min-height:332px;margin-top:10px}
+  .ref-network{height:332px}
+  .ref-arc{width:340px;height:340px;right:4%}
+  .ref-arc.arc2{width:400px;height:400px;right:0}
+  .ref-callouts{top:5%;left:0;gap:16px}
+  .ref-callouts li{font-size:12.5px;gap:9px;padding:5px 13px 5px 5px}
+  .ref-callouts li:nth-child(2){margin-left:14px}
+  .ref-callouts li:nth-child(3){margin-left:4px}
+  .rc-ico{width:40px;height:40px}
+  .rc-ico svg{width:20px;height:20px}
+  .ref-benefits{padding:22px 20px;gap:18px}
+  .rb-item{font-size:14.5px;gap:12px;padding:0}
+  .rb-ico svg{width:32px;height:32px}
+  .ref-discover{padding:34px 20px;gap:24px}
+  .rd-copy h2{font-size:32px}
+  .rd-copy p{font-size:15.5px}
+  .first-tabs .ft-grid{padding:6px 16px 34px;gap:16px}
+  .ft-tab{padding:26px 22px}
+  .ft-tab .ft-label{font-size:28px}
+  .portal-details,.end-details{padding:34px 20px}
+  .author-hero,.author-book,.author-form{padding:28px 20px}
+  dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:92vh;overflow:auto}
+  #hwpAsstPanel{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+  input,select,textarea{font-size:16px}
+}
+@media(max-width:400px){
+  .brand .brand-logo{width:38px;height:38px}
+  body.ref-first .brand{font-size:12.5px;gap:8px}
+  body.ref-first #loginBtn{padding:8px 12px;font-size:12.5px}
+  .hwp-btn-gold,.hwp-btn-outline{font-size:12.5px;padding:13px 4px}
+  .ref-callouts li{font-size:11.5px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -3831,76 +3894,37 @@ label{letter-spacing:.02em}
       </ul>
     </div>
     <div>
-      <h4>Popular Searches</h4>
+      <h4>Jobs</h4>
       <ul class="footer-links">
-        <li><a href="hire-staff.html">Hire Staff</a></li>
+        <li><a href="job-openings.html">Live Job Openings</a></li>
         <li><a href="jobs.html">Jobs in India</a></li>
-        <li><a href="campus-placement.html">Campus Placement</a></li>
         <li><a href="fresher-jobs.html">Fresher Jobs</a></li>
         <li><a href="sales-jobs.html">Sales Jobs</a></li>
         <li><a href="hr-jobs.html">HR Jobs</a></li>
-        <li><a href="recruitment-consultancy-delhi-ncr.html">Recruitment in Delhi NCR</a></li>
-        <li><a href="hr-services-for-startups.html">HR Services for Startups</a></li>
-        <li><a href="telecaller-sales-jobs-gurugram.html">Telecaller Jobs Gurugram</a></li>
-        <li><a href="bdm-jobs-lucknow.html">BDM Jobs Lucknow</a></li>
-        <li><a href="field-sales-jobs-delhi.html">Field Sales Jobs Delhi</a></li>
-        <li><a href="sales-jobs-noida.html">Sales Jobs Noida</a></li>
-        <li><a href="bulk-hiring-india.html">Bulk Hiring India</a></li>
+        <li><a href="campus-placement.html">Campus Placement</a></li>
         <li><a href="hr-internship.html">HR Internship</a></li>
-        <li><a href="the-real-side-of-hr-book.html">The Real Side of HR Book</a></li>
-        <li><a href="#books" data-public-screen="books" data-anchor="booksScreen">HWP Books</a></li>
-        <li><a href="telecaller-jobs-delhi.html">Telecaller Jobs in Delhi</a></li>
-        <li><a href="telecaller-jobs-noida.html">Telecaller Jobs in Noida</a></li>
-        <li><a href="bde-jobs-delhi-ncr.html">BDE Jobs in Delhi NCR</a></li>
-        <li><a href="field-sales-jobs-gurugram.html">Field Sales Jobs in Gurugram</a></li>
-        <li><a href="hr-executive-jobs-delhi.html">HR Executive Jobs in Delhi</a></li>
-        <li><a href="fresher-jobs-delhi.html">Fresher Jobs in Delhi</a></li>
-        <li><a href="fresher-jobs-noida.html">Fresher Jobs in Noida</a></li>
-        <li><a href="sales-jobs-delhi.html">Sales Jobs in Delhi</a></li>
-        <li><a href="fresher-resume-guide.html">Fresher Resume Guide</a></li>
-        <li><a href="sales-interview-questions.html">Sales Interview Questions</a></li>
-        <li><a href="hr-career-guide-freshers.html">HR Career Guide for Freshers</a></li>
-      
-        <li><a href="recruitment-consultancy-gurugram.html">Recruitment Consultancy in Gurugram</a></li>
-        <li><a href="recruitment-consultancy-noida.html">Recruitment Consultancy in Noida</a></li>
-        <li><a href="recruitment-consultancy-mumbai.html">Recruitment Consultancy in Mumbai</a></li>
-        <li><a href="recruitment-consultancy-bangalore.html">Recruitment Consultancy in Bangalore</a></li>
-        <li><a href="recruitment-consultancy-pune.html">Recruitment Consultancy in Pune</a></li>
-        <li><a href="recruitment-consultancy-hyderabad.html">Recruitment Consultancy in Hyderabad</a></li>
-        <li><a href="recruitment-consultancy-chennai.html">Recruitment Consultancy in Chennai</a></li>
-        <li><a href="recruitment-consultancy-kolkata.html">Recruitment Consultancy in Kolkata</a></li>
-        <li><a href="recruitment-consultancy-ahmedabad.html">Recruitment Consultancy in Ahmedabad</a></li>
-        <li><a href="accounts-jobs.html">Accounts Jobs in India</a></li>
-        <li><a href="delivery-jobs.html">Delivery Jobs in India</a></li>
-        <li><a href="field-sales-jobs.html">Field Sales Jobs in India</a></li>
-        <li><a href="bde-jobs.html">BDE Jobs in India</a></li>
-        <li><a href="telecaller-jobs.html">Telecaller Jobs in India</a></li>
-        <li><a href="job-portal-india.html">Job Portal in India</a></li>
-        <li><a href="placement-agency-india.html">Placement Agency in India</a></li>
-        <li><a href="staffing-agency-india.html">Staffing Agency in India</a></li>
-        <li><a href="staffing-company-india.html">Staffing Company in India</a></li>
-        <li><a href="manpower-consultancy.html">Manpower Consultancy in India</a></li>
-        <li><a href="executive-hiring.html">Executive Hiring in India</a></li>
-        <li><a href="fresher-hiring.html">Fresher Hiring in India</a></li>
-        <li><a href="candidate-database.html">Candidate Database India</a></li>
-        <li><a href="ats-resume-builder.html">ATS Resume Builder</a></li>
-        <li><a href="whatsapp-job-updates.html">WhatsApp Job Updates India</a></li>
-        <li><a href="recruitment-consultancy-india.html">Recruitment Consultancy in India</a></li>
-        <li><a href="hr-consultancy.html">HR Consultancy in India</a></li>
-        <li><a href="hiring-agency.html">Hiring Agency in India</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Services</h4>
+      <ul class="footer-links">
+        <li><a href="hire-staff.html">Hire Staff</a></li>
         <li><a href="recruitment-services.html">Recruitment Services</a></li>
-        <li><a href="sales-telecalling-recruitment.html">Sales &amp; Telecalling Recruitment</a></li>
+        <li><a href="recruitment-consultancy-delhi-ncr.html">Recruitment in Delhi NCR</a></li>
+        <li><a href="bulk-hiring-india.html">Bulk Hiring India</a></li>
+        <li><a href="hr-services-for-startups.html">HR Services for Startups</a></li>
         <li><a href="outsourced-hr-services.html">Outsourced HR Services</a></li>
-        <li><a href="hwp-books-store.html">HWP Books Store</a></li>
-        <li><a href="hr-book.html">HR Book</a></li>
-        <li><a href="books.html">Books &amp; Publications</a></li>
-        <li><a href="index.html">HR World Prime — Home</a></li>
-        <li><a href="hwp-ai-hub.html">About the HWP AI Hub</a></li>
-        <li><a href="nidhi-tanwar.html">Nidhi Tanwar — Founder &amp; CEO</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul class="footer-links">
         <li><a href="about-hr-world-prime.html">About HR World Prime</a></li>
+        <li><a href="nidhi-tanwar.html">Founder &amp; Author</a></li>
+        <li><a href="hwp-books-store.html">HWP Books Store</a></li>
+        <li><a href="the-real-side-of-hr-book.html">The Real Side of HR</a></li>
         <li><a href="faq.html">FAQ</a></li>
-        <li><a href="contact.html">Contact HR World Prime</a></li>
-        <!-- HWP-SEO-ACCEL v1 -->
+        <li><a href="contact.html">Contact</a></li>
       </ul>
     </div>
     <div>
