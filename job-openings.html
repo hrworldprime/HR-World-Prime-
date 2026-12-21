@@ -558,6 +558,8 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <a href="https://wa.me/918700722831" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="#25D366" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.4 7L4.6 29l7.3-1.9c1.2.7 2.6 1 4.1 1 6.6 0 12-5.3 12-11.9S22.6 3 16 3z"/><path fill="#fff" d="M23.2 19.6c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-2.9-1.4-4.8-3.2-6-5.6-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 4.1 1.1 2.3 2.8 4.4 5 6 1.9 1.4 3.2 1.9 4.4 2.1.7.1 1.4.1 1.9-.2.6-.3 1.5-1.2 1.7-1.8.2-.5.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg> 8700722831</a>
 <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a>
 <a href="https://www.linkedin.com/in/nidhi-singh-389ab8176/" target="_blank" rel="noopener">LinkedIn</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms.html">Terms</a>
 </div>
 <div class="fm-copy">© 2026 HR World Prime. All Rights Reserved.</div>
 </footer>
@@ -1669,6 +1671,8 @@ function modeOk(i){
  return false;
 }
 function filteredRows(applyWorkOpt){
+ let _savedSet=null;
+ if(window.HWP_SAVED_ONLY){try{_savedSet=new Set(JSON.parse(localStorage.getItem('hwpSavedJobs')||'[]'));}catch(e){_savedSet=new Set();}}
  let rows=DATA.map((r,i)=>({r:r,i:i})).filter(x=>{
   const i=x.i;
   if(F.cat!=='All'&&CATS[i]!==F.cat)return false;
@@ -1678,7 +1682,10 @@ function filteredRows(applyWorkOpt){
   if(applyWorkOpt&&WORK_OPT!=='All'&&workOptionOf(i)!==WORK_OPT)return false;
   if(!budgetOk(i))return false;
   if(!expOk(i))return false;
-  if(F.q&&!x.r[0].toLowerCase().includes(F.q)&&!(JOB_CODES[i]||'').toLowerCase().includes(F.q.replace(/[\s-]/g,''))&&!(JOB_IDS[i]||'').toLowerCase().includes(F.q))return false;
+  if(_savedSet&&!_savedSet.has(JOB_CODES[i]))return false;
+  if(F.q){const _hay=(x.r[0]+' '+COMPANIES[i][0]+' '+CATS[i]+' '+x.r[1]+' '+cleanSrc((JD[i]&&JD[i][5])||'')+' '+cleanSrc(((JD[i]&&JD[i][6])||[]).join(' '))+' '+cleanSrc((JD[i]&&JD[i][7])||'')+' '+cleanSrc((JD[i]&&JD[i][0])||'')).toLowerCase();
+   const _code=(JOB_CODES[i]||'').toLowerCase(),_id=(JOB_IDS[i]||'').toLowerCase();
+   if(!F.q.split(/\s+/).every(t=>_hay.includes(t)||_code.includes(t.replace(/[\s-]/g,''))||_id.includes(t)))return false;}
   if(F.company&&!COMPANIES[i][0].toLowerCase().includes(F.company)&&!(JOB_CODES[i]||'').toLowerCase().includes(F.company.replace(/[\s-]/g,'')))return false;
   return true;
  });
@@ -1712,7 +1719,7 @@ function buildFilterPanel(mountId,prefix){
  +'<div class="filterPanel" id="'+prefix+'Panel">'
  +'<div class="filterHead"><div class="fhIcon">✦</div><div><h2>Filters</h2></div>'
  +'<span class="activeBadge" id="'+prefix+'Active" style="display:none"></span></div><div class="filterGrid">'
- +'<div class="fField wide"><label>Profile / Role</label><input id="'+prefix+'Q" placeholder="e.g. HR Executive, Frontend Developer"></div>'
+ +'<div class="fField wide"><label>Profile / Role / Skills</label><input id="'+prefix+'Q" placeholder="e.g. HR Executive, Tally"></div>'
  +'<div class="fField"><label>Company</label><input id="'+prefix+'Company" placeholder="Search company name"></div>'
  +'<div class="fField"><label>Location / City</label><select id="'+prefix+'City">'+filterOptions(cities,'All Locations')+'</select></div>'
  +'<div class="fField"><label>Budget / Package</label><select id="'+prefix+'Budget"><option value="All">All Packages</option><option value="upto3">Up to ₹3 LPA</option><option value="3-6">₹3–6 LPA</option><option value="6-10">₹6–10 LPA</option><option value="10plus">₹10 LPA &amp; above</option><option value="undisclosed">Package not disclosed</option></select></div>'
@@ -1765,7 +1772,7 @@ function render(){
  <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span>${JOB_CODES[x.i]?`<span class="badge jobIdTag">${JOB_CODES[x.i]}</span>`:``}${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${esc(cleanSrc(x.r[3]))}${packageHtml(x.i)}${eligibilityHtml(x.i)}${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
  <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
- :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>';
+ :(window.HWP_SAVED_ONLY?'<p style="font:16px Arial"><b>No saved jobs yet.</b> Tap \u2661 Save on any job and it will appear here.</p>':'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>');
 }
 function openRegister(){document.getElementById('modal').style.display='flex'}
 function closeRegister(){document.getElementById('modal').style.display='none'}
@@ -1904,7 +1911,7 @@ function renderJobs(){
    ?'<div class="woEmpty"><b>No freelancing openings are live right now.</b><br>We only show real, verified openings — new freelance and contract roles are added as companies post them. Register your interest and we will alert you when a matching opening goes live.<br><button class="benefitBtn gold" style="margin-top:14px" type="button" onclick="registerFreelanceInterest()">Register Interest — Free Job Alert</button></div>'
    :WORK_OPT==='Part-time'
    ?'<div class="woEmpty"><b>No part-time openings are live right now.</b><br>We only show real, verified openings. Set a free job alert and we will share part-time roles when they go live.<br><button class="benefitBtn gold" style="margin-top:14px" type="button" onclick="goJobAlerts()">Set Free Job Alert</button></div>'
-   :'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>');
+   :(window.HWP_SAVED_ONLY?'<p style="font:16px Arial"><b>No saved jobs yet.</b> Tap \u2661 Save on any job and it will appear here.</p>':'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>'));
 }
 /* AI Matching recommendations (server-side, sirf candidate login ke baad) */
 let matchRecoLoaded=false;
@@ -2076,7 +2083,7 @@ html,body{overflow-x:clip}
   var hero=document.getElementById('publicFilters');
   if(hero&&typeof F!=="undefined"){
     var wrap=document.createElement('div');
-    wrap.innerHTML='<div class="portalSearch"><input id="portalQ" type="search" placeholder="Search job, profile or company" aria-label="Search jobs"><button type="button" id="portalSearchBtn">Search</button></div><div class="portalChips" id="portalChips"></div>';
+    wrap.innerHTML='<div class="portalSearch"><input id="portalQ" type="search" placeholder="Search job, skills or company" aria-label="Search jobs"><button type="button" id="portalSearchBtn">Search</button></div><div class="portalChips" id="portalChips"></div>';
     hero.parentNode.insertBefore(wrap,hero);
     var counts={};CATS.forEach(function(c){counts[c]=(counts[c]||0)+1;});
     var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,8);
@@ -2096,6 +2103,176 @@ html,body{overflow-x:clip}
     if(params.get('cat')&&CATS.indexOf(params.get('cat'))>=0)F.cat=params.get('cat');
     apply();
   }
+ }catch(e){console.error(e);}
+})();
+</script>
+<style id="benchmark-features-21dec">
+.saveJobBtn{background:#FBF6E9;border:1px solid #C5A15B;color:#173F35;border-radius:999px;padding:13px 16px;font:700 15px Georgia;cursor:pointer;white-space:nowrap;min-height:44px}
+.saveJobBtn.saved{background:#173F35;color:#F3EAD2}
+.myJobsBar{max-width:980px;margin:16px auto 0;padding:0 12px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.myJobsBar button{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
+.myJobsBar button.on{background:#173F35;color:#F3EAD2}
+.recentWrap{max-width:1180px;margin:18px auto 0;padding:0 16px}
+.recentHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recentHead h2{color:#173F35;font-size:21px;margin:0}
+.recentClear{background:none;border:0;color:#8a6d2f;font:700 13px Arial;cursor:pointer;padding:8px}
+.recentRow{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin}
+.recentCard{flex:0 0 250px;text-align:left;background:#FFFDF6;border:1px solid #E3CD96;border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 6px 18px rgba(23,63,53,.08)}
+.recentCard b{color:#173F35;font-size:16px;display:block;line-height:1.35}
+.recentCard span{color:#3E4A42;font:13.5px/1.5 Arial;display:block;margin-top:5px}
+.similarWrap{margin-top:22px;border-top:1px solid #E3CD96;padding-top:6px}
+.similarGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.similarCard{text-align:left;background:#FFFDF6;border:1px solid #E3CD96;border-radius:16px;padding:16px;cursor:pointer;width:100%}
+.similarCard b{color:#173F35;font-size:16px;display:block;line-height:1.35}
+.similarCard span{color:#3E4A42;font:13.5px/1.55 Arial;display:block;margin-top:5px}
+@media(max-width:640px){.similarGrid{grid-template-columns:1fr}.recentCard{flex-basis:215px}.saveJobBtn{padding:12px 14px}}
+</style>
+<script id="benchmark-features-21dec-js">
+/* Saved Jobs + Recently Viewed + Similar Jobs (21 Dec benchmark).
+   Sirf front screen: list is device ke browser (localStorage) me rehti hai,
+   candidate login ke baad bhi wahi list dikhti hai. CRM/backend data change nahi. */
+(function(){
+ try{
+  window.HWP_SAVED_ONLY=false;
+  function loadList(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.filter(function(c){return JOB_CODES.indexOf(c)>=0;}):[];}catch(e){return[];}}
+  function storeList(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function isSaved(code){return loadList('hwpSavedJobs').indexOf(code)>=0;}
+  function saveLabel(code){return isSaved(code)?'♥ Saved':'♡ Save';}
+  function refreshSaveButtons(){
+   document.querySelectorAll('.saveJobBtn[data-code]').forEach(function(b){
+    var on=isSaved(b.getAttribute('data-code'));
+    b.textContent=on?'♥ Saved':'♡ Save';b.classList.toggle('saved',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+   });
+   var n=loadList('hwpSavedJobs').length;
+   document.querySelectorAll('.savedCount').forEach(function(el){el.textContent=n?' ('+n+')':'';});
+  }
+  window.toggleSaveJob=function(code){
+   var list=loadList('hwpSavedJobs'),at=list.indexOf(code);
+   if(at>=0)list.splice(at,1);else list.unshift(code);
+   storeList('hwpSavedJobs',list.slice(0,200));
+   refreshSaveButtons();
+   if(window.HWP_SAVED_ONLY){if(typeof render==='function')render();if(typeof renderJobs==='function')renderJobs();}
+  };
+  window.setSavedOnly=function(on){
+   window.HWP_SAVED_ONLY=!!on;
+   document.querySelectorAll('.myJobsBar button').forEach(function(b){
+    b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',on?'true':'false');
+   });
+   if(typeof render==='function')render();
+   if(typeof renderJobs==='function')renderJobs();
+  };
+  function decorateCards(){
+   document.querySelectorAll('#grid .card[data-job],#jobsGrid .card[data-job]').forEach(function(card){
+    if(card.querySelector('.saveJobBtn'))return;
+    var code=card.getAttribute('data-job'),actions=card.querySelector('.cardActions');
+    if(!actions||!code)return;
+    var b=document.createElement('button');
+    b.type='button';b.className='saveJobBtn';b.setAttribute('data-code',code);
+    b.setAttribute('aria-label','Save this job');
+    b.onclick=function(){window.toggleSaveJob(code);};
+    var applyBtn=actions.querySelector('.view');
+    if(applyBtn)actions.insertBefore(b,applyBtn);else actions.appendChild(b);
+   });
+   refreshSaveButtons();
+  }
+  function barHtml(){
+   return '<button type="button" data-view="saved" aria-pressed="false" onclick="setSavedOnly(!window.HWP_SAVED_ONLY)">♥ Saved Jobs<span class="savedCount"></span></button>';
+  }
+  function renderRecent(){
+   var codes=loadList('hwpRecentJobs');
+   document.querySelectorAll('.recentWrap').forEach(function(wrap){
+    if(!codes.length){wrap.style.display='none';wrap.innerHTML='';return;}
+    var fromJobs=wrap.getAttribute('data-from')==='jobs';
+    wrap.style.display='block';
+    wrap.innerHTML='<div class="recentHead"><h2>Recently Viewed</h2>'
+     +'<button type="button" class="recentClear" onclick="clearRecentJobs()">Clear</button></div>'
+     +'<div class="recentRow">'+codes.map(function(code){
+       var i=JOB_CODES.indexOf(code);if(i<0)return'';
+       return '<button type="button" class="recentCard" onclick="openJD('+i+','+(fromJobs?'true':'false')+')">'
+        +'<b>'+esc(DATA[i][0])+'</b><span>🏢 '+esc(COMPANIES[i][0])+'<br>📍 '+esc(DATA[i][1])+' · '+esc(DATA[i][2])+'</span>'
+        +packageHtml(i)+'</button>';
+      }).join('')+'</div>';
+   });
+  }
+  window.clearRecentJobs=function(){storeList('hwpRecentJobs',[]);renderRecent();};
+  function recordRecent(i){
+   var code=JOB_CODES[i];if(!code)return;
+   var list=loadList('hwpRecentJobs').filter(function(c){return c!==code;});
+   list.unshift(code);storeList('hwpRecentJobs',list.slice(0,10));
+   renderRecent();
+  }
+  function similarJobs(i){
+   var words={};
+   DATA[i][0].toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){if(w.length>2)words[w]=1;});
+   return DATA.map(function(r,j){
+    if(j===i||REVIEW[j]==='Inactive')return null;
+    var score=0;
+    if(CATS[j]===CATS[i])score+=4;
+    r[0].toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){if(words[w])score+=2;});
+    if(cityOf(j)===cityOf(i))score+=1;
+    if(r[2]===DATA[i][2])score+=1;
+    return score>=2?{j:j,score:score}:null;
+   }).filter(Boolean).sort(function(a,b){return b.score-a.score||b.j-a.j;}).slice(0,4);
+  }
+  var originalOpenJD=window.openJD;
+  window.openJD=function(i,fromJobs){
+   originalOpenJD(i,fromJobs);
+   recordRecent(i);
+   var content=document.getElementById('jdContent');
+   if(content){
+    var sim=similarJobs(i);
+    if(sim.length){
+     var sec=document.createElement('div');
+     sec.className='similarWrap';
+     sec.innerHTML='<h3>Similar Jobs</h3><div class="similarGrid">'+sim.map(function(x){
+       var j=x.j;
+       return '<button type="button" class="similarCard" onclick="openJD('+j+','+(fromJobs?'true':'false')+')">'
+        +'<b>'+esc(DATA[j][0])+'</b><span>🏢 '+esc(COMPANIES[j][0])+'<br>📍 '+esc(DATA[j][1])+' · '+esc(DATA[j][2])
+        +'<br>💼 '+esc(CATS[j])+'</span>'+packageHtml(j)+'</button>';
+      }).join('')+'</div>';
+     content.appendChild(sec);
+    }
+    var box=content.parentNode;
+    if(box&&!box.querySelector('.jdSaveBtn')){
+     var row=box.querySelector('div[style*="display:flex"]');
+     if(row){
+      var sb=document.createElement('button');
+      sb.type='button';sb.className='saveJobBtn jdSaveBtn';
+      row.insertBefore(sb,row.children[1]||null);
+     }
+    }
+    var jdBtn=box?box.querySelector('.jdSaveBtn'):null;
+    if(jdBtn){
+     jdBtn.setAttribute('data-code',JOB_CODES[i]);
+     jdBtn.onclick=function(){window.toggleSaveJob(JOB_CODES[i]);};
+    }
+   }
+   refreshSaveButtons();
+   var jdBox=document.querySelector('.jdBox');if(jdBox)jdBox.scrollTop=0;
+  };
+  /* Public screen: search/chips ke neeche My Jobs bar + Recently Viewed */
+  var chips=document.getElementById('portalChips');
+  var publicFilters=document.getElementById('publicFilters');
+  if(publicFilters){
+   var bar=document.createElement('div');bar.className='myJobsBar';bar.innerHTML=barHtml();
+   var recent=document.createElement('div');recent.className='recentWrap';recent.setAttribute('data-from','public');recent.style.display='none';
+   publicFilters.parentNode.insertBefore(bar,publicFilters);
+   publicFilters.parentNode.insertBefore(recent,publicFilters);
+  }
+  /* Candidate All Jobs screen: wahi saved list + recently viewed */
+  var candFilters=document.getElementById('candFilters');
+  if(candFilters){
+   var cbar=document.createElement('div');cbar.className='myJobsBar';cbar.style.justifyContent='flex-start';cbar.style.padding='0';cbar.innerHTML=barHtml();
+   var crecent=document.createElement('div');crecent.className='recentWrap';crecent.setAttribute('data-from','jobs');crecent.style.display='none';crecent.style.padding='0';
+   candFilters.parentNode.insertBefore(cbar,candFilters);
+   candFilters.parentNode.insertBefore(crecent,candFilters);
+  }
+  ['grid','jobsGrid'].forEach(function(id){
+   var g=document.getElementById(id);
+   if(g&&window.MutationObserver)new MutationObserver(decorateCards).observe(g,{childList:true});
+  });
+  decorateCards();renderRecent();refreshSaveButtons();
  }catch(e){console.error(e);}
 })();
 </script>
