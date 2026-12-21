@@ -4633,16 +4633,19 @@ async function loadOwnerTokenPayments(){
   try{
     var d=await api("portalAdmin"); var rows=d.pendingTokenPayments||[];
     $("ownerTokenGrid").innerHTML=rows.length?rows.map(function(x){
+      var prod=String(x.product||""); var isCandPlan=prod.indexOf("Candidate Service")===0||prod.indexOf("Candidate Pro")===0;
+      var planNote=prod.indexOf("Candidate Pro")===0?' · Candidate Pro plan (90 days)':' · Candidate plan (1 month)';
       return '<div class="dash-card"><b>'+pEsc(x.product)+'</b><br>'+pEsc(x.clientEmail)+
-      '<br>Amount: \u20B9'+pEsc(x.amount)+' · Tokens: '+pEsc(x.tokens)+
+      '<br>Amount: \u20B9'+pEsc(x.amount)+(isCandPlan?planNote:' · Tokens: '+pEsc(x.tokens))+
       '<br>UTR: '+pEsc(x.utr||x.gatewayRef||"Not submitted yet")+
       '<br>Status: '+pEsc(x.status)+' · '+pEsc(String(x.createdAt||"").slice(0,16).replace("T"," "))+
-      '<br><button class="small" data-verify-token="'+pEsc(x.id)+'" data-utr="'+pEsc(x.utr||x.gatewayRef||"")+'">Verify &amp; Credit Tokens</button></div>';
+      '<br><button class="small" data-verify-token="'+pEsc(x.id)+'" data-product="'+pEsc(x.product||"")+'" data-utr="'+pEsc(x.utr||x.gatewayRef||"")+'">'+(isCandPlan?'Verify &amp; Activate Plan':'Verify &amp; Credit Tokens')+'</button></div>';
     }).join(""):'<p class="sub">No pending token UPI payments.</p>';
     document.querySelectorAll("[data-verify-token]").forEach(function(b){b.onclick=async function(){
-      var ref=prompt("Confirm UTR / payment reference before crediting tokens:",b.dataset.utr||"");
+      var bp=String(b.dataset.product||""); var isCandPlan=bp.indexOf("Candidate Service")===0||bp.indexOf("Candidate Pro")===0;
+      var ref=prompt(isCandPlan?"Confirm UTR / payment reference before activating the candidate plan:":"Confirm UTR / payment reference before crediting tokens:",b.dataset.utr||"");
       if(ref===null)return;
-      if(!confirm("Payment verified? Tokens will be credited now."))return;
+      if(!confirm(isCandPlan?"Payment verified? Candidate plan will activate now.":"Payment verified? Tokens will be credited now."))return;
       try{var r=await api("verifyTokenPayment",{id:b.dataset.verifyToken,paymentRef:ref.trim()});
         showMsg($("ownerTokenMsg"),(r.message||("Verified. Client wallet balance: "+r.balance+" tokens.")),true);
         var act=$("ownerTokenActions");
