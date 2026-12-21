@@ -1338,6 +1338,7 @@ function matchFor(i,prof){
  return {score,reasons,missing};
 }
 function matchHtml(i,prof){
+ if(!applyToken())return ''; /* AI Matching sirf candidate login ke baad, public home par nahi */
  const m=matchFor(i,prof);
  if(!m)return '';
  const why=m.reasons.length?m.reasons.join(' · ')
@@ -1348,6 +1349,7 @@ function matchHtml(i,prof){
   +'</div>';
 }
 function matchNoteHtml(prof){
+ if(!applyToken())return ''; /* bina login matching note bhi nahi */
  if(prof.ready)return '';
  return '<div class="matchNote">Add your skills, experience and preferred location in your profile to see your match score and reason for every job.'
   +'<button class="loginBtn" type="button" onclick="showProfile()">Complete My Profile</button></div>';
