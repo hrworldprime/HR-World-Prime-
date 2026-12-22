@@ -692,6 +692,10 @@ body.ref-first #loginBtn{font-size:12px;padding:7px 12px;opacity:.85}
 .chip{border:1px solid rgba(191,160,90,.55);border-radius:999px;padding:6px 12px;color:#F7F3E8;background:rgba(16,55,41,.6);font-size:13px}
 .chip button{background:none;border:none;color:#E9D9AE;padding:0 2px;cursor:pointer}
 .check-line{display:flex;gap:10px;align-items:center}.check-line input{width:auto}
+.access-permissions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.access-permissions label{display:flex;gap:9px;align-items:flex-start;font-weight:600}
+.access-permissions input{width:auto;margin-top:3px}
+.access-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .client-sections{flex-wrap:wrap}.saved-searches{margin:12px 0;color:#DCE6DF}
 .portal-dash .sub{color:#B9C9BF}.portal-dash a{color:#E9D9AE}
 .status-pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid rgba(191,160,90,.55);color:#E9D9AE;background:rgba(191,160,90,.12)}
@@ -2809,7 +2813,7 @@ img,svg,video{max-width:100%}
       <a href="#clientAppsPanel" data-client-view="apps-all">Applications Received</a><a href="#clientAppsPanel" data-client-view="apps-Shortlisted">Shortlisted</a>
       <a href="#clientAppsPanel" data-client-view="apps-Interview Scheduled">Interview Scheduling</a><a href="#clientAppsPanel" data-client-view="apps-pipeline">Hiring Pipeline</a>
       <a href="#clientAppsPanel" data-client-view="apps-offers">Offers &amp; Joining</a><a href="#walletPanel">Token Wallet</a><a href="#paymentsPanel" data-client-view="payments">Payments &amp; Transactions</a>
-      <a href="#paymentsPanel" data-client-view="invoices">Invoices / Receipts</a><a href="#clientSupportPanel" data-client-view="support-team">Team Members</a>
+      <a href="#paymentsPanel" data-client-view="invoices">Invoices / Receipts</a><a href="#clientSupportPanel" data-client-view="support-team">Team Members</a><a href="#authorisedAccessPanel" id="authorisedAccessTab">Authorised Access</a>
       <a href="#clientSupportPanel" data-client-view="support-notifications">Notifications</a><a href="#clientSupportPanel" data-client-view="support-help">Support</a>
       <a href="#clientSupportPanel" data-client-view="support-settings">Account Settings</a>
     </nav>
@@ -2998,12 +3002,40 @@ img,svg,video{max-width:100%}
       <div id="paymentInvoicePreview"></div></div>
     <div class="pd-panel" id="clientSupportPanel"><h3 id="clientSupportTitle">Support</h3>
       <div class="dash-grid">
-        <div class="dash-card" id="supportCard-team"><b>Team Members</b><br><span class="sub">Your employer account is managed by your registered contact person. To add a team member, message HR World Prime on WhatsApp and we will set up their access.</span><br><a href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20please%20add%20a%20team%20member%20to%20our%20employer%20account.">Request team access on WhatsApp</a></div>
+        <div class="dash-card" id="supportCard-team"><b>Team Members</b><br><span class="sub">Give your HR or HOD limited access to this company dashboard.</span><br><a href="#authorisedAccessPanel">Manage Authorised Access</a></div>
         <div class="dash-card" id="supportCard-notifications"><b>Notifications</b><br><span class="sub">Login OTP, job approval updates and payment confirmations are sent to your registered email. New candidate responses appear in Applications Received.</span><br><a href="#clientAppsPanel" data-client-view="apps-all">View Applications Received</a></div>
         <div class="dash-card" id="supportCard-help"><b>Support / Raise a Request</b><br><a href="https://wa.me/918700722831">WhatsApp 8700722831</a><br>
         <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></div>
         <div class="dash-card" id="supportCard-settings"><b>Account Settings</b><br><span class="sub">Update your company details from Company Profile. Login is by OTP on your registered email — there is no password to change.</span><br><a href="#companyProfilePanel">Open Company Profile</a></div>
       </div></div>
+    <div class="pd-panel" id="authorisedAccessPanel"><h3>Authorised Access</h3>
+      <p class="sub">Give your HR or HOD limited access to this company dashboard. They will log in with a verification code sent to their email.</p>
+      <form id="authorisedAccessForm">
+        <input type="hidden" name="id">
+        <div class="row"><div><label>Person Name *</label><input name="personName" required maxlength="100" autocomplete="name" placeholder="Full name"></div>
+        <div><label>Position in Company *</label><input name="position" required maxlength="80" list="authorisedPositionOptions" placeholder="HR Manager / HOD">
+        <datalist id="authorisedPositionOptions"><option value="HR Manager"></option><option value="HR Executive"></option><option value="Head of Department"></option><option value="Recruitment Manager"></option><option value="Director"></option></datalist></div></div>
+        <div class="row"><div><label>Mobile Number *</label><input name="mobile" required maxlength="15" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number"></div>
+        <div><label>Email for verification *</label><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="Work email address"></div></div>
+        <h4>Permissions</h4>
+        <div class="access-permissions">
+          <label><input type="checkbox" name="viewHiring" checked> View jobs and applications</label>
+          <label><input type="checkbox" name="manageJobs" checked> Post and manage jobs</label>
+          <label><input type="checkbox" name="searchCandidates" checked> Search candidates</label>
+          <label><input type="checkbox" name="unlockCandidates"> Unlock candidate contact details</label>
+          <label><input type="checkbox" name="manageApplications" checked> Manage applications</label>
+          <label><input type="checkbox" name="viewWallet"> View wallet and payments</label>
+          <label><input type="checkbox" name="makePayments"> Make payments</label>
+          <label><input type="checkbox" name="editProfile"> Edit company profile</label>
+          <label id="manageAccessPermission"><input type="checkbox" name="manageAccess"> Manage authorised access</label>
+        </div>
+        <div class="form-foot"><button type="submit" id="authorisedAccessSubmit">Add Authorised Person</button>
+        <button type="button" class="ghost hidden" id="authorisedAccessCancel">Cancel Edit</button></div>
+        <div class="msg" id="authorisedAccessMsg"></div>
+      </form>
+      <h4>Authorised People</h4>
+      <div class="dash-grid" id="authorisedAccessGrid"><p class="sub">Loading authorised access…</p></div>
+    </div>
   </section>
 
   <section id="candidateAccount" class="hidden portal-dash" aria-hidden="true">
@@ -4563,7 +4595,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
       const pinInput = e.target.querySelector('[name="ownerPin"]'); if (pinInput) pinInput.focus();
       return;
     }
-    session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
+    session = { token: data.token, email: data.email, loginEmail: data.loginEmail || data.email, accountEmail: data.accountEmail || data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", company: data.company || "", accessId: data.accessId || "", accessRole: data.accessRole || "", isAccountOwner: !!data.isAccountOwner, permissions: data.permissions || null, tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
     localStorage.setItem("hwpSession", JSON.stringify(session)); sessionStorage.removeItem("hwpSession");
     $("loginDialog").close();
     enterCrm();
@@ -4595,7 +4627,9 @@ async function enterCrm() {
     $("crm").classList.add("hidden"); $("crm").setAttribute("aria-hidden", "true"); $("crm").style.display = "none";
     const panel = session.role === "client" ? $("clientAccount") : $("candidateAccount");
     panel.classList.remove("hidden"); panel.removeAttribute("aria-hidden");
-    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = "Logged in as " + session.email + "." + (session.tokenMessage ? " " + session.tokenMessage : "");
+    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = session.role === "client" && session.accessId
+      ? (session.name || "Authorised user") + (session.accessRole ? " · " + session.accessRole : "") + (session.company ? " · " + session.company : "") + " · Authorised access"
+      : "Logged in as " + session.email + "." + (session.tokenMessage ? " " + session.tokenMessage : "");
     $("loginBtn").classList.add("hidden"); $("logoutBtn").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (window.hwpRefreshBookPolicy) window.hwpRefreshBookPolicy();
@@ -8191,7 +8225,7 @@ async function deleteRecord() {
    Network/server fail par session clear nahi hoga, retry hoga. */
 function restoreSession_(attempt) {
   if (!session || !BACKEND_URL) return;
-  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {} enterCrm(); })
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {} enterCrm(); })
     .catch(err => {
       if (/session expired|invalid or expired|login again/i.test(String(err && err.message || ""))) {
         session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession"); return;
@@ -8602,9 +8636,9 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
   pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.employmentType||"")+' · '+pEsc(statusLabel)+'<br>'+pEsc(j.salary||"")+' · Openings: '+pEsc(j.vacancies||"-")+
   '<br><span class="job-response-line">'+resp.length+' response(s) · '+shortN+' shortlisted</span>'+
   (/walk[- ]?in/i.test(j.interviewProcess||"")?'<span class="walkin-line">Walk-in: '+pEsc(String(j.interviewProcess).split("\\n")[0])+'</span>':"")+
-  (j.status==="Open"?'<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> ':'<br>')+
+  (clientCan("manageJobs")?(j.status==="Open"?'<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> ':'<br>')+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
-  (["Draft","Paused","Rejected","Closed"].indexOf(j.status)>=0?'<button class="small" data-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Review</button> ':"")+
+  (["Draft","Paused","Rejected","Closed"].indexOf(j.status)>=0?'<button class="small" data-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Review</button> ':""):"")+
   (String(j.freeJob)==="1"&&j.status==="Open"?'<br><span class="cand-job-meta">Job posting unlimited & free · published after approval · first 5 candidate responses free</span><br>':"")+
   shareJobButtons(j)+'</div>';}).join("")
   :'<p class="sub">No job matches this filter. Clear all filters and try again.</p>';
@@ -8640,11 +8674,11 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   (a.directConnect&&a.phone?'<br><b>Direct connect FREE:</b> '+pEsc(a.phone)+(a.email?' · '+pEsc(a.email):"")+
    '<br><a class="small unlock-btn" href="tel:+91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">Call</a> '+
    '<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">WhatsApp</a>'+
-   (a.resumeAvailable?' <button class="small ghost" data-client-resume="'+pEsc(a.id)+'">View Resume</button>':"")
+   (a.resumeAvailable&&clientCan("manageApplications")?' <button class="small ghost" data-client-resume="'+pEsc(a.id)+'">View Resume</button>':"")
    :'<br><span class="cand-job-meta">Number band hai — unlock payment ke baad</span>')+
   (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
-  '<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
-   return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select></div>';}).join("")
+  (clientCan("manageApplications")?'<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
+   return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select>':"")+'</div>';}).join("")
   :'<p class="sub">No candidate is at this stage yet.</p>';
  document.querySelectorAll("[data-client-resume]").forEach(function(b){b.onclick=function(){
   openAuthorisedResume("clientGetApplicationResume",{applicationId:b.dataset.clientResume},b);};});
@@ -8759,7 +8793,108 @@ function renderSaved(){var s=savedCands();var box=$("savedCandGrid");if(!box)ret
   +pEsc(window.hwpInitials(c.profile))+'</div><div><b>'+pEsc(c.profile)+'</b><br>'+pEsc(c.code)+' · '+pEsc(c.location)
   +'<br><span class="cand-locked-tag">Phone / Email / Resume Locked</span></div></div>'
   +'<a class="small ghost" href="#candSearchPanel">Search &amp; Unlock</a></div>';}).join(""):'<p class="sub">No candidates saved yet. Shortlist candidates from Search Candidates and they will appear here.</p>';}
+
+var CLIENT_PERMISSION_LABELS={viewHiring:"View jobs and applications",manageJobs:"Post and manage jobs",searchCandidates:"Search candidates",unlockCandidates:"Unlock candidate contact details",manageApplications:"Manage applications",viewWallet:"View wallet and payments",makePayments:"Make payments",editProfile:"Edit company profile",manageAccess:"Manage authorised access"};
+function clientCan(key){
+ if(!session||session.role!=="client")return false;
+ if(session.isAccountOwner||!session.accessId)return true;
+ return !!(session.permissions&&session.permissions[key]);
+}
+function applyClientPermissions(){
+ if(!session||session.role!=="client")return;
+ var show=function(id,ok){var el=$(id);if(el)el.classList.toggle("hidden",!ok);};
+ show("postJobPanel",clientCan("manageJobs"));
+ show("myJobsPanel",clientCan("viewHiring")||clientCan("manageJobs"));
+ show("candSearchPanel",clientCan("searchCandidates"));
+ show("savedCandPanel",clientCan("searchCandidates"));
+ show("unlockPanel",clientCan("searchCandidates")||clientCan("unlockCandidates"));
+ show("clientAppsPanel",clientCan("viewHiring"));
+ show("walletPanel",clientCan("viewWallet")||clientCan("makePayments"));
+ show("paymentsPanel",clientCan("viewWallet"));
+ show("clientProfileForm",clientCan("editProfile"));
+ show("authorisedAccessPanel",clientCan("manageAccess"));
+ show("authorisedAccessTab",clientCan("manageAccess"));
+ show("manageAccessPermission",!!session.isAccountOwner);
+ var navMap={"#postJobPanel":clientCan("manageJobs"),"#myJobsPanel":clientCan("viewHiring")||clientCan("manageJobs"),"#candSearchPanel":clientCan("searchCandidates"),"#savedCandPanel":clientCan("searchCandidates"),"#unlockPanel":clientCan("searchCandidates")||clientCan("unlockCandidates"),"#clientAppsPanel":clientCan("viewHiring"),"#walletPanel":clientCan("viewWallet")||clientCan("makePayments"),"#paymentsPanel":clientCan("viewWallet")};
+ document.querySelectorAll("#clientAccount .portal-tabs a").forEach(function(a){
+  var href=a.getAttribute("href")||"";
+  if(Object.prototype.hasOwnProperty.call(navMap,href))a.classList.toggle("hidden",!navMap[href]);
+ });
+ document.querySelectorAll("[data-token-plan]").forEach(function(b){b.disabled=!clientCan("makePayments");});
+ var utr=$("utrForm");if(utr)utr.classList.toggle("hidden",!clientCan("makePayments"));
+ [["sumJobs",clientCan("viewHiring")||clientCan("manageJobs")],["sumApps",clientCan("viewHiring")],
+  ["sumShort",clientCan("viewHiring")],["sumUnlock",clientCan("searchCandidates")||clientCan("unlockCandidates")],
+  ["sumHired",clientCan("viewHiring")],["sumTokens",clientCan("viewWallet")||clientCan("makePayments")],
+  ["sumUnlockCredits",clientCan("viewWallet")||clientCan("unlockCandidates")]].forEach(function(pair){
+   var el=$(pair[0]);if(el&&el.parentElement)el.parentElement.classList.toggle("hidden",!pair[1]);});
+ var live=$("clientLiveCounts");if(live&&live.previousElementSibling)
+  live.previousElementSibling.classList.toggle("hidden",!clientCan("searchCandidates"));
+ if(live)live.classList.toggle("hidden",!clientCan("searchCandidates"));
+}
+var authorisedAccessRows=[];
+function resetAuthorisedAccessForm(){
+ var f=$("authorisedAccessForm");if(!f)return;
+ f.reset();f.elements.id.value="";
+ ["viewHiring","manageJobs","searchCandidates","manageApplications"].forEach(function(k){if(f.elements[k])f.elements[k].checked=true;});
+ if($("authorisedAccessSubmit"))$("authorisedAccessSubmit").textContent="Add Authorised Person";
+ if($("authorisedAccessCancel"))$("authorisedAccessCancel").classList.add("hidden");
+}
+function renderAuthorisedAccess(){
+ var box=$("authorisedAccessGrid");if(!box)return;
+ box.innerHTML=authorisedAccessRows.length?authorisedAccessRows.map(function(x){
+  var perms=Object.keys(CLIENT_PERMISSION_LABELS).filter(function(k){return x.permissions&&x.permissions[k];})
+   .map(function(k){return CLIENT_PERMISSION_LABELS[k];}).join(", ");
+  return '<div class="dash-card"><b>'+pEsc(x.personName)+'</b> · '+pEsc(x.position)+
+   '<br>'+pEsc(x.mobile)+' · '+pEsc(x.email)+
+   '<br>Status: <b>'+pEsc(x.status)+'</b>'+(x.lastLoginAt?'<br>Last login: '+pEsc(fmtWhen(x.lastLoginAt)):"")+
+   '<br><span class="sub">'+pEsc(perms||"No permissions")+'</span>'+
+   '<div class="access-actions"><button type="button" class="small ghost" data-access-edit="'+pEsc(x.id)+'">Edit</button>'+
+   (x.status==="Active"
+     ?'<button type="button" class="small" data-access-revoke="'+pEsc(x.id)+'">Revoke Access</button>'
+     :'<button type="button" class="small" data-access-restore="'+pEsc(x.id)+'">Restore Access</button>')+
+   '</div></div>';}).join("")
+  :'<p class="sub">No authorised person added yet.</p>';
+ box.querySelectorAll("[data-access-edit]").forEach(function(b){b.onclick=function(){
+  var x=authorisedAccessRows.find(function(r){return String(r.id)===String(b.dataset.accessEdit);});
+  var f=$("authorisedAccessForm");if(!x||!f)return;
+  f.elements.id.value=x.id;f.elements.personName.value=x.personName||"";
+  f.elements.position.value=x.position||"";f.elements.mobile.value=x.mobile||"";
+  f.elements.email.value=x.email||"";
+  Object.keys(CLIENT_PERMISSION_LABELS).forEach(function(k){if(f.elements[k])f.elements[k].checked=!!(x.permissions&&x.permissions[k]);});
+  $("authorisedAccessSubmit").textContent="Save Changes";
+  $("authorisedAccessCancel").classList.remove("hidden");
+  $("authorisedAccessPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  f.elements.personName.focus();
+ };});
+ box.querySelectorAll("[data-access-revoke]").forEach(function(b){b.onclick=async function(){
+  if(!confirm("Revoke this person's access? They will be logged out immediately."))return;
+  b.disabled=true;
+  try{var r=await api("revokeAuthorisedAccess",{id:b.dataset.accessRevoke});
+   showMsg($("authorisedAccessMsg"),r.message||"Authorised access has been revoked.",true);
+   await loadAuthorisedAccess();
+  }catch(e){showMsg($("authorisedAccessMsg"),e.message,false);b.disabled=false;}
+ };});
+ box.querySelectorAll("[data-access-restore]").forEach(function(b){b.onclick=async function(){
+  var x=authorisedAccessRows.find(function(r){return String(r.id)===String(b.dataset.accessRestore);});
+  if(!x)return;b.disabled=true;
+  try{var r=await api("updateAuthorisedAccess",{data:{id:x.id,personName:x.personName,position:x.position,mobile:x.mobile,email:x.email,permissions:x.permissions,status:"Active"}});
+   showMsg($("authorisedAccessMsg"),r.message||"Authorised access restored.",true);
+   await loadAuthorisedAccess();
+  }catch(e){showMsg($("authorisedAccessMsg"),e.message,false);b.disabled=false;}
+ };});
+}
+async function loadAuthorisedAccess(){
+ if(!clientCan("manageAccess"))return;
+ try{
+  var d=await api("listAuthorisedAccess");
+  authorisedAccessRows=d.authorisedAccess||[];
+  renderAuthorisedAccess();
+ }catch(e){
+  if($("authorisedAccessGrid"))$("authorisedAccessGrid").innerHTML='<p class="sub">Authorised access could not be loaded. Please refresh and try again.</p>';
+ }
+}
 async function loadClientPortal(){
+ applyClientPermissions();
  try{var d=await api("listMyJobPostings");portalState.jobs=d.jobs||[];}catch(e){portalState.jobs=[];
   if($("clientDashNote"))$("clientDashNote").textContent="Jobs, applications and unlocks will go live after the portal update is deployed.";}
  try{portalState.unlocks=(await api("listMyUnlocks")).unlocks||[];}catch(e){portalState.unlocks=[];}
@@ -8775,8 +8910,8 @@ async function loadClientPortal(){
   var cards=[["Total Candidates",lc2.candidates&&lc2.candidates.visibleToClient],["Sales",cat2.salesTotal],["BDE",cat2.bde],["Telecaller",cat2.telecaller],["HR",cat2.hr],["Fresher",cat2.fresher]];
   if($("clientLiveCounts"))$("clientLiveCounts").innerHTML=cards.map(function(x){return '<div class="dash-card"><b>'+pEsc(String(x[1]==null?"–":x[1]))+'</b><br>'+pEsc(x[0])+'</div>';}).join("");
  }catch(e){if($("clientLiveCounts"))$("clientLiveCounts").innerHTML='<p class="sub">Live count abhi load nahi hua.</p>';}
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();
- if(!portalState.candAutoLoaded){portalState.candAutoLoaded=true;
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();loadAuthorisedAccess();
+ if(clientCan("searchCandidates")&&!portalState.candAutoLoaded){portalState.candAutoLoaded=true;
   if($("candResultCount"))$("candResultCount").textContent="Matched candidates load ho rahe hain…";
   runCandSearch(1);}}
 function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
@@ -8921,7 +9056,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    '<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'+
    '<div><span>Email</span><span class="masked">••••••@••••</span></div>'+
    (c.resumeAvailable?'<div><span>Resume</span><span class="masked">Available · Locked</span></div>':'')+'</div>'+
-   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'" data-has-resume="'+(c.resumeAvailable?'1':'0')+'">'+(c.resumeAvailable?'Unlock Resume &amp; Number':'Unlock Number &amp; Email')+' — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> '+
+   (clientCan("unlockCandidates")?'<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'" data-has-resume="'+(c.resumeAvailable?'1':'0')+'">'+(c.resumeAvailable?'Unlock Resume &amp; Number':'Unlock Number &amp; Email')+' — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> ':"")+
    '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">☆ Shortlist / Save</button></div></article>';}).join("")
    :'<p class="sub">No candidate matches this filter. Reduce the filters or clear all and search again.</p>';
   document.querySelectorAll("[data-unlock]").forEach(function(b){b.onclick=async function(){
@@ -8978,6 +9113,26 @@ document.addEventListener("DOMContentLoaded",function(){});
   try{var d=await api("postJob",{data:data});
    showMsg($("postJobMsg"),data.saveDraft?"Draft saved. Submit it for review from Manage Jobs.":d.message,true);
    pf.reset();var wf=$("walkInFields");if(wf)wf.classList.add("hidden");loadClientPortal();}catch(err){showMsg($("postJobMsg"),err.message,false);}});
+
+ var aaf=$("authorisedAccessForm");
+ if(aaf)aaf.addEventListener("submit",async function(e){
+  e.preventDefault();
+  var fd=new FormData(aaf);
+  var permissions={};
+  Object.keys(CLIENT_PERMISSION_LABELS).forEach(function(k){permissions[k]=!!aaf.elements[k].checked;});
+  var data={id:String(fd.get("id")||""),personName:String(fd.get("personName")||"").trim(),
+   position:String(fd.get("position")||"").trim(),mobile:String(fd.get("mobile")||"").trim(),
+   email:String(fd.get("email")||"").trim(),permissions:permissions,status:"Active"};
+  var btn=$("authorisedAccessSubmit");if(btn)btn.disabled=true;
+  try{
+   var r=await api(data.id?"updateAuthorisedAccess":"addAuthorisedAccess",{data:data});
+   showMsg($("authorisedAccessMsg"),r.message||"Authorised access saved.",true);
+   resetAuthorisedAccessForm();
+   await loadAuthorisedAccess();
+  }catch(err){showMsg($("authorisedAccessMsg"),err.message,false);}
+  finally{if(btn)btn.disabled=false;}
+ });
+ if($("authorisedAccessCancel"))$("authorisedAccessCancel").onclick=function(){resetAuthorisedAccessForm();};
  var cpf=$("clientProfileForm");
  if(cpf)cpf.addEventListener("submit",async function(e){e.preventDefault();
   try{await api("updateMyClientProfile",{data:Object.fromEntries(new FormData(cpf))});
