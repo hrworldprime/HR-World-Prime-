@@ -6363,6 +6363,26 @@ function printReport(title, subtitle, bodyHtml) {
     `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
     `
 
+<style id="submit-profile-form-first-22dec">
+#apply .apply-wrap{grid-template-columns:1.18fr .82fr}
+#apply .form-card{order:1}
+#apply .apply-aside{order:2}
+@media(max-width:860px){#apply .apply-wrap{grid-template-columns:1fr}#apply .form-card{order:1}#apply .apply-aside{order:2}}
+</style>
+<script id="submit-profile-form-first-22dec-js">
+(function(){
+ document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href="#apply"]');
+  if(!a)return;
+  setTimeout(function(){
+   var card=document.querySelector('#apply .form-card');
+   var first=document.querySelector('#candidateForm input[name="name"]');
+   if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+   if(first)setTimeout(function(){first.focus({preventScroll:true});},450);
+  },80);
+ },true);
+})();
+</script>
 </body></html>`);
   w.document.close(); w.focus(); w.print();
 }
