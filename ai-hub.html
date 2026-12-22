@@ -2828,6 +2828,12 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
   <section id="clientAccount" class="hidden portal-dash" aria-hidden="true">
     <div class="kicker">Client / Employer Portal</div>
     <h2>Company Dashboard</h2><p class="sub" id="clientAccountWho"></p>
+    <div class="pd-panel hidden" id="companyVerificationPendingPanel"><h3>Company Verification Pending</h3>
+      <p class="sub">Thank you for registering with HR World Prime. Your company verification is under review. Your employer dashboard, job posting and candidate search will open as soon as our team verifies your company.</p>
+      <p class="sub" id="companyVerificationPendingNote">You can complete your company profile below while verification is in progress. For any help, WhatsApp us on 8700722831.</p>
+      <div class="form-foot"><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20my%20company%20verification%20is%20pending.%20Please%20guide%20me.">Ask on WhatsApp</a>
+      <button type="button" class="small ghost" id="companyVerificationRefreshBtn">Check Again</button></div>
+    </div>
     <nav class="portal-tabs client-sections" aria-label="Client dashboard sections">
       <a href="#clientOverview">Overview</a><a href="#companyProfilePanel">Company Profile</a>
       <a href="#postJobPanel">Post a Job</a><a href="#myJobsPanel">Manage Jobs</a>
@@ -2916,14 +2922,15 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       </div>
       <label>Screening questions</label><textarea name="screeningQuestions" rows="2" maxlength="500"></textarea>
       <div class="form-foot"><button type="submit">Submit Job for Review</button>
-      <button type="submit" class="ghost" id="saveDraftBtn">Save Draft</button></div>
+      <button type="submit" class="ghost" id="saveDraftBtn">Save Draft</button>
+      <button type="button" class="ghost hidden" id="cancelEditBtn">Cancel Edit</button></div>
       <div class="msg" id="postJobMsg"></div></form></div>
     <div class="pd-panel" id="myJobsPanel"><h3>Manage Jobs</h3>
       <form class="filter-bar" id="jobFilterForm">
         <input name="q" placeholder="Job title / keyword / ID" aria-label="Job keyword">
         <input name="location" placeholder="City / location" aria-label="Job location">
         <select name="status" aria-label="Job status"><option value="">All status</option><option>Draft</option>
-        <option>Pending Payment</option><option value="Pending Review">Under Review</option><option value="Open">Published (Live)</option><option>Paused</option><option>Rejected</option><option>Closed</option></select>
+        <option>Pending Payment</option><option value="Pending Review">Under Review</option><option value="Approved">Owner Approved</option><option value="Open">Published (Live)</option><option>Paused</option><option>Rejected</option><option>Closed</option></select>
         <select name="workMode" aria-label="Work mode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select>
         <select name="sort" aria-label="Sort jobs"><option value="new">Newest</option><option value="old">Oldest</option>
         <option value="deadline">Deadline</option><option value="status">Status</option></select>
@@ -3064,7 +3071,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
     <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
     <nav class="portal-tabs" aria-label="Candidate dashboard">
       <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">Application Tracker</a>
-      <a href="#candAlertPanel">Job Alerts</a><a href="#candProfilePanel">My Profile</a><a href="#salaryInsights">Salary Insights</a><a href="#careerTips">Career Tips</a><a href="#candPrivacyPanel">Privacy</a>
+      <a href="#candAlertPanel">Job Alerts</a><a href="#candReceiptsPanel">My Receipts</a><a href="#candProfilePanel">My Profile</a><a href="#salaryInsights">Salary Insights</a><a href="#careerTips">Career Tips</a><a href="#candPrivacyPanel">Privacy</a>
     </nav>
     <div class="pd-panel"><h3>Overview</h3><div class="dash-grid">
       <div class="dash-card"><b id="candSumLive">–</b><br>Live job openings</div>
@@ -3102,6 +3109,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       <div class="msg" id="jobAlertMsg"></div></form></div>
     <div class="pd-panel" id="candAppsPanel"><h3>📋 Application Tracker</h3><p class="sub">Live status of every job you applied to — Applied, Under Review, Shortlisted, Interview, Selected, Offer and Joined. This tracker updates automatically every 30 seconds.</p><div id="candTrackerLive" style="margin:0 0 12px"></div>
       <div class="dash-grid" id="myAppsGrid"></div></div>
+    <div class="pd-panel" id="candReceiptsPanel"><h3>🧾 My Payment Receipts</h3><p class="sub">Receipts for your verified HWP AI HUB candidate plan payments. Only you can see these in your candidate account.</p><div id="candReceiptsList"><p class="sub">Loading your receipts…</p></div></div>
     <div class="pd-panel" id="candProfilePanel"><h3>My Profile</h3>
       <form id="candProfileForm">
         <div class="row"><div><label>Full name *</label><input name="name" required maxlength="100"></div>
@@ -5053,11 +5061,19 @@ function renderOwnerJobGrids() {
     (ownerMyJobsCache.length + (isOwn ? ownerPendingJobsCache.length : 0)) + " jobs shown";
   if (isOwn) {
     $("ownerPendingJobsGrid").innerHTML = pending.length ? pending.map(function(j){
-      var stLabel=j.status==="Pending Review"||j.status==="Pending Payment"?"Under Review (not visible to candidates)":j.status==="Open"?"Published (Live)":j.status;
+      var stLabel=j.status==="Pending Review"||j.status==="Pending Payment"?"Under Review (not visible to candidates)":j.status==="Approved"?"Owner Approved — ready to publish (not live yet)":j.status==="Open"?"Published (Live)":j.status;
       var acts="";
-      if(j.status==="Pending Review"||j.status==="Pending Payment"||j.status==="Paused"||j.status==="Rejected")
-        acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Approve &amp; Publish</button> '+
+      if(j.status==="Pending Review"||j.status==="Pending Payment")
+        acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Approved">Approve (Owner Approved)</button> '+
         '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Rejected">Reject</button> ';
+      else if(j.status==="Approved")
+        acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> '+
+        '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Rejected">Reject</button> ';
+      else if(j.status==="Paused")
+        acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> '+
+        '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Rejected">Reject</button> ';
+      else if(j.status==="Rejected")
+        acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Pending Review">Move to Under Review</button> ';
       else if(j.status==="Open")
         acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
         '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Rejected">Reject</button> ';
@@ -5072,14 +5088,16 @@ function renderOwnerJobGrids() {
     if(j.status==="Open")acts='<br><button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Paused">Pause</button> '+
       '<button class="small ghost" data-owner-job-status="'+pEsc(j.id)+'|Closed">Close</button> ';
     else if(isOwn)acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish</button> ';
-    else if(j.status==="Draft"||j.status==="Paused"||j.status==="Pending Review"||j.status==="Pending Payment")acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Open">Publish Live</button> ';
+    else if(j.status==="Draft"||j.status==="Paused"||j.status==="Rejected"||j.status==="Closed")acts='<br><button class="small" data-owner-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Owner Review</button> ';
+    else if(j.status==="Pending Review"||j.status==="Pending Payment")acts='<br><span class="cand-job-meta">Under Review — waiting for owner approval</span>';
+    else if(j.status==="Approved")acts='<br><span class="cand-job-meta">Owner Approved — owner will publish it live</span>';
     return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(j.company||"HR World Prime")+' \u00b7 '+pEsc(j.location)+
     '<br>'+statusPill(j.status)+'<br>'+pEsc(j.salary||"")+acts+shareJobButtons(j)+'</div>';}).join("")
     : '<p class="sub">No jobs match this filter.</p>';
   document.querySelectorAll("[data-owner-job-status]").forEach(function(b){b.onclick=async function(){
     var parts=b.dataset.ownerJobStatus.split("|");
     try{await api("updateJobPostingStatus",{id:parts[0],status:parts[1]});
-      showMsg($("ownerJobMsg"),"Job status updated to "+parts[1]+".",true);
+      showMsg($("ownerJobMsg"),parts[1]==="Approved"?"Owner approved. Now publish it to make it live.":parts[1]==="Open"?"Job published and live for candidates.":parts[1]==="Pending Review"?"Job is under review. It will go live after owner approval.":"Job status updated to "+parts[1]+".",true);
       loadOwnerJobs();loadLivePostings();
     }catch(err){showMsg($("ownerJobMsg"),err.message,false);}};});
 }
@@ -5151,7 +5169,7 @@ async function loadOwnerJobs(){
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
  panel.classList.remove("hidden");
  var isOwn=session.role==="owner";
- if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent="Publish Job — Live for Candidates";
+ if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent=isOwn?"Publish Job — Live for Candidates":"Submit Job for Owner Review";
  if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
  if($("ownerPendingJobsWrap"))$("ownerPendingJobsWrap").classList.toggle("hidden",!isOwn);
  if($("ownerResponseQueueWrap"))$("ownerResponseQueueWrap").classList.toggle("hidden",!isOwn);
@@ -8909,19 +8927,21 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
  $("myJobsGrid").innerHTML=rows.length?rows.map(function(j){
   var resp=portalState.apps.filter(function(a){return a.jobId===j.id||(!a.jobId&&a.jobTitle===j.title);});
   var shortN=resp.filter(function(a){return ["Shortlisted","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined"].indexOf(a.status)>=0;}).length;
-  var statusLabel=j.status==="Pending Review"?"Under Review — waiting for HR World Prime approval":/^(open|published|active|live)$/i.test(String(j.status||"").trim())?"Published (Live)":j.status;
+  var statusLabel=j.status==="Pending Review"?"Under Review — waiting for HR World Prime approval":j.status==="Approved"?"Owner Approved — publishing soon":/^(open|published|active|live)$/i.test(String(j.status||"").trim())?"Published (Live)":j.status;
   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+
   pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.employmentType||"")+' · '+pEsc(statusLabel)+'<br>'+pEsc(j.salary||"")+' · Openings: '+pEsc(j.vacancies||"-")+
   '<br><span class="job-response-line">'+resp.length+' response(s) · '+shortN+' shortlisted</span>'+
   (/walk[- ]?in/i.test(j.interviewProcess||"")?'<span class="walkin-line">Walk-in: '+pEsc(String(j.interviewProcess).split("\\n")[0])+'</span>':"")+
   (clientCan("manageJobs")?(j.status==="Open"?'<br><button class="small ghost" data-job-status="'+pEsc(j.id)+'|Paused">Pause</button> ':'<br>')+
+  '<button class="small ghost" data-job-edit="'+pEsc(j.id)+'">Edit</button> '+
   '<button class="small ghost" data-job-status="'+pEsc(j.id)+'|Closed">Close</button> '+
   (["Draft","Paused","Rejected","Closed"].indexOf(j.status)>=0?'<button class="small" data-job-status="'+pEsc(j.id)+'|Pending Review">Submit for Review</button> ':""):"")+
   (String(j.freeJob)==="1"&&j.status==="Open"?'<br><span class="cand-job-meta">Job posting unlimited & free · published after approval · first 5 candidate responses free</span><br>':"")+
   shareJobButtons(j)+'</div>';}).join("")
   :'<p class="sub">No job matches this filter. Clear all filters and try again.</p>';
  document.querySelectorAll("[data-job-status]").forEach(function(b){b.onclick=async function(){var p=b.dataset.jobStatus.split("|");
-  try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});loadClientPortal();}catch(e){alert(e.message);}};});}
+  try{await api("updateJobPostingStatus",{id:p[0],status:p[1]});loadClientPortal();}catch(e){alert(e.message);}};});
+ document.querySelectorAll("[data-job-edit]").forEach(function(b){b.onclick=function(){startJobEdit(b.dataset.jobEdit);}});}
 function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new FormData(f)):{};
  var view=portalState.appsView||"all";
  var viewStages={"all":null,"Shortlisted":["Shortlisted"],"Interview Scheduled":["Interview Scheduled","Interview Done"],
@@ -9230,6 +9250,19 @@ async function loadClientPortal(isRetry){
  try{boot=await api("clientDashboardBootstrap",{timeoutMs:8000});}catch(e){boot=null;}
  if(!boot&&!isRetry){dashLoadingDone_("Dashboard is refreshing in the background…");setTimeout(function(){loadClientPortal(true);},3000);return;}
  if(!boot){dashLoadingDone_("Dashboard could not be loaded. Please refresh and try again.");return;}
+ if(boot&&boot.verificationPending){
+  portalState.jobs=[];portalState.unlocks=[];portalState.apps=[];portalState.payments=[];portalState.wallet=null;
+  paintProfile_(boot.profile);
+  var vp=$("companyVerificationPendingPanel");if(vp)vp.classList.remove("hidden");
+  document.querySelectorAll("#clientAccount .pd-panel").forEach(function(el){
+   if(el.id!=="companyVerificationPendingPanel"&&el.id!=="companyProfilePanel")el.classList.add("hidden");});
+  var vt=document.querySelector("#clientAccount .portal-tabs");if(vt)vt.classList.add("hidden");
+  var rb=$("companyVerificationRefreshBtn");if(rb)rb.onclick=function(){loadClientPortal();};
+  return;
+ }
+ var vp2=$("companyVerificationPendingPanel");if(vp2)vp2.classList.add("hidden");
+ document.querySelectorAll("#clientAccount .pd-panel").forEach(function(el){el.classList.remove("hidden");});
+ var vt2=document.querySelector("#clientAccount .portal-tabs");if(vt2)vt2.classList.remove("hidden");
  if(boot){
   portalState.jobs=boot.jobs||[];portalState.unlocks=boot.unlocks||[];
   portalState.apps=boot.applications||[];portalState.freeResponses=boot.freeResponses||null;
@@ -9253,7 +9286,8 @@ async function loadClientPortal(isRetry){
     load par auto scan Library/Orders/dashboard ko queue me nahi rokega. */}
 function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
  :["Rejected","Withdrawn"].indexOf(st)>=0?" bad":"";
- return '<span class="status-pill'+cls+'">'+pEsc(st||"Applied")+'</span>';}
+ var label=st==="Pending Review"?"Under Review":st==="Approved"?"Owner Approved":st==="Open"?"Published (Live)":(st||"Applied");
+ return '<span class="status-pill'+cls+'">'+pEsc(label)+'</span>';}
 function profileCompletion(p){if(!p)return 0;
  var fields=["name","phone","email","location","profile","experience","expectedSalary","resumeLink","notes"];
  return Math.round(fields.filter(function(k){return String(p[k]||"").trim();}).length/fields.length*100);}
@@ -9373,7 +9407,51 @@ async function loadCandidatePortal(){
  if(pf&&profile){Object.keys(profile).forEach(function(k){if(pf.elements[k])pf.elements[k].value=profile[k]||"";});
   if($("candProfileMeta"))$("candProfileMeta").textContent=profile.updatedAt
    ?"Last updated: "+String(profile.updatedAt).slice(0,16).replace("T"," "):"";}
- renderCandLiveJobs();}
+ renderCandLiveJobs();loadCandidateReceipts();}
+/* Candidate plan receipts (23 Dec): sirf candidate account me, UTR ke
+   sirf last digits backend se aate hain — public screen par price nahi. */
+var candReceiptsCache=[];
+async function loadCandidateReceipts(){
+ var box=$("candReceiptsList");if(!box)return;
+ try{
+  var d=await api("getCandidateReceipts",{applyToken:(typeof applyToken==="function"?applyToken():"")});
+  candReceiptsCache=(d&&d.receipts)||[];
+ }catch(e){candReceiptsCache=[];}
+ if(!candReceiptsCache.length){box.innerHTML='<p class="sub">No payment receipt yet. When you buy a candidate plan and HR World Prime verifies your payment, your receipt will appear here.</p>';return;}
+ box.innerHTML=candReceiptsCache.map(function(r,i){
+  return '<p class="sub" style="margin:10px 0">🧾 <b>'+esc(r.receiptNo)+'</b> · '+esc(r.plan)
+   +' · ₹'+esc(r.amount)+' · '+esc(String(r.receiptDate||"").slice(0,10))
+   +' · UTR '+esc(r.utrLast)
+   +(r.validTill?' · Valid till '+esc(String(r.validTill).slice(0,10)):'')
+   +' <button type="button" class="small" onclick="printCandReceipt('+i+')">View / Print Receipt</button></p>';
+ }).join("");
+}
+function printCandReceipt(i){
+ var r=candReceiptsCache[i];if(!r)return;
+ var w=window.open("","_blank");if(!w)return;
+ var rows=[["Receipt No.",r.receiptNo],["Receipt Date",String(r.receiptDate||"").slice(0,10)],
+  ["Received From",r.candidateName],["Plan",r.plan],
+  ["Amount Paid","₹"+r.amount+".00"],["Payment Mode","UPI"],
+  ["UTR / Reference",r.utrLast],["Payment Status",r.status||"Received & Verified"]];
+ if(r.validTill)rows.push(["Plan Valid Till",String(r.validTill).slice(0,10)]);
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt '+esc(r.receiptNo)+' — HR World Prime</title></head>'
+  +'<body style="margin:0;background:#F4F6F1;font-family:Arial,Helvetica,sans-serif;color:#252A27">'
+  +'<div style="max-width:720px;margin:28px auto;background:#fff;border:1px solid #E4E7E2">'
+  +'<div style="height:10px;background:#174D3A;border-bottom:3px solid #C5A253"></div>'
+  +'<div style="padding:28px 40px 32px">'
+  +'<table style="width:100%;border-collapse:collapse"><tr><td><img src="logo.svg" alt="HR World Prime" style="height:64px"></td>'
+  +'<td style="text-align:right"><div style="color:#174D3A;font-size:34px;font-weight:bold">RECEIPT</div>'
+  +'<div style="color:#68716B;font-size:13px;margin-top:4px">HR World Prime · One Professional Partner. All Solutions.</div></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse;margin:26px 0 8px;font-size:14.5px">'
+  +rows.map(function(x){return '<tr><td style="padding:11px 14px;border:1px solid #E4E7E2;background:#F4F6F1;color:#856A2E;font-size:11.5px;font-weight:bold;letter-spacing:.06em;width:38%">'+esc(String(x[0]).toUpperCase())+'</td><td style="padding:11px 14px;border:1px solid #E4E7E2"><b>'+esc(x[1])+'</b></td></tr>';}).join("")
+  +'</table>'
+  +'<p style="font-size:13px;line-height:1.7;color:#444">Thank you for your payment. Your plan is active in your HWP AI HUB candidate account. For any support, WhatsApp 8700722831 or email careers.hrworldprime@outlook.in.</p>'
+  +'<div style="border-top:1px solid #E4E7E2;margin-top:26px;padding-top:14px;text-align:center"><em style="color:#2d8064">Empowering People, Enabling Growth</em>'
+  +'<p style="color:#68716B;font-size:11.5px;margin:6px 0 0">Subject to Delhi jurisdiction only | This is a computer-generated receipt and does not require a physical stamp.</p></div>'
+  +'<p style="text-align:center;margin:22px 0 0"><button onclick="window.print()" style="background:#174D3A;color:#F7F3E8;border:1px solid #C5A253;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:bold;cursor:pointer">Print / Save as PDF</button></p>'
+  +'</div></div></body></html>');
+ w.document.close();
+}
 async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  var data=Object.fromEntries(new FormData(f));data.page=page||1;data.pageSize=portalState.candSize;
  if(!data.resumeAvailable)data.resumeAvailable="";
@@ -9426,8 +9504,35 @@ function renderSavedSearches(){var box=$("savedSearches");if(!box)return;var s=s
  box.querySelectorAll("[data-del-search]").forEach(function(b){b.onclick=function(){var s2=savedSearchList();
   s2.splice(+b.dataset.delSearch,1);localStorage.setItem("hwpSavedSearches",JSON.stringify(s2));renderSavedSearches();};});}
 document.addEventListener("DOMContentLoaded",function(){});
+var editingJobId="";
+function setEditField(form,name,value){var el=form.elements[name];if(!el)return;
+ if(el.tagName==="SELECT"&&value&&![].some.call(el.options,function(o){return o.value===value||o.text===value;})){
+  var o=document.createElement("option");o.value=value;o.textContent=value;el.appendChild(o);}
+ el.value=value==null?"":value;}
+function startJobEdit(id){var j=portalState.jobs.filter(function(x){return x.id===id;})[0];var pf=$("postJobForm");
+ if(!j||!pf)return;editingJobId=id;pf.reset();
+ ["company","title","department","industry","location","state","salary","experience","vacancies","workMode",
+  "employmentType","qualification","languages","workingDays","joiningTimeline","noticePreference","deadline",
+  "skills","description","responsibilities","benefits","documents","interviewProcess","screeningQuestions","incentives"]
+  .forEach(function(n){setEditField(pf,n,j[n]);});
+ if(pf.elements.company)pf.elements.company.readOnly=true;
+ if(pf.elements.fresherFriendly)pf.elements.fresherFriendly.checked=/freshers can apply/i.test(j.experience||"");
+ var sb=pf.querySelector(".form-foot button[type=submit]");
+ if(sb)sb.textContent="Save Changes \u2014 Send for Review";
+ if($("cancelEditBtn"))$("cancelEditBtn").classList.remove("hidden");
+ showMsg($("postJobMsg"),"Editing: "+(j.title||"job")+". After saving, this job will move to Under Review and will be published only after HR World Prime approves it.",true);
+ var panel=$("postJobPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(pf.elements.title)pf.elements.title.focus();}
+function cancelJobEdit(){var pf=$("postJobForm");editingJobId="";if(!pf)return;pf.reset();
+ if(pf.elements.company)pf.elements.company.readOnly=false;
+ var sb=pf.querySelector(".form-foot button[type=submit]");
+ if(sb)sb.textContent="Submit Job for Review";
+ if($("cancelEditBtn"))$("cancelEditBtn").classList.add("hidden");
+ var wf=$("walkInFields");if(wf)wf.classList.add("hidden");
+ showMsg($("postJobMsg"),"Edit cancelled. No changes were saved.",true);}
 (function bindPortal(){
  var pf=$("postJobForm");
+ var ceb=$("cancelEditBtn");if(ceb)ceb.addEventListener("click",cancelJobEdit);
  var its=$("interviewTypeSel");
  if(its)its.addEventListener("change",function(){var w=$("walkInFields");
   if(w)w.classList.toggle("hidden",its.value!=="Walk-in Interview");});
@@ -9447,7 +9552,11 @@ document.addEventListener("DOMContentLoaded",function(){});
   else if(data.interviewType&&data.interviewType!=="Regular Interview")
    data.interviewProcess=data.interviewType+(data.interviewProcess?" — "+data.interviewProcess:"");
   if(e.submitter&&e.submitter.id==="saveDraftBtn")data.saveDraft="1";
-  try{var d=await api("postJob",{data:data});
+  try{var d;
+   if(editingJobId){d=await api("updateMyJobPosting",{id:editingJobId,data:data});
+    var em=d.message||"Job updated and sent for review.";cancelJobEdit();
+    showMsg($("postJobMsg"),em,true);loadClientPortal();return;}
+   d=await api("postJob",{data:data});
    showMsg($("postJobMsg"),data.saveDraft?"Draft saved. Submit it for review from Manage Jobs.":d.message,true);
    pf.reset();var wf=$("walkInFields");if(wf)wf.classList.add("hidden");loadClientPortal();}catch(err){showMsg($("postJobMsg"),err.message,false);}});
 

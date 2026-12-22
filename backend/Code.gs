@@ -12,7 +12,9 @@
  *   OTP is always emailed (free) to the registered inbox.
  * - OTP: 6 digits, emailed via MailApp, expires in 10 minutes,
  *   single-use, max 5 attempts, max 3 requests / email / 15 minutes.
- * - Sessions: random tokens, stored server-side, expire in 12 hours.
+ * - Sessions: random tokens, stored server-side. Owner session 12 hours;
+ *   client/candidate/team session 30 days sliding (use par renew) —
+ *   dusri screen/app jaane par auto logout nahi, sirf Logout click par.
  * - The ONLY public writes are the candidate form and company
  *   registration (Client lead + forced Client-role login user).
  *   Everything else needs a valid session token.
@@ -27,7 +29,11 @@ var OWNER_OTP_EMAIL = 'info.hrwprime@gmail.com'; // OTP for owner number goes he
 var USER_FIELDS = ['email','role','name','addedAt','phone','empCode','position','joiningDate','internshipMonths','internshipEndDate','empStatus','leaveDate','fnfStatus','fnfPaidDate']; // empStatus Active/Left + FNF additive; Left = Emp Code inactive, login band, code dobara assign nahi
 var NOTIFY_EMAIL = 'careers.hrworldprime@outlook.in';
 var OTP_EXPIRY_MS = 10 * 60 * 1000;
-var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000;
+var SESSION_EXPIRY_MS = 12 * 60 * 60 * 1000; // owner session expiry (security same)
+var PERSISTENT_SESSION_MS = 30 * 24 * 60 * 60 * 1000; // client/candidate/team: 30 din sliding
+function sessionExpiryForRole_(role) {
+  return String(role || '').toLowerCase() === 'owner' ? SESSION_EXPIRY_MS : PERSISTENT_SESSION_MS;
+}
 var MAX_OTP_ATTEMPTS = 5;
 var MAX_OTP_REQUESTS = 3;          // per email per 15 minutes
 var OTP_WINDOW_MS = 15 * 60 * 1000;
@@ -78,7 +84,7 @@ var EXPENSE_CATEGORIES = ['Laptop Rent','Office Rent','Salary','Intern Incentive
 var PAYMENT_MODES = ['Cash','UPI','Bank Transfer','Cheque','Card','Other'];
 /* Portal upgrade (additive only): new tabs in SAME sheet, existing tabs/columns untouched. */
 var JOB_POSTING_FIELDS = ['id','createdAt','clientEmail','company','title','department','description','skills','qualification','experience','salary','employmentType','workMode','location','vacancies','workingDays','benefits','joiningTimeline','deadline','screeningQuestions','status','updatedAt','industry','responsibilities','incentives','languages','noticePreference','interviewProcess','documents','state','freeJob','expiresAt']; // additive: freeJob flag (posting unlimited free)
-var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId','mailSentAt','hrViewedAt','statusHistory']; // additive owner-approval + CRM link + candidate status timeline fields
+var APPLICATION_FIELDS = ['id','createdAt','jobId','jobTitle','company','candidateEmail','candidateName','status','updatedAt','interviewDate','interviewer','joiningDate','source','feedback','approvedAt','approvedBy','candidateId','mailSentAt','hrViewedAt','statusHistory','companySentAt','companySendStatus','companySendError']; // additive: company HR auto-mail route fields at end (2026-12-22)
 var UNLOCK_FIELDS = ['id','createdAt','clientEmail','candidateId','status','paymentRef','amount','unlockedAt','updatedAt','tokensUsed'];
 var PORTAL_PAYMENT_FIELDS = ['id','createdAt','clientEmail','candidateId','product','amount','status','gateway','gatewayRef','updatedAt','tokens','utr','proofNote',
   'invoiceNo','invoiceDate','clientId','company','confirmationStatus','confirmationSentAt','whatsappLink']; // additive payment-confirmation invoice fields
@@ -151,6 +157,15 @@ var BOOK_CATEGORY_SEED = ['HR & Human Resources','Recruitment & Talent Acquisiti
 var OWN_BOOK_ID = 'hwp-own-the-real-side-of-hr';
 var RESUME_FILE_FIELDS = ['id','createdAt','candidateEmail','fileName','mimeType','size','chunkIndex','chunkCount','data'];
 var APPLICATION_STATUSES = ['Applied','Under Review','Shortlisted','On Hold','Interview Scheduled','Interview Done','Selected','Offer Released','Hired','Joined','Rejected','Withdrawn'];
+/* Client Authorised Access (additive): account owner (director/registered
+   contact) apne HR/HOD ko same company dashboard ka limited access de
+   sakta hai. Authorised person apne mobile/email par OTP se login karta
+   hai; session hamesha accountEmail se bandha rehta hai, isliye dusri
+   company ka data kabhi nahi khulta. Owner PIN flow isse bilkul alag hai. */
+var CLIENT_ACCESS_FIELDS = ['id','createdAt','updatedAt','accountEmail','company','personName','position','mobile','email','permissionsJson','status','invitedBy','lastLoginAt','revokedAt'];
+var CLIENT_ACCESS_STATUSES = ['Active','Revoked'];
+var CLIENT_PERMISSION_KEYS = ['viewHiring','manageJobs','searchCandidates','unlockCandidates','manageApplications','viewWallet','makePayments','editProfile','manageAccess'];
+var SESSION_FIELDS = ['token','email','role','expiresAt','createdAt','accountEmail','accessId'];
 
 /* ---------------- setup (run once from the Apps Script editor) ---------------- */
 function setup() {
@@ -196,10 +211,12 @@ function setup() {
   ensureSheet_(ss, 'BookSupport', BOOK_SUPPORT_FIELDS);
   ensureSheet_(ss, 'BookAudit', BOOK_AUDIT_FIELDS);
   try { ensureBookStoreSeed_(); } catch (e) { /* seeded lazily on first store call too */ }
+  ensureSheet_(ss, 'ClientAuthorisedAccess', CLIENT_ACCESS_FIELDS); // client HR/HOD authorised access
   ensureSheet_(ss, 'SecurityEvents', SECURITY_EVENT_FIELDS); // owner-only Security Centre
+  ensureSheet_(ss, 'AssistantChats', ASSISTANT_CHAT_FIELDS); // Assistant sawal-jawab record, login ke saath
   ensureSheet_(ss, 'AuditLog', AUDIT_LOG_FIELDS);           // owner sensitive actions
   ensureSheet_(ss, 'Otps', ['email','otpHash','expiresAt','attempts','requestedAt']);
-  ensureSheet_(ss, 'Sessions', ['token','email','role','expiresAt','createdAt']);
+  ensureSheet_(ss, 'Sessions', SESSION_FIELDS);
   try { installFormTrigger(); } catch (e) { /* form may not be linked yet; run installFormTrigger() later */ }
   return 'Setup complete. Sheets created: Candidates, Clients, Users, Accounts, Institutes, Jobs, Activity, Attendance, Incentives, Otps, Sessions.';
 }
@@ -285,26 +302,36 @@ function ensureSheet_(ss, name, headers) {
   }
   return sh;
 }
+var SHEET_CACHE_ = {};
 function sheet_(name) {
+  if (SHEET_CACHE_[name]) return SHEET_CACHE_[name];
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var map = { Candidates: CANDIDATE_FIELDS, Clients: CLIENT_FIELDS,
-    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, ResumeFiles: RESUME_FILE_FIELDS, MatchResults: MATCH_RESULT_FIELDS, MatchNotifications: MATCH_NOTIFICATION_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
+    Users: USER_FIELDS, Accounts: ACCOUNT_FIELDS, Institutes: INSTITUTE_FIELDS, Jobs: JOB_FIELDS, Activity: ACTIVITY_FIELDS, Attendance: ATTENDANCE_FIELDS, Incentives: INCENTIVE_FIELDS, JobPostings: JOB_POSTING_FIELDS, Applications: APPLICATION_FIELDS, JobApplySessions: JOB_APPLY_SESSION_FIELDS, CandidateRegOtps: CANDIDATE_REG_OTP_FIELDS, CandidateServicePlans: CANDIDATE_SERVICE_PLAN_FIELDS, CandidateProPlans: CANDIDATE_PRO_PLAN_FIELDS, CandidateProMessages: CANDIDATE_PRO_MESSAGE_FIELDS, Unlocks: UNLOCK_FIELDS, PortalPayments: PORTAL_PAYMENT_FIELDS, TokenLedger: TOKEN_LEDGER_FIELDS, TeamTasks: TEAM_TASK_FIELDS, InternalWallet: INTERNAL_WALLET_FIELDS, BookOrders: BOOK_ORDER_FIELDS, JobAlerts: JOB_ALERT_FIELDS, Payroll: PAYROLL_FIELDS, BookAuthors: BOOK_AUTHOR_FIELDS, AuthorInquiries: AUTHOR_INQUIRY_FIELDS, Books: BOOK_FIELDS, BookCategories: BOOK_CATEGORY_FIELDS, BookstoreUsers: BOOKSTORE_USER_FIELDS, BookCarts: BOOK_CART_FIELDS, StoreOrders: STORE_ORDER_FIELDS, StoreOrderItems: STORE_ORDER_ITEM_FIELDS, StorePayments: STORE_PAYMENT_FIELDS, BookAccess: BOOK_ACCESS_FIELDS, BookWishlists: BOOK_WISHLIST_FIELDS, BookAddresses: BOOK_ADDRESS_FIELDS, BookSupport: BOOK_SUPPORT_FIELDS, BookAudit: BOOK_AUDIT_FIELDS, ClientAuthorisedAccess: CLIENT_ACCESS_FIELDS, AssistantChats: ASSISTANT_CHAT_FIELDS, SecurityEvents: SECURITY_EVENT_FIELDS, AuditLog: AUDIT_LOG_FIELDS, ResumeFiles: RESUME_FILE_FIELDS, MatchResults: MATCH_RESULT_FIELDS, MatchNotifications: MATCH_NOTIFICATION_FIELDS, FollowUpTasks: FOLLOWUP_FIELDS, MarketingContent: MARKETING_FIELDS, AnalyticsEvents: ANALYTICS_FIELDS, SystemEvents: SYSTEM_EVENT_FIELDS,
     Otps: ['email','otpHash','expiresAt','attempts','requestedAt'],
-    Sessions: ['token','email','role','expiresAt','createdAt'] };
-  return ensureSheet_(ss, name, map[name]);
+    Sessions: SESSION_FIELDS };
+  var sh = ensureSheet_(ss, name, map[name]); SHEET_CACHE_[name] = sh; return sh;
 }
 
 /* ---------------- HTTP entry points ---------------- */
 function doGet() {
   return json_({ ok: true, service: 'HR World Prime AI Hub backend', status: 'running' });
 }
+var READ_ONLY_ACTIONS_ = { me:1, listBooksPublic:1, listBookCategories:1, getBookPublic:1,
+  listStoreBooks:1, listJobs:1, listJobPostings:1, jobApplyCounts:1, cartList:1,
+  myLibrary:1, myStoreOrders:1, wishlistList:1, addressList:1, myBookProfile:1,
+  clientDashboardBootstrap:1, liveCounts:1, listMyJobPostings:1, listMyUnlocks:1,
+  listJobApplications:1, listMyPayments:1, myTokenWallet:1, myClientProfile:1,
+  listAuthorisedAccess:1, searchCandidatePreviews:1 };
+var READ_ALL_CACHE_ = {};
 function doPost(e) {
-  /* QA-10: HAR API request (payment verify, wallet, unlock, response count
-     samet) ek hi script lock ke andar chalti hai — do request ek saath
-     Sheet read-modify-write nahi kar sakti, double-credit race band hai.
-     Lock na mile to request error degi, aadha kaam nahi hoga. */
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  /* QA-10: WRITE request ek hi script lock ke andar chalti hai — do write
+     ek saath Sheet read-modify-write nahi kar sakti, double-credit race
+     band hai. READ-ONLY action lock nahi legi (v5): pehle dashboard +
+     candidate search + books calls ek hi queue me 20s+ rukti thi aur
+     Library/Orders timeout hoti thi. Read path sheet mutate nahi karta
+     (session sliding renewal read-only me skip hai). */
+  var lock = null;
   try {
     var rawBody = (e && e.postData && e.postData.contents) || '{}';
     if (typeof rawBody !== 'string' || rawBody.length > MAX_REQUEST_CHARS)
@@ -316,6 +343,11 @@ function doPost(e) {
       throw new Error('Invalid request data.');
     var action = validString_(req.action, 60, 'action', true);
     CURRENT_ACTION_ = action;
+    READ_ALL_CACHE_ = {};
+    if (!READ_ONLY_ACTIONS_[action]) {
+      lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+    }
     switch (action) {
       case 'submitCandidate': return json_(submitCandidate_(req.data || {}));       // public: sends email code, registration completes after verify
       case 'verifyCandidateRegistrationOtp': return json_(verifyCandidateRegistrationOtp_(req)); // public: email code verify -> registration + apply token
@@ -324,6 +356,7 @@ function doPost(e) {
       case 'getJobPackages': return json_(getJobPackages_(req)); // package internal: registered candidate only
       case 'recordJobApplication': return json_(recordJobApplication_(req)); // registered candidate only (apply token)
       case 'getCandidatePlan': return json_(getCandidatePlan_(req)); // candidate tab: free applies + Rs99 plan status
+      case 'getCandidateReceipts': return json_(getCandidateReceipts_(req)); // candidate account only: own plan receipts, UTR last digits only
       case 'requestCandidateServicePlan': return json_(requestCandidateServicePlan_(req)); // Rs99/month service charges
       case 'submitCandidateServicePaymentProof': return json_(submitCandidateServicePaymentProof_(req)); // UTR proof, owner verifies
       case 'getCandidateBenefits': return json_(getCandidateBenefits_(req)); // paid plan only: ATS formats + tips
@@ -344,13 +377,14 @@ function doPost(e) {
       case 'updateBookAuthorStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateBookAuthorStatus_(validId_(req.id), validString_(req.status, 30, 'status', true)); logAudit_(s, 'updateBookAuthorStatus', 'BookAuthors', r.id, 'status=' + r.status); return r; }));
       case 'deleteBookAuthor': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = deleteBookAuthor_(id); logAudit_(s, 'deleteBookAuthor', 'BookAuthors', id, ''); return r; }));
       case 'listJobs':        return json_(listJobs_());                            // public job profiles
+      case 'assistantChat':   return json_(assistantChat_(req)); // public Assistant; login ho to record usi login se judta hai, warna Guest
       case 'submitCompanyRegistration': return json_(submitCompanyRegistration_(req.data || {})); // public registration
       case 'submitClientLead': return json_(submitCompanyRegistration_(req.data || {}));     // legacy alias
-      case 'requestOtp':      return json_(requestOtp_(req.identifier || req.phone || req.email));
-      case 'verifyOtp':       return json_(verifyOtp_(req.identifier || req.phone || req.email, req.otp, req.ownerPin));
+      case 'requestOtp':      return json_(requestOtp_(req.identifier || req.phone || req.email, req.loginMode || (req.data && req.data.loginMode)));
+      case 'verifyOtp':       return json_(verifyOtp_(req.identifier || req.phone || req.email, req.otp, req.ownerPin, req.loginMode || (req.data && req.data.loginMode)));
       case 'logout':          return json_(logout_(req.token));
       case 'me':              return json_(withAuth_(req, ['owner','hr','freelancer','client','candidate','bookuser'], function (s) {
-                                return { email: s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: phoneForEmail_(s.email) }; }));
+                                return { email: s.loginEmail || s.email, accountEmail: s.accountEmail || s.email, role: s.role, name: s.name || '', empCode: s.empCode || '', phone: s.phone || phoneForEmail_(s.loginEmail || s.email), company: s.company || '', accessRole: s.accessRole || '', accessId: s.accessId || '', isAccountOwner: s.role === 'client' ? !!s.isAccountOwner : false, permissions: s.permissions || null }; }));
       case 'dashboard':       return json_(withAuth_(req, ['owner','hr','freelancer'], dashboard_));
       case 'listCandidates':  return json_(withAuth_(req, ['owner','hr','freelancer'], function (s) {
                                 return { candidates: visibleRowsForTeam_(s, readAll_('Candidates', CANDIDATE_FIELDS)) }; })); // team: sirf apne added, pura database nahi
@@ -470,35 +504,41 @@ function doPost(e) {
                                 if (done) logAudit_(s, 'deleteIncentive', 'Incentives', id, '');
                                 return { deleted: done }; }));
       case 'listJobPostings': return json_(listJobPostings_());
-      case 'postJob': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return postJob_(s, req.data || {}); }));
-      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { return listMyJobPostings_(s); }));
-      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { var id = validId_(req.id); var r = updateJobPostingStatus_(s, id, validString_(req.status, 30, 'status', true)); if (s.role === 'owner') logAudit_(s, 'updateJobPostingStatus', 'JobPostings', id, 'status=' + r.status); return r; }));
+      case 'listAuthorisedAccess': return json_(withAuth_(req, ['client'], function (s) { return listAuthorisedAccess_(s); }));
+      case 'addAuthorisedAccess': return json_(withAuth_(req, ['client'], function (s) { var r = saveAuthorisedAccess_(s, req.data || {}, false); logAudit_(s, 'addAuthorisedAccess', 'ClientAuthorisedAccess', r.access.id, 'email=' + r.access.email); return r; }));
+      case 'updateAuthorisedAccess': return json_(withAuth_(req, ['client'], function (s) { var r = saveAuthorisedAccess_(s, req.data || {}, true); logAudit_(s, 'updateAuthorisedAccess', 'ClientAuthorisedAccess', r.access.id, 'status=' + r.access.status); return r; }));
+      case 'revokeAuthorisedAccess': return json_(withAuth_(req, ['client'], function (s) { var r = revokeAuthorisedAccess_(s, validId_(req.id)); logAudit_(s, 'revokeAuthorisedAccess', 'ClientAuthorisedAccess', r.access.id, 'access revoked'); return r; }));
+      case 'postJob': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { requireClientPermission_(s, 'manageJobs'); return postJob_(s, req.data || {}); }));
+      case 'listMyJobPostings': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { if (s.role === 'client' && !clientHasPermission_(s, 'viewHiring') && !clientHasPermission_(s, 'manageJobs')) throw new Error('You do not have permission to view jobs.'); return listMyJobPostings_(s); }));
+      case 'updateMyJobPosting': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { requireClientPermission_(s, 'manageJobs'); var id = validId_(req.id); var r = updateMyJobPosting_(s, id, req.data || {}); logAudit_(s, 'updateMyJobPosting', 'JobPostings', id, 'status=' + r.status); return r; }));
+      case 'updateJobPostingStatus': return json_(withAuth_(req, ['client','owner','hr','freelancer'], function (s) { requireClientPermission_(s, 'manageJobs'); var id = validId_(req.id); var r = updateJobPostingStatus_(s, id, validString_(req.status, 30, 'status', true)); if (s.role === 'owner') logAudit_(s, 'updateJobPostingStatus', 'JobPostings', id, 'status=' + r.status); return r; }));
       case 'applyJob': return json_(withAuth_(req, ['candidate'], function (s) { return applyJob_(s, req.jobId); }));
       case 'listMyApplications': return json_(withAuth_(req, ['candidate'], function (s) { return { applications: readAll_('Applications', APPLICATION_FIELDS).filter(function(a){return normEmail_(a.candidateEmail)===normEmail_(s.email);}).map(candidateSafeApplication_) }; }));
       case 'myCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: myCandidateProfile_(s) }; }));
       case 'updateMyCandidateProfile': return json_(withAuth_(req, ['candidate'], function (s) { return { profile: updateMyCandidateProfile_(s, req.data || {}) }; }));
       case 'uploadResume': return json_(withAuth_(req, ['candidate'], function (s) { return uploadResume_(s, req.data || {}); }));
       case 'ownerGetCandidateResume': return json_(withAuth_(req, ['owner'], function (s) { var r = ownerGetCandidateResume_(req.data || {}); logAudit_(s, 'ownerGetCandidateResume', 'Candidates', clean_((req.data||{}).applicationId || (req.data||{}).candidateId, 80), 'resume viewed'); return r; }));
-      case 'clientGetApplicationResume': return json_(withAuth_(req, ['client'], function (s) { return clientGetApplicationResume_(s, req.data || {}); }));
-      case 'clientGetUnlockedResume': return json_(withAuth_(req, ['client'], function (s) { return clientGetUnlockedResume_(s, req.data || {}); }));
+      case 'clientGetApplicationResume': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'manageApplications'); return clientGetApplicationResume_(s, req.data || {}); }));
+      case 'clientGetUnlockedResume': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'unlockCandidates'); return clientGetUnlockedResume_(s, req.data || {}); }));
       case 'withdrawApplication': return json_(withAuth_(req, ['candidate'], function (s) { return withdrawApplication_(s, req.id); }));
-      case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { return listJobApplications_(s); }));
-      case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { return searchCandidatePreviews_(req.data || {}, s); }));
-      case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { return requestUnlock_(s, req.candidateId); }));
-      case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { return listMyUnlocks_(s); }));
+      case 'listJobApplications': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'viewHiring'); return listJobApplications_(s); }));
+      case 'searchCandidatePreviews': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'searchCandidates'); return searchCandidatePreviews_(req.data || {}, s); }));
+      case 'requestUnlock': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'unlockCandidates'); return requestUnlock_(s, req.candidateId); }));
+      case 'listMyUnlocks': return json_(withAuth_(req, ['client'], function (s) { if (!clientHasPermission_(s, 'searchCandidates') && !clientHasPermission_(s, 'unlockCandidates')) throw new Error('You do not have permission to view unlocked profiles.'); return listMyUnlocks_(s); }));
       case 'verifyUnlock': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyUnlock_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyUnlock', 'Unlocks', id, 'candidate unlock verified'); return r; }));
-      case 'myTokenWallet': return json_(withAuth_(req, ['client'], function (s) { return myTokenWallet_(s); }));
-      case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { return requestTokenPlan_(s, req.amount); }));
-      case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { return submitTokenPaymentProof_(s, req.id, req.utr); }));
+      case 'myTokenWallet': return json_(withAuth_(req, ['client'], function (s) { if (!clientHasPermission_(s, 'viewWallet') && !clientHasPermission_(s, 'makePayments')) throw new Error('You do not have permission to view the wallet.'); return myTokenWallet_(s); }));
+      case 'requestTokenPlan': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'makePayments'); return requestTokenPlan_(s, req.amount); }));
+      case 'submitTokenPaymentProof': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'makePayments'); return submitTokenPaymentProof_(s, req.id, req.utr); }));
       case 'verifyTokenPayment': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyTokenPayment_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyTokenPayment', 'PortalPayments', id, 'already=' + !!r.already); return r; }));
       case 'requestBookOrder': return json_(requestBookOrder_(req.data || {}));       // public book order Rs299
       case 'submitBookPaymentProof': return json_(submitBookPaymentProof_(req.id, req.email, req.utr)); // public, order+email must match
       case 'bookDownload': return json_(bookDownload_(req.id, req.email, req.token)); // verified order + private token only
       case 'verifyBookPayment': return json_(withAuth_(req, ['owner'], function (s) { var id = validId_(req.id); var r = verifyBookPayment_(id, validString_(req.paymentRef, 120, 'paymentRef')); logAudit_(s, 'verifyBookPayment', 'BookOrders', id, 'already=' + !!r.already); return r; }));
-      case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
-      case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { return updateMyClientProfile_(s, req.data || {}); }));
+      case 'listMyPayments': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'viewWallet'); return { payments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(s.email);}) }; }));
+      case 'updateMyClientProfile': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'editProfile'); return updateMyClientProfile_(s, req.data || {}); }));
       case 'myClientProfile': return json_(withAuth_(req, ['client'], function (s) { return myClientProfile_(s); }));
-      case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { return updateApplicationStatus_(s, req.data || {}, false); }));
+      case 'clientDashboardBootstrap': return json_(withAuth_(req, ['client'], function (s) { return clientDashboardBootstrap_(s); })); // fast dashboard: ek request me sab (22 Dec)
+      case 'updateApplicationStatus': return json_(withAuth_(req, ['client'], function (s) { requireClientPermission_(s, 'manageApplications'); return updateApplicationStatus_(s, req.data || {}, false); }));
       case 'ownerUpdateApplicationStatus': return json_(withAuth_(req, ['owner'], function (s) { var r = updateApplicationStatus_(s, req.data || {}, true); logAudit_(s, 'ownerUpdateApplicationStatus', 'Applications', clean_((req.data||{}).id,80), clean_((req.data||{}).status,40)); return r; }));
       case 'portalAdmin': return json_(withAuth_(req, ['owner'], function () { return portalAdmin_(); }));
       case 'listResponseQueue': return json_(withAuth_(req, ['owner'], function () { return listResponseQueue_(); }));
@@ -515,23 +555,23 @@ function doPost(e) {
       case 'getBookPublic': return json_(getBookPublic_(req.id || req.bookId || (req.data && (req.data.id || req.data.bookId))));
       case 'listBookCategories': return json_(listBookCategories_());
       case 'registerBookUser': return json_(registerBookUser_(req.data || {})); // public, OTP login after
-      case 'myBookProfile': return json_(withAuth_(req, ['bookuser'], function (s) { return myBookProfile_(s); }));
-      case 'updateMyBookProfile': return json_(withAuth_(req, ['bookuser'], function (s) { return updateMyBookProfile_(s, req.data || {}); }));
-      case 'cartList': return json_(withAuth_(req, ['bookuser'], function (s) { return cartList_(s); }));
-      case 'cartAdd': return json_(withAuth_(req, ['bookuser'], function (s) { return cartAdd_(s, req.data || req); }));
-      case 'cartRemove': return json_(withAuth_(req, ['bookuser'], function (s) { return cartRemove_(s, req.data || req); }));
-      case 'cartUpdateQty': return json_(withAuth_(req, ['bookuser'], function (s) { return cartUpdateQty_(s, req.data || req); }));
-      case 'checkoutStoreOrder': return json_(withAuth_(req, ['bookuser'], function (s) { return checkoutStoreOrder_(s, req.data || req); }));
-      case 'submitStorePaymentProof': return json_(withAuth_(req, ['bookuser'], function (s) { return submitStorePaymentProof_(s, req.data || req); }));
-      case 'myStoreOrders': return json_(withAuth_(req, ['bookuser'], function (s) { return myStoreOrders_(s); }));
-      case 'myLibrary': return json_(withAuth_(req, ['bookuser'], function (s) { return myLibrary_(s); }));
-      case 'bookAccessDownload': return json_(withAuth_(req, ['bookuser'], function (s) { return bookAccessDownload_(s, req.data || req); }));
-      case 'wishlistToggle': return json_(withAuth_(req, ['bookuser'], function (s) { return wishlistToggle_(s, req.data || req); }));
-      case 'wishlistList': return json_(withAuth_(req, ['bookuser'], function (s) { return wishlistList_(s); }));
-      case 'addressSave': return json_(withAuth_(req, ['bookuser'], function (s) { return addressSave_(s, req.data || {}); }));
-      case 'addressList': return json_(withAuth_(req, ['bookuser'], function (s) { return addressList_(s); }));
+      case 'myBookProfile': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return myBookProfile_(s); }));
+      case 'updateMyBookProfile': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return updateMyBookProfile_(s, req.data || {}); }));
+      case 'cartList': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return cartList_(s); }));
+      case 'cartAdd': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return cartAdd_(s, req.data || req); }));
+      case 'cartRemove': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return cartRemove_(s, req.data || req); }));
+      case 'cartUpdateQty': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return cartUpdateQty_(s, req.data || req); }));
+      case 'checkoutStoreOrder': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return checkoutStoreOrder_(s, req.data || req); }));
+      case 'submitStorePaymentProof': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return submitStorePaymentProof_(s, req.data || req); }));
+      case 'myStoreOrders': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return myStoreOrders_(s); }));
+      case 'myLibrary': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return myLibrary_(s); }));
+      case 'bookAccessDownload': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return bookAccessDownload_(s, req.data || req); }));
+      case 'wishlistToggle': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return wishlistToggle_(s, req.data || req); }));
+      case 'wishlistList': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return wishlistList_(s); }));
+      case 'addressSave': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return addressSave_(s, req.data || {}); }));
+      case 'addressList': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return addressList_(s); }));
       case 'supportSubmit':
-      case 'bookSupportSubmit': return json_(withAuth_(req, ['bookuser'], function (s) { return bookSupportSubmit_(s, req.data || {}); }));
+      case 'bookSupportSubmit': return json_(withAuth_(req, ['bookuser','client','candidate'], function (s) { return bookSupportSubmit_(s, req.data || {}); }));
       case 'adminBooks': return json_(withAuth_(req, ['owner'], function () { return adminBooks_(); }));
       case 'saveStoreBook': return json_(withAuth_(req, ['owner'], function (s) { return saveStoreBook_(s, req.data || {}); }));
       case 'saveBookCategory': return json_(withAuth_(req, ['owner'], function (s) { return saveBookCategory_(s, req.data || {}); }));
@@ -541,7 +581,7 @@ function doPost(e) {
       case 'trackEvent': return json_(trackEvent_(req.data || {}));
       case 'commandCentre': return json_(withAuth_(req, ['owner'], function () { return commandCentre_(req.data || req); }));
       case 'ownerReports': return json_(withAuth_(req, ['owner'], function () { return ownerReports_(); })); // Reports tab sirf owner, team ko bilkul nahi
-      case 'liveCounts': return json_(withAuth_(req, ['owner','client'], function (s) { return { liveCounts: liveCounts_(s.role) }; })); // automatic live calculation, client ko sirf candidate category count
+      case 'liveCounts': return json_(withAuth_(req, ['owner','client'], function (s) { requireClientPermission_(s, 'searchCandidates'); return { liveCounts: liveCounts_(s.role) }; })); // automatic live calculation, client ko sirf candidate category count
       case 'saveFollowUp': return json_(withAuth_(req, ['owner'], function (s) { return saveFollowUp_(s, req.data || {}); }));
       case 'updateFollowUp': return json_(withAuth_(req, ['owner'], function () { return updateFollowUp_(req.data || req); }));
       case 'saveMarketingContent': return json_(withAuth_(req, ['owner'], function (s) { return saveMarketingContent_(s, req.data || {}); }));
@@ -564,7 +604,7 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
 }
 /* NOTES LEAK GUARD (Q23, 2026-12-21): internal CRM notes sirf owner/team
@@ -648,6 +688,134 @@ function identityForEmpCode_(empCode) {
     }
   }
   return null;
+}
+/* Login mode scope (22 Dec): Client Login me Owner PIN step kabhi nahi
+   aayega. Mode frontend se aata hai isliye untrusted hai — client mode
+   sirf client-role session de sakta hai (owner session/PIN bypass
+   impossible), owner mode sirf owner identity + PIN. Mode na aaye to
+   purana legacy behaviour hi rehta hai. */
+function normalizeLoginMode_(mode) {
+  var m = clean_(mode, 30).toLowerCase().replace(/[^a-z]/g, '');
+  if (m === 'employer' || m === 'company' || m === 'clientlogin' || m === 'employerlogin') m = 'client';
+  if (m === 'ownerlogin') m = 'owner';
+  if (m === 'teamlogin') m = 'team';
+  if (m === 'candidatelogin') m = 'candidate';
+  if (m === 'bookslogin' || m === 'book') m = 'books';
+  return (m === 'owner' || m === 'client' || m === 'candidate' || m === 'team' || m === 'books') ? m : '';
+}
+function rememberLoginMode_(email, mode) {
+  var m = normalizeLoginMode_(mode);
+  if (!m || !email) return;
+  try { CacheService.getScriptCache().put('loginmode_' + hash_(normEmail_(email)), m, 600); } catch (e) {}
+}
+function rememberedLoginMode_(email) {
+  if (!email) return '';
+  try { return normalizeLoginMode_(CacheService.getScriptCache().get('loginmode_' + hash_(normEmail_(email))) || ''); } catch (e) { return ''; }
+}
+function identityForEmailRole_(email, role) {
+  email = normEmail_(email);
+  var users = readAll_('Users', USER_FIELDS);
+  for (var i = 0; i < users.length; i++) {
+    if (normEmail_(users[i].email) === email && storedRole_(users[i].role) === role)
+      return { email: email, role: role, name: clean_(users[i].name, 80), phone: normPhone_(users[i].phone), empCode: clean_(users[i].empCode, 30), empStatus: empStatusOf_(users[i]) };
+  }
+  return null;
+}
+function identityForPhoneRole_(phone, role) {
+  phone = normPhone_(phone);
+  if (!phone) return null;
+  var users = readAll_('Users', USER_FIELDS);
+  for (var i = 0; i < users.length; i++) {
+    if (normPhone_(users[i].phone) === phone && storedRole_(users[i].role) === role)
+      return { email: normEmail_(users[i].email), role: role, name: clean_(users[i].name, 80), phone: phone, empCode: clean_(users[i].empCode, 30), empStatus: empStatusOf_(users[i]) };
+  }
+  return null;
+}
+function allClientPermissions_() {
+  var out = {}; CLIENT_PERMISSION_KEYS.forEach(function (k) { out[k] = true; }); return out;
+}
+function parseClientPermissions_(raw) {
+  var out = {}; CLIENT_PERMISSION_KEYS.forEach(function (k) { out[k] = false; });
+  var data = raw;
+  if (typeof raw === 'string') { try { data = JSON.parse(raw || '{}'); } catch (e) { data = {}; } }
+  if (Array.isArray(data)) data.forEach(function (k) { if (out.hasOwnProperty(k)) out[k] = true; });
+  else if (data && typeof data === 'object') CLIENT_PERMISSION_KEYS.forEach(function (k) { out[k] = data[k] === true || data[k] === 'true' || data[k] === 1 || data[k] === '1'; });
+  return out;
+}
+function clientHasPermission_(s, key) {
+  if (!s || s.role !== 'client') return true; // owner/team actions apne role gate se chalte hain
+  if (s.isAccountOwner) return true;
+  return !!(s.permissions && s.permissions[key]);
+}
+function requireClientPermission_(s, key) {
+  if (s && s.role === 'client' && !clientHasPermission_(s, key))
+    throw new Error('You do not have permission for this action. Please contact your account owner.');
+}
+function clientCompanyForAccount_(accountEmail) {
+  var key='hwpCompany:'+normEmail_(accountEmail);
+  try{var hit=CacheService.getScriptCache().get(key);if(hit!==null)return hit;}catch(e){}
+  var c = readAll_('Clients', CLIENT_FIELDS).filter(function (x) { return normEmail_(x.email) === normEmail_(accountEmail); })[0];
+  var out=c ? clean_(c.company, 120) : '';
+  try{CacheService.getScriptCache().put(key,out,600);}catch(e2){}
+  return out;
+}
+function authorisedAccessRows_() { return readAll_('ClientAuthorisedAccess', CLIENT_ACCESS_FIELDS); }
+function authorisedIdentityFromRow_(row) {
+  if (!row || clean_(row.status, 20) !== 'Active') return null;
+  var accountEmail = normEmail_(row.accountEmail), email = normEmail_(row.email);
+  if (!accountEmail || !isEmail_(email) || OWNER_EMAILS.indexOf(email) >= 0 || normPhone_(row.mobile) === OWNER_PHONE) return null;
+  /* Account owner ka client record ab bhi maujood hona chahiye; account
+     band/remove ho to authorised access apne aap band. HWP owner ke apne
+     client-test account ke liye owner email hi account hai. */
+  if (!identityForEmailRole_(accountEmail, 'client') && OWNER_EMAILS.indexOf(accountEmail) < 0) return null;
+  return { email: email, loginEmail: email, accountEmail: accountEmail, role: 'client',
+    name: clean_(row.personName, 100), phone: normPhone_(row.mobile), empCode: '',
+    company: clean_(row.company, 120) || clientCompanyForAccount_(accountEmail),
+    accessId: clean_(row.id, 80), accessRole: clean_(row.position, 80),
+    isAccountOwner: false, permissions: parseClientPermissions_(row.permissionsJson) };
+}
+function authorisedIdentityForEmail_(email) {
+  email = normEmail_(email);
+  var rows = authorisedAccessRows_();
+  for (var i = 0; i < rows.length; i++)
+    if (normEmail_(rows[i].email) === email) return authorisedIdentityFromRow_(rows[i]);
+  return null;
+}
+function authorisedIdentityForPhone_(phone) {
+  phone = normPhone_(phone); if (!phone) return null;
+  var rows = authorisedAccessRows_();
+  for (var i = 0; i < rows.length; i++)
+    if (normPhone_(rows[i].mobile) === phone) return authorisedIdentityFromRow_(rows[i]);
+  return null;
+}
+function resolveIdentityForMode_(identifier, mode) {
+  identifier = clean_(identifier, 120);
+  var email = identifier.indexOf('@') >= 0 ? normEmail_(identifier) : '';
+  var phone = email ? '' : normPhone_(identifier);
+  if (mode === 'owner') {
+    if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, role: 'owner', name: 'Nidhi', phone: phone, empCode: '' };
+    if (email && OWNER_EMAILS.indexOf(email) >= 0) return { email: email, role: 'owner', name: 'Nidhi', phone: OWNER_PHONE, empCode: '' };
+    return null;
+  }
+  if (mode === 'client') {
+    var client = email ? identityForEmailRole_(email, 'client') : identityForPhoneRole_(phone, 'client');
+    if (client) {
+      client.loginEmail = client.email; client.accountEmail = client.email;
+      client.company = clientCompanyForAccount_(client.email);
+      client.accessId = ''; client.accessRole = 'Account Owner';
+      client.isAccountOwner = true; client.permissions = allClientPermissions_();
+      return client;
+    }
+    var authorised = email ? authorisedIdentityForEmail_(email) : authorisedIdentityForPhone_(phone);
+    if (authorised) return authorised;
+    /* Owner apne number/email se Client tab test kare to sirf
+       client-scope session milega (OTP owner inbox par hi jayega);
+       owner dashboard/PIN isse kabhi nahi khulta. */
+    if (phone === OWNER_PHONE) return { email: OWNER_OTP_EMAIL, loginEmail: OWNER_OTP_EMAIL, accountEmail: OWNER_OTP_EMAIL, role: 'client', name: 'HR World Prime', phone: phone, empCode: '', company: 'HR World Prime', accessId: '', accessRole: 'Account Owner', isAccountOwner: true, permissions: allClientPermissions_() };
+    if (email && OWNER_EMAILS.indexOf(email) >= 0) return { email: email, loginEmail: email, accountEmail: email, role: 'client', name: 'HR World Prime', phone: OWNER_PHONE, empCode: '', company: 'HR World Prime', accessId: '', accessRole: 'Account Owner', isAccountOwner: true, permissions: allClientPermissions_() };
+    return null;
+  }
+  return resolveIdentity_(identifier);
 }
 function resolveIdentity_(identifier) {
   identifier = clean_(identifier, 120);
@@ -753,7 +921,7 @@ function logAudit_(session, action, entityType, entityId, detail) {
     if (!session) return;
     appendRow_('AuditLog', AUDIT_LOG_FIELDS, {
       id: Utilities.getUuid(), createdAt: new Date().toISOString(),
-      actorEmail: normEmail_(session.email), actorRole: clean_(session.role, 20),
+      actorEmail: normEmail_(session.loginEmail || session.email), actorRole: clean_(session.role, 20),
       action: clean_(action, 60), entityType: clean_(entityType, 60),
       entityId: clean_(entityId, 160), detail: clean_(detail, 300)
     });
@@ -801,8 +969,8 @@ function otpHash_(email, otp) {
   try { pepper = PropertiesService.getScriptProperties().getProperty('OTP_PEPPER') || ''; } catch (e) {}
   return hash_((pepper ? pepper + ':' : '') + email + ':' + otp);
 }
-function resolveIdentityLogged_(identifier, phase) {
-  try { return resolveIdentity_(identifier); }
+function resolveIdentityLogged_(identifier, phase, mode) {
+  try { return resolveIdentityForMode_(identifier, normalizeLoginMode_(mode)); }
   catch (err) {
     logSecurityEvent_(phase === 'verify' ? 'login_fail' : 'otp_request_rejected',
       'warning', null, identifier, String(err && err.message || err));
@@ -903,14 +1071,14 @@ function alertOwnerSuspicious_(subject, detail) {
       '\nAgar ye aap nahi the, to turant apna email password badlo aur Baby ko batao.\nHR World Prime AI Hub');
   } catch (e) {}
 }
-function requestOtp_(identifier) {
+function requestOtp_(identifier, loginMode) {
   identifier = validString_(identifier, 120, 'identifier', true);
   if (!cacheRateLimit_('otp_req', (normPhone_(identifier) || normEmail_(identifier) || identifier.toUpperCase()), MAX_OTP_REQUESTS_PER_IDENTIFIER, OTP_WINDOW_MS / 1000)) {
     logSecurityEvent_('otp_rate_limited', 'warning', null, identifier,
       'OTP request rate limit (per identifier) hit.');
     throw new Error('Too many OTP requests. Try again after 15 minutes.');
   }
-  var identity = resolveIdentityLogged_(identifier, 'request');
+  var identity = resolveIdentityLogged_(identifier, 'request', loginMode);
   // Same response either way, so outsiders cannot probe who is registered.
   if (!identity) {
     logSecurityEvent_('otp_request_unknown', 'warning', null, identifier,
@@ -941,10 +1109,11 @@ function requestOtp_(identifier) {
   MailApp.sendEmail(email, 'HR World Prime AI Hub \u2014 your login OTP',
     'Your one-time login code is: ' + otp + '\n\nIt expires in 10 minutes and can be used once.\n' +
     'If you did not request this, ignore this email.\n\nHR World Prime\nWhatsApp: 8700722831');
+  rememberLoginMode_(identity.email, loginMode);
   logSecurityEvent_('otp_requested', 'info', identity, identifier, 'OTP sent to registered inbox.');
   return { sent: true };
 }
-function verifyOtp_(identifier, otp, ownerPin) {
+function verifyOtp_(identifier, otp, ownerPin, loginMode) {
   identifier = validString_(identifier, 120, 'identifier', true);
   otp = (typeof otp === 'number' && isFinite(otp)) ? String(Math.floor(otp))
     : (typeof otp === 'string' ? otp.trim() : '');
@@ -957,7 +1126,12 @@ function verifyOtp_(identifier, otp, ownerPin) {
     logSecurityEvent_('login_fail', 'warning', null, identifier, 'Malformed OTP submitted.');
     throw new Error('Wrong OTP. Please check and try again.');
   }
-  var identity = resolveIdentityLogged_(identifier, 'verify');
+  var effectiveMode = normalizeLoginMode_(loginMode);
+  if (!effectiveMode) {
+    var legacyIdentity = resolveIdentityLogged_(identifier, 'verify', '');
+    if (legacyIdentity) effectiveMode = rememberedLoginMode_(legacyIdentity.email);
+  }
+  var identity = resolveIdentityLogged_(identifier, 'verify', effectiveMode);
   if (!identity) {
     logSecurityEvent_('login_fail', 'warning', null, identifier, 'Login for unregistered identifier.');
     throw new Error('Login failed. Check your number and request a new OTP.');
@@ -1023,9 +1197,14 @@ function verifyOtp_(identifier, otp, ownerPin) {
       while (mine.length >= 3) dropRows.push(mine.shift().row);
       dropRows.sort(function (a, b2) { return b2 - a; }); // neeche se delete, row number na bigde
       dropRows.forEach(function (r) { sessSh.deleteRow(r); });
-      sessSh.appendRow([hash_(token), email, role, now + SESSION_EXPIRY_MS, now]); // token hash store, asli token sheet me nahi
+      sessSh.appendRow([hash_(token), email, role, now + sessionExpiryForRole_(role), now,
+        role === 'client' ? normEmail_(identity.accountEmail || email) : '',
+        role === 'client' ? clean_(identity.accessId, 80) : '']); // token hash store, asli token sheet me nahi
       cleanupSessions_();
-      var tokenGrant = (role === 'client') ? grantLoginToken_(email) : null;
+      if (role === 'client' && identity.accessId) {
+        try { touchAuthorisedAccessLogin_(identity.accessId); } catch (e) {}
+      }
+      var tokenGrant = (role === 'client' && identity.isAccountOwner) ? grantLoginToken_(normEmail_(identity.accountEmail || email)) : null;
       if (role === 'hr' || role === 'freelancer') {
         logActivity_({ email: email, role: role, name: identity.name || '', empCode: identity.empCode || '' }, 'login',
           'Login \u2014 ' + (identity.name || email) + ' (' + (role === 'freelancer' ? 'Freelancer' : 'HR') + ')');
@@ -1036,7 +1215,12 @@ function verifyOtp_(identifier, otp, ownerPin) {
         catch (attErr) { /* login attendance ki wajah se kabhi fail nahi */ }
       }
       logSecurityEvent_('login_success', 'info', identity, identifier, 'Login successful.');
-      return { token: token, email: email, role: role, name: identity.name || '', empCode: identity.empCode || '', phone: identity.phone, tokenGrant: tokenGrant };
+      return { token: token, email: email, loginEmail: identity.loginEmail || email,
+        accountEmail: identity.accountEmail || email, role: role, name: identity.name || '',
+        empCode: identity.empCode || '', phone: identity.phone, company: identity.company || '',
+        accessId: identity.accessId || '', accessRole: identity.accessRole || '',
+        isAccountOwner: role === 'client' ? !!identity.isAccountOwner : false,
+        permissions: identity.permissions || null, tokenGrant: tokenGrant };
     }
     sh.getRange(i + 1, 4).setValue(Number(rows[i][3]) + 1);
     logSecurityEvent_('login_fail', 'warning', identity, identifier,
@@ -1048,12 +1232,43 @@ function verifyOtp_(identifier, otp, ownerPin) {
 }
 function sessionFor_(token) {
   if (!token) return null;
-  var rows = sheet_('Sessions').getDataRange().getValues();
+  var sessSheet = sheet_('Sessions');
+  var rows = sessSheet.getDataRange().getValues();
   var now = Date.now();
   var tokenHash = hash_(token);
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][0] === tokenHash || rows[i][0] === token) { // naya hash, purana legacy session bhi chale
       if (now > Number(rows[i][3])) return null;           // expired
+      var storedRole = clean_(rows[i][2], 20).toLowerCase();
+      /* Sliding renewal (non-owner): aadhi se kam validity bachi ho to
+         30 din aage badha do — screen/app switch ya kuch din baad wapas
+         aane par auto logout nahi, sirf Logout click session band karega.
+         Owner session renew nahi hota (12 ghante security same). */
+      if (storedRole !== 'owner' && !READ_ONLY_ACTIONS_[CURRENT_ACTION_] && Number(rows[i][3]) - now < PERSISTENT_SESSION_MS / 2) {
+        try { sessSheet.getRange(i + 1, 4).setValue(now + PERSISTENT_SESSION_MS); } catch (e) {}
+      }
+      if (storedRole === 'client') {
+        var loginEmail = normEmail_(rows[i][1]);
+        var accountEmail = normEmail_(rows[i][5]) || loginEmail;
+        var accessId = clean_(rows[i][6], 80);
+        if (accessId) {
+          var accessRow = authorisedAccessRows_().filter(function (x) { return clean_(x.id, 80) === accessId; })[0];
+          var authorised = authorisedIdentityFromRow_(accessRow);
+          if (!authorised || authorised.email !== loginEmail || authorised.accountEmail !== accountEmail) return null;
+          authorised.email = accountEmail; // existing client data ownership accountEmail par hi rehti hai
+          authorised.loginEmail = loginEmail;
+          return authorised;
+        }
+        var clientId = identityForEmailRole_(accountEmail, 'client');
+        if (!clientId && OWNER_EMAILS.indexOf(accountEmail) >= 0)
+          clientId = { email: accountEmail, role: 'client', name: 'HR World Prime', phone: OWNER_PHONE, empCode: '' };
+        if (!clientId || loginEmail !== accountEmail) return null;
+        return { email: accountEmail, loginEmail: loginEmail, accountEmail: accountEmail,
+          role: 'client', name: clientId.name || '', phone: clientId.phone || '', empCode: '',
+          company: clientCompanyForAccount_(accountEmail) || (OWNER_EMAILS.indexOf(accountEmail) >= 0 ? 'HR World Prime' : ''),
+          accessId: '', accessRole: 'Account Owner', isAccountOwner: true,
+          permissions: allClientPermissions_() };
+      }
       var identity = identityForEmail_(rows[i][1]);
       if (!identity) return null;                          // user removed since login
       if (identity.empStatus === 'Left') return null;      // Left member ka purana session bhi band
@@ -1061,6 +1276,46 @@ function sessionFor_(token) {
     }
   }
   return null;
+}
+/* ---- Company verification gate (2026-12-23) ----
+   Nayi self-registered company (Client Portal, 23 Dec 2026 IST se)
+   tab tak employer dashboard / job post / candidate search nahi kar
+   sakti jab tak owner CRM Clients me verificationStatus = Verified
+   na kare. GRANDFATHER: gate se pehle ke saare existing employer,
+   CRM me owner/team dwara add kiye gaye client, aur bina Clients
+   record wale owner-created login lock NAHI honge. Owner kisi ko bhi
+   verificationStatus Rejected/Blocked/Suspended karke turant band
+   kar sakti hai — ye grandfather se upar hai. */
+var EMPLOYER_GATE_CUTOFF_ = '2026-12-22T18:30:00.000Z'; // 23 Dec 2026 00:00 IST
+var EMPLOYER_GATED_ACTIONS_ = { postJob:1, listMyJobPostings:1,
+  updateJobPostingStatus:1, listJobApplications:1, searchCandidatePreviews:1,
+  requestUnlock:1, listMyUnlocks:1, myTokenWallet:1, requestTokenPlan:1,
+  submitTokenPaymentProof:1, listMyPayments:1, updateApplicationStatus:1,
+  clientGetApplicationResume:1, clientGetUnlockedResume:1,
+  listAuthorisedAccess:1, addAuthorisedAccess:1, updateAuthorisedAccess:1,
+  revokeAuthorisedAccess:1, liveCounts:1, updateMyJobPosting:1 };
+function employerVerificationState_(s) {
+  var acct = normEmail_((s && (s.accountEmail || s.email)) || '');
+  if (!acct || OWNER_EMAILS.indexOf(acct) >= 0)
+    return { pending: false, verified: true, grandfathered: true, status: 'Verified' };
+  var c = readAll_('Clients', CLIENT_FIELDS).filter(function (x) {
+    return emailMatchesAccount_(s, x.email); })[0] || null;
+  if (!c) return { pending: false, verified: false, grandfathered: true, status: '' };
+  var vs = clean_(c.verificationStatus, 60).toLowerCase();
+  if (/^(rejected|blocked|suspended|not verified|unverified)/.test(vs))
+    return { pending: true, verified: false, grandfathered: false, status: clean_(c.verificationStatus, 60), company: clean_(c.company, 120) };
+  if (vs === 'verified' || vs.indexOf('verified -') === 0 || vs.indexOf('verified:') === 0)
+    return { pending: false, verified: true, grandfathered: false, status: clean_(c.verificationStatus, 60), company: clean_(c.company, 120) };
+  var selfRegistered = clean_(c.addedBy, 60) === 'Company (self)' ||
+    clean_(c.registrationSource, 60) === 'Client Portal';
+  var created = Date.parse(c.createdAt || c.addedAt || '');
+  var afterGate = isFinite(created) && created >= Date.parse(EMPLOYER_GATE_CUTOFF_);
+  if (selfRegistered && afterGate)
+    return { pending: true, verified: false, grandfathered: false,
+      status: clean_(c.verificationStatus, 60) || 'Pending HWP review',
+      company: clean_(c.company, 120) };
+  return { pending: false, verified: false, grandfathered: true,
+    status: clean_(c.verificationStatus, 60), company: clean_(c.company, 120) };
 }
 function withAuth_(req, allowedRoles, fn) {
   // Token type/length pehle: object/array token session lookup tak nahi jata.
@@ -1083,6 +1338,16 @@ function withAuth_(req, allowedRoles, fn) {
     throw new Error('Not allowed for your role.');
   }
   CURRENT_ROLE_ = s.role;
+  /* Company verification gate (2026-12-23): unverified employer ka
+     dashboard/job/candidate access backend se band hai, sirf UI hide
+     nahi. Bootstrap pending screen ke liye data-bina jawab deta hai;
+     profile dekhna/update karna pending me bhi allowed hai taaki
+     company apni detail poori kar sake. Books actions gate se bahar. */
+  if (s.role === 'client' && EMPLOYER_GATED_ACTIONS_[CURRENT_ACTION_]) {
+    var vst = employerVerificationState_(s);
+    if (vst.pending)
+      throw new Error('Company verification is pending. Your employer dashboard will open after HR World Prime verifies your company. For help, WhatsApp 8700722831.');
+  }
   return fn(s);
 }
 function actorLabel_(s) {
@@ -1122,6 +1387,159 @@ function stripContact_(v) {
     .replace(/www\.\S+/gi, ' ')
     .replace(/(?:\+?\d[\s\-()]*){7,}\d/g, ' ')
     .replace(/\s+/g, ' ').trim();
+}
+function publicAuthorisedAccess_(row) {
+  return { id: clean_(row.id, 80), personName: clean_(row.personName, 100),
+    position: clean_(row.position, 80), mobile: normPhone_(row.mobile),
+    email: normEmail_(row.email), permissions: parseClientPermissions_(row.permissionsJson),
+    status: clean_(row.status, 20) || 'Active', createdAt: row.createdAt || '',
+    updatedAt: row.updatedAt || '', lastLoginAt: row.lastLoginAt || '',
+    revokedAt: row.revokedAt || '' };
+}
+function requireAccessManager_(s) {
+  if (!s || s.role !== 'client' || (!s.isAccountOwner && !clientHasPermission_(s, 'manageAccess')))
+    throw new Error('You do not have permission to manage authorised access.');
+}
+function listAuthorisedAccess_(s) {
+  requireAccessManager_(s);
+  return { authorisedAccess: authorisedAccessRows_()
+    .filter(function (x) { return normEmail_(x.accountEmail) === normEmail_(s.accountEmail || s.email); })
+    .map(publicAuthorisedAccess_),
+    isAccountOwner: !!s.isAccountOwner, company: s.company || clientCompanyForAccount_(s.accountEmail || s.email) };
+}
+function findAuthorisedAccessRow_(id) {
+  var sh = sheet_('ClientAuthorisedAccess'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (clean_(rows[i][0], 80) === clean_(id, 80)) {
+      var obj = {}; CLIENT_ACCESS_FIELDS.forEach(function (f, j) { obj[f] = rows[i][j]; });
+      return { row: i + 1, data: obj };
+    }
+  }
+  return null;
+}
+function deleteAuthorisedSessions_(accessId) {
+  var sh = sheet_('Sessions'), rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--)
+    if (clean_(rows[i][6], 80) === clean_(accessId, 80)) sh.deleteRow(i + 1);
+}
+function touchAuthorisedAccessLogin_(accessId) {
+  var found = findAuthorisedAccessRow_(accessId); if (!found) return;
+  var sh = sheet_('ClientAuthorisedAccess');
+  sh.getRange(found.row, CLIENT_ACCESS_FIELDS.indexOf('lastLoginAt') + 1).setValue(new Date().toISOString());
+}
+function sendAuthorisedAccessInvite_(row, accountName) {
+  try {
+    MailApp.sendEmail(normEmail_(row.email),
+      'Authorised access: ' + (clean_(row.company, 120) || 'Company Dashboard') + ' on HR World Prime',
+      'Hello ' + clean_(row.personName, 100) + ',\n\n' +
+      (accountName || 'Your account owner') + ' has given you authorised access to the ' +
+      (clean_(row.company, 120) || 'company') + ' employer dashboard on HR World Prime.\n\n' +
+      'Position: ' + clean_(row.position, 80) + '\n' +
+      'Login: Open HR World Prime, select Employer Login, and enter your mobile number or this email address. ' +
+      'A one-time verification code will be sent to this email address.\n\n' +
+      'Your access is limited to the permissions selected by your account owner.\n\nHR World Prime\nWhatsApp: 8700722831');
+    return true;
+  } catch (e) { return false; }
+}
+function saveAuthorisedAccess_(s, d, isUpdate) {
+  requireAccessManager_(s);
+  if (!validObject_(d)) throw new Error('Invalid authorised access details.');
+  var accountEmail = normEmail_(s.accountEmail || s.email);
+  var personName = validString_(d.personName, 100, 'Person Name', true);
+  var position = validString_(d.position, 80, 'Position in Company', true);
+  var mobile = normPhone_(validString_(d.mobile, 20, 'Mobile Number', true));
+  if (!mobile) throw new Error('Enter a valid 10-digit Mobile Number.');
+  var email = normEmail_(validString_(d.email, 120, 'Email for verification', true));
+  if (!isEmail_(email)) throw new Error('Enter a valid Email for verification.');
+  if (OWNER_EMAILS.indexOf(email) >= 0 || mobile === OWNER_PHONE)
+    throw new Error('This email or mobile number cannot be added as authorised access.');
+  if (email === accountEmail)
+    throw new Error('The account owner already has full access.');
+  var permissions = parseClientPermissions_(d.permissions || {});
+  if (!CLIENT_PERMISSION_KEYS.some(function (k) { return permissions[k]; }))
+    throw new Error('Select at least one permission.');
+  if (permissions.manageAccess && !s.isAccountOwner)
+    throw new Error('Only the account owner can give Manage authorised access permission.');
+  var rows = authorisedAccessRows_();
+  var existing = null;
+  if (isUpdate) {
+    var found = findAuthorisedAccessRow_(validId_(d.id));
+    if (!found || normEmail_(found.data.accountEmail) !== accountEmail)
+      throw new Error('Authorised access record not found.');
+    existing = found;
+    var existingPermissions = parseClientPermissions_(found.data.permissionsJson);
+    if (!s.isAccountOwner && (clean_(found.data.id, 80) === clean_(s.accessId, 80) || existingPermissions.manageAccess))
+      throw new Error('Only the account owner can change this access.');
+  }
+  var ownClientByEmail = identityForEmailRole_(email, 'client');
+  var ownClientByPhone = identityForPhoneRole_(mobile, 'client');
+  if (ownClientByEmail || ownClientByPhone)
+    throw new Error('This person already has an employer account. Please use a different work email and mobile number for authorised access.');
+  var duplicate = null, reusable = null;
+  rows.forEach(function (x) {
+    if (existing && clean_(x.id, 80) === clean_(existing.data.id, 80)) return;
+    var samePerson = normEmail_(x.email) === email || normPhone_(x.mobile) === mobile;
+    if (!samePerson) return;
+    if (clean_(x.status, 20) === 'Active') duplicate = x;
+    else if (normEmail_(x.accountEmail) === accountEmail) reusable = x;
+  });
+  if (duplicate)
+    throw new Error(normEmail_(duplicate.accountEmail) === accountEmail
+      ? 'This person already has authorised access to this company.'
+      : 'This email or mobile number is already authorised for another company.');
+  var now = new Date().toISOString();
+  var company = s.company || clientCompanyForAccount_(accountEmail);
+  var status = clean_(d.status, 20) === 'Revoked' ? 'Revoked' : 'Active';
+  if (status === 'Active' && (!existing || clean_(existing.data.status, 20) !== 'Active')) {
+    var activeCount = rows.filter(function (x) {
+      return normEmail_(x.accountEmail) === accountEmail && clean_(x.status, 20) === 'Active';
+    }).length;
+    if (activeCount >= 10) throw new Error('Maximum 10 active authorised users are allowed for one company account.');
+  }
+  var record;
+  if (existing || reusable) {
+    var target = existing || findAuthorisedAccessRow_(reusable.id);
+    record = target.data;
+    var identityChanged = normEmail_(record.email) !== email || normPhone_(record.mobile) !== mobile;
+    record.updatedAt = now; record.accountEmail = accountEmail; record.company = company;
+    record.personName = personName; record.position = position; record.mobile = mobile;
+    record.email = email; record.permissionsJson = JSON.stringify(permissions);
+    record.status = status; record.invitedBy = s.loginEmail || s.email;
+    record.revokedAt = status === 'Revoked' ? now : '';
+    var sh = sheet_('ClientAuthorisedAccess');
+    sh.getRange(target.row, 1, 1, CLIENT_ACCESS_FIELDS.length)
+      .setValues([CLIENT_ACCESS_FIELDS.map(function (f) { return safeCell_(record[f]); })]);
+    if (identityChanged || status === 'Revoked') deleteAuthorisedSessions_(record.id);
+  } else {
+    record = { id: Utilities.getUuid(), createdAt: now, updatedAt: now,
+      accountEmail: accountEmail, company: company, personName: personName,
+      position: position, mobile: mobile, email: email,
+      permissionsJson: JSON.stringify(permissions), status: status,
+      invitedBy: s.loginEmail || s.email, lastLoginAt: '', revokedAt: status === 'Revoked' ? now : '' };
+    appendRow_('ClientAuthorisedAccess', CLIENT_ACCESS_FIELDS, record);
+  }
+  var inviteSent = status === 'Active' ? sendAuthorisedAccessInvite_(record, s.name || company) : false;
+  return { access: publicAuthorisedAccess_(record), inviteSent: inviteSent,
+    message: status === 'Revoked' ? 'Authorised access has been revoked.'
+      : inviteSent ? 'Authorised access saved. Login instructions have been sent to the verification email.'
+      : 'Authorised access saved. Please ask the person to use Employer Login with their mobile number or verification email.' };
+}
+function revokeAuthorisedAccess_(s, id) {
+  requireAccessManager_(s);
+  var accountEmail = normEmail_(s.accountEmail || s.email);
+  var found = findAuthorisedAccessRow_(id);
+  if (!found || normEmail_(found.data.accountEmail) !== accountEmail)
+    throw new Error('Authorised access record not found.');
+  var permissions = parseClientPermissions_(found.data.permissionsJson);
+  if (!s.isAccountOwner && (clean_(found.data.id, 80) === clean_(s.accessId, 80) || permissions.manageAccess))
+    throw new Error('Only the account owner can revoke this access.');
+  var now = new Date().toISOString();
+  found.data.status = 'Revoked'; found.data.updatedAt = now; found.data.revokedAt = now;
+  var sh = sheet_('ClientAuthorisedAccess');
+  sh.getRange(found.row, 1, 1, CLIENT_ACCESS_FIELDS.length)
+    .setValues([CLIENT_ACCESS_FIELDS.map(function (f) { return safeCell_(found.data[f]); })]);
+  deleteAuthorisedSessions_(found.data.id);
+  return { access: publicAuthorisedAccess_(found.data), message: 'Authorised access has been revoked.' };
 }
 function logout_(token) {
   var sh = sheet_('Sessions');
@@ -1563,7 +1981,7 @@ function completeCandidateRegistrationInner_(d) {
  * single-use. Pending profile data CandidateRegOtps tab me rehta hai aur
  * verify/expire par delete ho jata hai — bina verify CRM Candidates me
  * record banta hi nahi, aur apply token bhi nahi milta. Isse fake
- * registration se naye 10 free applies lene ka rasta band hota hai. */
+ * registration se naye 18 free applies lene ka rasta band hota hai. */
 var CANDIDATE_REG_OTP_FIELDS = ['id','createdAt','email','phone','codeHash','expiresAt','attempts','dataJson'];
 function cleanupCandidateRegOtps_(email) {
   var sh = sheet_('CandidateRegOtps');
@@ -1657,16 +2075,22 @@ function verifyCandidateRegistrationOtp_(req) {
   return result;
 }
 
-/* ---------------- Job Openings page: apply contacts (security) ----------------
- * Company HR mail/phone/WhatsApp public page source me KABHI nahi hota.
+/* ---------------- Job Openings page: hidden apply route (security) ----------------
+ * Company HR mail/phone/WhatsApp/source public page source me KABHI nahi
+ * hota aur API response me bhi raw kabhi nahi jata (Nidhi, 2026-12-23).
  * Contacts CRM ClientJobOpenings tab me hain (pageJobId, applyMail,
- * applyPhone, applyWhatsApp columns). Sirf registered candidate ko —
- * submitCandidate ke baad mila short-lived apply token (hash server par,
- * 12 ghante expiry) — ek job ke contacts milte hain. Bina token direct
- * API call par contact nahi milta. Apply record CRM Applications me
- * save hota hai aur owner ko email alert jata hai. */
+ * applyPhone, applyWhatsApp columns) aur sirf backend ke andar use hote
+ * hain. Registered candidate ko — submitCandidate ke baad mila short-lived
+ * apply token (hash server par, 30 din sliding expiry) — sirf hidden
+ * applyRoute milta hai: { route, actionUrl, hasRoute, label }.
+ * Priority: valid applyMail -> backend auto-send direct company mail
+ * (sent = route 'mail', actionUrl khaali); mail failed / mail nahi ->
+ * WhatsApp actionUrl, phir call actionUrl, phir source site actionUrl,
+ * warna route 'recorded'. contacts field compatibility ke liye hamesha
+ * blank rehta hai. Apply record CRM Applications me save hota hai aur
+ * owner ko email alert jata hai. */
 var JOB_APPLY_SESSION_FIELDS = ['tokenHash','candidateEmail','candidatePhone','candidateName','createdAt','expiresAt'];
-var JOB_APPLY_TOKEN_MS = 12 * 60 * 60 * 1000;
+var JOB_APPLY_TOKEN_MS = 30 * 24 * 60 * 60 * 1000; // candidate apply session 30 din sliding
 function issueJobApplyToken_(name, email, phone) {
   var token = Utilities.getUuid() + Utilities.getUuid();
   var now = Date.now();
@@ -1679,10 +2103,14 @@ function issueJobApplyToken_(name, email, phone) {
 function jobApplySession_(token) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 200) return null;
   var th = hash_(token);
-  var rows = sheet_('JobApplySessions').getDataRange().getValues();
+  var applySheet = sheet_('JobApplySessions');
+  var rows = applySheet.getDataRange().getValues();
   for (var i = rows.length - 1; i >= 1; i--) {
     if (rows[i][0] === th) {
       if (Date.now() > Number(rows[i][5])) return null; // expired
+      if (Number(rows[i][5]) - Date.now() < JOB_APPLY_TOKEN_MS / 2) {
+        try { applySheet.getRange(i + 1, 6).setValue(Date.now() + JOB_APPLY_TOKEN_MS); } catch (e) {}
+      }
       return { email: normEmail_(rows[i][1]), phone: normPhone_(rows[i][2]),
                name: clean_(rows[i][3], 100) };
     }
@@ -1733,7 +2161,7 @@ function statedContact_(v) {
 }
 
 /* ---------------- Candidate plan (Nidhi, 2026-12-21) ----------------
- * Registration ke baad pehli 10 job apply FREE. Uske baad Rs 99/month
+ * Registration ke baad pehli 18 job apply FREE (Nidhi, 2026-12-22; pehle 10 thi). Uske baad Rs 99/month
  * service charges (paid month me unlimited apply). Bina pay kiye bhi
  * har calendar month (Asia/Kolkata) 1 job apply free.
  * Count backend CRM Applications se banta hai (distinct job per
@@ -1741,7 +2169,7 @@ function statedContact_(v) {
  * apply count nahi khata. Payment UPI + UTR + WhatsApp screenshot,
  * owner verification ke baad hi plan active (manual verify). */
 var CANDIDATE_SERVICE_PLAN_FIELDS = ['id','createdAt','candidateEmail','candidatePhone','paymentId','amount','status','startsAt','endsAt','updatedAt'];
-var CANDIDATE_FREE_APPLIES = 10;
+var CANDIDATE_FREE_APPLIES = 18;
 var CANDIDATE_SERVICE_AMOUNT = 99;
 var CANDIDATE_PRO_PLAN_FIELDS = ['id','createdAt','candidateEmail','candidatePhone','paymentId','amount','status','startsAt','endsAt','updatedAt'];
 var CANDIDATE_PRO_MESSAGE_FIELDS = ['id','createdAt','candidateEmail','candidatePhone','candidateName','message','status','updatedAt'];
@@ -1757,6 +2185,140 @@ function candidateProPlanSpec_(planKey) {
   return clean_(planKey, 20) === 'all999'
     ? { key: 'all999', amount: CANDIDATE_ALL_AMOUNT, days: CANDIDATE_ALL_DAYS }
     : { key: 'pro399', amount: CANDIDATE_PRO_AMOUNT, days: CANDIDATE_PRO_DAYS };
+}
+
+/* Candidate plan receipt (23 Dec 2026): owner UTR verify kare to candidate
+   ko receipt mile — number HWP/<FY>/R-<seq>, plan, amount, date, candidate
+   name, UTR ke sirf last 4 digits (poora UTR receipt/email/screen par
+   NAHI). Receipt PortalPayments ke existing invoiceNo/invoiceDate fields
+   me save hota hai (naya column/tab nahi, data safe). Idempotent: ek
+   payment = ek hi receipt number; dobara verify / purana Successful
+   payment candidate tab khulne par backfill — duplicate kabhi nahi.
+   Accounts me income row bhi receipt number se ek hi baar banti hai. */
+function candidateReceiptPlanLabel_(payment) {
+  var product = clean_(payment.product, 160), amount = Number(payment.amount) || 0;
+  if (product.indexOf('Candidate Pro') === 0)
+    return amount === CANDIDATE_ALL_AMOUNT
+      ? 'All Features Unlock Unlimited (12 months)'
+      : 'HWP AI Pro (90 days)';
+  return 'Unlimited Job Applies Service Plan (1 month)';
+}
+function utrLastDigits_(ref) {
+  var v = clean_(ref, 120).replace(/[^A-Za-z0-9]/g, '');
+  return v.length > 4 ? '\u2022\u2022\u2022\u2022' + v.slice(-4) : '\u2022\u2022\u2022\u2022';
+}
+function candidateNameForReceipt_(email, payment) {
+  try {
+    var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function (c) {
+      return normEmail_(c.email) === email;
+    })[0];
+    if (cand && clean_(cand.name, 100)) return clean_(cand.name, 100);
+  } catch (e) {}
+  var m = clean_(payment && payment.proofNote, 300).match(/Candidate:\s*([^()]+)/);
+  return m ? clean_(m[1], 100) : 'Candidate';
+}
+function freshReadAll_(sheetName, fields) {
+  /* readAll_ cache same-request writes nahi dekhta — receipt seq/duplicate
+     check hamesha sheet se fresh padhega, warna do backfill ek hi number
+     le sakte hain. */
+  delete READ_ALL_CACHE_[sheetName + '|' + fields.length];
+  return readAll_(sheetName, fields);
+}
+function nextCandidateReceiptNo_(dateStr) {
+  var y = Number(dateStr.slice(0, 4)), mo = Number(dateStr.slice(5, 7));
+  var fy = mo >= 4 ? y : y - 1, max = 0;
+  freshReadAll_('PortalPayments', PORTAL_PAYMENT_FIELDS)
+    .concat(freshReadAll_('Accounts', ACCOUNT_FIELDS)).forEach(function (r) {
+      var match = String(r.invoiceNo || r.reference || '')
+        .match(/HWP\/\d{4}-\d{2}\/R-(\d+)/i);
+      if (match) max = Math.max(max, parseInt(match[1], 10));
+    });
+  var n = String(max + 1); while (n.length < 4) n = '0' + n;
+  return 'HWP/' + fy + '-' + String(fy + 1).slice(2) + '/R-' + n;
+}
+function ensureCandidateReceipt_(payment, paymentRef) {
+  var email = normEmail_(payment.clientEmail);
+  /* Stale payment object par bharosa NAHI: sheet row fresh padho — isi
+     request me backfill pehle receipt bana chuka ho to wahi number milega,
+     doosra number burn/overwrite nahi hoga. */
+  var freshRow = freshReadAll_('PortalPayments', PORTAL_PAYMENT_FIELDS)
+    .filter(function (x) { return clean_(x.id, 80) === clean_(payment.id, 80); })[0];
+  if (freshRow) {
+    if (clean_(freshRow.invoiceNo, 60)) payment.invoiceNo = freshRow.invoiceNo;
+    if (clean_(freshRow.invoiceDate, 20)) payment.invoiceDate = freshRow.invoiceDate;
+  }
+  var existing = clean_(payment.invoiceNo, 60);
+  var date = clean_(payment.invoiceDate, 20) || paymentInvoiceDate_();
+  var receiptNo = /^HWP\/\d{4}-\d{2}\/R-\d+$/i.test(existing)
+    ? existing : nextCandidateReceiptNo_(date);
+  if (receiptNo !== existing || !clean_(payment.invoiceDate, 20)) {
+    var sh = sheet_('PortalPayments'), rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) if (rows[i][0] === payment.id) {
+      sh.getRange(i + 1, PORTAL_PAYMENT_FIELDS.indexOf('invoiceNo') + 1).setValue(receiptNo);
+      sh.getRange(i + 1, PORTAL_PAYMENT_FIELDS.indexOf('invoiceDate') + 1).setValue(date);
+      if (!clean_(rows[i][PORTAL_PAYMENT_FIELDS.indexOf('confirmationStatus')], 80))
+        sh.getRange(i + 1, PORTAL_PAYMENT_FIELDS.indexOf('confirmationStatus') + 1)
+          .setValue('Receipt Issued');
+      break;
+    }
+    payment.invoiceNo = receiptNo; payment.invoiceDate = date;
+  }
+  var name = candidateNameForReceipt_(email, payment);
+  var plan = candidateReceiptPlanLabel_(payment);
+  var amount = Number(payment.amount) || 0;
+  var utrLast = utrLastDigits_(paymentRef || payment.gatewayRef || payment.utr);
+  try {
+    var accountExists = freshReadAll_('Accounts', ACCOUNT_FIELDS).some(function (a) {
+      return clean_(a.reference, 80) === receiptNo;
+    });
+    if (!accountExists) appendRow_('Accounts', ACCOUNT_FIELDS, {
+      id: Utilities.getUuid(), createdAt: new Date().toISOString(), date: date,
+      type: 'Income', category: 'Other Income', party: name, amount: amount,
+      paymentMode: 'UPI', reference: receiptNo,
+      notes: 'Candidate plan receipt ' + receiptNo + ' | ' + plan +
+        ' | Candidate: ' + name + ' | ' + email + ' | UTR ' + utrLast +
+        ' | Payment ID: ' + payment.id,
+      updatedAt: new Date().toISOString() });
+  } catch (e) {}
+  return { receiptNo: receiptNo, receiptDate: date, plan: plan, amount: amount,
+    candidateName: name, utrLast: utrLast, status: 'Received & Verified' };
+}
+function candidateReceipts_(email) {
+  if (!email) return [];
+  var endsByPayment = {};
+  try {
+    freshReadAll_('CandidateServicePlans', CANDIDATE_SERVICE_PLAN_FIELDS)
+      .concat(freshReadAll_('CandidateProPlans', CANDIDATE_PRO_PLAN_FIELDS))
+      .forEach(function (x) {
+        if (normEmail_(x.candidateEmail) !== email) return;
+        var pid = clean_(x.paymentId, 80), en = Date.parse(x.endsAt) || 0;
+        if (pid && en > (endsByPayment[pid] || 0)) endsByPayment[pid] = en;
+      });
+  } catch (e) {}
+  return freshReadAll_('PortalPayments', PORTAL_PAYMENT_FIELDS)
+    .filter(function (x) {
+      var product = clean_(x.product, 80);
+      return normEmail_(x.clientEmail) === email &&
+        clean_(x.status, 30) === 'Successful' &&
+        (product.indexOf('Candidate Service') === 0 ||
+         product.indexOf('Candidate Pro') === 0);
+    })
+    .map(function (x) {
+      /* Purana verified payment (receipt feature se pehle ka) bhi yahi
+         backfill ho jata hai — ensure idempotent hai, duplicate nahi. */
+      var r = ensureCandidateReceipt_(x, '');
+      r.validTill = endsByPayment[clean_(x.id, 80)]
+        ? new Date(endsByPayment[clean_(x.id, 80)]).toISOString() : '';
+      return r;
+    })
+    .sort(function (a, b) { return String(b.receiptDate).localeCompare(String(a.receiptDate)); });
+}
+function getCandidateReceipts_(req) {
+  var s = jobApplySession_(req && req.applyToken);
+  if (s) return { receipts: candidateReceipts_(s.email) };
+  return withAuth_(req, ['candidate'], function (sess) {
+    return { receipts: candidateReceipts_(normEmail_(sess.email)) };
+  });
 }
 var PRO_EMAIL_CACHE_ = null;
 function candidateMonthKey_(ms) {
@@ -1799,7 +2361,7 @@ function candidatePlanState_(email) {
   periods.forEach(function (x) {
     if (now >= x.startsAt && now < x.endsAt && x.endsAt > paidTill) paidTill = x.endsAt;
   });
-  /* Chronological bucketing: pehle 10 intro-free; uske baad paid period
+  /* Chronological bucketing: pehle 18 intro-free; uske baad paid period
      wala apply paid; baaki har month ka pehla apply monthly-free. */
   var monthlyUsed = {};
   applied.forEach(function (a, i) {
@@ -1825,6 +2387,7 @@ function candidatePlanState_(email) {
     paidTill: paidTill ? new Date(paidTill).toISOString() : '',
     amount: CANDIDATE_SERVICE_AMOUNT,
     paymentPendingVerification: pendingPayment,
+    receipts: candidateReceipts_(email),
     pro: candidateProState_(email),
     canApply: paidNow || freeUsed < CANDIDATE_FREE_APPLIES || monthlyFreeAvailable
   };
@@ -1948,16 +2511,21 @@ function verifyCandidateServicePayment_(payment, paymentRef) {
       updatedAt: new Date(now).toISOString() });
   }
   try { creditInternalWalletFromClientPayment_(payment); } catch (e) {}
+  var receipt = ensureCandidateReceipt_(payment, paymentRef);
   try {
     MailApp.sendEmail(email, 'HR World Prime — your service plan is active',
-      'Hello,\n\nYour Rs99 service charges payment is verified (UTR: ' + paymentRef + ').\n' +
+      'Hello ' + receipt.candidateName + ',\n\nYour Rs99 service charges payment is verified.\n\n' +
+      'Receipt No.: ' + receipt.receiptNo + '\nReceipt Date: ' + receipt.receiptDate +
+      '\nPlan: ' + receipt.plan + '\nAmount Paid: Rs' + receipt.amount +
+      '\nUTR: ' + receipt.utrLast + '\n\n' +
       'Unlimited job applies are active till ' +
       Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy') + '.\n\n' +
       'Apply from HWP AI HUB Job Openings.\n\nHR World Prime\nWhatsApp: 8700722831');
   } catch (e2) {}
-  return { verified: true, candidateService: true,
+  return { verified: true, candidateService: true, receipt: receipt,
     plan: candidatePlanState_(email),
-    message: 'Candidate service plan verified. Unlimited applies active till ' +
+    message: 'Candidate service plan verified. Receipt ' + receipt.receiptNo +
+      ' issued. Unlimited applies active till ' +
       Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy') + '.' };
 }
 
@@ -2153,27 +2721,30 @@ function verifyCandidateProPayment_(payment, paymentRef) {
         updatedAt: new Date(now).toISOString() });
   }
   try { creditInternalWalletFromClientPayment_(payment); } catch (e) {}
+  var receipt = ensureCandidateReceipt_(payment, paymentRef);
   var tillText = Utilities.formatDate(new Date(endsAt), 'Asia/Kolkata', 'dd MMM yyyy');
   try {
     MailApp.sendEmail(email,
       'HR World Prime — Payment done, Congratulations! Your ' +
         (isAll ? 'All Features' : 'HWP AI Pro') + ' plan is unlocked',
-      'Hello,\n\nPayment done, Congratulations! Your ' +
+      'Hello ' + receipt.candidateName + ',\n\nPayment done, Congratulations! Your ' +
       (isAll ? 'AI Pro / All Features' : 'HWP AI Pro') +
       ' plan is unlocked till ' + tillText + '.\n\n' +
-      'Your Rs' + amount + ' payment is verified (UTR: ' + paymentRef + ') for ' +
-      days + ' days.\n' +
+      'Your Rs' + amount + ' payment is verified for ' + days + ' days.\n\n' +
+      'Receipt No.: ' + receipt.receiptNo + '\nReceipt Date: ' + receipt.receiptDate +
+      '\nPlan: ' + receipt.plan + '\nAmount Paid: Rs' + receipt.amount +
+      '\nUTR: ' + receipt.utrLast + '\n\n' +
       (isAll
         ? 'All features are unlocked unlimited: unlimited job applies, priority badge, profile boost, job recommendations, recruiter direct message, ATS resume formats, interview tips and guidelines.\n'
         : 'Priority badge, profile boost, job recommendations and recruiter direct message are active.\n') +
       '\nOpen HWP AI HUB Job Openings to use your benefits.\n\nHR World Prime\nWhatsApp: 8700722831');
   } catch (e2) {}
   return { verified: true, candidatePro: true, candidateAll: isAll,
-    amount: amount, days: days,
+    amount: amount, days: days, receipt: receipt,
     plan: candidatePlanState_(email),
     message: 'Payment done, Congratulations! Candidate ' +
       (isAll ? 'All Features (Rs999/365 days, unlimited apply included)' : 'Pro (Rs399/90 days)') +
-      ' verified and unlocked till ' + tillText + '.' };
+      ' verified and unlocked till ' + tillText + '. Receipt ' + receipt.receiptNo + ' issued.' };
 }
 function sendCandidateProMessage_(req) {
   var s = requireJobApplySession_(req);
@@ -2383,10 +2954,11 @@ function candidateBenefitsContent_() {
   };
 }
 function jobContacts_(row) {
-  /* Source (platform + original URL) sirf internal CRM me rehta hai
-     (Nidhi, 2026-12-21). Public page par source kabhi nahi dikhta;
-     apply URL bhi contacts ki tarah sirf apply-record ke baad,
-     registered candidate ko server se milta hai. */
+  /* INTERNAL ONLY: is object ko API response me kabhi return mat karo.
+     Source (platform + original URL) sirf internal CRM me rehta hai
+     (Nidhi, 2026-12-21). Candidate ko sirf hiddenApplyRoute_() ka
+     applyRoute milta hai; raw mail/phone/WhatsApp/source alag field
+     me kabhi nahi jata (Nidhi, 2026-12-23). */
   var url = clean_(row.source, 600);
   if (!/^https:\/\//i.test(url)) url = '';
   return { mail: statedContact_(row.applyMail),
@@ -2394,15 +2966,60 @@ function jobContacts_(row) {
            whatsapp: statedContact_(row.applyWhatsApp),
            applyUrl: url };
 }
+/* Compatibility: purane frontend ke liye contacts hamesha blank. */
+function blankJobContacts_() {
+  return { mail: '', phone: '', whatsapp: '', applyUrl: '' };
+}
+function noApplyRoute_(label) {
+  return { route: 'recorded', actionUrl: '', hasRoute: false,
+           label: label || 'Application recorded with HR World Prime' };
+}
+/* Hidden apply route (Nidhi, 2026-12-23). mailStatus:
+   'Sent'   -> company mail backend se ja chuka, route 'mail', no actionUrl.
+   'Failed' -> mail gaya nahi, WhatsApp/call/site fallback do.
+   ''/other -> mail available hai (getJobApplyContacts, record ke baad),
+               route 'mail', no actionUrl; raw mail kabhi return nahi.
+   WhatsApp/call par actionUrl hi ekmatra rasta hai (wa.me / tel:) —
+   frontend use sirf button href me rakhe, screen par number text
+   kabhi na dikhaye. Site route par actionUrl source URL hai, lekin
+   source ka naam/URL alag field me kabhi return nahi hota. */
+function hiddenApplyRoute_(row, mailStatus, jobId) {
+  var contacts = jobContacts_(row);
+  var mail = normEmail_(contacts.mail);
+  if (mail && isEmail_(mail) && clean_(mailStatus, 40) !== 'Failed')
+    return { route: 'mail', actionUrl: '', hasRoute: true,
+             label: clean_(mailStatus, 40) === 'Sent'
+               ? 'Application sent to company HR'
+               : 'Apply by email' };
+  var whatsapp = normPhone_(contacts.whatsapp);
+  if (whatsapp) {
+    var text = 'Hello, I have applied for ' + clean_(row.title, 160) +
+      ' at ' + clean_(row.company, 160) + ' through HR World Prime' +
+      (clean_(jobId, 40) ? ' (Job ID: ' + clean_(jobId, 40) + ')' : '') +
+      '. Please consider my application.';
+    return { route: 'whatsapp', hasRoute: true,
+             actionUrl: 'https://wa.me/91' + whatsapp +
+               '?text=' + encodeURIComponent(text),
+             label: 'Continue on WhatsApp' };
+  }
+  var phone = normPhone_(contacts.phone);
+  if (phone)
+    return { route: 'call', actionUrl: 'tel:+91' + phone,
+             hasRoute: true, label: 'Call company HR' };
+  if (contacts.applyUrl)
+    return { route: 'site', actionUrl: contacts.applyUrl,
+             hasRoute: true, label: 'Continue application' };
+  return noApplyRoute_();
+}
 function existingJobApplication_(email, jobId) {
   return readAll_('Applications', APPLICATION_FIELDS).filter(function (a) {
     return a.jobId === jobId && normEmail_(a.candidateEmail) === email &&
       clean_(a.status, 30) !== 'Withdrawn';
   })[0] || null;
 }
-/* HR contacts apply-record se PEHLE kabhi nahi khulte: is job ke liye
-   candidate ka CRM Applications record hona lazmi hai. Bina record direct
-   API call par contacts khaali milte hain (applyRequired), chahe token
+/* Hidden apply route apply-record se PEHLE kabhi nahi khulta: is job ke
+   liye candidate ka CRM Applications record hona lazmi hai. Bina record
+   direct API call par koi route nahi milta (applyRequired), chahe token
    sahi ho. Record banane ka ek hi rasta recordJobApplication hai. */
 /* Package/cost public screen par nahi (Nidhi, 2026-12-21): sirf
    registered candidate ko login ke baad backend se milta hai.
@@ -2436,19 +3053,104 @@ function getJobApplyContacts_(req) {
   var jobId = clean_(req.jobId, 40);
   var existing = existingJobApplication_(s.email, jobId);
   if (!existing)
-    return { contacts: { mail: '', phone: '', whatsapp: '', applyUrl: '' }, hasContacts: false,
+    return { contacts: blankJobContacts_(), hasContacts: false,
+             applyRoute: noApplyRoute_('Apply to continue'),
              applyRequired: true, alreadyApplied: false,
              plan: candidatePlanState_(s.email) };
-  var contacts = jobContacts_(row);
-  return { contacts: contacts, plan: candidatePlanState_(s.email),
+  /* Record pehle se hai: yaha mail dobara nahi bhejte. Company mail
+     available/Sent hai to route 'mail' (raw mail kabhi nahi); pehle
+     mail Failed tha to WhatsApp/call/site fallback route milta hai. */
+  var applyRoute = hiddenApplyRoute_(row, existing.companySendStatus, jobId);
+  return { contacts: blankJobContacts_(), applyRoute: applyRoute,
+           plan: candidatePlanState_(s.email),
            alreadyApplied: true, applicationId: existing.id,
-           hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp || contacts.applyUrl) };
+           hasContacts: applyRoute.hasRoute };
 }
 /* Apply ka pehla step: pehle CRM Applications me record (candidate, job
-   ID, company, date-time), tabhi us job ke HR contacts candidate ko
-   milte hain. Duplicate apply par purana record hi use hota hai, count
-   dobara nahi khatta. Plan khatm ho to record bhi nahi banta aur
-   contacts bhi nahi milte. */
+   ID, company, date-time), tabhi us job ka hidden applyRoute candidate
+   ko milta hai. Duplicate apply par purana record hi use hota hai, count
+   dobara nahi khatta. Plan khatm ho to record bhi nahi banta aur route
+   bhi nahi milta. */
+
+/* Apply route (Nidhi, 2026-12-22): company email ho to candidate ka
+   data actual hiring HR ko auto email jaye, CC owner. Duplicate apply
+   par agar pehle Sent hai to dobara mail kabhi nahi; pehle Failed /
+   kabhi bheja hi nahi (purana record) ho to ek baar bhej kar status
+   save hota hai. Resume private hai: link public nahi banta, file
+   attachment jati hai; candidate ne khud https resume link diya ho
+   to wahi link bhi body me jata hai. */
+function applicationRowIndex_(appId) {
+  var rows = sheet_('Applications').getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) if (String(rows[i][0]) === String(appId)) return i + 1;
+  return 0;
+}
+function setApplicationFields_(appId, values) {
+  var r = applicationRowIndex_(appId); if (!r) return false;
+  var sh = sheet_('Applications');
+  Object.keys(values).forEach(function (f) {
+    var c = APPLICATION_FIELDS.indexOf(f);
+    if (c >= 0) sh.getRange(r, c + 1).setValue(safeCell_(values[f]));
+  });
+  return true;
+}
+function sendApplicationToCompany_(appId, s, row, jobId, title, company, cand) {
+  var contacts = jobContacts_(row);
+  var to = normEmail_(contacts.mail);
+  if (!to || !isEmail_(to))
+    return { status: 'No company email', sentAt: '', error: '' };
+  var resumeLink = safeHttpsUrl_(cand && cand.resumeLink);
+  var attachments = [];
+  var resumeNote = resumeLink ? 'Resume link: ' + resumeLink : 'Resume: not uploaded yet.';
+  try {
+    var dl = resumeDownload_(s.email);
+    if (dl && dl.base64) {
+      attachments.push(Utilities.newBlob(Utilities.base64Decode(dl.base64),
+        clean_(dl.mimeType, 100) || 'application/octet-stream',
+        clean_(dl.fileName, 120) || 'resume.pdf'));
+      resumeNote = 'Resume is attached with this email.' +
+        (resumeLink ? '\nResume link: ' + resumeLink : '');
+    }
+  } catch (eR) { /* resume na ho to bhi application mail jayegi */ }
+  var body = 'Dear Hiring Team,\n\n' +
+    'A candidate has applied for the ' + title + ' opening at ' + company +
+    ' through HR World Prime (HWP AI HUB). Candidate details are below.\n\n' +
+    'Candidate: ' + clean_(s.name, 120) + '\n' +
+    'Phone / WhatsApp: ' + clean_(s.phone, 20) + '\n' +
+    'Email: ' + s.email + '\n' +
+    (cand && clean_(cand.location, 100) ? 'Location: ' + clean_(cand.location, 100) + '\n' : '') +
+    (cand && clean_(cand.profile, 160) ? 'Profile: ' + clean_(cand.profile, 160) + '\n' : '') +
+    (cand && clean_(cand.experience, 160) ? 'Experience: ' + clean_(cand.experience, 160) + '\n' : '') +
+    (cand && clean_(cand.qualification, 200) ? 'Qualification: ' + clean_(cand.qualification, 200) + '\n' : '') +
+    (cand && clean_(cand.skills, 300) ? 'Skills: ' + clean_(cand.skills, 300) + '\n' : '') +
+    'Role applied: ' + title + '\nCompany: ' + company + '\n' +
+    'Job location: ' + clean_(row.location, 100) + '\nJob ID: ' + jobId + '\n' +
+    resumeNote + '\n\n' +
+    'You may contact the candidate directly, or reply to this email and HR World Prime will coordinate.\n\n' +
+    'Regards,\nHR World Prime\nWhatsApp: 8700722831';
+  try {
+    var mail = { to: to, cc: NOTIFY_EMAIL, replyTo: s.email,
+      subject: 'Job Application: ' + title + ' at ' + company + ' — ' + clean_(s.name, 80),
+      body: body, name: 'HR World Prime' };
+    if (attachments.length) mail.attachments = attachments;
+    MailApp.sendEmail(mail);
+    var sentAt = new Date().toISOString();
+    setApplicationFields_(appId, { companySentAt: sentAt,
+      companySendStatus: 'Sent', companySendError: '', updatedAt: sentAt });
+    return { status: 'Sent', sentAt: sentAt, error: '' };
+  } catch (e) {
+    var err = clean_(e && e.message, 300);
+    setApplicationFields_(appId, { companySendStatus: 'Failed',
+      companySendError: err, updatedAt: new Date().toISOString() });
+    return { status: 'Failed', sentAt: '', error: err };
+  }
+}
+function candidateForApply_(email) {
+  try {
+    return readAll_('Candidates', CANDIDATE_FIELDS).filter(function (c) {
+      return normEmail_(c.email) === email;
+    })[0] || null;
+  } catch (e) { return null; }
+}
 function recordJobApplication_(req) {
   return withRecordLock_(function () { return recordJobApplicationInner_(req); });
 }
@@ -2464,41 +3166,47 @@ function recordJobApplicationInner_(req) {
   var title = clean_(row.title, 160), company = clean_(row.company, 160);
   var dup = existingJobApplication_(s.email, jobId);
   if (dup) {
-    /* Option baad me chuna gaya ho to purane record par hi note ho jaye,
-       naya record/count nahi. */
+    /* Duplicate: naya record/count nahi. Company ko pehle Sent hai to
+       dobara mail nahi; kabhi bheja nahi / Failed hai aur company
+       email hai to ab ek baar bhej do taaki actual HR tak pahunche. */
     if (option !== 'Apply') {
       try {
-        var sh = sheet_('Applications'), rows = sh.getDataRange().getValues();
-        for (var i = 1; i < rows.length; i++) {
-          if (rows[i][0] === dup.id) {
-            sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('feedback') + 1)
-              .setValue('Apply option: ' + option);
-            sh.getRange(i + 1, APPLICATION_FIELDS.indexOf('updatedAt') + 1)
-              .setValue(new Date().toISOString());
-            break;
-          }
-        }
+        var prevFb = clean_(dup.feedback, 400);
+        setApplicationFields_(dup.id, {
+          feedback: (prevFb ? prevFb + ' | ' : '') + 'Apply option: ' + option,
+          updatedAt: new Date().toISOString() });
       } catch (e0) {}
     }
-    var dupContacts = jobContacts_(row);
+    var dupSend = { status: clean_(dup.companySendStatus, 40),
+                    sentAt: dup.companySentAt || '', error: '' };
+    if (dupSend.status !== 'Sent')
+      dupSend = sendApplicationToCompany_(dup.id, s, row, jobId, title, company,
+                                          candidateForApply_(s.email));
+    var dupRoute = hiddenApplyRoute_(row, dupSend.status, jobId);
     return { recorded: true, already: true, applicationId: dup.id,
-      appliedAt: dup.createdAt, contacts: dupContacts,
-      hasContacts: !!(dupContacts.mail || dupContacts.phone || dupContacts.whatsapp || dupContacts.applyUrl),
+      appliedAt: dup.createdAt, contacts: blankJobContacts_(),
+      applyRoute: dupRoute,
+      companySendStatus: dupSend.status, companySentAt: dupSend.sentAt,
+      hasContacts: dupRoute.hasRoute,
       plan: candidatePlanState_(s.email),
-      message: 'Your application for this job is already recorded with HR World Prime.' };
+      message: dupSend.status === 'Sent'
+        ? 'Your application has already been sent to the company HR. Applying again did not send another email.'
+        : dupRoute.route === 'whatsapp'
+          ? 'Your application for this job is already recorded with HR World Prime. Continue on WhatsApp to reach the company HR.'
+          : dupRoute.route === 'call'
+            ? 'Your application for this job is already recorded with HR World Prime. Call the company HR to continue.'
+            : dupRoute.route === 'site'
+              ? 'Your application for this job is already recorded with HR World Prime. Continue your application to finish.'
+              : 'Your application for this job is already recorded with HR World Prime.' };
   }
   var gate = candidatePlanGate_(s, jobId);
   if (!gate.allowed)
     return { recorded: false, planRequired: true, plan: gate.plan,
-      contacts: { mail: '', phone: '', whatsapp: '', applyUrl: '' }, hasContacts: false,
+      contacts: blankJobContacts_(), hasContacts: false,
+      applyRoute: noApplyRoute_('Apply to continue'),
       message: 'Your free applies are used. Pay Rs99/month service charges for unlimited applies, or use next month free apply.' };
-  var candId = '';
-  try {
-    var cand = readAll_('Candidates', CANDIDATE_FIELDS).filter(function (c) {
-      return normEmail_(c.email) === s.email;
-    })[0];
-    if (cand) candId = cand.id;
-  } catch (e1) {}
+  var cand = candidateForApply_(s.email);
+  var candId = cand ? cand.id : '';
   var now = new Date().toISOString();
   var appId = Utilities.getUuid();
   appendRow_('Applications', APPLICATION_FIELDS, { id: appId, createdAt: now,
@@ -2522,12 +3230,22 @@ function recordJobApplicationInner_(req) {
       '\nApply option: ' + option + '\nTime: ' + now +
       '\n\nRecord saved in CRM Applications. Login to the AI Hub to view.');
   } catch (e2) { /* alert best-effort; record pehle save ho chuka hai */ }
-  var contacts = jobContacts_(row);
+  var companySend = sendApplicationToCompany_(appId, s, row, jobId, title, company, cand);
+  var applyRoute = hiddenApplyRoute_(row, companySend.status, jobId);
   return { recorded: true, already: false, applicationId: appId, appliedAt: now,
-    contacts: contacts,
-    hasContacts: !!(contacts.mail || contacts.phone || contacts.whatsapp || contacts.applyUrl),
+    contacts: blankJobContacts_(), applyRoute: applyRoute,
+    companySendStatus: companySend.status, companySentAt: companySend.sentAt,
+    hasContacts: applyRoute.hasRoute,
     plan: candidatePlanState_(s.email),
-    message: 'Application recorded with HR World Prime.' };
+    message: companySend.status === 'Sent'
+      ? 'Application sent to the company HR and recorded with HR World Prime.'
+      : applyRoute.route === 'whatsapp'
+        ? 'Application recorded with HR World Prime. Continue on WhatsApp to reach the company HR.'
+        : applyRoute.route === 'call'
+          ? 'Application recorded with HR World Prime. Call the company HR to continue.'
+          : applyRoute.route === 'site'
+            ? 'Application recorded with HR World Prime. Continue your application to finish.'
+            : 'Application recorded with HR World Prime.' };
 }
 /* Public apply count: sirf number, candidate ka koi data nahi. */
 function jobApplyCounts_() {
@@ -2821,10 +3539,10 @@ function useFreeJob_(email, jobId) {
     FREE_JOB_RESPONSES + ' candidate direct connect free', 0, 0);
 }
 function listMyJobPostings_(s) {
-  try { expireFreeJobs_(); } catch (e) {}
+  if (!READ_ONLY_ACTIONS_[CURRENT_ACTION_]) { try { expireFreeJobs_(); } catch (e) {} }
   var out = { jobs: readAll_('JobPostings', JOB_POSTING_FIELDS)
-    .filter(function (j) { return normEmail_(j.clientEmail) === normEmail_(s.email); }) };
-  if (s.role === 'client') { try { out.freeJob = freeJobState_(s.email, true); } catch (e2) {} }
+    .filter(function (j) { return emailMatchesAccount_(s, j.clientEmail); }) };
+  if (s.role === 'client') { try { out.freeJob = freeJobState_(s.email, !READ_ONLY_ACTIONS_[CURRENT_ACTION_]); } catch (e2) {} }
   return out;
 }
 
@@ -2868,12 +3586,21 @@ function listJobPostings_() {
   jobs.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
   return { jobs: jobs };
 }
+function isCandidatePaymentProduct_(product) {
+  // Candidate plan payments (Rs99 service / Rs399 Pro / Rs999 All) employer
+  // payment nahi hain — inpar employer responses unlock nahi honge,
+  // chahe candidate aur employer ka email ek hi kyun na ho.
+  var p = clean_(product, 80);
+  return p.indexOf('Candidate Service') === 0 || p.indexOf('Candidate Pro') === 0;
+}
 function clientHasVerifiedPayment_(email) {
-  // Client job candidate ko tabhi dikhegi jab payment verified ho
+  // Client job candidate ko tabhi dikhegi jab employer payment verified ho
   // (token-plan UPI payment owner-verify = PortalPayments Successful, amount > 0).
+  // Candidate Rs99/399/999 payment isme count nahi hoti.
   return readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).some(function(x){
     return normEmail_(x.clientEmail) === normEmail_(email) &&
-      clean_(x.status,30) === 'Successful' && Number(x.amount) > 0;
+      clean_(x.status,30) === 'Successful' && Number(x.amount) > 0 &&
+      !isCandidatePaymentProduct_(x.product);
   });
 }
 function ledgerNum_(v){ return Number(String(v==null?'':v).replace(/^'/,''))||0; } // safeCell_ negative numbers ko '-1 text banata hai
@@ -2882,7 +3609,7 @@ function jobPostCreditBalance_(email){ return planCreditBalance_(email,'jobPostC
 function unlockCreditBalance_(email){ return planCreditBalance_(email,'unlockCredits'); }
 function clientHasOtherVerifiedPlan_(email){
   return readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).some(function(x){
-    return normEmail_(x.clientEmail)===normEmail_(email) && clean_(x.status,30)==='Successful' && Number(x.amount)>299;
+    return normEmail_(x.clientEmail)===normEmail_(email) && clean_(x.status,30)==='Successful' && Number(x.amount)>299 && !isCandidatePaymentProduct_(x.product);
   });
 }
 function autoApprovePendingForClient_(email) {
@@ -2951,14 +3678,18 @@ function postJob_(s, d) {
     industry: clean_(d.industry,100), responsibilities: clean_(d.responsibilities,1200), incentives: clean_(d.incentives,300),
     languages: clean_(d.languages,160), noticePreference: clean_(d.noticePreference,80), interviewProcess: clean_(d.interviewProcess,500),
     documents: clean_(d.documents,300), state: clean_(d.state,80),
-    status: isDraft ? 'Draft' : (s.role === 'client' ? 'Pending Review' : 'Open'),
+    /* Strict sequence (2026-12-23): Draft -> Under Review (Pending
+       Review) -> Owner Approved (Approved) -> Published (Open).
+       Employer/HR/freelancer ki job hamesha Under Review se shuru;
+       sirf owner ki apni job owner khud publish karti hai. */
+    status: isDraft ? 'Draft' : (s.role === 'owner' ? 'Open' : 'Pending Review'),
     freeJob: freeJob ? '1' : '', expiresAt: freeExpiresAt,
     updatedAt: now };
   /* Repeated click / double-submit guard: doPost global LockService se
      requests serialized hain; same employer ki same title+location job
      2 minute ke andar dobara aaye to duplicate vacancy nahi banegi,
      wahi job return hogi. Alag title/location = nayi job (unlimited). */
-  if (s.role === 'client') {
+  if (s.role !== 'owner') {
     var dup = readAll_('JobPostings', JOB_POSTING_FIELDS).filter(function(x){
       return normEmail_(x.clientEmail) === normEmail_(s.email) &&
         clean_(x.title,120).toLowerCase() === j.title.toLowerCase() &&
@@ -2974,11 +3705,11 @@ function postJob_(s, d) {
   }
   appendRow_('JobPostings', JOB_POSTING_FIELDS, j);
   if (j.status === 'Open') matchAutoForPosting_(j.id); // AI Matching auto-recommendations
-  if (s.role === 'client' && !isDraft) {
+  if (s.role !== 'owner' && !isDraft) {
     try {
       MailApp.sendEmail(NOTIFY_EMAIL,
         'Employer job submitted for review: ' + j.title + ' at ' + j.company,
-        'An employer submitted a job for owner approval. It is NOT live yet.\n\n' +
+        'A job was submitted for owner approval. It is NOT live yet.\n\n' +
         'Job: ' + j.title + '\nCompany: ' + j.company + '\nLocation: ' + j.location +
         '\nEmployer: ' + j.clientEmail + '\nJob ID: ' + j.id +
         '\nSubmitted: ' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a') + ' IST' +
@@ -2991,34 +3722,123 @@ function postJob_(s, d) {
     : j.status === 'Pending Review' ? 'Job submitted for review. It will be published after HR World Prime approves it. Job posting is unlimited and free; you can directly connect with the first 5 candidates free after publishing (responses come after HR World Prime approval).'
     : 'Job published and live. Responses: first 5 free after HR World Prime approval, after that payment opens more responses and direct connect. Paid clients get responses automatically.' };
 }
-function updateJobPostingStatus_(s, id, status) {
-  var allowed = s.role === 'owner'
-    ? ['Open','Paused','Closed','Pending Review','Draft','Pending Payment','Rejected']
-    : (s.role === 'hr' || s.role === 'freelancer')
-    ? ['Open','Paused','Closed','Pending Review','Draft','Pending Payment']
-    : ['Paused','Closed','Pending Review','Draft']; // employer khud publish nahi kar sakta — owner approval lazmi
-  status = clean_(status,30);
-  if (allowed.indexOf(status) < 0) throw new Error('Invalid job status.');
+/* Employer job edit (2026-12-23): employer sirf APNI job edit karega.
+   Allowlist fields hi badlenge — id/clientEmail/company/status/freeJob/
+   expiresAt input se kabhi nahi badlenge (source/package/HR contact is
+   record me hai hi nahi, public list allowlist alag se band hai).
+   Client edit ke baad job wapas Under Review (Pending Review) jayegi;
+   owner approve bina publish nahi hogi. Draft edit + saveDraft = Draft. */
+function updateMyJobPosting_(s, id, d) {
+  if (s.role === 'client') publicRateLimit_('editjob', s.email, 50, 500);
+  var EDITABLE = { title:120, department:80, description:1500, skills:300,
+    qualification:160, experience:80, salary:80, employmentType:40,
+    workMode:30, location:100, vacancies:20, workingDays:80, benefits:300,
+    joiningTimeline:80, deadline:20, screeningQuestions:500, industry:100,
+    responsibilities:1200, incentives:300, languages:160,
+    noticePreference:80, interviewProcess:500, documents:300, state:80 };
   var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
-  for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
-    if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email)) throw new Error('Ye job aapki nahi hai.');
-    var wasOpen = clean_(rows[i][JOB_POSTING_FIELDS.indexOf('status')],30) === 'Open';
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === id) {
+    if (s.role !== 'owner' && normEmail_(rows[i][2]) !== normEmail_(s.email))
+      throw new Error('Ye job aapki nahi hai.');
+    var job = {};
+    JOB_POSTING_FIELDS.forEach(function (f, k) { job[f] = rows[i][k]; });
+    Object.keys(EDITABLE).forEach(function (f) {
+      if (Object.prototype.hasOwnProperty.call(d, f)) job[f] = clean_(d[f], EDITABLE[f]);
+    });
+    if (!clean_(job.title, 120) || !clean_(job.location, 100))
+      throw new Error('Job title and location are required.');
+    var wasStatus = clean_(job.status, 30);
+    /* Strict sequence: employer/team edit ke baad job wapas Under
+       Review — Approved/Published content bina owner dobara dekhe
+       live nahi rahega. Sirf owner edit status nahi badalta. */
+    if (s.role !== 'owner')
+      job.status = (clean_(d.saveDraft, 10) === '1' && wasStatus === 'Draft')
+        ? 'Draft' : 'Pending Review';
+    job.updatedAt = new Date().toISOString();
+    Object.keys(EDITABLE).concat(['status', 'updatedAt']).forEach(function (f) {
+      sh.getRange(i + 1, JOB_POSTING_FIELDS.indexOf(f) + 1).setValue(safeCell_(job[f]));
+    });
+    if (s.role !== 'owner' && job.status === 'Pending Review') {
+      try {
+        MailApp.sendEmail(NOTIFY_EMAIL,
+          'Employer job edited - review needed: ' + job.title + ' at ' + job.company,
+          'An employer edited a job. It is back Under Review and NOT live until approved.\n\n' +
+          'Job: ' + job.title + '\nCompany: ' + job.company + '\nLocation: ' + job.location +
+          '\nEmployer: ' + job.clientEmail + '\nJob ID: ' + job.id +
+          '\nEdited: ' + Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a') + ' IST' +
+          '\n\nApprove or reject it in HWP AI HUB owner jobs (Employer Jobs - Approval Queue).');
+      } catch (e) {}
+    }
+    return { job: job, status: job.status, updated: true,
+      message: job.status === 'Draft' ? 'Draft updated.'
+        : job.status === 'Pending Review'
+        ? 'Job updated and sent for review. It will be published only after HR World Prime approves it.'
+        : 'Job updated.' };
+  }
+  throw new Error('Job nahi mili.');
+}
+function updateJobPostingStatus_(s, id, status) {
+  /* Strict sequence (2026-12-23): Draft -> Under Review (Pending
+     Review) -> Owner Approved (Approved) -> Published (Open).
+     Approve aur Publish sirf owner; employer/HR/freelancer khud
+     approve/publish kabhi nahi kar sakte — backend enforce karta
+     hai, sirf button hide nahi. Owner ki apni job owner khud
+     publish karti hai. Paused (pehle published) job owner dobara
+     publish kar sakti hai; employer/team ko re-review bhejna hoga. */
+  status = clean_(status, 30);
+  var sh = sheet_('JobPostings'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === id) {
+    var jobEmail = normEmail_(rows[i][2]);
+    var cur = clean_(rows[i][JOB_POSTING_FIELDS.indexOf('status')], 30);
+    var isOwnerJob = OWNER_EMAILS.indexOf(jobEmail) >= 0;
+    if (s.role !== 'owner' && !emailMatchesAccount_(s, jobEmail))
+      throw new Error('Ye job aapki nahi hai.');
+    var ok = false;
+    if (s.role === 'owner') {
+      if (status === 'Approved')
+        ok = cur === 'Pending Review' || cur === 'Pending Payment';
+      else if (status === 'Open')
+        ok = isOwnerJob || cur === 'Approved' || cur === 'Paused';
+      else if (status === 'Pending Review')
+        ok = ['Draft','Rejected','Closed','Paused','Pending Payment'].indexOf(cur) >= 0;
+      else if (['Paused','Closed','Rejected','Draft'].indexOf(status) >= 0)
+        ok = cur !== status;
+    } else {
+      if (status === 'Pending Review')
+        ok = ['Draft','Paused','Rejected','Closed','Pending Payment'].indexOf(cur) >= 0;
+      else if (status === 'Draft')
+        ok = cur === 'Pending Review';
+      else if (status === 'Paused')
+        ok = cur === 'Open';
+      else if (status === 'Closed')
+        ok = ['Draft','Pending Review','Approved','Open','Paused'].indexOf(cur) >= 0;
+    }
+    if (!ok) {
+      if (s.role !== 'owner' && (status === 'Open' || status === 'Approved'))
+        throw new Error('Only the owner can approve and publish a job. Please submit it for review; it will go live after owner approval.');
+      if (s.role === 'owner' && status === 'Open' && !isOwnerJob &&
+          (cur === 'Pending Review' || cur === 'Pending Payment'))
+        throw new Error('Approve this job first (Owner Approved), then publish it.');
+      throw new Error('Job status cannot change from ' + (cur || 'current') + ' to ' + status + '.');
+    }
+    var wasOpen = cur === 'Open';
     var jobFree = String(rows[i][JOB_POSTING_FIELDS.indexOf('freeJob')]) === '1';
-    var jobExp = Date.parse(rows[i][JOB_POSTING_FIELDS.indexOf('expiresAt')] || '');
-    /* Owner approve (Pending Review/Paused -> Open) par employer ki pehli
-       published job free-job mark hoti hai; slot yahi consume hota hai. */
-    if (s.role === 'owner' && status === 'Open' && !jobFree) {
-      var jobOwnerEmail = normEmail_(rows[i][2]);
-      if (OWNER_EMAILS.indexOf(jobOwnerEmail) < 0 &&
-          freeJobState_(jobOwnerEmail, true).available) {
-        sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('freeJob')+1).setValue('1');
-        useFreeJob_(jobOwnerEmail, id);
+    /* Owner publish (Approved -> Open) par employer ki pehli published
+       job free-job mark hoti hai; slot yahi consume hota hai. */
+    if (s.role === 'owner' && status === 'Open' && !jobFree && !isOwnerJob) {
+      if (freeJobState_(jobEmail, true).available) {
+        sh.getRange(i + 1, JOB_POSTING_FIELDS.indexOf('freeJob') + 1).setValue('1');
+        useFreeJob_(jobEmail, id);
       }
     }
-    sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('status')+1).setValue(status);
-    sh.getRange(i+1, JOB_POSTING_FIELDS.indexOf('updatedAt')+1).setValue(new Date().toISOString());
+    sh.getRange(i + 1, JOB_POSTING_FIELDS.indexOf('status') + 1).setValue(status);
+    sh.getRange(i + 1, JOB_POSTING_FIELDS.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
     if (status === 'Open' && !wasOpen) matchAutoForPosting_(id); // publish par auto-recommendations
-    return { updated: true, status: status };
+    return { updated: true, status: status,
+      message: status === 'Approved' ? 'Owner approved. Publish it to make it live for candidates.'
+        : status === 'Open' ? 'Job published and live for candidates.'
+        : status === 'Pending Review' ? 'Job is under review. It will be published after owner approval.'
+        : 'Job status updated to ' + status + '.' };
   }
   throw new Error('Job nahi mili.');
 }
@@ -3325,7 +4145,7 @@ function decideResponse_(s, id, approve) {
 }
 
 function listJobApplications_(s) {
-  try { expireFreeJobs_(); } catch (e) {}
+  if (!READ_ONLY_ACTIONS_[CURRENT_ACTION_]) { try { expireFreeJobs_(); } catch (e) {} }
   var myJobs = {}, freeJobIds = {};
   readAll_('JobPostings', JOB_POSTING_FIELDS).forEach(function(j){
     if (normEmail_(j.clientEmail) === normEmail_(s.email)) {
@@ -3517,13 +4337,15 @@ function searchCandidatePreviews_(d, s) {
   return { candidates: rows.slice((page-1)*size,page*size), total: total, page: page, pageSize: size };
 }
 function myClientProfile_(s){
-  var c=readAll_('Clients',CLIENT_FIELDS).filter(function(x){return normEmail_(x.email)===normEmail_(s.email);})[0]||{};
-  return { profile:{ clientId:c.id||'', company:c.company||'', contactPerson:c.contactPerson||'', phone:c.phone||'', email:c.email||s.email,
+  var c=readAll_('Clients',CLIENT_FIELDS).filter(function(x){return emailMatchesAccount_(s,x.email);})[0]||{};
+  var fullProfile = !s.accessId || clientHasPermission_(s, 'editProfile');
+  return { profile:{ clientId:fullProfile?(c.id||''):'', company:c.company||s.company||'', contactPerson:c.contactPerson||'', phone:fullProfile?(c.phone||''):'', email:fullProfile?(c.email||s.email):'',
     location:c.location||'', requirement:c.requirement||'', industry:c.industry||'', status:c.status||'Lead',
     website:c.website||'', servicesRequired:c.servicesRequired||'', syncStatus:c.syncStatus||'Synced',
     verificationStatus:c.verificationStatus||'Pending HWP review',
-    lastInvoiceNo:c.lastInvoiceNo||'', lastPurchase:c.lastPurchase||'',
-    lastPaymentAt:c.lastPaymentAt||'', purchaseHistory:c.purchaseHistory||'' } };
+    verificationPending:employerVerificationState_(s).pending,
+    lastInvoiceNo:fullProfile?(c.lastInvoiceNo||''):'', lastPurchase:fullProfile?(c.lastPurchase||''):'',
+    lastPaymentAt:fullProfile?(c.lastPaymentAt||''):'', purchaseHistory:fullProfile?(c.purchaseHistory||''):'' } };
 }
 function updateMyClientProfile_(s,d){
   var sh=sheet_('Clients'), rows=sh.getDataRange().getValues(), now=new Date().toISOString();
@@ -3572,7 +4394,11 @@ function updateApplicationStatus_(s,d,isOwner){
   }
   throw new Error('Application nahi mili.');
 }
-function tokenLedgerRows_(email){ return readAll_('TokenLedger',TOKEN_LEDGER_FIELDS).filter(function(x){return normEmail_(x.clientEmail)===normEmail_(email);}); }
+function tokenLedgerRows_(email){ var em=normEmail_(email);
+  var ownerAcct=OWNER_EMAILS.indexOf(em)>=0;
+  return readAll_('TokenLedger',TOKEN_LEDGER_FIELDS).filter(function(x){
+    var xe=normEmail_(x.clientEmail);
+    return xe===em || (ownerAcct && OWNER_EMAILS.indexOf(xe)>=0); }); }
 function tokenBalance_(email){ return tokenLedgerRows_(email).reduce(function(a,x){return a+ledgerNum_(x.tokens);},0); }
 function appendTokenLedger_(email,type,tokens,reference,note,jobPostCredits,unlockCredits){
   var bal=tokenBalance_(email)+tokens, now=new Date().toISOString();
@@ -3593,7 +4419,7 @@ function myTokenWallet_(s){
   var rows=tokenLedgerRows_(s.email), free=rows.filter(function(x){return x.type==='login_free';});
   var last=free.length?Date.parse(free[free.length-1].createdAt):0;
   return {balance:tokenBalance_(s.email),credits:tokenBalance_(s.email),jobPostCredits:jobPostCreditBalance_(s.email),unlockCredits:unlockCreditBalance_(s.email),plans:TOKEN_PLANS,unlockCost:TOKEN_UNLOCK_COST,loginFree:TOKEN_LOGIN_FREE,upiId:UPI_ID,
-    freeJob: s.role==='client' ? freeJobState_(s.email, true) : null,
+    freeJob: s.role==='client' ? freeJobState_(s.email, !READ_ONLY_ACTIONS_[CURRENT_ACTION_]) : null,
     nextFreeAt:last?new Date(last+TOKEN_FREE_INTERVAL_MS).toISOString():'',
     ledger:rows.slice(-50).reverse()};
 }
@@ -3612,7 +4438,7 @@ function requestTokenPlan_(s,amount){
    teeno jagah check hota hai, taaki ek payment ka UTR dusri jagah
    dobara use karke credit/book na mil jaye. */
 function utrUsedElsewhere_(utr, excludeSheet, excludeId){
-  utr=clean_(utr,60).replace(/[^A-Za-z0-9]/g,'');
+  utr=clean_(utr,60).replace(/[^A-Za-z0-9]/g,'').toUpperCase();
   if(!utr) return false;
   var checks=[
     ['PortalPayments',PORTAL_PAYMENT_FIELDS,['utr','gatewayRef']],
@@ -3624,7 +4450,7 @@ function utrUsedElsewhere_(utr, excludeSheet, excludeId){
     for(var i=0;i<rows.length;i++){
       if(checks[c][0]===excludeSheet && String(rows[i].id)===String(excludeId)) continue;
       for(var f=0;f<checks[c][2].length;f++){
-        var v=clean_(rows[i][checks[c][2][f]],60).replace(/[^A-Za-z0-9]/g,'');
+        var v=clean_(rows[i][checks[c][2][f]],60).replace(/[^A-Za-z0-9]/g,'').toUpperCase();
         if(v && v===utr) return true;
       }
     }
@@ -3868,8 +4694,9 @@ function requestUnlock_(s, candidateId) {
       : 'Candidate unlock ho gaya. 100 tokens kate, wallet balance: '+tokenBalance_(s.email)+' tokens. Unlocked Profiles me number/resume dekho.' };
 }
 function listMyUnlocks_(s) {
-  var cands = {}; readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){ cands[c.id]=c; });
-  return { unlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return normEmail_(u.clientEmail)===normEmail_(s.email);})
+  var mine=readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return normEmail_(u.clientEmail)===normEmail_(s.email);});
+  var cands = {}; if(mine.length) readAll_('Candidates', CANDIDATE_FIELDS).forEach(function(c){ cands[c.id]=c; });
+  return { unlocks: mine
     .map(function(u){ var c = cands[u.candidateId] || {}; var base = candidatePreview_(c);
       if (clean_(u.status,30) === 'Unlocked') { base.locked=false; base.name=clean_(c.name,100); base.phone=clean_(c.phone,20); base.email=clean_(c.email,120); base.resume=''; base.resumeAvailable=!!clean_(c.resumeLink,10); }
       base.unlockId=u.id; base.unlockStatus=u.status; return base; }) };
@@ -3877,6 +4704,27 @@ function listMyUnlocks_(s) {
 function verifyUnlock_(id, paymentRef) {
   var sh = sheet_('Unlocks'), rows = sh.getDataRange().getValues(), now = new Date().toISOString();
   for (var i=1;i<rows.length;i++) if (rows[i][0]===id) {
+    if (clean_(rows[i][UNLOCK_FIELDS.indexOf('status')], 30) === 'Unlocked')
+      return { unlocked: true, already: true };
+    // UTR/payment reference zaroori hai aur ek UTR ek hi payment ke liye
+    // (verifyTokenPayment_ wala hi pattern). Apni matching pending
+    // PortalPayments row exclude hoti hai taaki wahi UTR self-match na kare.
+    paymentRef = clean_(paymentRef, 120);
+    if (!paymentRef) throw new Error('UTR / payment reference required before unlock.');
+    var psh0 = sheet_('PortalPayments'), prows0 = psh0.getDataRange().getValues(), excludeId = '';
+    for (var q = 1; q < prows0.length; q++)
+      if (normEmail_(prows0[q][2]) === normEmail_(rows[i][2]) && prows0[q][3] === rows[i][3] &&
+          clean_(prows0[q][6], 30) === 'Pending') { excludeId = prows0[q][0]; break; }
+    if (utrUsedElsewhere_(paymentRef, 'PortalPayments', excludeId))
+      throw new Error('This UTR is already used for another payment. Verify the correct UTR from your bank before unlocking.');
+    var refNorm = paymentRef.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    for (var u = 1; u < rows.length; u++) {
+      if (rows[u][0] === id) continue;
+      var otherRef = clean_(rows[u][UNLOCK_FIELDS.indexOf('paymentRef')], 120)
+        .replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (otherRef && otherRef === refNorm)
+        throw new Error('This UTR is already used for another unlock. Verify the correct UTR from your bank before unlocking.');
+    }
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('status')+1).setValue('Unlocked');
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('paymentRef')+1).setValue(clean_(paymentRef,120));
     sh.getRange(i+1, UNLOCK_FIELDS.indexOf('unlockedAt')+1).setValue(now);
@@ -4081,10 +4929,10 @@ function bookDownload_(id,email,token){
 }
 function portalAdmin_() {
   var allJobs = readAll_('JobPostings', JOB_POSTING_FIELDS);
-  return { pendingJobs: allJobs.filter(function(j){var st=clean_(j.status,30);return st==='Pending Review'||st==='Pending Payment';}),
+  return { pendingJobs: allJobs.filter(function(j){var st=clean_(j.status,30);return st==='Pending Review'||st==='Pending Payment'||st==='Approved';}),
     employerJobs: allJobs.filter(function(j){var st=clean_(j.status,30);
       return OWNER_EMAILS.indexOf(normEmail_(j.clientEmail)) < 0 &&
-        ['Pending Review','Pending Payment','Open','Paused','Rejected'].indexOf(st) >= 0;}),
+        ['Pending Review','Pending Payment','Approved','Open','Paused','Rejected'].indexOf(st) >= 0;}),
     pendingUnlocks: readAll_('Unlocks', UNLOCK_FIELDS).filter(function(u){return clean_(u.status,30)==='Pending Payment';}),
     pendingTokenPayments: readAll_('PortalPayments', PORTAL_PAYMENT_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending' && (Number(x.tokens)>0 || clean_(x.product,80).indexOf('Candidate Service')===0 || clean_(x.product,80).indexOf('Candidate Pro')===0);}),
     pendingBookOrders: readAll_('BookOrders', BOOK_ORDER_FIELDS).filter(function(x){return clean_(x.status,30)==='Pending';})
@@ -4093,6 +4941,8 @@ function portalAdmin_() {
 
 /* ---------------- CRUD helpers ---------------- */
 function readAll_(sheetName, fields) {
+  var cacheKey = sheetName + '|' + fields.length;
+  if (READ_ALL_CACHE_[cacheKey]) return READ_ALL_CACHE_[cacheKey].slice();
   var rows = sheet_(sheetName).getDataRange().getValues();
   var out = [];
   for (var i = 1; i < rows.length; i++) {
@@ -4101,7 +4951,9 @@ function readAll_(sheetName, fields) {
     fields.forEach(function (f, j) { obj[f] = rows[i][j]; });
     out.push(obj);
   }
-  return out.reverse(); // newest first
+  out.reverse(); // newest first
+  READ_ALL_CACHE_[cacheKey] = out;
+  return out.slice();
 }
 function appendRow_(sheetName, fields, obj) {
   sheet_(sheetName).appendRow(fields.map(function (f) { return safeCell_(obj[f]); }));
@@ -5222,6 +6074,8 @@ function candidateSafeApplication_(a) {
     interviewDate: a.interviewDate || '', interviewer: a.interviewer || '',
     joiningDate: a.joiningDate || '', mailSentAt: a.mailSentAt || '',
     hrViewedAt: a.hrViewedAt || '',
+    companySentAt: a.companySentAt || '',
+    companySendStatus: clean_(a.companySendStatus, 20),
     statusHistory: JSON.stringify(candidateSafeHistory_(a)) };
 }
 function getJobCandidateState_(req) {
@@ -5238,7 +6092,10 @@ function getJobCandidateState_(req) {
         status: displayApplicationStatus_(a.status),
         createdAt: a.createdAt || '', updatedAt: a.updatedAt || '',
         interviewDate: clean_(a.interviewDate, 30),
-        joiningDate: clean_(a.joiningDate, 30), history: history };
+        joiningDate: clean_(a.joiningDate, 30),
+        companySentAt: a.companySentAt || '',
+        companySendStatus: clean_(a.companySendStatus, 20),
+        hrViewedAt: a.hrViewedAt || '', history: history };
     });
   return { resume: resumeMeta_(s.email), applications: apps };
 }
@@ -5436,7 +6293,7 @@ function publicBook_(b) {
     shelf: clean_(b.shelf, 20) || 'ours', category: clean_(b.category, 120),
     categoryId: clean_(b.categoryId, 80), description: clean_(b.description, 2000),
     language: clean_(b.language, 60), format: clean_(b.format, 60) || 'Ebook',
-    coverFileLink: clean_(b.coverFileLink, 500), coverUrl: clean_(b.coverFileLink, 500),
+    coverFileLink: clean_(b.coverFileLink, 500) || (String(b.id) === OWN_BOOK_ID ? 'book-cover.jpg' : ''), coverUrl: clean_(b.coverFileLink, 500) || (String(b.id) === OWN_BOOK_ID ? 'book-cover.jpg' : ''),
     rating: b.rating === '' || b.rating == null ? '' : Number(b.rating) || '',
     salesCount: Number(b.salesCount) || 0, status: 'Published', active: 'Active',
     createdAt: b.createdAt || '', updatedAt: b.updatedAt || '', publishedAt: b.publishedAt || '' };
@@ -5456,7 +6313,26 @@ function authorListedBook_(a) {
     sourceAuthorId: a.id, addedBy: '', publishedAt: a.listedAt || '' };
 }
 function allPublicBooksInternal_() {
+  try {
+    if (CacheService.getScriptCache().get('hwpBookSeedOkV5')) {
+      var seededBooks = readAll_('Books', BOOK_FIELDS).filter(isPublicBook_);
+      var seenS = {}, linkedS = {};
+      seededBooks.forEach(function (b) {
+        seenS[clean_(b.title, 200).toLowerCase() + '|' + clean_(b.authorName, 120).toLowerCase()] = 1;
+        if (clean_(b.sourceAuthorId, 120)) linkedS[clean_(b.sourceAuthorId, 120)] = 1;
+      });
+      readAll_('BookAuthors', BOOK_AUTHOR_FIELDS)
+        .filter(function (a) { return clean_(a.status, 30) === 'Listed'; })
+        .forEach(function (a) {
+          var key = clean_(a.bookTitle, 200).toLowerCase() + '|' + clean_(a.authorName, 120).toLowerCase();
+          if (seenS[key] || linkedS[a.id]) return;
+          seenS[key] = 1; seededBooks.push(authorListedBook_(a));
+        });
+      return seededBooks;
+    }
+  } catch (e) {}
   ensureBookStoreSeed_();
+  try { CacheService.getScriptCache().put('hwpBookSeedOkV5', '1', 21600); } catch (e) {}
   var books = readAll_('Books', BOOK_FIELDS).filter(isPublicBook_);
   var seen = {}, linkedAuthor = {};
   books.forEach(function (b) {
@@ -5475,6 +6351,14 @@ function allPublicBooksInternal_() {
 }
 function listBooksPublic_(d) {
   d = d || {};
+  var noFilter = !clean_(d.search || d.q || d.query, 120) && !clean_(d.category, 120) &&
+    !clean_(d.format, 60) && !clean_(d.shelf, 20) && !clean_(d.sort, 30);
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (e) {}
+  if (noFilter && cache) {
+    var hit = cache.get('hwpBooksPublicV3');
+    if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  }
   var search = clean_(d.search || d.q || d.query, 120).toLowerCase();
   var category = clean_(d.category, 120).toLowerCase();
   var format = clean_(d.format, 60).toLowerCase();
@@ -5501,11 +6385,21 @@ function listBooksPublic_(d) {
     if (sort === 'oldest') return String(x.createdAt || '').localeCompare(String(y.createdAt || ''));
     return String(y.publishedAt || y.createdAt || '').localeCompare(String(x.publishedAt || x.createdAt || '')); // newest
   });
-  return { books: books.map(publicBook_), categories: listBookCategories_().categories };
+  var out = { books: books.map(publicBook_), categories: listBookCategories_().categories };
+  if (noFilter && cache) { try { cache.put('hwpBooksPublicV3', JSON.stringify(out), 300); } catch (e) {} }
+  return out;
 }
 function resolvePublicBookInternal_(bookId) {
   bookId = clean_(bookId, 160);
   if (!bookId) return null;
+  try {
+    var hit = CacheService.getScriptCache().get('hwpBooksPublicV3');
+    if (hit) {
+      var cachedBooks = (JSON.parse(hit).books || []);
+      for (var ci = 0; ci < cachedBooks.length; ci++)
+        if (String(cachedBooks[ci].id) === bookId) return cachedBooks[ci];
+    }
+  } catch (e) {}
   var all = allPublicBooksInternal_();
   for (var i = 0; i < all.length; i++) if (String(all[i].id) === bookId) return all[i];
   /* Also accept a raw BookAuthors id for a Listed author book. */
@@ -5519,13 +6413,18 @@ function getBookPublic_(bookId) {
   return { book: publicBook_(b) };
 }
 function listBookCategories_() {
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (e) {}
+  if (cache) { var hit = cache.get('hwpBookCategoriesV3'); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
   ensureBookStoreSeed_();
   var cats = readAll_('BookCategories', BOOK_CATEGORY_FIELDS)
     .filter(function (c) { return clean_(c.status, 30) === 'Active' && clean_(c.active, 30) !== 'Inactive'; })
     .sort(function (x, y) { return (Number(x.sortOrder) || 999) - (Number(y.sortOrder) || 999); })
     .map(function (c) { return { id: c.id, name: clean_(c.name, 120), slug: clean_(c.slug, 120) || bookSlug_(c.name),
       description: clean_(c.description, 500), sortOrder: Number(c.sortOrder) || '' }; });
-  return { categories: cats };
+  var out = { categories: cats };
+  if (cache) { try { cache.put('hwpBookCategoriesV3', JSON.stringify(out), 300); } catch (e) {} }
+  return out;
 }
 /* ---- bookstore account (OTP only, no password) ---- */
 function registerBookUser_(d) {
@@ -5623,21 +6522,51 @@ function updateMyBookProfile_(s, d) {
   return { profile: publicBookProfile_(s, profile) };
 }
 /* ---- cart (bookuser; no price in response) ---- */
+function accountEmails_(s) {
+  var out = {};
+  [s && s.email, s && s.loginEmail, s && s.accountEmail].forEach(function (e) {
+    var v = normEmail_(e); if (v) out[v] = 1;
+  });
+  /* Owner ke teeno mailbox ek hi account hain: job/wallet/book record
+     kisi bhi owner email par ho, client dashboard me dikhega (jobs 0 fix). */
+  var isOwnerAcct = Object.keys(out).some(function (e) { return OWNER_EMAILS.indexOf(e) >= 0; });
+  if (isOwnerAcct) OWNER_EMAILS.forEach(function (e) { out[e] = 1; });
+  return out;
+}
+function bookAccountEmails_(s) { return accountEmails_(s); }
+function emailMatchesAccount_(s, email) { return !!accountEmails_(s)[normEmail_(email)]; }
+function bookEmailMatches_(s, email) { return !!bookAccountEmails_(s)[normEmail_(email)]; }
 function activeCartRows_(s) {
   return readAll_('BookCarts', BOOK_CART_FIELDS).filter(function (c) {
-    return normEmail_(c.userEmail || c.email) === normEmail_(s.email) && clean_(c.status, 30) === 'Active'; });
+    return bookEmailMatches_(s, c.userEmail || c.email) && clean_(c.status, 30) === 'Active'; });
+}
+function publicBookMap_() {
+  var map = {};
+  try {
+    var hit = CacheService.getScriptCache().get('hwpBooksPublicV3');
+    if (hit) (JSON.parse(hit).books || []).forEach(function (b) { map[String(b.id)] = b; });
+  } catch (e) {}
+  if (!Object.keys(map).length)
+    allPublicBooksInternal_().forEach(function (b) { map[String(b.id)] = publicBook_(b); });
+  if (!map[OWN_BOOK_ID]) map[OWN_BOOK_ID] = { id: OWN_BOOK_ID, title: BOOK_TITLE,
+    bookTitle: BOOK_TITLE, authorName: 'HR World Prime', author: 'HR World Prime',
+    shelf: 'ours', format: 'PDF + EPUB', coverFileLink: 'book-cover.jpg',
+    coverUrl: 'book-cover.jpg', status: 'Published', active: 'Active' };
+  return map;
 }
 function cartView_(s) {
-  var items = [];
+  var items = [], bookMap = publicBookMap_();
   activeCartRows_(s).forEach(function (c) {
-    var b = resolvePublicBookInternal_(c.bookId);
+    var b = bookMap[clean_(c.bookId, 160)] || null;
     items.push({ id: c.id, cartId: c.id, bookId: clean_(c.bookId, 160),
       qty: Number(c.qty || c.quantity) || 1, quantity: Number(c.qty || c.quantity) || 1,
-      available: !!b, book: b ? publicBook_(b) : null });
+      available: !!b, title: b ? b.title : '', authorName: b ? b.authorName : '',
+      format: b ? b.format : '', coverFileLink: b ? (b.coverFileLink || b.coverUrl || '') : '',
+      book: b || null });
   });
   return { items: items, cart: items, count: items.reduce(function (a, x) { return a + x.qty; }, 0) };
 }
-function cartList_(s) { return cartView_(s); }
+function cartList_(s) { return accountCache_('cart',s,60,function(){return cartView_(s);}); }
 function bookQty_(v, fallback) {
   var q = Math.floor(Number(v));
   if (!isFinite(q) || q < 1) q = fallback || 1;
@@ -5703,17 +6632,20 @@ function storeOrderPayment_(orderId) {
   return readAll_('StorePayments', STORE_PAYMENT_FIELDS)
     .filter(function (x) { return clean_(x.orderId, 120) === clean_(orderId, 120); })[0] || null;
 }
-function myStoreOrderView_(o) {
+function myStoreOrderView_(o, batch) {
   /* Buyer view carries no amount/price; amount appears only in the UPI link at checkout. */
-  var payment = storeOrderPayment_(o.id);
+  var payment = batch ? batch.payments[clean_(o.id, 120)] : storeOrderPayment_(o.id);
+  var itemRows = batch ? (batch.items[clean_(o.id, 120)] || []) : storeOrderItems_(o.id);
+  var bookMap = batch ? batch.books : publicBookMap_();
   return { id: o.id, orderId: o.id, orderNo: clean_(o.orderNo, 60), createdAt: o.createdAt || '',
     status: clean_(o.status, 40), paymentStatus: clean_(o.paymentStatus, 40),
     paymentId: payment ? payment.id : '', utr: payment ? clean_(payment.utr, 60) : '',
-    items: storeOrderItems_(o.id).map(function (x) {
-      var b = resolvePublicBookInternal_(x.bookId);
-      return { id: x.id, bookId: clean_(x.bookId, 160), title: clean_(x.title, 200),
+    items: itemRows.map(function (x) {
+      var b = bookMap[clean_(x.bookId, 160)] || null;
+      return { id: x.id, bookId: clean_(x.bookId, 160), title: clean_(x.title, 200) || (b ? b.title : ''),
         authorName: clean_(x.authorName, 120), shelf: clean_(x.shelf, 20), format: clean_(x.format, 60),
-        qty: Number(x.qty || x.quantity) || 1, book: b ? publicBook_(b) : null };
+        coverFileLink: b ? (b.coverFileLink || b.coverUrl || '') : '',
+        qty: Number(x.qty || x.quantity) || 1, book: b || null };
     }) };
 }
 function checkoutStoreOrder_(s, d) {
@@ -5728,6 +6660,7 @@ function checkoutStoreOrder_(s, d) {
       var dupPay = storeOrderPayment_(dup.id);
       return { order: myStoreOrderView_(dup), orderId: dup.id, paymentId: dupPay ? dupPay.id : '',
         status: clean_(dup.status, 40), paymentStatus: clean_(dup.paymentStatus, 40), duplicate: true,
+        total: Number(dup.total) || 0, amount: Number(dup.total) || 0,
         upiId: UPI_ID, upiLink: upiLink_(Number(dup.total) || 0, 'HWP Books order ' + clean_(dup.orderNo, 60)),
         message: 'This order is already placed. Please complete the UPI payment and submit your UTR - access unlocks only after HR World Prime verifies it.' };
     }
@@ -5810,6 +6743,7 @@ function checkoutStoreOrder_(s, d) {
   return { order: myStoreOrderView_(findSheetRow_('StoreOrders', STORE_ORDER_FIELDS, orderId).obj),
     orderId: orderId, orderNo: orderNo, paymentId: paymentId,
     status: 'Pending', paymentStatus: 'Pending', duplicate: false,
+    total: total, amount: total,
     upiId: UPI_ID, upiLink: upiLink_(total, 'HWP Books order ' + orderNo),
     message: 'Order placed. Pay via UPI to ' + UPI_ID + ', submit your UTR and send the payment screenshot on WhatsApp 8700722831. Your book unlocks in My Library only after HR World Prime verifies the payment.' };
 }
@@ -5844,26 +6778,37 @@ function submitStorePaymentProof_(s, d) {
     orderId: payment.orderId, paymentId: payment.id,
     message: 'UTR submitted. Please also send the payment screenshot on WhatsApp 8700722831. Your book unlocks only after owner verification.' };
 }
-function myStoreOrders_(s) {
-  var orders = readAll_('StoreOrders', STORE_ORDER_FIELDS)
-    .filter(function (o) { return normEmail_(o.userEmail || o.email) === normEmail_(s.email); })
-    .map(myStoreOrderView_);
-  return { orders: orders };
+function myStoreOrders_(s) { return accountCache_('orders',s,300,function(){return myStoreOrdersFresh_(s);}); }
+function myStoreOrdersFresh_(s) {
+  var mine = readAll_('StoreOrders', STORE_ORDER_FIELDS)
+    .filter(function (o) { return bookEmailMatches_(s, o.userEmail || o.email); });
+  var batch = { items: {}, payments: {}, books: publicBookMap_() };
+  readAll_('StoreOrderItems', STORE_ORDER_ITEM_FIELDS).forEach(function (x) {
+    var k = clean_(x.orderId, 120);
+    if (!batch.items[k]) batch.items[k] = [];
+    batch.items[k].push(x);
+  });
+  readAll_('StorePayments', STORE_PAYMENT_FIELDS).forEach(function (x) {
+    var k = clean_(x.orderId, 120);
+    if (!batch.payments[k]) batch.payments[k] = x;
+  });
+  return { orders: mine.map(function (o) { return myStoreOrderView_(o, batch); }) };
 }
 /* ---- library / access (verified payment only) ---- */
 function activeAccessRows_(s) {
   return readAll_('BookAccess', BOOK_ACCESS_FIELDS).filter(function (a) {
-    return normEmail_(a.userEmail || a.email) === normEmail_(s.email) && clean_(a.status, 30) === 'Active'; });
+    return bookEmailMatches_(s, a.userEmail || a.email) && clean_(a.status, 30) === 'Active'; });
 }
-function myLibrary_(s) {
-  var seen = {}, library = [];
+function myLibrary_(s) { return accountCache_('library',s,300,function(){return myLibraryFresh_(s);}); }
+function myLibraryFresh_(s) {
+  var seen = {}, library = [], bookMap = publicBookMap_();
   activeAccessRows_(s).forEach(function (a) {
     if (seen[clean_(a.bookId, 160)]) return;
     seen[clean_(a.bookId, 160)] = 1;
-    var b = resolvePublicBookInternal_(a.bookId);
+    var b = bookMap[clean_(a.bookId, 160)] || null;
     library.push({ accessId: a.id, bookId: clean_(a.bookId, 160), orderId: clean_(a.orderId, 120),
       grantedAt: a.grantedAt || a.createdAt || '', status: 'Active',
-      title: b ? clean_(b.title, 200) : '', book: b ? publicBook_(b) : null });
+      title: b ? clean_(b.title, 200) : '', book: b || null });
   });
   return { library: library, books: library };
 }
@@ -5892,7 +6837,7 @@ function bookAccessDownload_(s, d) {
 /* ---- wishlist / addresses / support ---- */
 function wishlistList_(s) {
   var items = readAll_('BookWishlists', BOOK_WISHLIST_FIELDS)
-    .filter(function (w) { return normEmail_(w.userEmail || w.email) === normEmail_(s.email) && clean_(w.status, 30) === 'Active'; })
+    .filter(function (w) { return bookEmailMatches_(s, w.userEmail || w.email) && clean_(w.status, 30) === 'Active'; })
     .map(function (w) { var b = resolvePublicBookInternal_(w.bookId);
       return { id: w.id, bookId: clean_(w.bookId, 160), book: b ? publicBook_(b) : null }; });
   return { wishlist: items, items: items };
@@ -5903,7 +6848,7 @@ function wishlistToggle_(s, d) {
   if (!b) throw new Error('Book not found or not available.');
   var now = bookNow_();
   var existing = readAll_('BookWishlists', BOOK_WISHLIST_FIELDS).filter(function (w) {
-    return normEmail_(w.userEmail || w.email) === normEmail_(s.email) && clean_(w.bookId, 160) === String(b.id); })[0];
+    return bookEmailMatches_(s, w.userEmail || w.email) && clean_(w.bookId, 160) === String(b.id); })[0];
   var wishlisted;
   if (existing && clean_(existing.status, 30) === 'Active') {
     setSheetFields_(findSheetRow_('BookWishlists', BOOK_WISHLIST_FIELDS, existing.id), BOOK_WISHLIST_FIELDS,
@@ -6704,13 +7649,39 @@ function ownerReports_(){
 
 /* ===== Live automatic calculation: sheet se seedha count, haath se ginna nahi.
    Client ko sirf candidate category count milta hai, contact kabhi nahi. ===== */
-function liveCounts_(role){
+function liveCountsCompute_(role){
   var cands=readAll_('Candidates',CANDIDATE_FIELDS);
   var visible=cands.filter(function(c){return ['Placed','Rejected'].indexOf(clean_(c.status,30))<0;});
   function hay(c){return (String(c.profile||'')+' '+String(c.notes||'')+' '+String(c.experience||'')).toLowerCase();}
-  var cats={sales:0,bde:0,telecaller:0,hr:0,fresher:0,salesTotal:0};
+  function profileHay(c){return (hay(c)+' '+String(c.skills||'')+' '+String(c.currentTitle||'')+' '+String(c.industry||'')).toLowerCase();}
+  var cats={sales:0,bde:0,telecaller:0,hr:0,fresher:0,salesTotal:0,
+    accountsFinance:0,digitalMarketing:0,operations:0,customerSupport:0,
+    itSoftware:0,dataAnalytics:0,engineering:0,healthcare:0,education:0,
+    hospitality:0,retail:0,logisticsSupplyChain:0,realEstate:0,bfsiBanking:0,
+    admin:0,designCreative:0,content:0,ecommerce:0,manufacturing:0};
+  var profilePatterns={
+    accountsFinance:/accountant|accounts|accounting|finance|tally|gst|taxation|audit|payroll|billing/,
+    digitalMarketing:/digital marketing|seo|social media|performance marketing|google ads|meta ads|ppc|email marketing/,
+    operations:/\boperations?\b|backend operations|process associate|mis executive|data entry|back office|documentation/,
+    customerSupport:/customer support|customer care|customer service|customer relationship|client support|tech support|technical support|\bbpo\b|voice process/,
+    itSoftware:/software|developer|full stack|front.?end|back.?end|java|python|php|react|node|web development|it support|qa engineer|testing engineer|devops|cloud engineer|cyber security/,
+    dataAnalytics:/data analyst|data analytics|data science|business analyst|analytics|machine learning|\bai\b|artificial intelligence/,
+    engineering:/\bengineer\b|engineering|civil engineer|mechanical|electrical|production engineer|technician|electrician/,
+    healthcare:/healthcare|hospital|nurse|nursing|pharmacist|pharmacy|lab technician|medical|doctor|physiotherap/,
+    education:/teacher|trainer|education counsellor|academic counsellor|admissions counsellor|faculty|tutor/,
+    hospitality:/hotel|hospitality|front office|housekeeping|chef|cook|waiter|steward|restaurant|qsr|food & beverage|f&b/,
+    retail:/retail|store manager|cashier|pos operator|merchandis/,
+    logisticsSupplyChain:/logistics|supply chain|warehouse|inventory|dispatch|delivery executive|purchase executive|procurement/,
+    realEstate:/real estate|property consultant|site visit|leasing|builder firm/,
+    bfsiBanking:/banking|bank executive|loan|insurance|credit|collections|relationship manager|nbfc|financial services|securities markets/,
+    admin:/\badmin\b|administration|office assistant|front desk|receptionist|executive assistant|personal assistant/,
+    designCreative:/graphic designer|ui\/ux|ui designer|ux designer|video editor|motion graphic|creative designer|visual designer/,
+    content:/content writer|content creator|copywriter|technical writer|content strategist/,
+    ecommerce:/e-?commerce|marketplace executive|amazon executive|flipkart/,
+    manufacturing:/manufacturing|production executive|quality control|quality assurance|plant operations/
+  };
   visible.forEach(function(c){
-    var h=hay(c);
+    var h=hay(c), ph=profileHay(c);
     var isSales=/sales/.test(h), isBde=/\bbde\b|business development/.test(h),
         isTele=/telecaller|tele caller|telesales|tele sales/.test(h),
         isHr=/\bhr\b|human resource|recruiter|recruitment/.test(h),
@@ -6718,6 +7689,9 @@ function liveCounts_(role){
     if(isSales)cats.sales++; if(isBde)cats.bde++; if(isTele)cats.telecaller++;
     if(isHr)cats.hr++; if(isFresher)cats.fresher++;
     if(isSales||isBde||isTele)cats.salesTotal++;
+    Object.keys(profilePatterns).forEach(function(k){
+      if(profilePatterns[k].test(ph))cats[k]++;
+    });
   });
   var out={ updatedAt:new Date().toISOString(),
     candidates:{ total:cands.length, visibleToClient:visible.length,
@@ -6751,6 +7725,52 @@ function liveCounts_(role){
     bookVerifiedCount:bookVerified.length, bookVerifiedAmount:sum(bookVerified,function(x){return x.amount;}),
     storeVerifiedCount:storeVerified.length, storeVerifiedAmount:sum(storeVerified,function(x){return x.total||x.amount;}) };
   out.grandTotalRecords=cands.length+clients.length+insts.length;
+  return out;
+}
+
+
+/* Fast dashboard (22 Dec): liveCounts 3 minute CacheService me — 29k+ rows
+   har dashboard load par dobara scan nahi honge. Count max 3 min purana. */
+function liveCounts_(role){
+  var key='liveCounts:'+(role==='owner'?'owner':'client');
+  try{var hit=CacheService.getScriptCache().get(key);if(hit)return JSON.parse(hit);}catch(e){}
+  var out=liveCountsCompute_(role);
+  try{CacheService.getScriptCache().put(key,JSON.stringify(out),180);}catch(e2){}
+  return out;
+}
+/* Ek hi request me pura client dashboard (pehle 7 alag calls global lock me
+   line lagti thi, 20 sec+ lagta tha). Har hissa alag try me hai — ek fail ho
+   to baaki dashboard phir bhi khulega. */
+function accountCache_(kind,s,seconds,build){
+  var key='hwpAcct:'+kind+':'+normEmail_(s.accountEmail||s.email);
+  try{var hit=CacheService.getScriptCache().get(key);if(hit)return JSON.parse(hit);}catch(e){}
+  var out=build();
+  try{CacheService.getScriptCache().put(key,JSON.stringify(out),seconds||60);}catch(e2){}
+  return out;
+}
+function clientDashboardBootstrap_(s){
+  var vst = employerVerificationState_(s);
+  if (vst.pending) {
+    var prof = {};
+    try { prof = myClientProfile_(s).profile || {}; } catch (e) {}
+    return { verificationPending: true, verificationStatus: vst.status,
+      jobs: [], unlocks: [], applications: [], freeResponses: null,
+      payments: [], wallet: null, profile: prof, liveCounts: null,
+      message: 'Company verification is pending. Your employer dashboard will open after HR World Prime verifies your company.' };
+  }
+  var out = accountCache_('dashboard',s,300,function(){return clientDashboardBootstrapFresh_(s);});
+  out.verificationPending = false;
+  return out;
+}
+function clientDashboardBootstrapFresh_(s){
+  var out={jobs:[],unlocks:[],applications:[],freeResponses:null,payments:[],wallet:null,profile:{},liveCounts:null};
+  try{out.jobs=listMyJobPostings_(s).jobs||[];}catch(e){}
+  try{out.unlocks=listMyUnlocks_(s).unlocks||[];}catch(e){}
+  try{var la=listJobApplications_(s);out.applications=la.applications||[];out.freeResponses=la.freeResponses||null;}catch(e){}
+  try{out.payments=readAll_('PortalPayments',PORTAL_PAYMENT_FIELDS).filter(function(x){return emailMatchesAccount_(s,x.clientEmail);});}catch(e){}
+  try{out.wallet=myTokenWallet_(s);}catch(e){}
+  try{out.profile=myClientProfile_(s).profile||{};}catch(e){}
+  out.liveCounts=null; /* liveCounts alag idle call; bootstrap 29k scan se block nahi hoga */
   return out;
 }
 
@@ -7379,3 +8399,344 @@ function matchAutoForCandidate_(email) {
   try { matchMyJobs_(email, null); } catch (e) {}
 }
 
+/* ---------------- HWP AI Assistant chat (23 Dec 2026) ----------------
+ * ChatGPT-jaisa jawab, sirf PUBLIC job/career/company jaankari par.
+ * Chain: Gemini free (Script Properties GEMINI_API_KEY) -> Groq free
+ * (GROQ_API_KEY) -> scripted jawab. Key kabhi frontend/chat/log me nahi.
+ * Har sawal-jawab CRM 'AssistantChats' tab me record hota hai, usi login
+ * ke saath jis se user Assistant use kar raha hai (candidate/employer/
+ * team/owner), bina login ke Guest. Personal data (phone/email/resume
+ * link/janm-tithi) AI ko bhejne se pehle strip hota hai aur CRM record
+ * me bhi stripped sawal hi save hota hai. Purana CRM data change nahi. */
+var ASSISTANT_CHAT_FIELDS = ['id','createdAt','userRole','loginRole','userId','userName','userEmail','candidateId','question','answer','source','page'];
+var ASSISTANT_SYSTEM_PROMPT_ = [
+  'Tum HWP AI Assistant ho, HR World Prime (India) ke liye. User ki bhasha me jawab do: Hinglish sawal par Hinglish, English sawal par English. Jawab brief rakho, zyada se zyada 6-8 chhoti lines.',
+  'Sirf PUBLIC jaankari do: jobs aur career guidance, resume/interview tips, HR World Prime ki public services aur process.',
+  'Public process: Candidate All Jobs bina registration dekh sakta hai; apply ke liye free registration (naam, mobile, email, resume) chahiye; pehle 10 apply free hain, uske baad ke plan ki detail candidate login ke baad account me dikhti hai. Employer unlimited job post free kar sakta hai, pehle 5 candidate responses free milte hain, uske baad ki detail employer account me dikhti hai. Team Monday-Friday subah 9 se shaam 5 tak milti hai, kaam remote hai, across India serve karte hain. Sampark: WhatsApp 8700722831.',
+  'Kabhi mat batao: kisi job ka package/salary, job ka source platform, company HR ka phone/email, kisi candidate/company ka personal data, CRM/internal jaankari, plan ki keemat. Aisa sawal aaye to bolo ye detail login ke baad account me dikhti hai ya team se WhatsApp par poochho.',
+  'Jo jaankari pakki nahi hai wo bana kar mat bolo; saaf bolo ki ye confirm nahi hai aur team se WhatsApp 8700722831 par poochhne ko kaho. Naukri milne ya selection ki guarantee kabhi mat do.',
+  'Astrology/numerology sirf belief-based general jaankari hai, scientific guarantee nahi, aur hiring/shortlisting/job matching me kabhi use nahi hoti — ye note hamesha jodo.',
+  'User se personal details (phone, email, resume, janm-tithi) mat mango.'
+].join('\n');
+
+function assistantStripPersonal_(v) {
+  return String(v == null ? '' : v)
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]')
+    .replace(/https?:\/\/\S+/gi, '[hidden]')
+    .replace(/www\.\S+/gi, '[hidden]')
+    .replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.](19|20)\d{2}\b/g, '[hidden]')
+    .replace(/(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}\b/g, '[hidden]')
+    .replace(/(?:\d[\s\-]*){9,}\d/g, '[hidden]')
+    .replace(/\s+/g, ' ').trim();
+}
+function assistantIdentity_(req) {
+  var token = (req && typeof req.token === 'string' && req.token.length <= 200) ? req.token : '';
+  var s = token ? sessionFor_(token) : null;
+  if (s) {
+    var roleMap = { candidate: 'candidate', client: 'employer', hr: 'team', freelancer: 'team', owner: 'owner', bookuser: 'guest' };
+    return { userRole: roleMap[s.role] || 'guest', loginRole: s.role,
+      userId: normEmail_(s.email), userName: clean_(s.name, 100),
+      userEmail: normEmail_(s.email), company: clean_(s.company, 120) };
+  }
+  var a = jobApplySession_(req && req.applyToken);
+  if (a) return { userRole: 'candidate', loginRole: 'candidate',
+    userId: a.email, userName: a.name, userEmail: a.email, company: '' };
+  return { userRole: 'guest', loginRole: 'guest', userId: 'Guest',
+    userName: 'Guest', userEmail: '', company: '' };
+}
+function assistantCandidateId_(email) {
+  if (!email) return '';
+  try {
+    var rows = sheet_('Candidates').getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (normEmail_(rows[i][3]) === email) return clean_(rows[i][0], 80);
+    }
+  } catch (e) {}
+  return '';
+}
+function assistantDailyCapOk_(bucket, cap) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+    var key = 'ASSISTANT_' + bucket + '_COUNT';
+    var raw = String(props.getProperty(key) || '');
+    var parts = raw.split('|');
+    var count = (parts[0] === today) ? (Number(parts[1]) || 0) : 0;
+    if (count >= cap) return false;
+    props.setProperty(key, today + '|' + (count + 1));
+    return true;
+  } catch (e) { return true; }
+}
+var ASSISTANT_GEMINI_DIAG_ = '';
+/* Owner editor se ek baar Run kare to naye scopes (cloud-platform +
+   generative-language) ka authorization prompt aata hai. Token/key
+   value kabhi log nahi hoti, sirf status + Gemini HTTP code. */
+function assistantAuthCheck() {
+  var info = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+  var status = String(info.getAuthorizationStatus());
+  var text = assistantGemini_('HR me career kaise banau, ek line me batao', []);
+  Logger.log('authStatus=' + status + ' geminiDiag=' + ASSISTANT_GEMINI_DIAG_ +
+    ' answered=' + !!text);
+  return status;
+}
+function assistantGeminiCall_(headers, model, contents) {
+  var res = UrlFetchApp.fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
+    { method: 'post', contentType: 'application/json',
+      headers: headers,
+      payload: JSON.stringify({
+        systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_PROMPT_ }] },
+        contents: contents,
+        generationConfig: { maxOutputTokens: 400, temperature: 0.4 } }),
+      muteHttpExceptions: true });
+  var code = res.getResponseCode();
+  if (code !== 200) {
+    /* Poora error message diag me (key/token kabhi nahi) taaki 403 ki
+       asal wajah dikhe: scope missing, API disabled, ya quota project. */
+    var err = {};
+    try { err = JSON.parse(res.getContentText()).error || {}; } catch (e) {}
+    var reason = '';
+    try {
+      var det = err.details || [];
+      for (var i = 0; i < det.length; i++) {
+        if (det[i] && det[i].reason) { reason = String(det[i].reason); break; }
+      }
+    } catch (e) {}
+    ASSISTANT_GEMINI_DIAG_ = code + ':' + String(err.status || '') +
+      (reason ? ':' + reason : '') + ' | model=' + model +
+      ' | project=' + String(headers['x-goog-user-project'] || 'none') +
+      ' | ' + String(err.message || '').slice(0, 300);
+    return null;
+  }
+  var data = JSON.parse(res.getContentText());
+  var parts = data && data.candidates && data.candidates[0] &&
+    data.candidates[0].content && data.candidates[0].content.parts;
+  var text = parts ? parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+  if (text) ASSISTANT_GEMINI_DIAG_ = '200';
+  return text || null;
+}
+function assistantGemini_(question, history) {
+  /* Chain: pehle OAuth token (ScriptApp.getOAuthToken, executeAs owner)
+     se Gemini — API key paste karne ki zaroorat nahi, manifest me
+     cloud-platform + generative-language.retriever scope aur owner ki
+     ek baar Allow authorization chahiye. Phir API key (agar kabhi
+     Script Properties me set ho). Dono fail to scripted fallback. */
+  var props = PropertiesService.getScriptProperties();
+  if (!assistantDailyCapOk_('GEMINI', 450)) return null;
+  var model = clean_(props.getProperty('GEMINI_MODEL'), 60) || 'gemini-3.5-flash-lite';
+  var contents = history.map(function (h) {
+    return { role: h.role === 'bot' ? 'model' : 'user', parts: [{ text: h.text }] };
+  });
+  contents.push({ role: 'user', parts: [{ text: question }] });
+  try {
+    var oauthHeaders = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    var projectId = clean_(props.getProperty('GEMINI_PROJECT_ID'), 80);
+    if (!projectId) {
+      /* AI Studio Default Gemini Project (free tier, secret nahi).
+         Property UI paste issue ki wajah se code se set karte hain. */
+      projectId = 'gen-lang-client-0039913062';
+      try { props.setProperty('GEMINI_PROJECT_ID', projectId); } catch (ignore) {}
+    }
+    oauthHeaders['x-goog-user-project'] = projectId;
+    var oauthText = assistantGeminiCall_(oauthHeaders, model, contents);
+    if (oauthText) return oauthText;
+    /* Diag: token me kaun se scopes hain (scope naam secret nahi,
+       token value kabhi record nahi hoti). */
+    try {
+      var ti = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo',
+        { method: 'post', muteHttpExceptions: true,
+          payload: { access_token: ScriptApp.getOAuthToken() } });
+      var scopes = String((JSON.parse(ti.getContentText()) || {}).scope || '');
+      ASSISTANT_GEMINI_DIAG_ += ' | scopes=' + scopes.replace(
+        /https:\/\/www\.googleapis\.com\/auth\//g, '').slice(0, 300);
+    } catch (e) {}
+  } catch (e) { ASSISTANT_GEMINI_DIAG_ = 'oauth-error'; }
+  var key = props.getProperty('GEMINI_API_KEY');
+  if (!key) return null;
+  return assistantGeminiCall_({ 'x-goog-api-key': key }, model, contents);
+}
+function assistantGroq_(question, history) {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty('GROQ_API_KEY');
+  if (!key) return null;
+  if (!assistantDailyCapOk_('GROQ', 90)) return null;
+  var model = clean_(props.getProperty('GROQ_MODEL'), 60) || 'llama-3.1-8b-instant';
+  var messages = [{ role: 'system', content: ASSISTANT_SYSTEM_PROMPT_ }];
+  history.forEach(function (h) {
+    messages.push({ role: h.role === 'bot' ? 'assistant' : 'user', content: h.text });
+  });
+  messages.push({ role: 'user', content: question });
+  var res = UrlFetchApp.fetch('https://api.groq.com/openai/v1/chat/completions',
+    { method: 'post', contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + key },
+      payload: JSON.stringify({ model: model, messages: messages,
+        max_tokens: 400, temperature: 0.4 }),
+      muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return null;
+  var data = JSON.parse(res.getContentText());
+  var text = data && data.choices && data.choices[0] && data.choices[0].message
+    ? String(data.choices[0].message.content || '').trim() : '';
+  return text || null;
+}
+function assistantCleanAnswer_(text) {
+  /* AI jawab me bhi personal contact leak na ho; public WhatsApp rehne do. */
+  return String(text || '')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]')
+    .replace(/(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}\b/g, function (m) {
+      return m.replace(/\D/g, '').slice(-10) === '8700722831' ? m : '[hidden]';
+    })
+    .trim().slice(0, 2000);
+}
+function assistantScriptedAnswer_(question) {
+  /* Key na ho / AI limit khatm ho to bhi basic public sawalon ka brief
+     Hinglish jawab. Sirf public jaankari — price, package, source,
+     HR contact ya private data kabhi nahi. */
+  var q = ' ' + String(question || '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  function has() {
+    for (var i = 0; i < arguments.length; i++) {
+      if (q.indexOf(' ' + arguments[i] + ' ') >= 0) return true;
+      if (arguments[i].length >= 4 && q.indexOf(' ' + arguments[i]) >= 0) return true;
+    }
+    return false;
+  }
+  function anyOf(list) {
+    for (var i = 0; i < list.length; i++) if (has(list[i])) return true;
+    return false;
+  }
+  var wantsJob = anyOf(['job chahiye', 'naukri chahiye', 'naukari chahiye',
+    'kaam chahiye', 'mujhe job', 'i need a job', 'looking for a job',
+    'job dhundh', 'job dhoondh', 'naukri dhundh']);
+  var employerSide = anyOf(['hiring karni', 'hire karna', 'staff chahiye',
+    'candidate chahiye', 'candidates chahiye', 'employee chahiye',
+    'team chahiye', 'job post karna', 'job post karni', 'vacancy post',
+    'post a job', 'post job', 'employer', 'company ke liye hiring',
+    'recruitment service', 'hiring service', 'staffing']);
+
+  if (anyOf(['salary negotiation', 'salary negotiate', 'salary kaise badhau',
+      'salary badhane', 'increment kaise', 'hike kaise', 'ctc negotiate',
+      'expected salary kya bolu', 'salary kitni bolu', 'negotiate salary'])) {
+    return 'Salary negotiation brief me: pehle apni current salary, experience aur role ki market range samjho. Interview me ek saaf expected range bolo, wajah apni skills aur results se do, aur joining date ya growth jaise points par bhi baat karo. Sirf paise par zid mat karo — polite aur confident raho, final offer hamesha likhit me lo.';
+  }
+  if (employerSide && !wantsJob) {
+    return 'Employer ke liye brief me: HR World Prime par job post karna free hai. Employer section me register karo, company aur job ki details bharo, post review ke baad live hoti hai aur candidate responses aapko milte hain. Hiring help ya process ki jaankari ke liye WhatsApp 8700722831 par baat karo.';
+  }
+  if (anyOf(['hr me career', 'hr career', 'career in hr', 'hr me job',
+      'hr job kaise', 'human resource me career', 'hr banna', 'hr kaise banu',
+      'recruiter banna', 'recruitment me career'])) {
+    return 'HR me career brief me: graduation ke baad recruitment aur HR operations ki basics seekho — screening, interview coordination, Excel aur communication sabse zaroori skills hain. HR Intern ya Recruiter ki entry-level job se shuruaat karo, LinkedIn profile aur resume strong rakho, aur yaha All Jobs me HR openings par apply karo. Experience badhne par HR Executive aur phir HR Manager ki taraf badh sakte ho.';
+  }
+  if (anyOf(['resume', 'cv banau', 'cv kaise', 'biodata'])) {
+    return 'Resume brief me: ek page ka saaf resume rakho — naam, contact, skills, experience aur education upar se neeche saaf headings me. Har job ke hisaab se skills match karo, kaam ke results numbers me likho jaha sach ho, aur spelling galti bilkul na ho. Candidate login ke baad ATS-friendly resume formats ki help bhi milti hai.';
+  }
+  if (anyOf(['interview'])) {
+    return 'Interview brief me: company aur role ke baare me pehle padho, apna 30-second introduction tayyar rakho, aur apne kaam ke 2-3 sachche examples yaad rakho. Samay par pahuncho, saaf kapde pehno, jawab chhota aur saaf do. Aakhir me role, team aur growth par ek-do sawal zaroor poochho.';
+  }
+  if (anyOf(['fresher', 'freshers', 'bina experience', 'no experience',
+      'first job', 'pehli job', 'experience nahi hai'])) {
+    return 'Fresher ke liye brief me: apni qualification aur skills ke hisaab se entry-level openings dekho, resume me projects, internship aur skills saaf likho. Yaha All Jobs me experience filter se Fresher jobs chuno, register karke apply karo aur job alerts on rakho taaki nayi opening miss na ho.';
+  }
+  if (anyOf(['job alert', 'job alerts', 'alert kaise', 'notification kaise'])) {
+    return 'Job alerts brief me: candidate registration ke baad apni profile, location aur job preference set karo, phir matching nayi jobs ke alerts milte rahenge. Alerts unlimited hain — profile complete rakhne se sahi jobs pehle dikhti hain.';
+  }
+  if (anyOf(['plan', 'plans', 'pro plan', 'membership', 'subscription',
+      'paid plan', 'premium'])) {
+    return 'Plans brief me: candidate account me plans ke features dikhte hain — unlimited apply, ATS resume formats, interview tips aur priority help jaise fayde plan ke hisaab se milte hain. Apne candidate login me jaakar apne liye sahi plan aur uski poori details dekho.';
+  }
+  if (anyOf(['apply kaise', 'apply karna', 'apply karu', 'how to apply',
+      'registration kaise', 'register kaise', 'sign up kaise', 'signup',
+      'account kaise banau', 'profile kaise banau'])) {
+    return 'Apply brief me: All Jobs me apni pasand ki job kholo aur Apply dabao. Pehli baar naam, mobile number aur email se registration hoga, phir resume upload karke profile complete karo. Apply ke baad My Applications me apni application ka status dekh sakte ho.';
+  }
+  if (anyOf(['company kya karti', 'company kya hai', 'hr world prime kya',
+      'aap kya karte', 'aap log kya', 'services kya', 'service kya',
+      'what does your company do', 'about company', 'company ke baare',
+      'company details', 'kya kaam karti', 'kya kaam karte'])) {
+    return 'HR World Prime brief me: ye ek HR consultancy hai — companies ke liye recruitment aur hiring, aur candidates ke liye job opportunities. Delhi based hai aur remotely kaam karti hai, Delhi NCR ke saath across India hiring support milta hai. Candidate yaha jobs dekh kar apply kar sakta hai, company free job post kar sakti hai. Baat karne ke liye WhatsApp 8700722831.';
+  }
+  if (anyOf(['location kaha', 'office kaha', 'kaha hai company',
+      'address kya', 'where are you located', 'contact kaise',
+      'contact number', 'phone number', 'whatsapp number', 'baat kaise karu'])) {
+    return 'Brief me: HR World Prime Delhi based hai aur remotely kaam karti hai, Delhi NCR ke saath across India support milta hai. Baat karne ke liye WhatsApp 8700722831 par message karo.';
+  }
+  if (wantsJob || anyOf(['job kaise mile', 'job kaise milegi',
+      'naukri kaise mile', 'kaam kaise mile', 'career kaise banau',
+      'career kaise banaye', 'career guidance', 'career me kya karu',
+      'job search', 'vacancy', 'openings', 'hiring hai kya'])) {
+    return 'Job ke liye brief me: pehle apni profile, skills aur location saaf rakho, phir All Jobs me role, location aur experience filter lagakar matching jobs dekho. Register karke resume ke saath apply karo, job alerts on rakho, aur interview ke liye apna introduction tayyar rakho. Sahi profile par apply karne se response ke chance badhte hain.';
+  }
+  if (anyOf(['career'])) {
+    return 'Career brief me: apni qualification aur skills ke hisaab se ek direction chuno, us field ki basic skills seekho, resume aur LinkedIn profile strong banao, aur entry-level openings par lagatar apply karo. Yaha All Jobs me apne role ki openings dekho — chaho to apna role batao, main usi hisaab se guide karunga.';
+  }
+  if (anyOf(['job', 'naukri', 'naukari', 'hiring', 'recruitment'])) {
+    return 'Brief me: yaha All Jobs me live openings role, location aur experience ke filter ke saath dekh sakte ho. Pasand ki job par Apply dabao, registration ke baad resume ke saath apply karo. Company ho to employer section se free job post bhi kar sakte ho.';
+  }
+  if (anyOf(['hello', 'hi', 'namaste', 'hey'])) {
+    return 'Namaste! Main HWP Assistant hoon. Job, career ya company ke baare me kuch bhi poochho — brief me jawab dunga.';
+  }
+  if (anyOf(['thank', 'dhanyavaad', 'shukriya'])) {
+    return 'Dhanyavaad! Job ya career par aur koi sawal ho to poochho, brief me jawab dunga.';
+  }
+  return null;
+}
+function assistantChat_(req) {
+  var data = (req && req.data) || {};
+  var rawQuestion = clean_(data.question, 1000);
+  if (!rawQuestion) throw new Error('Sawal likho, phir bhejo.');
+  var identity = assistantIdentity_(req);
+  CURRENT_ROLE_ = identity.loginRole === 'guest' ? '' : identity.loginRole;
+  var guestId = clean_(data.guestId, 60).replace(/[^A-Za-z0-9\-]/g, '');
+  var rateKey = identity.userEmail || ('guest:' + (guestId || 'anon'));
+  if (!cacheRateLimit_('assistant_chat', rateKey, 40, 3600) ||
+      !cacheRateLimit_('assistant_chat_global', 'global', 600, 3600)) {
+    throw new Error('Bahut zyada sawal ho gaye. Thodi der baad phir poochho, ya WhatsApp 8700722831 par baat karo.');
+  }
+  var question = assistantStripPersonal_(rawQuestion).slice(0, 1000);
+  var history = [];
+  if (Array.isArray(data.history)) {
+    history = data.history.slice(-6).map(function (h) {
+      return { role: h && h.role === 'bot' ? 'bot' : 'user',
+        text: assistantStripPersonal_(clean_(h && h.text, 600)).slice(0, 600) };
+    }).filter(function (h) { return h.text; });
+  }
+  var scriptedAnswer = String(data.scriptedAnswer == null ? '' : data.scriptedAnswer).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 2000);
+  var topic = clean_(data.topic, 40);
+  /* Astrology/numerology aur team/navigation topics par scripted jawab hi
+     sahi hai (janm-tithi AI ko bhejni hi nahi, tab kholna frontend ka kaam). */
+  var scriptedOnly = ['astrology','numerology','team','chip'].indexOf(topic) >= 0 ||
+    identity.userRole === 'team' || identity.userRole === 'owner';
+  var answer = null, source = 'Scripted';
+  if (!scriptedOnly) {
+    try { answer = assistantGemini_(question, history); if (answer) source = 'Gemini'; } catch (e) { answer = null; }
+    if (!answer) {
+      try { answer = assistantGroq_(question, history); if (answer) source = 'Groq'; } catch (e) { answer = null; }
+    }
+  }
+  if (answer) answer = assistantCleanAnswer_(answer);
+  if (!answer) {
+    /* AI key na ho to backend scripted fallback basic public sawalon ka
+       jawab deta hai; astrology/team topics par frontend scripted hi rahe. */
+    answer = (!scriptedOnly ? assistantScriptedAnswer_(question) : null) ||
+      scriptedAnswer ||
+      'Ye samajh nahi aaya, maaf karo. Job, career ya company ke baare me sawal thoda saaf likho — jaise "HR me career kaise banau" ya "company kya karti hai" — ya WhatsApp par hamari team se baat karo — 8700722831.';
+    source = 'Scripted';
+  }
+  var record = {
+    id: Utilities.getUuid(),
+    createdAt: new Date().toISOString(),
+    userRole: identity.userRole,
+    loginRole: identity.loginRole,
+    userId: identity.userId,
+    userName: identity.userName || (identity.company || 'Guest'),
+    userEmail: identity.userEmail,
+    candidateId: identity.userRole === 'candidate' ? assistantCandidateId_(identity.userEmail) : '',
+    question: question,
+    answer: answer,
+    source: source,
+    page: clean_(data.page, 60)
+  };
+  appendRow_('AssistantChats', ASSISTANT_CHAT_FIELDS, record);
+  return { answer: answer, source: source, userRole: identity.userRole,
+    recorded: true, chatId: record.id,
+    geminiDiag: ASSISTANT_GEMINI_DIAG_ || '' };
+}
