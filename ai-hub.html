@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-retest-rootfix-v3-about-books-nav -->
-<meta name="hwp-build" content="2026-12-22-retest-rootfix-v3">
+<!-- ai-hub-build:2026-12-22-remaining-false-v4 -->
+<meta name="hwp-build" content="2026-12-22-remaining-false-v4">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
@@ -1748,6 +1748,9 @@ img,svg,video{max-width:100%}
 @media(max-width:920px){.nav-dropdown{position:fixed;left:12px;right:12px;top:118px;min-width:0}.nav-dropdown a{white-space:normal}#aboutScreen .about-hero{padding:34px 24px}}
 /* Retest rootfix v3: dropdown escapes nav clipping, nav one line, contrast */
 .nav-dropdown{position:fixed;top:0;left:0;z-index:200}
+.nav-dropdown::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+nav.main-nav a.nav-link:not(.is-active)::after{transform:scaleX(0)!important}
+nav.main-nav a.nav-link.is-active::after{transform:scaleX(1)!important}
 header .header-in{flex-wrap:nowrap!important}
 header nav.main-nav{flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap}
 header nav.main-nav a.nav-link{white-space:nowrap}
@@ -4134,6 +4137,7 @@ header nav.main-nav a.nav-link{white-space:nowrap}
       <button type="button" class="ghost" data-hwp-close>Cancel</button></p>
   </form>
   <div id="hwpCheckoutPayStep" class="hidden">
+    <p class="hwp-pay-note hidden" id="hwpCheckoutTotal"></p>
     <p class="hwp-pay-note" id="hwpCheckoutPayNote"><b>Order received.</b> Now tap Pay Now — your UPI app will open and payment details will appear there. After payment, enter your UTR number here; our team will verify it and unlock or dispatch your book.</p>
     <p style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="hwp-book-pay hidden" id="hwpCheckoutPayNow" href="#">Pay Now</a>
@@ -4393,10 +4397,15 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
       history.replaceState(null, "", "#" + (screen === "company" ? "company" : "apply"));
       return;
     }
+    document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open"));
+    document.querySelectorAll(".main-nav .nav-link[aria-expanded]").forEach(a => a.setAttribute("aria-expanded", "false"));
     showPublicScreen(screen, el.dataset.anchor);
-    document.querySelectorAll(".main-nav .nav-link").forEach(a => a.classList.toggle("is-active", a === el));
-    history.replaceState(null, "", "#" + (screen === "company" ? "company"
-      : screen === "candidate" ? "apply" : screen === "books" ? "books" : screen === "author" ? "author" : screen === "about" ? "about" : "home"));
+    const anchor = el.dataset.anchor || "";
+    const hash = anchor === "companyScreen" ? "company" : anchor === "candidateScreen" ? "apply"
+      : anchor === "choiceScreen" || anchor === "firstTabs" ? "home" : anchor || screen;
+    document.querySelectorAll(".main-nav .nav-link").forEach(a =>
+      a.classList.toggle("is-active", a.getAttribute("href") === "#" + hash));
+    history.replaceState(null, "", "#" + hash);
   });
 });
 /* Accessible Candidates / Employers dropdowns; existing nav items stay in place. */
@@ -4417,20 +4426,32 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
     menu.innerHTML = menus[screen].map(item => '<a href="#' + item[2] + '" role="menuitem" data-public-screen="' + item[1] + '" data-anchor="' + item[2] + '">' + item[0] + '</a>').join("");
     link.parentNode.appendChild(menu);
     let closeTimer = null;
-    const open = () => { clearTimeout(closeTimer); document.querySelectorAll(".nav-dropdown.open").forEach(m => { if (m !== menu) m.classList.remove("open"); }); var r=link.getBoundingClientRect(); menu.style.left=Math.min(Math.max(8,r.left),Math.max(8,window.innerWidth-260))+"px"; menu.style.top=(r.bottom+8)+"px"; menu.classList.add("open"); link.setAttribute("aria-expanded", "true"); };
-    const close = () => { closeTimer = setTimeout(() => { menu.classList.remove("open"); link.setAttribute("aria-expanded", "false"); }, 180); };
+    const open = () => { clearTimeout(closeTimer); document.querySelectorAll(".nav-dropdown.open").forEach(m => { if (m !== menu) m.classList.remove("open"); }); var r=link.getBoundingClientRect(); menu.style.left=Math.min(Math.max(8,r.left),Math.max(8,window.innerWidth-260))+"px"; menu.style.top=(r.bottom+2)+"px"; menu.classList.add("open"); link.setAttribute("aria-expanded", "true"); };
+    const closeNow = () => { clearTimeout(closeTimer); menu.classList.remove("open"); link.setAttribute("aria-expanded", "false"); };
+    const close = () => { closeTimer = setTimeout(closeNow, 120); };
     link.addEventListener("mouseenter", open); link.addEventListener("focus", open);
+    link.addEventListener("click", closeNow);
     link.addEventListener("mouseleave", close); menu.addEventListener("mouseenter", open); menu.addEventListener("mouseleave", close);
-    menu.addEventListener("focusout", close);
+    link.addEventListener("focusout", e => { if (!menu.contains(e.relatedTarget)) close(); });
+    menu.addEventListener("focusout", e => { if (e.relatedTarget !== link && !menu.contains(e.relatedTarget)) closeNow(); });
+    window.addEventListener("scroll", closeNow, { passive: true });
+    window.addEventListener("resize", closeNow);
     menu.querySelectorAll("a").forEach(a => a.addEventListener("click", e => {
       e.preventDefault(); menu.classList.remove("open"); link.setAttribute("aria-expanded", "false");
       const role = session && session.role;
       if ((screen === "company" && role === "client") || (screen === "candidate" && role === "candidate")) { enterCrm(); return; }
       showPublicScreen(a.dataset.publicScreen, a.dataset.anchor);
+      document.querySelectorAll(".main-nav .nav-link").forEach(x =>
+        x.classList.toggle("is-active", x === link));
+      history.replaceState(null, "", "#" + a.dataset.anchor);
     }));
   });
-  document.addEventListener("click", e => { if (!e.target.closest(".main-nav")) document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open")); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open")); });
+  const closeAllDropdowns = () => { document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open"));
+    document.querySelectorAll(".main-nav .nav-link[aria-expanded]").forEach(a => a.setAttribute("aria-expanded", "false")); };
+  document.addEventListener("click", e => { if (!e.target.closest(".main-nav")) closeAllDropdowns(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllDropdowns(); });
+  const mainNav = document.querySelector(".main-nav");
+  if (mainNav) mainNav.addEventListener("mouseleave", closeAllDropdowns);
 })();
 function routeFromHash_() {
   const hash = location.hash.replace("#", "");
@@ -4442,13 +4463,17 @@ function routeFromHash_() {
     showPublicScreen("author", "authorScreen");
   } else if (hash === "about") {
     showPublicScreen("about", "aboutScreen");
+  } else if (hash === "endDetails") {
+    showPublicScreen("choice", "endDetails");
   } else if (["apply", "jobs", "services", "how", "contact", "jobAlerts", "salaryInsights", "careerTips", "fresherDrive"].includes(hash)) {
     showPublicScreen("candidate", hash);
   } else {
     showPublicScreen("choice", hash === "home" || hash === "firstTabs" ? "firstTabs" : undefined);
   }
+  const activeHash = hash === "firstTabs" || hash === "" ? "home" : hash;
   document.querySelectorAll(".main-nav .nav-link").forEach(a =>
-    a.classList.toggle("is-active", a.getAttribute("href") === "#" + hash));
+    a.classList.toggle("is-active", a.getAttribute("href") === "#" + activeHash ||
+      (activeHash === "home" && a.getAttribute("href") === "#firstTabs")));
 }
 window.routeFromHash_ = routeFromHash_;
 window.addEventListener("hashchange", () => { window.__hwpUserNavigated = true; routeFromHash_(); });
@@ -8737,7 +8762,7 @@ async function loadLivePostings(){try{var d=await api("listJobPostings");liveJob
  }catch(e){liveJobsCache=withFirstJob(liveJobsCache);renderLivePostings();renderCandLiveJobs();}}
 function renderSummary(){var j=portalState.jobs,a=portalState.apps,u=portalState.unlocks;
  var set=function(id,v){if($(id))$(id).textContent=v;};
- set("sumJobs",j.filter(function(x){return x.status==="Open";}).length+" / "+j.length);
+ set("sumJobs",j.filter(function(x){return /^(open|published|active|live)$/i.test(String(x.status||"").trim());}).length+" / "+j.length);
  set("sumApps",a.length);
  set("sumShort",a.filter(function(x){return ["Shortlisted","Interview Scheduled"].indexOf(x.status)>=0;}).length);
  set("sumUnlock",u.filter(function(x){return x.unlockStatus==="Unlocked";}).length);
@@ -8756,11 +8781,11 @@ function renderMyJobs(){var f=$("jobFilterForm");var d=f?Object.fromEntries(new 
  if(d.sort==="deadline")rows.sort(function(a,b){return String(a.deadline||"9999").localeCompare(String(b.deadline||"9999"));});
  if(d.sort==="status")rows.sort(function(a,b){return String(a.status).localeCompare(String(b.status));});
  chips("jobChips",d,"jobFilterForm");
- if($("jobFilterCount"))$("jobFilterCount").textContent=rows.length+" job(s) mile (total "+portalState.jobs.length+").";
+ if($("jobFilterCount"))$("jobFilterCount").textContent=rows.length+" job(s) shown (total "+portalState.jobs.length+").";
  $("myJobsGrid").innerHTML=rows.length?rows.map(function(j){
   var resp=portalState.apps.filter(function(a){return a.jobId===j.id||(!a.jobId&&a.jobTitle===j.title);});
   var shortN=resp.filter(function(a){return ["Shortlisted","Interview Scheduled","Interview Done","Selected","Offer Released","Hired","Joined"].indexOf(a.status)>=0;}).length;
-  var statusLabel=j.status==="Pending Review"?"Under Review — waiting for HR World Prime approval":j.status==="Open"?"Published (Live)":j.status;
+  var statusLabel=j.status==="Pending Review"?"Under Review — waiting for HR World Prime approval":/^(open|published|active|live)$/i.test(String(j.status||"").trim())?"Published (Live)":j.status;
   return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+
   pEsc(j.location)+' · '+pEsc(j.workMode||"")+' · '+pEsc(j.employmentType||"")+' · '+pEsc(statusLabel)+'<br>'+pEsc(j.salary||"")+' · Openings: '+pEsc(j.vacancies||"-")+
   '<br><span class="job-response-line">'+resp.length+' response(s) · '+shortN+' shortlisted</span>'+
@@ -9032,7 +9057,7 @@ async function loadAuthorisedAccess(){
 }
 /* Fast dashboard (22 Dec): cached numbers turant screen par, phir EK combined
    backend request background me refresh karti hai. Screen kabhi stuck nahi. */
-function dashCacheKey_(){try{return "hwpDashCache:"+(session&&session.email||"");}catch(e){return "hwpDashCache:";}}
+function dashCacheKey_(){try{return "hwpDashCache:"+((session&&(session.accountEmail||session.email))||"");}catch(e){return "hwpDashCache:";}}
 function paintLiveCounts_(lc2){var cat2=(lc2&&lc2.candidates&&lc2.candidates.categories)||{};
   var profileCard=function(x,primary){var value=x[1]==null?"–":Number(x[1]).toLocaleString("en-IN");
    return '<div class="dash-card profile-count-card'+(primary?' primary-total':'')+'"><span class="profile-count-value">'+pEsc(value)+'</span><span class="profile-count-label">'+pEsc(x[0])+'</span></div>';};
@@ -9847,14 +9872,17 @@ function openDetail(id){
 function guestCart(){ try{ return JSON.parse(localStorage.getItem("hwpGuestCart")||"[]"); }catch(e){ return []; } }
 function saveGuestCart(items){ try{ localStorage.setItem("hwpGuestCart",JSON.stringify(items)); }catch(e){} }
 function normCartItem(x){
-  var b=bookById(pick(x,["bookId","id"]));
+  var nested=(x&&x.book&&typeof x.book==="object")?x.book:{};
+  var b=bookById(pick(x,["bookId","id"])||pick(nested,["id","bookId"]));
   return {
     cartItemId:String(pick(x,["cartItemId","itemId","cartId"])||""),
     bookId:String(pick(x,["bookId","id"])||(b?b.id:"")),
-    title:cleanText(pick(x,["title","bookTitle","name"])||(b?b.title:"")),
-    author:cleanText(pick(x,["author","authorName"])||(b?b.author:"")),
-    format:cleanText(pick(x,["format"])||(b?b.format:"")),
-    cover:String(pick(x,["cover","coverUrl","coverLink","coverFileLink"])||(b?b.cover:"")||""),
+    title:cleanText(pick(x,["title","bookTitle","name"])||pick(nested,["title","bookTitle","name"])||(b?b.title:"")),
+    author:cleanText(pick(x,["author","authorName"])||pick(nested,["author","authorName"])||(b?b.author:"")),
+    format:cleanText(pick(x,["format"])||pick(nested,["format"])||(b?b.format:"")),
+    cover:(function(){var c=String(pick(x,["cover","coverUrl","coverLink","coverFileLink"])||pick(nested,["cover","coverUrl","coverLink","coverFileLink"])||(b?b.cover:"")||"");
+      var t=String(pick(x,["title","bookTitle","name"])||pick(nested,["title","bookTitle","name"])||(b?b.title:"")).toLowerCase();
+      if((!c||!/^(https?:|data:|book-cover)/i.test(c))&&t.indexOf("real side of hr")>-1)c="book-cover.jpg";return c;})(),
     qty:Math.max(1,parseInt(pick(x,["qty","quantity","count"])||1,10)||1)
   };
 }
@@ -9912,7 +9940,7 @@ async function addToCart(id,quiet){
 }
 function lineItemHtml(x,actions){
   return '<div class="hwp-line-item">'
-    +(x.cover?'<img src="'+esc(x.cover)+'" alt="'+esc(x.title)+' cover" loading="lazy">':"")
+    +(x.cover?'<img src="'+esc(x.cover)+'" alt="'+esc(x.title)+' cover" loading="lazy" onerror="this.onerror=null;this.src=\'book-cover.jpg\'">':"")
     +'<div class="hwp-li-main"><h4>'+esc(x.title)+"</h4>"
     +"<p>"+esc([x.author?("by "+x.author):"",x.format].filter(Boolean).join(" · "))+"</p>"
     +actions+"</div></div>";
@@ -9999,6 +10027,10 @@ $("hwpCheckoutForm").addEventListener("submit",async function(e){
     $("hwpCheckoutForm").classList.add("hidden");
     $("hwpCheckoutPayStep").classList.remove("hidden");
     $("hwpPaymentProofForm").elements.orderId.value=orderId;
+    var totalEl=$("hwpCheckoutTotal");
+    var orderTotal=Number(pick(r,["total","amount"])||pick(r.order||{},["total","amount"])||0);
+    if(totalEl&&orderTotal>0){ totalEl.textContent="Total payable: \u20B9"+orderTotal.toLocaleString("en-IN"); totalEl.classList.remove("hidden"); }
+    else if(totalEl) totalEl.classList.add("hidden");
     var pay=$("hwpCheckoutPayNow");
     if(payLink){ pay.href=payLink; pay.classList.remove("hidden"); }
     else pay.classList.add("hidden");
@@ -10114,25 +10146,34 @@ function needLogin(msgId){
   msg(msgId,"Please login to view this section.",false);
   return true;
 }
+function bookCacheKey_(kind){var s=sess()||{};return "hwpBooksCache:"+kind+":"+String(s.accountEmail||s.email||"").toLowerCase();}
+function readBookCache_(kind){try{return JSON.parse(localStorage.getItem(bookCacheKey_(kind))||"null");}catch(e){return null;}}
+function saveBookCache_(kind,rows){try{localStorage.setItem(bookCacheKey_(kind),JSON.stringify(rows||[]));}catch(e){}}
+function renderLibraryRows_(rows){
+  $("hwpLibraryBody").innerHTML=rows.length?rows.map(function(row){
+    var b=normBook(row.book||row); if(!b.id)b.id=String(row.bookId||"");
+    return lineItemHtml({cover:b.cover,title:b.title||row.title||"HWP Book",author:b.author,format:b.format},
+      '<button type="button" class="hwp-card-btn forest" data-hwp-act="download" data-book-id="'+esc(b.id)+'">Read / Download</button>');
+  }).join("")
+  :'<div class="hwp-catalog-empty"><b>Library me abhi koi book nahi hai.</b><br>Payment verify hone ke baad book yahan unlock hogi.</div>';
+}
 async function openLibrary(){
   openDialog("hwpLibraryDialog");
   if(needLogin("hwpLibraryMsg")){
     $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Login ke baad aapki books yahan dikhengi.</b></div>';
     return;
   }
-  $("hwpLibraryBody").innerHTML='<p class="dialog-sub">Loading…</p>';
+  var cached=readBookCache_("library");
+  if(cached) renderLibraryRows_(cached);
+  else $("hwpLibraryBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
     var r=await api("myLibrary",{timeoutMs:4500});
-    var rows=arrFrom(r,["library","books","items"]).map(normBook);
-    $("hwpLibraryBody").innerHTML=rows.length?rows.map(function(b){
-      return lineItemHtml({cover:b.cover,title:b.title,author:b.author,format:b.format},
-        '<button type="button" class="hwp-card-btn forest" data-hwp-act="download" data-book-id="'+esc(b.id)+'">Read / Download</button>');
-    }).join("")
-    :'<div class="hwp-catalog-empty"><b>Library me abhi koi book nahi hai.</b><br>Payment verify hone ke baad book yahan unlock hogi.</div>';
+    var rows=arrFrom(r,["library","books","items"]);
+    saveBookCache_("library",rows); renderLibraryRows_(rows);
     msg("hwpLibraryMsg","",true);
   }catch(err){
-    $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Library load nahi ho payi.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="library">Retry</button></div>';
-    msg("hwpLibraryMsg",backendNote(err),false);
+    if(!cached) $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Library load nahi ho payi.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="library">Retry</button></div>';
+    msg("hwpLibraryMsg",cached?"":backendNote(err),!!cached);
   }
 }
 async function downloadBook(id){
@@ -10160,10 +10201,18 @@ async function openOrders(){
     $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Login ke baad aapke orders yahan dikhenge.</b></div>';
     return;
   }
-  $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
+  var cachedOrders=readBookCache_("orders");
+  if(cachedOrders&&cachedOrders.length){
+    $("hwpOrdersBody").innerHTML=cachedOrders.map(function(o){
+      return '<div class="hwp-line-item"><div class="hwp-li-main"><h4>Order '+esc(String(pick(o,["orderNo","orderId","id"])||"—"))+'</h4><p>'+esc(orderItemsText(o))+'</p><span class="hwp-status-pill">'+esc(cleanText(pick(o,["status","orderStatus"])||"Placed"))+'</span></div></div>';
+    }).join("");
+  }else if(cachedOrders){
+    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
+  }else $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
     var r=await api("myStoreOrders",{timeoutMs:4500});
     var rows=arrFrom(r,["orders","storeOrders","items"]);
+    saveBookCache_("orders",rows);
     $("hwpOrdersBody").innerHTML=rows.length?rows.map(function(o){
       var oid=String(pick(o,["orderId","id"])||"");
       var status=cleanText(pick(o,["status","orderStatus"])||"Placed");
@@ -10197,8 +10246,18 @@ async function openOrders(){
       });
     });
   }catch(err){
-    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Orders load nahi ho paye.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="orders">Retry</button></div>';
-    msg("hwpOrdersMsg",backendNote(err),false);
+    if(cachedOrders&&cachedOrders.length){
+      $("hwpOrdersBody").innerHTML=cachedOrders.map(function(o){
+        return '<div class="hwp-line-item"><div class="hwp-li-main"><h4>Order '+esc(String(pick(o,["orderNo","orderId","id"])||"—"))+'</h4><p>'+esc(orderItemsText(o))+'</p><span class="hwp-status-pill">'+esc(cleanText(pick(o,["status","orderStatus"])||"Placed"))+'</span></div></div>';
+      }).join("");
+      msg("hwpOrdersMsg","",true);
+    }else if(cachedOrders){
+      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
+      msg("hwpOrdersMsg","",true);
+    }else{
+      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Orders load nahi ho paye.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="orders">Retry</button></div>';
+      msg("hwpOrdersMsg",backendNote(err),false);
+    }
   }
 }
 
