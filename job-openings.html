@@ -80,7 +80,7 @@ footer{background:#173F35;color:#E3CD96;text-align:center;padding:26px;font:14px
 .saveBtn{background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:15px 34px;font:700 16px Georgia;cursor:pointer}
 .skipBtn{background:none;border:1px solid #B9C9BF;color:#3E4A42;border-radius:999px;padding:15px 28px;font:700 15px Georgia;cursor:pointer}
 .pmsg{font:700 14px Arial;color:#173F35;margin-top:14px}
-/* Apply options — company ne jo option diya, sirf wahi */
+/* Hidden apply route — ek generic continue button, company contact/source screen par kabhi nahi */
 .applyBox{max-width:520px;text-align:left}
 .applyBox .jobLine{font:15px/1.6 Arial;color:#3E4A42;text-align:center;margin:0 0 4px}
 .applyBox .optHead{font:700 14px Arial;color:#173F35;text-align:center;margin:16px 0 12px}
@@ -594,7 +594,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <a class="hwp-wa-float" href="https://wa.me/918700722831" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="#25D366" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.4 7L4.6 29l7.3-1.9c1.2.7 2.6 1 4.1 1 6.6 0 12-5.3 12-11.9S22.6 3 16 3z"/><path fill="#fff" d="M23.2 19.6c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-2.9-1.4-4.8-3.2-6-5.6-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 4.1 1.1 2.3 2.8 4.4 5 6 1.9 1.4 3.2 1.9 4.4 2.1.7.1 1.4.1 1.9-.2.6-.3 1.5-1.2 1.7-1.8.2-.5.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="modal" id="modal"><div class="box" style="max-width:520px;text-align:left">
 <h2 style="text-align:center">Candidate Registration</h2>
-<p style="text-align:center">Register to apply and view the apply options given by the company.</p>
+<p style="text-align:center">Register to apply. Your application will be sent to the company through the available route, without showing company contact details.</p>
 <label style="font:14px Arial">Full name</label><input id="rname" placeholder="Your full name">
 <label style="font:14px Arial">Mobile number</label><input id="rmobile" placeholder="Mobile number" inputmode="numeric">
 <label style="font:14px Arial">Email</label><input id="remail" placeholder="Email address">
@@ -644,7 +644,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <div style="text-align:center"><span class="demoTag" id="applyDemoTag" style="display:none">Example preview</span></div>
 <h2 style="text-align:center" id="applyTitle">Apply</h2>
 <p class="jobLine" id="applyJobLine"></p>
-<p class="optHead">Apply options given by the company:</p>
+<p class="optHead" id="applyOptHead">Your application:</p>
 <div id="applyOptions"></div>
 <p class="optNote" id="applyNote"></p>
 <div style="text-align:center;margin-top:14px"><button class="shareBtn" id="applyShareBtn">↗ Share this job</button></div>
@@ -1003,10 +1003,10 @@ function activityTimelineHtml(a){
  const fmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  const ev=[];
  if(a.createdAt)ev.push({at:a.createdAt,title:'Applied',note:'Application saved with HR World Prime.'});
- if(a.companySendStatus==='Sent')ev.push({at:a.companySentAt||a.createdAt,title:'Sent to Company HR',note:'Your application was sent to the hiring company HR.'});
- else if(a.companySendStatus==='Failed')ev.push({at:a.updatedAt||a.createdAt,title:'Company HR mail could not be sent',note:'Please complete your application using the company call, WhatsApp or site option.'});
- if(a.hrViewedAt)ev.push({at:a.hrViewedAt,title:'HR Viewed',note:'The company HR viewed your application on the HWP portal.'});
- (a.history||[]).forEach(h=>{const t=h.step||h.status;if(t&&t!=='Applied')ev.push({at:h.at||'',title:t,note:h.note||''});});
+ if(a.companySendStatus==='Sent')ev.push({at:a.companySentAt||a.createdAt,title:'Sent to the company',note:'Your application was sent to the company and recorded with HR World Prime.'});
+ else if(a.companySendStatus==='Failed')ev.push({at:a.updatedAt||a.createdAt,title:'Application recorded',note:'HR World Prime will forward your application to the company and update your tracker.'});
+ if(a.hrViewedAt)ev.push({at:a.hrViewedAt,title:'Company viewed',note:'The company viewed your application.'});
+ (a.history||[]).forEach(h=>{const t=h.step||h.status;if(t&&t!=='Applied')ev.push({at:h.at||'',title:t,note:''});});
  if(a.interviewDate)ev.push({at:'',title:'Interview',note:'Interview date: '+a.interviewDate});
  if(a.joiningDate)ev.push({at:'',title:'Joining',note:'Joining date: '+a.joiningDate});
  ev.sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
@@ -1126,40 +1126,22 @@ function candidateInfo(){
  return {name:v('pName')||v('rname')||'Candidate',mobile:v('pMobile')||v('rmobile'),email:v('pEmail')||v('remail'),city:v('pCity')||v('rcity')};
 }
 function recordApply(i,option,demo){
+ /* Application fetchApplyContacts me pehle hi record ho chuki hoti hai;
+    ye sirf generic success screen dikhata hai. Internal route/option
+    screen par kabhi nahi likha jata. */
  const r=DATA[i],company=COMPANIES[i][0],cand=candidateInfo();
- const now=new Date();
- /* Data collect: yehi fields live me CRM Applications tab me add honge —
-    candidate, mobile, email, city, company, role, location, mode, option,
-    date-time, source, status. Fake/test data CRM me nahi jayega. */
- const entry={jobIndex:i,candidate:cand.name,mobile:cand.mobile,email:cand.email,city:cand.city,
-  company:company,role:r[0],location:r[1],mode:r[2],option:option,
-  source:'HWP AI HUB — Job Openings',status:'Apply Done',
-  time:now.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
-  at:now.toISOString(),example:!!demo};
- if(!demo){
-  const alertLine=document.getElementById('successAlertLine');
-  alertLine.textContent='Recording your application with HR World Prime…';
-  fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},keepalive:true,
-   body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:option})})
-   .then(r=>r.json()).then(data=>{
-    if(data.ok&&data.planRequired){if(data.plan){CAND_PLAN=data.plan;renderPlan();}openPayScreen(i);return;}
-     if(data.ok&&data.already){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
-      document.getElementById('successTitle').textContent='Already applied';
-      alertLine.textContent='✓ '+(data.message||'You have already applied for this job.')+' This did not use another free apply.'+(data.companySendStatus==='Sent'?'':' Please complete your application using the company option shown.');
-      loadCandidateState();loadApplyCounts();}
-     else if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
-      document.getElementById('successTitle').textContent='Application submitted!';
-      alertLine.textContent=data.companySendStatus==='Sent'?'✓ Application sent to the company HR and recorded with HR World Prime. Track its status in your Application Tracker.':'✓ Application recorded with HR World Prime. Please complete your application using the company call, WhatsApp or site option shown. Track its status in your Application Tracker.';
-      loadCandidateState();loadApplyCounts();}
-    else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
-   }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
- }else{document.getElementById('successAlertLine').textContent='Example preview — no real application was recorded.';}
  document.getElementById('applyMain').style.display='none';
+ document.getElementById('applyPay').style.display='none';
  document.getElementById('applySuccess').style.display='block';
  document.getElementById('successTitle').textContent=demo?'Application submitted! (example)':'Application submitted!';
- document.getElementById('successLine').innerHTML='<b>'+esc(company)+'</b> — '+esc(r[0])+'<br>Applied via '+esc(option)+(demo?' (example)':'');
- const msg=encodeURIComponent('Hello HR World Prime, I applied for the '+r[0]+' role at '+company+' via '+option+'. — '+cand.name+(cand.mobile?', '+cand.mobile:''));
+ document.getElementById('successLine').innerHTML='<b>'+esc(company)+'</b> — '+esc(r[0])+'<br>'
+  +(demo?'Example application — no real application was recorded.':'Application recorded with HR World Prime.');
+ document.getElementById('successAlertLine').textContent=demo
+  ?'Example preview — no real application was recorded.'
+  :'✓ Track its status in your Application Tracker.';
+ const msg=encodeURIComponent('Hello HR World Prime, I applied for the '+r[0]+' role at '+company+'. — '+cand.name+(cand.mobile?', '+cand.mobile:''));
  document.getElementById('waInform').href='https://wa.me/918700722831?text='+msg;
+ if(!demo){loadCandidateState();loadApplyCounts();}
  return true;
 }
 function updateAlertBadge(){
@@ -1683,8 +1665,90 @@ function openJD(i,fromJobs){
  document.getElementById('jdModal').style.display='flex';
 }
 function closeJD(){document.getElementById('jdModal').style.display='none'}
-/* Security: pehle application CRM me record hoti hai, tabhi us job ke
-   HR contacts milte hain. Bina record backend contacts deta hi nahi. */
+/* Hidden apply route (23 Dec): pehle application CRM me record hoti hai,
+   phir backend applyRoute {route,actionUrl,hasRoute,label} deta hai, ya
+   purane contacts fallback ke liye aate hain. Raw mail / phone / WhatsApp /
+   source URL / platform screen par KABHI render nahi hota — button ka
+   label aur subtitle fixed generic hain, backend label verbatim nahi
+   dikhaya jata, aur actionUrl sirf JS closure me rehta hai (href ya text
+   me nahi, taaki hover par bhi na dikhe). */
+const APPLY_ROUTE_AUTO_OPENED=new Set();
+const APPLY_ROUTE_UI={
+ whatsapp:{label:'Continue on WhatsApp',subtitle:'Your application is recorded. Continue in WhatsApp to complete it with the company.',icon:'💬',iconClass:'icWa'},
+ call:{label:'Call the company',subtitle:'Your application is recorded. Call the company to complete it.',icon:'📞',iconClass:'icCall'},
+ site:{label:'Continue to company application',subtitle:'Your application is recorded. Continue to the company application to complete it.',icon:'🌐',iconClass:'icSite'}
+};
+function safeApplyActionUrl(route,url,i){
+ const u=statedVal(url);
+ if(!u)return '';
+ if(route==='call'){
+  const n=u.replace(/[^\d+]/g,'');
+  return n.replace(/\D/g,'').length>=7?'tel:'+n:'';
+ }
+ if(route==='whatsapp'){
+  if(/^https?:\/\//i.test(u)){
+   try{
+    const host=new URL(u).hostname.toLowerCase();
+    return (host==='wa.me'||host==='api.whatsapp.com'||host==='whatsapp.com'||host.endsWith('.whatsapp.com'))?u:'';
+   }catch(e){return '';}
+  }
+  const d=u.replace(/\D/g,'');
+  if(d.length>=10)return 'https://wa.me/'+d+'?text='+encodeURIComponent('Hello, I want to apply for '+DATA[i][0]+' at '+COMPANIES[i][0]+' (via HR World Prime).');
+  return '';
+ }
+ if(route==='site'){
+  if(/^https?:\/\//i.test(u))return u;
+  if(/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u))return 'https://'+u;
+  return '';
+ }
+ return '';
+}
+function normalizeApplyRoute(raw,contacts,companySendStatus,i){
+ /* Mail backend khud bhej chuka hai — success, koi contact button nahi. */
+ if(companySendStatus==='Sent')return{route:'mail',actionUrl:'',hasRoute:false,sent:true};
+ const hasNewRoute=!!raw&&(typeof raw==='string'||typeof raw==='object');
+ let route='';
+ if(typeof raw==='string')route=raw;
+ else if(raw&&typeof raw==='object')route=String(raw.route||'');
+ route=route.trim().toLowerCase().replace(/[\s_]+/g,'-');
+ if(['mail','email','e-mail','company-mail','mail-sent','sent'].indexOf(route)>=0)
+  return{route:'mail',actionUrl:'',hasRoute:false,sent:false};
+ if(['whatsapp','wa','whats-app'].indexOf(route)>=0)route='whatsapp';
+ else if(['call','phone','tel','telephone','mobile'].indexOf(route)>=0)route='call';
+ else if(['site','website','company-site','company-website','apply-url','applyurl','external','career-page','careers'].indexOf(route)>=0)route='site';
+ else route='';
+ if(route){
+  const rawUrl=(raw&&typeof raw==='object')?(raw.actionUrl||raw.url||''):'';
+  const safe=safeApplyActionUrl(route,rawUrl,i);
+  if(safe)return{route:route,actionUrl:safe,hasRoute:true,sent:false};
+  /* External route hai par actionUrl missing/unsafe hai — purane contacts
+     se rescue try hoga, warna recorded state rahega. */
+ }else if(hasNewRoute){
+  /* Naya backend recorded / no-route keh raha hai — contacts se route
+     wapas nahi banaya jayega. */
+  return{route:'recorded',actionUrl:'',hasRoute:false,sent:false};
+ }
+ /* Fallback: purana backend sirf contacts deta hai. Priority mail
+    (upar sent handle ho gaya), phir WhatsApp, phir call, phir site.
+    Values sirf actionUrl banane me use hoti hain, render kabhi nahi. */
+ const c=contacts||{};
+ const tries=[['whatsapp',c.whatsapp],['call',c.phone],['site',c.applyUrl]];
+ for(let k=0;k<tries.length;k++){
+  const safe=safeApplyActionUrl(tries[k][0],tries[k][1],i);
+  if(safe)return{route:tries[k][0],actionUrl:safe,hasRoute:true,sent:false};
+ }
+ return{route:'recorded',actionUrl:'',hasRoute:false,sent:false};
+}
+function openApplyRouteAction(route){
+ if(!route||!route.actionUrl)return null;
+ try{return window.open(route.actionUrl,'_blank','noopener');}catch(e){return null;}
+}
+function autoOpenApplyRouteOnce(i,route){
+ const key=JOB_IDS[i]||String(i);
+ if(APPLY_ROUTE_AUTO_OPENED.has(key))return false;
+ APPLY_ROUTE_AUTO_OPENED.add(key);
+ return !!openApplyRouteAction(route);
+}
 async function fetchApplyContacts(i){
  if(!applyToken())return null;
  try{
@@ -1692,48 +1756,96 @@ async function fetchApplyContacts(i){
    body:JSON.stringify({action:'recordJobApplication',applyToken:applyToken(),jobId:JOB_IDS[i],option:'Apply'})});
   const data=await res.json();
   if(data.ok&&data.plan){CAND_PLAN=data.plan;renderPlan();}
-  if(data.ok&&data.planRequired)return{planRequired:true,mail:'',phone:'',whatsapp:'',applyUrl:''};
-  if(data.ok&&data.recorded&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp),applyUrl:statedVal(data.contacts.applyUrl),alreadyApplied:!!data.already,companySendStatus:data.companySendStatus||'',companySentAt:data.companySentAt||'',message:data.message||''};
-  if(!data.ok)return{error:data.error||'Could not record your application right now.',mail:'',phone:'',whatsapp:'',applyUrl:''};
- }catch(e){return{error:'Could not reach the server. Please check your internet and tap Apply again.',mail:'',phone:'',whatsapp:'',applyUrl:''};}
- return null;
+  if(data.ok&&data.planRequired)return{planRequired:true};
+  if(data.ok&&(data.recorded||data.applyRoute)){
+   const contacts=data.contacts||{};
+   const rawRoute=data.applyRoute||contacts.applyRoute||null;
+   return{applyRoute:normalizeApplyRoute(rawRoute,contacts,data.companySendStatus||'',i),
+    alreadyApplied:!!data.already,companySendStatus:data.companySendStatus||'',
+    companySentAt:data.companySentAt||''};
+  }
+  return{error:'Could not record your application right now. Please tap Apply again.'};
+ }catch(e){return{error:'Could not reach the server. Please check your internet and tap Apply again.'};}
 }
 async function openApply(i,demo){
  document.getElementById('applyMain').style.display='block';
  document.getElementById('applySuccess').style.display='none';
  document.getElementById('applyPay').style.display='none';
  const r=DATA[i],company=COMPANIES[i][0];
- document.getElementById('applyOptions').innerHTML='<p class="optNote">Loading apply options…</p>';
+ const optHead=document.getElementById('applyOptHead');
+ if(optHead)optHead.textContent='Your application:';
+ document.getElementById('applyOptions').innerHTML='<p class="optNote">'+(demo?'Loading example…':'Recording your application…')+'</p>';
+ document.getElementById('applyNote').textContent='';
  document.getElementById('applyModal').style.display='flex';
  const fetched=demo?null:await fetchApplyContacts(i);
  if(fetched&&fetched.planRequired){openPayScreen(i);return;}
- const c=demo?{mail:"company email will appear here",phone:"company number will appear here",whatsapp:"company WhatsApp will appear here",applyUrl:"#"}
-  :(fetched||{mail:"",phone:"",whatsapp:"",applyUrl:""});
- const site=c.applyUrl||"";
  document.getElementById('applyDemoTag').style.display=demo?'inline-block':'none';
  document.getElementById('applyTitle').textContent='Apply — '+r[0];
  document.getElementById('applyJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+(JOB_CODES[i]||'')+'</span><br><b>'+esc(company)+'</b> · 📍 '+esc(r[1])+' · '+esc(r[2])+' · ⭐ '+esc(cleanSrc(r[3]))+packageHtml(i)+eligibilityHtml(i)+'<br>'+applyCountHtml(applyCounts()[i])
   +(CAND_PLAN&&applyToken()?'<br><span class="planMini">'+(CAND_PLAN.paidActive?'Unlimited applies · plan active till '+esc(planDate(CAND_PLAN.paidTill)):'Free applies left: '+CAND_PLAN.freeLeft+' of '+CAND_PLAN.freeTotal+(CAND_PLAN.freeLeft===0?(CAND_PLAN.monthlyFreeAvailable?' · this month free apply available':' · this month free apply used'):''))+'</span>':'');
- const subject=encodeURIComponent('Application for '+r[0]+' — via HR World Prime');
- const waText=encodeURIComponent('Hello, I want to apply for '+r[0]+' at '+company+' (via HR World Prime).');
- let html='';
- if(c.mail)html+='<a class="optBtn" onclick="recordApply('+i+',\'Mail\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="mailto:'+esc(c.mail)+'?subject='+subject+'"')+'><span class="ic icMail">✉️</span><span><b>Apply by email</b><span>'+esc(c.mail)+'</span></span><span class="arr">›</span></a>';
- if(c.phone)html+='<a class="optBtn" onclick="recordApply('+i+',\'Call\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="tel:'+esc(c.phone.replace(/[^+\d]/g,''))+'"')+'><span class="ic icCall">📞</span><span><b>Call HR</b><span>'+esc(c.phone)+'</span></span><span class="arr">›</span></a>';
- if(c.whatsapp)html+='<a class="optBtn" onclick="recordApply('+i+',\'WhatsApp\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" '+(demo?'href="#"':'href="https://wa.me/'+esc(c.whatsapp.replace(/\D/g,''))+'?text='+waText+'" target="_blank" rel="noopener"')+'><span class="ic icWa">💬</span><span><b>Apply on WhatsApp</b><span>'+esc(c.whatsapp)+'</span></span><span class="arr">›</span></a>';
- if(site)html+='<a class="optBtn" onclick="recordApply('+i+',\'Company site\','+(demo?'true':'false')+');return '+(demo?'false':'true')+'\" href="'+esc(site)+'" target="_blank" rel="noopener"><span class="ic icSite">🌐</span><span><b>Apply through company site</b><span>The company career / apply page will open</span></span><span class="arr">›</span></a>';
- const alreadyApp=demo?null:myApplicationFor(JOB_IDS[i]);
- document.getElementById('applyOptions').innerHTML=(alreadyApp
-  ?'<div class="alreadyBanner">✓ Already applied — current status: '+esc(alreadyApp.status)+'. Applying again will not use another free apply.</div>':'')+html;
- document.getElementById('applyNote').textContent=demo
-  ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
-  :((fetched&&fetched.error)?fetched.error
-   :(c.companySendStatus==='Sent')?'✓ Your application has been sent to the company HR by email and recorded with HR World Prime. You may also use the options below.'
-   :(c.mail)?'Your application is recorded with HR World Prime, but the automatic email to the company could not be sent. Please complete your application by email using the option below.'
-   :(c.phone||c.whatsapp||c.applyUrl)?'Your application is recorded with HR World Prime. This company has no application email, so please complete your application using the call, WhatsApp or company site option below.'
-   :(!applyToken()?'Register free to view the apply options given by the company.'
-   :'Your application is recorded with HR World Prime. This company has not given an email / call / WhatsApp option — apply through the company site.'));
  document.getElementById('applyShareBtn').onclick=()=>openShare(i);
  document.getElementById('successShareBtn').onclick=()=>openShare(i);
+ const optionsEl=document.getElementById('applyOptions');
+ const noteEl=document.getElementById('applyNote');
+ if(demo){
+  if(optHead)optHead.textContent='Example application:';
+  optionsEl.innerHTML='<button type="button" class="optBtn" id="applyContinueBtn" style="font:inherit">'
+   +'<span class="ic icSite">🌐</span><span><b>Continue to company application</b>'
+   +'<span>Example only — your application is recorded first, then sent to the company through the available route.</span></span>'
+   +'<span class="arr">›</span></button>';
+  document.getElementById('applyContinueBtn').onclick=()=>recordApply(i,'example',true);
+  noteEl.textContent='This is an example — on a real job, company contact details are never shown on this screen. Only one generic continue button appears where a further step is needed.';
+  document.getElementById('applyModal').style.display='flex';
+  return;
+ }
+ if(!fetched){
+  optionsEl.innerHTML='';
+  noteEl.textContent='Register free to apply. Your application will be sent to the company through the available route, without showing company contact details.';
+  document.getElementById('applyModal').style.display='flex';
+  return;
+ }
+ if(fetched.error){
+  optionsEl.innerHTML='';
+  noteEl.textContent=fetched.error;
+  document.getElementById('applyModal').style.display='flex';
+  return;
+ }
+ /* Application record ho chuki hai — card aur tracker turant refresh. */
+ loadCandidateState();loadApplyCounts();
+ const route=fetched.applyRoute||{route:'recorded',actionUrl:'',hasRoute:false,sent:false};
+ const alreadyApp=myApplicationFor(JOB_IDS[i]);
+ const already=!!fetched.alreadyApplied||!!alreadyApp;
+ const alreadyBanner=already
+  ?'<div class="alreadyBanner">✓ Already applied'+(alreadyApp&&alreadyApp.status?' — current status: '+esc(alreadyApp.status):'')+'. Applying again will not use another free apply.</div>'
+  :'';
+ if(route.route==='mail'&&route.sent){
+  if(optHead)optHead.textContent='Application submitted:';
+  optionsEl.innerHTML=alreadyBanner
+   +'<div class="alreadyBanner" style="background:#DFF2E3;border-color:#9FC5AE">✓ Application submitted! Your application has been sent to the company and recorded with HR World Prime.</div>';
+  noteEl.textContent='Track its status in your Application Tracker. No further step is needed right now.';
+ }else if(route.hasRoute&&APPLY_ROUTE_UI[route.route]){
+  const ui=APPLY_ROUTE_UI[route.route];
+  if(optHead)optHead.textContent=already?'Complete your application:':'One step to complete:';
+  optionsEl.innerHTML=alreadyBanner
+   +'<button type="button" class="optBtn" id="applyContinueBtn" style="font:inherit">'
+   +'<span class="ic '+ui.iconClass+'">'+ui.icon+'</span><span><b>'+ui.label+'</b><span>'+ui.subtitle+'</span></span>'
+   +'<span class="arr">›</span></button>';
+  document.getElementById('applyContinueBtn').onclick=()=>{
+   openApplyRouteAction(route);
+   recordApply(i,route.route,false);
+  };
+  noteEl.textContent=already
+   ?'Your application is already recorded with HR World Prime. Use the button above only if you still need to complete it with the company. Track its status in your Application Tracker.'
+   :'Your application is recorded with HR World Prime. If the next step did not open automatically, tap the button above to complete it. Track its status in your Application Tracker.';
+  /* Pehli Apply par route ek baar auto-open; already applied par nahi.
+     Popup block ho jaye to upar wala fallback button wahi rehta hai. */
+  if(!fetched.alreadyApplied)autoOpenApplyRouteOnce(i,route);
+ }else{
+  if(optHead)optHead.textContent='Application recorded:';
+  optionsEl.innerHTML=alreadyBanner
+   +'<div class="alreadyBanner" style="background:#DFF2E3;border-color:#9FC5AE">✓ Application recorded with HR World Prime.</div>';
+  noteEl.textContent='HR World Prime will forward your application to the company and update your Application Tracker. No further step is needed right now.';
+ }
  document.getElementById('applyModal').style.display='flex';
 }
 function closeApply(){document.getElementById('applyModal').style.display='none'}
