@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-retest-false-v5 -->
+<!-- ai-hub-build:2026-12-22-premium-match-preview-v7 -->
 <meta name="hwp-build" content="2026-12-22-retest-false-v5">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
@@ -1754,6 +1754,7 @@ nav.main-nav a.nav-link.is-active::after{transform:scaleX(1)!important}
 header nav.main-nav a.nav-link,header nav.main-nav a.nav-link:hover,header nav.main-nav a.nav-link:focus,header nav.main-nav a.nav-link:focus-visible{text-decoration:none!important}
 header nav.main-nav a.nav-link::after{content:"";display:block;height:2px;background:#C5A15B;transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
 header nav.main-nav a.nav-link.is-active::after{transform:scaleX(1)!important}
+header nav.main-nav a.nav-link:hover,header nav.main-nav a.nav-link:focus,header nav.main-nav a.nav-link:focus-visible{border-bottom-color:transparent!important;text-decoration:none!important}
 header .header-in{flex-wrap:nowrap!important}
 header nav.main-nav{flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap}
 header nav.main-nav a.nav-link{white-space:nowrap}
@@ -1764,6 +1765,29 @@ header nav.main-nav a.nav-link{white-space:nowrap}
 #candidateScreen .hero-copy h2,#candidateScreen .hero-copy .lead{color:#173F35}
 #candidateAccount>h2,#candidateAccount h2,#candidateAccount .pd-panel h3{color:#173F35!important}
 #candidateAccount>h2 em,#candidateAccount h2 em{color:#9A7B3F!important}
+
+/* Premium match preview v7: forest/cream/gold visual match only; no layout/position changes */
+:root{--pm-forest:#102d22;--pm-forest2:#1d4a36;--pm-cream:#fff8e7;--pm-cream2:#f7f0df;--pm-gold:#d8b45a;--pm-ink:#173f2c}
+header{background:linear-gradient(135deg,var(--pm-forest),var(--pm-forest2))!important;border-bottom:1px solid rgba(216,180,90,.55)!important;box-shadow:0 14px 34px rgba(16,45,34,.22)}
+header .brand,header .brand span,header nav.main-nav a.nav-link{color:var(--pm-cream)!important}
+header nav.main-nav a.nav-link:hover{color:var(--pm-gold)!important}
+header nav.main-nav a.nav-link.is-active{color:var(--pm-gold)!important}
+header nav.main-nav a.nav-link::after{background:var(--pm-gold)!important}
+.portal-dash .pd-panel,.hwp-account-panel,dialog.hwp-dialog{background:linear-gradient(135deg,var(--pm-forest),var(--pm-forest2))!important;border:1px solid rgba(216,180,90,.55)!important;border-radius:24px!important;box-shadow:0 18px 40px rgba(16,45,34,.25)!important;color:var(--pm-cream)!important}
+.portal-dash h2,.portal-dash h3,.hwp-account-panel h3,dialog.hwp-dialog h3{color:var(--pm-cream)!important;font-family:Georgia,serif!important;letter-spacing:.01em}
+.portal-dash .dash-card,.portal-dash .job-card,.hwp-line-item{background:rgba(255,248,231,.96)!important;border:1px solid rgba(216,180,90,.65)!important;border-radius:16px!important;color:var(--pm-ink)!important;box-shadow:0 12px 28px rgba(8,27,20,.16)!important}
+.portal-dash .dash-card b,.portal-dash .job-card h3,.hwp-line-item b{color:var(--pm-ink)!important}
+.portal-dash .dash-card .sub,.portal-dash .job-card p,.hwp-line-item .sub{color:#52665a!important}
+.portal-dash .dash-card:nth-child(3n+2),.hwp-line-item:nth-child(even){background:rgba(255,255,255,.12)!important;color:var(--pm-cream)!important}
+.portal-dash .dash-card:nth-child(3n+2) b,.hwp-line-item:nth-child(even) b{color:var(--pm-cream)!important}
+.portal-dash .dash-card:nth-child(3n+2) .sub,.hwp-line-item:nth-child(even) .sub{color:#e8dfca!important}
+.portal-dash .dash-card:nth-child(3n){background:var(--pm-gold)!important;color:var(--pm-ink)!important}
+.portal-tabs button,.hwp-store-bar button{border-color:rgba(216,180,90,.65)!important}
+.portal-tabs button.active,.hwp-bar-gold{background:var(--pm-gold)!important;color:var(--pm-ink)!important}
+.hwp-cart-count{background:var(--pm-gold)!important;color:var(--pm-ink)!important}
+#candidateAccount .pd-panel h2,#candidateAccount .pd-panel h3,#companyDashboard .pd-panel h2,#companyDashboard .pd-panel h3{color:var(--pm-cream)!important}
+.portal-dash .pd-panel label,.portal-dash .pd-panel .sub{color:#e8dfca!important}
+.portal-dash .pd-panel a{color:var(--pm-gold)!important}
 </style>
 </head>
 <body>
@@ -4328,7 +4352,7 @@ document.addEventListener("click", e => {
 const _apiInFlight = new Map();
 function api(action, payload = {}) {
   let key = "";
-  try { key = action + "|" + JSON.stringify(payload); } catch (e) { key = ""; }
+  try { const kp={...payload}; delete kp.timeoutMs; key = action + "|" + JSON.stringify(kp); } catch (e) { key = ""; }
   if (key && _apiInFlight.has(key)) return _apiInFlight.get(key);
   const run = apiOnce_(action, payload);
   if (key) {
@@ -4353,12 +4377,16 @@ async function apiOnce_(action, payload = {}) {
       signal: controller ? controller.signal : undefined
     });
   } catch (e) {
+    if (timer) clearTimeout(timer);
     if (e && e.name === "AbortError") throw new Error("Server is taking longer than usual. Please try again.");
     throw new Error("We could not reach the server. Please check your internet and try again, or WhatsApp us on 8700722831.");
-  } finally { if (timer) clearTimeout(timer); }
+  }
   let data;
   try { data = await res.json(); }
-  catch (e) { throw new Error("The server did not respond properly. Please try again, or WhatsApp us on 8700722831."); }
+  catch (e) {
+    if (e && e.name === "AbortError") throw new Error("Server is taking longer than usual. Please try again.");
+    throw new Error("The server did not respond properly. Please try again, or WhatsApp us on 8700722831.");
+  } finally { if (timer) clearTimeout(timer); }
   if (!data.ok) throw new Error(data.error || "Something went wrong");
   return data;
 }
@@ -9052,7 +9080,7 @@ function renderAuthorisedAccess(){
 async function loadAuthorisedAccess(){
  if(!clientCan("manageAccess"))return;
  try{
-  var d=await api("listAuthorisedAccess");
+  var d=await api("listAuthorisedAccess",{timeoutMs:4500});
   authorisedAccessRows=d.authorisedAccess||[];
   renderAuthorisedAccess();
  }catch(e){
@@ -9096,7 +9124,7 @@ async function loadClientPortal(isRetry){
  applyClientPermissions();paintDashCache_();
  var boot=null;
  try{boot=await api("clientDashboardBootstrap",{timeoutMs:4500});}catch(e){boot=null;}
- if(!boot&&!isRetry){setTimeout(function(){loadClientPortal(true);},1500);return;}
+ if(!boot&&!isRetry){setTimeout(function(){loadClientPortal(true);},12000);return;}
  if(!boot)return; /* cached numbers screen par bane rahenge, 0 overwrite nahi */
  if(boot){
   portalState.jobs=boot.jobs||[];portalState.unlocks=boot.unlocks||[];
@@ -9114,7 +9142,7 @@ async function loadClientPortal(isRetry){
   if(v(6)&&v(6).liveCounts)paintLiveCounts_(v(6).liveCounts);
   boot={liveCounts:v(6)&&v(6).liveCounts};
  }
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();loadAuthorisedAccess();
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();setTimeout(function(){loadAuthorisedAccess();},2500);
  saveDashCache_(boot&&boot.liveCounts);
  /* Candidate search sirf Search/Database tab click par chalega — dashboard
     load par auto scan Library/Orders/dashboard ko queue me nahi rokega. */}
@@ -9907,15 +9935,19 @@ function renderCartCount(){
     btn.setAttribute("aria-label","Cart, "+n+" item"+(n===1?"":"s"));
   });
 }
+function cartCacheKey_(){var s=sess()||{};return "hwpCartCache:"+String(s.accountEmail||s.email||"guest").toLowerCase();}
+function readCartCache_(){try{return JSON.parse(localStorage.getItem(cartCacheKey_())||"null");}catch(e){return null;}}
+function saveCartCache_(){try{localStorage.setItem(cartCacheKey_(),JSON.stringify(state.cart||[]));}catch(e){}}
 async function loadCart(){
-  if(!loggedIn()){ state.cart=guestCart().map(normCartItem); renderCartCount(); return state.cart; }
+  var local=(readCartCache_()||guestCart()).map(normCartItem);
+  if(local.length){state.cart=local;renderCartCount();}
+  if(!loggedIn()){ state.cart=guestCart().map(normCartItem); saveCartCache_(); renderCartCount(); return state.cart; }
   try{
-    var r=await api("cartList",{timeoutMs:4000});
-    state.cart=arrFrom(r,["cart","items","cartItems"]).map(normCartItem);
-  }catch(err){ /* backend live na ho to guest cart hi dikhao, jhootha success nahi */
-    state.cart=guestCart().map(normCartItem);
-    msg("hwpCartMsg",backendNote(err),false);
-  }
+    var r=await api("cartList",{timeoutMs:4500});
+    var remote=arrFrom(r,["cart","items","cartItems"]).map(normCartItem);
+    if(remote.length||!local.length) state.cart=remote;
+    saveCartCache_();
+  }catch(err){ if(local.length) state.cart=local; }
   renderCartCount(); return state.cart;
 }
 async function syncGuestCart(){
@@ -9930,8 +9962,12 @@ async function syncGuestCart(){
 async function addToCart(id,quiet){
   var b=bookById(id); if(!b) return false;
   if(loggedIn()){
+    var optimistic=(readCartCache_()||guestCart()).map(normCartItem), foundOpt=null;
+    optimistic.forEach(function(x){if(String(x.bookId)===b.id)foundOpt=x;});
+    if(foundOpt)foundOpt.qty=(foundOpt.qty||1)+1;else optimistic.push(normCartItem({bookId:b.id,title:b.title,author:b.author,format:b.format,cover:b.cover,qty:1}));
+    state.cart=optimistic;saveCartCache_();renderCartCount();
     try{
-      await api("cartAdd",{bookId:b.id,id:b.id,qty:1});
+      await api("cartAdd",{bookId:b.id,id:b.id,qty:1,timeoutMs:4500});
       await loadCart();
       if(!quiet) msg("hwpCatalogMsg","“"+b.title+"” cart me add ho gayi.",true);
       return true;
@@ -10177,7 +10213,7 @@ async function openLibrary(){
   if(cached) renderLibraryRows_(cached);
   else $("hwpLibraryBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myLibrary",{timeoutMs:8000});
+    var r=await api("myLibrary",{timeoutMs:4500});
     var rows=arrFrom(r,["library","books","items"]);
     saveBookCache_("library",rows); renderLibraryRows_(rows);
     msg("hwpLibraryMsg","",true);
@@ -10220,7 +10256,7 @@ async function openOrders(){
     $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
   }else $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myStoreOrders",{timeoutMs:8000});
+    var r=await api("myStoreOrders",{timeoutMs:4500});
     var rows=arrFrom(r,["orders","storeOrders","items"]);
     saveBookCache_("orders",rows);
     $("hwpOrdersBody").innerHTML=rows.length?rows.map(function(o){
