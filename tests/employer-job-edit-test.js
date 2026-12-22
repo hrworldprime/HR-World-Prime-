@@ -70,6 +70,12 @@ const b64 = s => Buffer.from(s).toString('base64');
 let r = call('submitCompanyRegistration', { data: { company: 'Edit Test Co', contactPerson: 'Boss', designation: 'Founder', phone: '9812345602', email: 'boss@edittest.example', location: 'Delhi', industry: 'Retail', termsAccepted: 'yes' } });
 ok('employer register ok', r.ok === true, JSON.stringify(r).slice(0,200));
 call('submitCompanyRegistration', { data: { company: 'Other Co', contactPerson: 'Other', designation: 'Founder', phone: '9812345603', email: 'other@edittest.example', location: 'Delhi', industry: 'Retail', termsAccepted: 'yes' } });
+/* Company verification gate (23 Dec): test employers owner-verified hain,
+   warna nayi self-registered company dashboard/job-post nahi kar sakti. */
+const _csh = sandbox.sheet_('Clients');
+const _vs = sandbox.CLIENT_FIELDS.indexOf('verificationStatus');
+const _em = sandbox.CLIENT_FIELDS.indexOf('email');
+_csh.rows.forEach(row => { if (String(row[_em]).includes('edittest.example')) row[_vs] = 'Verified'; });
 sandbox.sheet_('Sessions').appendRow(['clienttok','boss@edittest.example','client',Date.now()+3600000,new Date().toISOString()]);
 sandbox.sheet_('Sessions').appendRow(['othertok','other@edittest.example','client',Date.now()+3600000,new Date().toISOString()]);
 sandbox.sheet_('Sessions').appendRow(['ownertok','info.hrwprime@gmail.com','owner',Date.now()+3600000,new Date().toISOString()]);
@@ -77,8 +83,9 @@ sandbox.sheet_('Sessions').appendRow(['ownertok','info.hrwprime@gmail.com','owne
 r = call('postJob', { token:'clienttok', data:{ company:'Edit Test Co', title:'Sales Executive', location:'Delhi', salary:'Rs 20,000/month', description:'Old JD' } });
 const jobId = r.job.id;
 ok('submit -> Pending Review', r.ok && r.job.status === 'Pending Review', JSON.stringify(r).slice(0,200));
+call('updateJobPostingStatus', { token:'ownertok', id:jobId, status:'Approved' });
 r = call('updateJobPostingStatus', { token:'ownertok', id:jobId, status:'Open' });
-ok('owner approve -> Open', r.ok && r.status === 'Open');
+ok('owner approve -> publish Open', r.ok && r.status === 'Open', JSON.stringify(r));
 r = call('listJobPostings');
 ok('live job public par hai, salary/email leak nahi', r.jobs.some(j=>j.id===jobId) && !JSON.stringify(r.jobs.find(j=>j.id===jobId)).includes('20,000') && !JSON.stringify(r.jobs.find(j=>j.id===jobId)).includes('edittest.example'));
 
@@ -105,6 +112,7 @@ r = call('updateJobPostingStatus', { token:'clienttok', id:jobId, status:'Open' 
 ok('employer edited job khud publish nahi kar sakta', r.ok === false);
 r = call('portalAdmin', { token:'ownertok' });
 ok('owner approval queue me edited job hai', r.ok && (r.employerJobs||[]).some(j=>j.id===jobId && j.status==='Pending Review' && j.title==='Senior Sales Executive'));
+call('updateJobPostingStatus', { token:'ownertok', id:jobId, status:'Approved' });
 r = call('updateJobPostingStatus', { token:'ownertok', id:jobId, status:'Open' });
 r = call('listJobPostings');
 ok('owner re-approve ke baad nayi detail ke saath live', r.jobs.some(j=>j.id===jobId && j.title==='Senior Sales Executive' && j.location==='Gurugram'));
