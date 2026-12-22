@@ -10726,7 +10726,7 @@ document.querySelectorAll('[data-public-screen="books"]').forEach(function(el){
 })();
 
 </script>
-<!-- ===== HWP AI Assistant (taiyaar jawab wala chat assistant, zero cost, koi paid API nahi) ===== -->
+<!-- ===== HWP AI Assistant (backend assistantChat: Gemini free -> Groq free -> scripted fallback; har sawal CRM AssistantChats me login ke saath record) ===== -->
 <style>
 #hwpAsstBtn{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:9px;background:linear-gradient(160deg,#285647,#173F35);color:#F7F3E8;border:1.5px solid #C5A15B;border-radius:999px;padding:13px 20px 13px 16px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 32px rgba(16,47,40,.45);animation:hwpAsstBob 2.6s ease-in-out infinite}
 #hwpAsstBtn:hover{transform:translateY(-2px)}
@@ -10830,6 +10830,48 @@ function botSay(text,actions,after){
   },480);
 }
 
+/* Backend chat: sawal CRM me usi login ke saath record hota hai jis se
+   user Assistant use kar raha hai; bina login ke Guest. Jawab real AI
+   (free tier, key backend me) ya scripted fallback se aata hai.
+   Loading sirf chat box me dikhta hai, screen stuck nahi hoti. */
+var chatHistory=[];
+function guestId(){
+  try{var g=localStorage.getItem("hwpAsstGuestId");
+    if(!g){g="g-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+      localStorage.setItem("hwpAsstGuestId",g);}
+    return g;}catch(e){return "guest";}
+}
+function applyToken(){
+  try{return localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}
+  catch(e){return "";}
+}
+function backendChat(q,localAns,topic){
+  if(typeof api!=="function")return Promise.reject(new Error("no api"));
+  return api("assistantChat",{applyToken:applyToken(),timeoutMs:25000,data:{
+    question:q,scriptedAnswer:localAns?localAns.text:"",topic:topic||"",
+    guestId:guestId(),page:"ai-hub",history:chatHistory.slice(-6)}});
+}
+function botSayBackend(q,localAns,topic){
+  var t=document.createElement("div");
+  t.className="hwp-asst-msg bot hwp-asst-typing";
+  t.innerHTML="<i></i><i></i><i></i>";
+  msgs.appendChild(t);scrollDown();
+  var done=false;
+  function finish(text){
+    if(done)return;done=true;t.remove();
+    addMsg(text,"bot",localAns?localAns.actions:null);
+    chatHistory.push({role:"user",text:q});
+    chatHistory.push({role:"bot",text:text});
+    if(chatHistory.length>12)chatHistory=chatHistory.slice(-12);
+  }
+  backendChat(q,localAns,topic).then(function(r){
+    finish(r&&r.answer?r.answer:(localAns?localAns.text:""));
+  }).catch(function(){
+    /* Backend na mile to wahi scripted jawab, screen rukti nahi. */
+    finish(localAns?localAns.text:"Maaf karo, abhi jawab nahi mil pa raha. WhatsApp par baat karo — 8700722831.");
+  });
+}
+
 /* Sahi tab/page kholna — maujooda nav/tab system hi use hota hai */
 function goPublic(screen,anchor,scrollSel){
   var el=document.querySelector('[data-public-screen="'+screen+'"][data-anchor="'+anchor+'"]');
@@ -10871,7 +10913,7 @@ var PUBLIC={
   text:"Resume aur interview ki taiyaari me main guide kar sakta hoon.\n1. Resume me role se matching skills aur experience saaf likho\n2. ATS ke liye simple format, sahi headings aur keywords rakho\n3. Interview se pehle company aur role ke baare me padh lo.\nDetail ke liye chat me 'resume tips' ya 'interview prep' likho, ya 'aur batao' bolo.",
   act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
  astro:{label:"Astrology / Numerology",topic:"astrology",
-  text:"Astrology aur numerology par general, belief-based jaankari de sakta hoon. Numerology me main sirf simple digit-sum calculation karke dikha sakta hoon — jaise apni janm-tithi (DD/MM/YYYY) sirf apni marzi (consent) se bhejo to ank jod kar bata dunga.\nMain kundli ya grah (planetary) position calculate nahi kar sakta aur bana kar bhi nahi bataunga.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main taiyaar (scripted) jawab dene wala assistant hoon, real AI ya astrologer nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
+  text:"Astrology aur numerology par general, belief-based jaankari de sakta hoon. Numerology me main sirf simple digit-sum calculation karke dikha sakta hoon — jaise apni janm-tithi (DD/MM/YYYY) sirf apni marzi (consent) se bhejo to ank jod kar bata dunga.\nMain kundli ya grah (planetary) position calculate nahi kar sakta aur bana kar bhi nahi bataunga.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main astrologer nahi hoon. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
   act:null},
  talk:{label:"Baat karni hai",
   text:"Bilkul! Hamari team se seedha WhatsApp par baat karo — 8700722831.\nTiming: Monday–Friday, subah 9 se shaam 5 baje tak.",
@@ -10912,6 +10954,9 @@ function renderOptions(){
     b.type="button";b.textContent=o.label;
     b.onclick=function(){
       addMsg(o.label,"me");lastTopic=o.topic||o.label;
+      backendChat(o.label,{text:o.text},"chip").catch(function(){});
+      chatHistory.push({role:"user",text:o.label});
+      chatHistory.push({role:"bot",text:o.text});
       if(o.act&&o.act.wa){botSay(o.text,[o.act]);}
       else if(o.act){botSay(o.text,null,function(){doAction(o.act);});}
       else{botSay(o.text);}
@@ -10922,12 +10967,13 @@ function renderOptions(){
 
 
 /* ---------- Naye topics: candidate, employer, astrology/numerology ----------
-   Assistant scripted hai (taiyaar jawab + keyword match), real AI nahi.
+   Jawab backend se aata hai (real AI free tier jab key set ho, warna
+   scripted fallback); astrology/numerology hamesha scripted.
    Astrology/numerology: belief-based disclaimer har jawab me, birth
    details sirf user ke consent se, planetary placement fabricate nahi,
    numerology sirf asal digit-sum calculation. Hiring/shortlisting/
    job matching me astrology/numerology kabhi use nahi hoti. */
-var ASTRO_NOTE="\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main taiyaar (scripted) jawab dene wala assistant hoon, real AI ya astrologer nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.";
+var ASTRO_NOTE="\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main astrologer nahi hoon. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.";
 var FOLLOW={
  "resume-ats":"Resume par aur detail:\n1. Ek page (fresher) ya do page (experienced) rakho, photo/table zyada na ho — ATS simple text achhe se padhta hai\n2. Har job ke liye summary aur skills usi role ke shabdon se match karo, lekin jhoothi skill kabhi mat likho\n3. Numbers me result likho — jaise 'roz 40 calls', 'team of 5'\n4. File ka naam apne naam se rakho, PDF bhejo.\nChaho to 'interview prep' bhi pooch sakte ho.",
  "interview":"Interview par aur detail:\n1. 'Apne baare me batao' ka 1-minute jawab taiyaar rakho — padhai, experience, is role me kyun\n2. Company ki website aur JD dhyaan se padho, 2-3 sawal khud poochne ke liye rakho\n3. Salary par pehle range samjho, turant haan/na ki jagah 'discussion ke liye open hoon' bolo\n4. Documents aur resume ki copy saath rakho, 10 minute pehle pahuncho.",
@@ -10977,10 +11023,10 @@ function isFollowUp(s){
 var FAQ=[
  {k:["numerology","ank jyotish","life path","lucky number","janm ank","mulank","bhagyank"],topic:"numerology",special:"numerology"},
  {k:["astrology","jyotish","kundli","horoscope","rashifal","rashi","vastu","tarot","mangal dosh","shani","grah"],topic:"astrology",special:"astrology"},
- {k:["real ai","tum ai","aap ai","chatgpt","artificial intelligence","scripted"],topic:"scripted",text:"Sach ye hai ki main taiyaar (scripted) jawab dene wala assistant hoon — keyword match karke pehle se likhe jawab deta hoon, real AI model nahi hoon aur koi paid AI API use nahi hoti. Isliye mera jawab na mile to WhatsApp par hamari team se baat karo — 8700722831."},
+ {k:["real ai","tum ai","aap ai","chatgpt","artificial intelligence","scripted"],topic:"scripted",text:"Main HWP AI Assistant hoon — job, career aur company ke public sawalon ke brief jawab deta hoon. Private ya personal jaankari main nahi deta. Jawab na mile to WhatsApp par hamari team se baat karo — 8700722831."},
  {k:["ats","resume tips","resume banana","resume kaise","resume improve","resume format","resume check","cv tips","cv banana"],topic:"resume-ats",text:"Resume/ATS tips:\n1. Simple format rakho — saaf headings (Summary, Skills, Experience, Education), zyada table/photo nahi\n2. JD ke important keywords apni asal skills me shamil karo, jhoothi skill mat likho\n3. Har kaam ke saath result likho, jaise 'roz 40 calls' ya 'team of 5'\n4. Naam, mobile, email, sheher upar saaf likho aur PDF bhejo.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
  {k:["interview prep","interview ki taiyari","interview tips","interview me kya","interview questions","interview crack","interview"],topic:"interview",text:"Interview ki taiyaari:\n1. Company aur role ke baare me pehle padh lo\n2. 'Apne baare me batao' ka chhota, saaf jawab taiyaar rakho\n3. Apni skills ke asal example rakho — kya kiya, kya result aaya\n4. Samay par pahuncho, resume aur documents saath rakho.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
- {k:["application status","apply status","meri application","application ka kya","status check","application track","tracker","shortlist hua"],topic:"application-status",text:"Application status samjho:\nApply ke baad stage aise badhta hai — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined.\nMain scripted assistant hoon, tumhari personal application nahi dekh sakta. Apna asal status candidate login ke baad dashboard ke tracker me dikhega. Login karke wahi check karo.",act:{label:"Jobs / candidate page kholo →",screen:"candidate",anchor:"jobs"}},
+ {k:["application status","apply status","meri application","application ka kya","status check","application track","tracker","shortlist hua"],topic:"application-status",text:"Application status samjho:\nApply ke baad stage aise badhta hai — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined.\nMain tumhari personal application yaha nahi dekh sakta. Apna asal status candidate login ke baad dashboard ke tracker me dikhega. Login karke wahi check karo.",act:{label:"Jobs / candidate page kholo →",screen:"candidate",anchor:"jobs"}},
  {k:["job matching","match score","matching score","match %","match percentage","recommended jobs","profile match","ai matching","matching kaise"],topic:"job-matching",text:"Job matching kaise kaam karti hai:\nTumhari profile — role, skills, location, experience aur work-mode preference — ko job ki requirement se milaya jata hai. Jaha match % dikhta hai, wo candidate login ke baad dikhta hai.\nZyada match guarantee nahi hai; final shortlisting employer/HR profile, skills aur experience dekh kar karta hai. Astrology/numerology matching ya shortlisting me kabhi use nahi hoti.",act:{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}},
  {k:["job description","jd likh","jd banana","jd kaise"," jd "],topic:"jd",text:"JD (Job Description) likhne ka sahi tareeka:\n1. Job title, location, work mode (On-site/Remote/Hybrid), experience aur job type\n2. About the Role — 2-3 line me kaam kya hai\n3. Responsibilities — 5-7 asal kaam bullet me\n4. Requirements — qualification, skills, language jo sach me chahiye\n5. Eligibility wahi likho jo company ne tay ki hai.\nPackage public screen par nahi dikhaya jata. Aur detail ke liye 'aur batao' bolo.",act:{label:"For Employers page kholo →",screen:"company",anchor:"companyScreen"}},
  {k:["hiring requirement","requirement dena","requirement share","staff requirement","manpower requirement","kitne candidate chahiye"],topic:"hiring-requirement",text:"Hiring requirement dene ke liye ye detail taiyaar rakho:\n1. Role/profile aur kitne log chahiye\n2. Location aur work mode\n3. Experience aur must-have skills\n4. Joining kab chahiye aur interview process kya hoga.\nFor Employers page se shuru karo, hamari team requirement samajh kar matching candidates share karegi.",act:{label:"Staff ke liye shuru karo →",screen:"company",anchor:"companyScreen"}},
@@ -11015,7 +11061,7 @@ function answer(q){
      tithi/number aaya ho to wahi calculation karo (consent user ne
      khud detail bhej kar diya). */
   if((lastTopic==="numerology"||lastTopic==="astrology")&&/\d/.test(q)&&!/(job|naukri|resume|interview|staff|hire)/.test(s)){
-    var na=numerologyAnswer(q);lastTopic="numerology";return na;
+    var na=numerologyAnswer(q);lastTopic="numerology";na.topic="numerology";return na;
   }
   for(var i=0;i<FAQ.length;i++){
     var f=FAQ[i];
@@ -11024,12 +11070,12 @@ function answer(q){
     for(var j=0;j<f.k.length;j++){
       if(s.indexOf(f.k[j])>-1){
         if(follow&&f.topic&&lastTopic===f.topic&&FOLLOW[f.topic])
-          return {text:FOLLOW[f.topic],actions:f.act?[f.act]:null};
+          return {text:FOLLOW[f.topic],actions:f.act?[f.act]:null,topic:f.topic};
         if(f.topic)lastTopic=f.topic;
-        if(f.special==="numerology")return numerologyAnswer(q);
-        if(f.special==="astrology")return astrologyAnswer(q);
-        if(f.o)return {text:f.o.text,actions:f.o.act?[f.o.act]:null};
-        return {text:f.text,actions:f.act?[f.act]:null};
+        if(f.special==="numerology"){var nr=numerologyAnswer(q);nr.topic="numerology";return nr;}
+        if(f.special==="astrology"){var ar=astrologyAnswer(q);ar.topic="astrology";return ar;}
+        if(f.o)return {text:f.o.text,actions:f.o.act?[f.o.act]:null,topic:f.topic||(f.team?"team":"")};
+        return {text:f.text,actions:f.act?[f.act]:null,topic:f.topic||(f.team?"team":"")};
       }
     }
   }
@@ -11048,7 +11094,7 @@ function greet(){
   else if(r==="owner")
     botSay("Namaste! Main HWP Assistant hoon.\nTeam ke kaam — candidate/institute add, attendance, incentive, aaj ka kaam — aur public options, sab neeche diye hain. Option chuno, main sahi tab khol dunga.");
   else
-    botSay("Namaste! Main HWP Assistant hoon, HR World Prime se — taiyaar (scripted) jawab deta hoon.\nBatao kya chahiye — job, staff, resume/interview help, book, ya astrology/numerology (belief-based)? Neeche option chuno, main tumhe sahi jagah le jaunga.");
+    botSay("Namaste! Main HWP AI Assistant hoon, HR World Prime se.\nJob, career ya company ke baare me kuch bhi poochho, brief me jawab dunga. Neeche option bhi chuno sakte ho.\nNote: Apna phone, email ya personal detail chat me mat likho.");
 }
 
 btn.onclick=function(){
@@ -11071,7 +11117,7 @@ form.addEventListener("submit",function(e){
   e.preventDefault();
   var q=input.value.trim();if(!q)return;
   input.value="";addMsg(q,"me");
-  var a=answer(q);botSay(a.text,a.actions);
+  var a=answer(q);botSayBackend(q,a,a.topic||(isTeam()?"team":""));
 });
 })();
 </script>
