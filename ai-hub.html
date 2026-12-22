@@ -4533,7 +4533,7 @@ $("loginModeToggle").onclick = () => setLoginMode(loginMode === "owner" ? "team"
 $("loginBtn").onclick = () => { setLoginMode("team"); $("loginDialog").showModal(); };
 document.querySelectorAll("[data-login-mode]").forEach(b=>b.addEventListener("click",()=>{ setLoginMode(b.dataset.loginMode); $("loginDialog").showModal(); }));
 async function requestOtpFlow() {
-  await api("requestOtp", { identifier: loginId });
+  await api("requestOtp", { identifier: loginId, loginMode: loginMode });
   $("otpRequestForm").classList.add("hidden");
   $("otpVerifyForm").classList.remove("hidden");
   showMsg($("loginMsg"), "If this number is registered, the OTP has been sent to the registered email only. It expires in 10 minutes.", true);
@@ -4549,8 +4549,9 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const fd = new FormData(e.target);
-    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: String(fd.get("ownerPin")||"").trim() });
+    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: loginMode === "owner" ? String(fd.get("ownerPin")||"").trim() : "", loginMode: loginMode });
     if (data.pinRequired || data.pinSetupRequired) {
+      if (loginMode !== "owner") { showMsg($("loginMsg"), "This number is registered for Owner Login. Please use Owner Login, or login with your registered client number/email.", false); return; }
       $("ownerPinWrap").classList.remove("hidden");
       $("ownerPinLabel").textContent = data.pinSetupRequired ? "Pehli baar apna 6-digit Owner PIN set karo" : "Enter your 6-digit Owner PIN";
       showMsg($("loginMsg"), data.message || "Ab apna Owner PIN daalo.", true);
