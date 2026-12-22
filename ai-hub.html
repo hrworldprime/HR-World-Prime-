@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-client-otp-only-v2-resume-row-hide -->
+<!-- ai-hub-build:2026-12-22-retest-rootfix-v3-about-books-nav -->
+<meta name="hwp-build" content="2026-12-22-retest-rootfix-v3">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
@@ -1745,6 +1746,18 @@ img,svg,video{max-width:100%}
 #aboutScreen .about-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .hwp-retry-btn{margin-top:14px}
 @media(max-width:920px){.nav-dropdown{position:fixed;left:12px;right:12px;top:118px;min-width:0}.nav-dropdown a{white-space:normal}#aboutScreen .about-hero{padding:34px 24px}}
+/* Retest rootfix v3: dropdown escapes nav clipping, nav one line, contrast */
+.nav-dropdown{position:fixed;top:0;left:0;z-index:200}
+header .header-in{flex-wrap:nowrap!important}
+header nav.main-nav{flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap}
+header nav.main-nav a.nav-link{white-space:nowrap}
+@media(max-width:1180px){header .header-phone{display:none}header nav.main-nav{gap:16px!important}header nav.main-nav a.nav-link{font-size:13.5px}}
+@media(max-width:920px){header .header-in{flex-wrap:wrap!important}header nav.main-nav{order:3;width:100%;overflow-x:auto!important;overflow-y:hidden!important}}
+#authorScreen .screen-switch button.ghost,#aboutScreen .screen-switch button.ghost{color:#173F35!important;background:#FFFDF6!important;border:1.5px solid rgba(154,123,63,.85)!important;opacity:1!important;visibility:visible!important}
+#candidateScreen .trust-panel h3{color:#F7F3E8!important}
+#candidateScreen .hero-copy h2,#candidateScreen .hero-copy .lead{color:#173F35}
+#candidateAccount>h2,#candidateAccount h2,#candidateAccount .pd-panel h3{color:#173F35!important}
+#candidateAccount>h2 em,#candidateAccount h2 em{color:#9A7B3F!important}
 </style>
 </head>
 <body>
@@ -4351,6 +4364,7 @@ window.syncHeaderAuth = function syncHeaderAuth() {
   if ($("loginBtn")) $("loginBtn").classList.toggle("hidden", logged);
   if ($("logoutBtn")) $("logoutBtn").classList.toggle("hidden", !logged);
 }
+window.__hwpUserNavigated=false;
 function showPublicScreen(screen, anchorId) {
   if (!PUBLIC_SCREENS.includes(screen)) screen = "choice";
   /* Logged-in client/candidate can use main tabs without logout; dashboard stays in session. */
@@ -4370,6 +4384,7 @@ function showPublicScreen(screen, anchorId) {
 document.querySelectorAll("[data-public-screen]").forEach(el => {
   el.addEventListener("click", e => {
     e.preventDefault();
+    window.__hwpUserNavigated=true;
     const screen = el.dataset.publicScreen;
     const role = session && session.role;
     /* Main tab returns matching logged-in user to their dashboard; other tabs open public screens, no logout. */
@@ -4402,7 +4417,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
     menu.innerHTML = menus[screen].map(item => '<a href="#' + item[2] + '" role="menuitem" data-public-screen="' + item[1] + '" data-anchor="' + item[2] + '">' + item[0] + '</a>').join("");
     link.parentNode.appendChild(menu);
     let closeTimer = null;
-    const open = () => { clearTimeout(closeTimer); document.querySelectorAll(".nav-dropdown.open").forEach(m => { if (m !== menu) m.classList.remove("open"); }); menu.style.left = Math.max(0, link.offsetLeft) + "px"; menu.classList.add("open"); link.setAttribute("aria-expanded", "true"); };
+    const open = () => { clearTimeout(closeTimer); document.querySelectorAll(".nav-dropdown.open").forEach(m => { if (m !== menu) m.classList.remove("open"); }); var r=link.getBoundingClientRect(); menu.style.left=Math.min(Math.max(8,r.left),Math.max(8,window.innerWidth-260))+"px"; menu.style.top=(r.bottom+8)+"px"; menu.classList.add("open"); link.setAttribute("aria-expanded", "true"); };
     const close = () => { closeTimer = setTimeout(() => { menu.classList.remove("open"); link.setAttribute("aria-expanded", "false"); }, 180); };
     link.addEventListener("mouseenter", open); link.addEventListener("focus", open);
     link.addEventListener("mouseleave", close); menu.addEventListener("mouseenter", open); menu.addEventListener("mouseleave", close);
@@ -4417,7 +4432,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
   document.addEventListener("click", e => { if (!e.target.closest(".main-nav")) document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open")); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".nav-dropdown.open").forEach(m => m.classList.remove("open")); });
 })();
-(function initPublicScreen() {
+function routeFromHash_() {
   const hash = location.hash.replace("#", "");
   if (hash === "company" || hash === "requestStaff" || hash === "companyServices") {
     showPublicScreen("company", hash === "company" ? "companyScreen" : hash);
@@ -4430,9 +4445,14 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
   } else if (["apply", "jobs", "services", "how", "contact", "jobAlerts", "salaryInsights", "careerTips", "fresherDrive"].includes(hash)) {
     showPublicScreen("candidate", hash);
   } else {
-    showPublicScreen("choice");
+    showPublicScreen("choice", hash === "home" || hash === "firstTabs" ? "firstTabs" : undefined);
   }
-})();
+  document.querySelectorAll(".main-nav .nav-link").forEach(a =>
+    a.classList.toggle("is-active", a.getAttribute("href") === "#" + hash));
+}
+window.routeFromHash_ = routeFromHash_;
+window.addEventListener("hashchange", () => { window.__hwpUserNavigated = true; routeFromHash_(); });
+routeFromHash_();
 
 /* ---------- author inquiry (inside AI Hub, saved to CRM) ---------- */
 document.querySelectorAll("[data-author-scroll]").forEach(el => {
@@ -8327,7 +8347,14 @@ async function deleteRecord() {
    Network/server fail par session clear nahi hoga, retry hoga. */
 function restoreSession_(attempt) {
   if (!session || !BACKEND_URL) return;
-  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {} enterCrm(); })
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {}
+      syncHeaderAuth();
+      var h=(location.hash||"").replace("#","");
+      var publicHash=["about","books","author","home","firstTabs","contact","jobs","how","jobAlerts","salaryInsights","careerTips","fresherDrive","endDetails"].includes(h);
+      var matchingDashboard=(h==="company"&&session.role==="client")||(h==="apply"&&session.role==="candidate");
+      if (matchingDashboard || (!publicHash && !window.__hwpUserNavigated)) enterCrm();
+      else if (window.hwpRefreshBookPolicy) window.hwpRefreshBookPolicy();
+    })
     .catch(err => {
       if (/session expired|invalid or expired|login again/i.test(String(err && err.message || ""))) {
         session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession"); return;
@@ -9594,7 +9621,7 @@ function $(id){ return document.getElementById(id); }
 function sess(){ try{ return JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null"); }catch(e){ return null; } }
 function role(){ var s=sess(); return s&&s.role?String(s.role):""; }
 function isBookUser(){ return role().toLowerCase().replace(/[_-]/g,"")==="bookuser"; }
-function loggedIn(){ return isBookUser(); }
+function loggedIn(){ var r=role().toLowerCase().replace(/[_-]/g,""); return ["bookuser","client","candidate"].indexOf(r)>-1; }
 /* Screen par amount text kabhi nahi — backend text se bhi hata do */
 function cleanText(v){
   return String(v==null?"":v)
@@ -9721,7 +9748,7 @@ function renderCatalog(){
     if(!state.loaded && !state.catalogError)
       note="<b>Books load ho rahi hain…</b><br>Ek pal rukiye, shelf taiyaar ho rahi hai.";
     else if(state.catalogError)
-      note="<b>Books abhi load nahi ho payi.</b><br>HWP Books catalog backend update/redeploy ke baad live hoga. "
+      note="<b>Books abhi load nahi ho payi.</b><br>Please tap Retry. "
         +'Tab tak order ya help ke liye <a href="'+WA+'?text='+encodeURIComponent("Hello HWP Books, I want to buy a book.")+'" target="_blank" rel="noopener">WhatsApp 8700722831</a> par baat karo.'
         +'<br><button type="button" class="hwp-card-btn gold hwp-retry-btn" onclick="window.hwpRetryCatalog&&window.hwpRetryCatalog()">Retry</button>';
     else if(state.books.length)
@@ -9752,9 +9779,13 @@ function loadCatalog(){
       var cached=JSON.parse(localStorage.getItem("hwpBooksCatalogCache")||"null");
       if(cached&&Array.isArray(cached.books)&&cached.books.length){ state.books=cached.books; state.categories=cached.categories||[]; state.loaded=true; fillCategories(); }
     }catch(e){}
+    if(!state.books.length){
+      state.books=[normBook({id:"hwp-own-the-real-side-of-hr",title:"The Real Side of HR - My HR Journey",authorName:"HR World Prime",shelf:"ours",category:"HWP Original Publications",language:"English",format:"PDF + EPUB",description:"The real, practical side of HR - lessons from the HR journey, for HR professionals, students and job seekers.",coverFileLink:"book-cover.jpg",status:"Published"})];
+      state.loaded=true;
+    }
     renderCatalog();
     try{
-      var r=await api("listBooksPublic",{timeoutMs:8000});
+      var r=await api("listBooksPublic",{timeoutMs:4500});
       var fresh=arrFrom(r,["books","storeBooks","catalog"]).map(normBook).filter(function(b){return b.title;});
       if(fresh.length) state.books=fresh;
       state.catalogError="";
@@ -9766,7 +9797,7 @@ function loadCatalog(){
     state.loaded=true;
     fillCategories(); renderCatalog();
     try{ localStorage.setItem("hwpBooksCatalogCache",JSON.stringify({books:state.books,categories:state.categories,savedAt:Date.now()})); }catch(e){}
-    api("listBookCategories",{timeoutMs:8000}).then(function(c){
+    api("listBookCategories",{timeoutMs:4500}).then(function(c){
       state.categories=arrFrom(c,["categories","bookCategories"]); fillCategories();
       try{ localStorage.setItem("hwpBooksCatalogCache",JSON.stringify({books:state.books,categories:state.categories,savedAt:Date.now()})); }catch(e){}
     }).catch(function(){});
@@ -9841,7 +9872,7 @@ function renderCartCount(){
 async function loadCart(){
   if(!loggedIn()){ state.cart=guestCart().map(normCartItem); renderCartCount(); return state.cart; }
   try{
-    var r=await api("cartList",{timeoutMs:8000});
+    var r=await api("cartList",{timeoutMs:4000});
     state.cart=arrFrom(r,["cart","items","cartItems"]).map(normCartItem);
   }catch(err){ /* backend live na ho to guest cart hi dikhao, jhootha success nahi */
     state.cart=guestCart().map(normCartItem);
@@ -9904,7 +9935,8 @@ function renderCart(){
 }
 async function openCart(){
   openDialog("hwpCartDialog");
-  $("hwpCartBody").innerHTML='<p class="dialog-sub">Loading your cart…</p>';
+  if(!state.cart.length) state.cart=guestCart().map(normCartItem);
+  renderCart();
   msg("hwpCartMsg","",true);
   try{ await loadCart(); renderCart(); }
   catch(err){ state.cart=guestCart().map(normCartItem); renderCart(); msg("hwpCartMsg",backendNote(err),false); }
@@ -10079,7 +10111,7 @@ async function openWishlist(){
 /* ---------- My Library / My Orders ---------- */
 function needLogin(msgId){
   if(loggedIn()) return false;
-  msg(msgId,"Iske liye pehle HWP Books account se login karo. Registration ke baad OTP se login hoga.",false);
+  msg(msgId,"Please login to view this section.",false);
   return true;
 }
 async function openLibrary(){
@@ -10090,7 +10122,7 @@ async function openLibrary(){
   }
   $("hwpLibraryBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myLibrary",{timeoutMs:8000});
+    var r=await api("myLibrary",{timeoutMs:4500});
     var rows=arrFrom(r,["library","books","items"]).map(normBook);
     $("hwpLibraryBody").innerHTML=rows.length?rows.map(function(b){
       return lineItemHtml({cover:b.cover,title:b.title,author:b.author,format:b.format},
@@ -10130,7 +10162,7 @@ async function openOrders(){
   }
   $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myStoreOrders",{timeoutMs:8000});
+    var r=await api("myStoreOrders",{timeoutMs:4500});
     var rows=arrFrom(r,["orders","storeOrders","items"]);
     $("hwpOrdersBody").innerHTML=rows.length?rows.map(function(o){
       var oid=String(pick(o,["orderId","id"])||"");
