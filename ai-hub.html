@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-19-seo-visibility-v12 -->
+<!-- ai-hub-build:2026-12-22-client-otp-only-v2 -->
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
      Page me inline script/style aur onclick handlers hain, isliye script/style me
@@ -4518,6 +4519,7 @@ function normPhone(v) {
   return /^[6-9]\d{9}$/.test(d) ? d : "";
 }
 let loginMode = "team";
+let loginModeAtRequest = ""; /* OTP jis mode me manga, verify bhi usi mode me — beech me toggle flip se client OTP owner PIN par nahi jayega */
 function setLoginMode(mode) {
   loginMode = mode;
   $("loginTitle").textContent = mode === "owner" ? "Owner Login" : mode === "client" ? "Client Login" : mode === "candidate" ? "Candidate Login" : mode === "books" ? "HWP Books Login" : "Team Login";
@@ -4527,13 +4529,15 @@ function setLoginMode(mode) {
   $("otpRequestForm").classList.remove("hidden");
   $("otpVerifyForm").classList.add("hidden");
   if ($("ownerPinWrap")) $("ownerPinWrap").classList.add("hidden");
+  document.querySelectorAll('#otpVerifyForm input[name="otp"], #otpVerifyForm input[name="ownerPin"]').forEach(i => { i.value = ""; });
   $("loginMsg").textContent = ""; $("loginMsg").className = "msg";
 }
 $("loginModeToggle").onclick = () => setLoginMode(loginMode === "owner" ? "team" : "owner");
 $("loginBtn").onclick = () => { setLoginMode("team"); $("loginDialog").showModal(); };
 document.querySelectorAll("[data-login-mode]").forEach(b=>b.addEventListener("click",()=>{ setLoginMode(b.dataset.loginMode); $("loginDialog").showModal(); }));
 async function requestOtpFlow() {
-  await api("requestOtp", { identifier: loginId, loginMode: loginMode });
+  loginModeAtRequest = loginMode;
+  await api("requestOtp", { identifier: loginId, loginMode: loginModeAtRequest, loginBuild: "client-otp-only-v2" });
   $("otpRequestForm").classList.add("hidden");
   $("otpVerifyForm").classList.remove("hidden");
   showMsg($("loginMsg"), "If this number is registered, the OTP has been sent to the registered email only. It expires in 10 minutes.", true);
@@ -4549,9 +4553,10 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   try {
     const fd = new FormData(e.target);
-    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: loginMode === "owner" ? String(fd.get("ownerPin")||"").trim() : "", loginMode: loginMode });
+    const mode = loginModeAtRequest || loginMode;
+    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: mode === "owner" ? String(fd.get("ownerPin")||"").trim() : "", loginMode: mode, loginBuild: "client-otp-only-v2" });
     if (data.pinRequired || data.pinSetupRequired) {
-      if (loginMode !== "owner") { showMsg($("loginMsg"), "This number is registered for Owner Login. Please use Owner Login, or login with your registered client number/email.", false); return; }
+      if (mode !== "owner") { if ($("ownerPinWrap")) $("ownerPinWrap").classList.add("hidden"); showMsg($("loginMsg"), "This number is registered for Owner Login. Please use Owner Login, or login with your registered client number/email.", false); return; }
       $("ownerPinWrap").classList.remove("hidden");
       $("ownerPinLabel").textContent = data.pinSetupRequired ? "Pehli baar apna 6-digit Owner PIN set karo" : "Enter your 6-digit Owner PIN";
       showMsg($("loginMsg"), data.message || "Ab apna Owner PIN daalo.", true);
