@@ -28,7 +28,25 @@ console.log(`Verified ${jobs.length} jobs vs job-openings.html (order 100%, ${re
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clean = s => String(s ?? '')
   .replace(/(?:Rs\.?|₹|INR)\s?[\d,]+(?:\s?[-–]\s?[\d,]+)?\s?(?:LPA|per month|\/month|monthly|per annum|p\.a\.)?|\b\d+(?:\.\d+)?\s?[-–]\s?\d+(?:\.\d+)?\s?LPA\b|\b\d+(?:\.\d+)?\s?LPA\b/gi, '')
-  .replace(/\s+/g, ' ').trim();
+.replace(/[^;.]*\(internal CRM use only[^)]*\)\.?/gi,'')
+ .replace(/[^;.]*\b(?:job\s+)?posted\s+(?:directly\s+)?by\s+[^;.]*?\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\.com)?\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bhiring\s+directly\s+(?:via|through|on)\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\b(?:company\s+)?location\s+shown\s+as\s+[^;.]*?\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bheading\s+in\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+listing\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bAbout\s+text\s+was\s+not\s+in\s+the\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/\bApply\s+(?:on|via|through)\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\s+DM)?\b[^;.]*[;.]?/gi,'')
+ .replace(/\s*\([^)]*\b(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\b[^)]*\)/gi,'')
+ .replace(/;\s*(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\s*:[^;)|]*/gi,'')
+ .replace(/\b(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\s*:[^;)|]*/gi,'')
+ .replace(/\s*-\s*both\s+as\s+stated\s+in\s+(?:the\s+)?listing\b/gi,'')
+ .replace(/\s*\([^)]*\bper\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:FAQ|listing|post)\b[^)]*\)/gi,'')
+ .replace(/\bper\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:FAQ|listing|post)\b/gi,'')
+ .replace(/\s*\(\s*LinkedIn\s*\)/g,'')
+ .replace(/\b(?:via|through|on|from)\s+(?:the\s+)?(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\.com)?\s+(?:listing|post|posting|job post|job listing|advertisement|JD extract)\b/gi,'')
+ .replace(/\bas\s+listed\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b/gi,'')
+ .replace(/\s*\([^)]*\bas\s+listed\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^)]*\)/gi,'')
+  .replace(/\(\s*\)/g, '').replace(/\s+([;.])/g, '$1').replace(/;\s*;/g, ';')
+  .replace(/\s+/g, ' ').trim().replace(/^[;.\s]+/, '');
 const notStated = s => !s || /^(not stated|not disclosed|-+|n\/a)$/i.test(clean(s));
 // Drop internal/source-flavoured parentheticals from display fields.
 const display = s => clean(String(s ?? '').replace(/\([^)]*(per listing|aggregator|fetched|as listed|not stated|confirm on|shown as|original listing)[^)]*\)/gi, '').replace(/;\s*$/, ''));
