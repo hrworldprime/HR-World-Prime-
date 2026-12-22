@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-client-otp-only-v2 -->
+<!-- ai-hub-build:2026-12-22-client-otp-only-v2-resume-row-hide -->
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
@@ -8272,7 +8272,7 @@ if (session && BACKEND_URL) {
     var note=document.getElementById('candidatePreviewNote');
     if(note){note.classList.remove('hidden');
       if(total)note.innerHTML='<b>Total '+Number(total).toLocaleString('en-IN')+' candidates available.</b> '+
-        'This is the first page (12 candidates). Sign in to your employer dashboard to view the full list with search and filters. Only phone, email and resume are locked.';}
+        'This is the first page (12 candidates). Sign in to your employer dashboard to view the full list with search and filters. Phone and email are locked; resume is shown only where available.';}
     var list=Array.isArray(candidates)?candidates:[];
     document.querySelectorAll('[data-locked-candidates]').forEach(function(box){
       box.classList.remove('hidden'); box.removeAttribute('aria-hidden');
@@ -8289,7 +8289,7 @@ if (session && BACKEND_URL) {
           +window.hwpSkillTags(c.skills||c.profile,esc)
           +'<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'
           +'<div><span>Email</span><span class="masked">••••••@••••</span></div>'
-          +'<div><span>Resume</span><span class="masked">Locked</span></div></div>'
+          +(c.resumeAvailable?'<div><span>Resume</span><span class="masked">Available · Locked</span></div>':'')+'</div>'
           +'<div class="cand-actions"><button type="button" class="btn ref-btn ref-btn-gold unlock-btn" data-unlock-preview="'+esc(c.code)+'|'+esc(c.name||'')+'|'+esc(c.profile||'')+'" data-wa="'+esc(wa)+'">Unlock / Connect with Candidate</button>'
           +'<button type="button" class="small ghost" data-save-preview="'+esc(c.candidateId)+'|'+esc(c.code)+'|'+esc(c.profile)+'|'+esc(c.location)+'">☆ Shortlist / Save</button></div></article>';
       }).join('');
@@ -8652,7 +8652,7 @@ function renderUnlocks(){var f=$("unlockFilterForm");var d=f?Object.fromEntries(
   pEsc(u.profile)+' · '+pEsc(u.location)+
   '<div class="locked-rows"><div class="reveal-row"><span>Phone</span><span class="masked">'+pEsc(u.phone)+'</span></div>'+
   '<div class="reveal-row"><span>Email</span><span class="masked">'+pEsc(u.email)+'</span></div>'+
-  '<div class="reveal-row"><span>Resume</span><span class="masked">'+(u.resumeAvailable?'Uploaded · private':'Not uploaded')+'</span></div></div>'+
+  (u.resumeAvailable?'<div class="reveal-row"><span>Resume</span><span class="masked">Uploaded · private</span></div>':'')+'</div>'+
   (u.resumeAvailable?'<button class="small ghost" data-unlock-resume="'+pEsc(u.candidateId)+'">View Resume</button> ':"")+
   (digits?'<a class="small unlock-btn" href="tel:+91'+digits+'">Call</a> <a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+digits+'">WhatsApp</a>':"")+'</div>';}).join("")
   :'<p class="sub">No unlock records found.</p>';
@@ -8901,7 +8901,7 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
  try{var d=await api("searchCandidatePreviews",{data:data});
   portalState.candTotal=(d.total!=null?d.total:d.candidates.length);portalState.candPage=d.page||data.page;
   $("candResultCount").textContent=portalState.candTotal+" candidate(s) found — page "+portalState.candPage+
-   ". Phone, email and resume are locked. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
+   ". Phone and email are locked; resume is shown only where available. Unlock credits: "+(portalState.wallet?(portalState.wallet.unlockCredits||0):"–")+" · Wallet: "+(portalState.wallet?portalState.wallet.balance:"–")+" credits/tokens.";
   $("candPreviewGrid").innerHTML=d.candidates.length?d.candidates.map(function(c){
    return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code)+' · <span class="cand-locked-tag"><span class="lock-ico">🔒</span> LOCKED</span></span>'+
    '<div class="cand-head"><div class="cand-avatar" aria-hidden="true">'+pEsc(window.hwpInitials(c.name||c.profile))+'</div><div><h3>'+pEsc(c.name||c.profile)+window.hwpVerifiedBadge(c)+'</h3>'+
@@ -8910,12 +8910,13 @@ async function runCandSearch(page){var f=$("candSearchForm");if(!f)return;
    window.hwpSkillTags(c.skills,pEsc)+
    '<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'+
    '<div><span>Email</span><span class="masked">••••••@••••</span></div>'+
-   '<div><span>Resume</span><span class="masked">'+(c.resumeAvailable?"Available · Locked":"Not uploaded")+'</span></div></div>'+
-   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'">Unlock Resume &amp; Number — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> '+
+   (c.resumeAvailable?'<div><span>Resume</span><span class="masked">Available · Locked</span></div>':'')+'</div>'+
+   '<button class="small unlock-btn" data-unlock="'+pEsc(c.candidateId)+'" data-has-resume="'+(c.resumeAvailable?'1':'0')+'">'+(c.resumeAvailable?'Unlock Resume &amp; Number':'Unlock Number &amp; Email')+' — '+(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?'1 Unlock Credit':'100 Tokens')+'</button> '+
    '<button class="small ghost" data-save-cand="'+pEsc(c.candidateId)+'|'+pEsc(c.code)+'|'+pEsc(c.profile)+'|'+pEsc(c.location)+'">☆ Shortlist / Save</button></div></article>';}).join("")
    :'<p class="sub">No candidate matches this filter. Reduce the filters or clear all and search again.</p>';
   document.querySelectorAll("[data-unlock]").forEach(function(b){b.onclick=async function(){
-   if(!confirm(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?"1 candidate unlock credit will be used to unlock this candidate\u2019s resume and number. Continue?":"1 resume unlock = 100 tokens. 100 tokens will be deducted from your wallet. Continue?"))return;
+   var hasResume=b.dataset.hasResume==="1";
+   if(!confirm(portalState.wallet&&Number(portalState.wallet.unlockCredits)>0?(hasResume?"1 candidate unlock credit will be used to unlock this candidate\u2019s resume and number. Continue?":"1 candidate unlock credit will be used to unlock this candidate\u2019s number and email. Continue?"):(hasResume?"1 resume unlock = 100 tokens. 100 tokens will be deducted from your wallet. Continue?":"1 candidate unlock = 100 tokens. 100 tokens will be deducted from your wallet to unlock this candidate\u2019s number and email. Continue?")))return;
    try{var r=await api("requestUnlock",{candidateId:b.dataset.unlock});showMsg($("unlockMsg"),r.message,!!r.unlock);
    var card=b.closest(".locked-card");
    if(r.unlock&&card){card.classList.add("just-unlocked");
