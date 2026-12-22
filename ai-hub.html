@@ -8608,7 +8608,8 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
   "offers":["Selected","Offer Released","Hired","Joined"]};
  var stagesForView=viewStages[view]===undefined?null:viewStages[view];
  var rows=portalState.apps.filter(function(a){var hay=[a.candidateName,a.jobTitle,a.status].join(" ").toLowerCase();
-  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!d.status||a.status===d.status)
+  var statusFilter=(d.status&&d.status!==portalState.appsPreset)?d.status:"";
+  return(!d.q||hay.indexOf(d.q.toLowerCase())>=0)&&(!statusFilter||a.status===statusFilter)
    &&(!stagesForView||stagesForView.indexOf(a.status)>=0);});
  if(d.sort==="old")rows=rows.slice().reverse();
  if(d.sort==="status")rows.sort(function(a,b){return String(a.status).localeCompare(String(b.status));});
@@ -9003,7 +9004,9 @@ document.addEventListener("DOMContentLoaded",function(){});
     var titles={"all":"Applications Received","Shortlisted":"Shortlisted Candidates",
      "Interview Scheduled":"Interview Scheduling","pipeline":"Hiring Pipeline","offers":"Offers & Joining"};
     if($("clientAppsTitle"))$("clientAppsTitle").textContent=titles[portalState.appsView]||"Applications Received";
-    var af=$("appFilterForm");if(af&&af.elements.status)af.elements.status.value="";
+    var presets={"Shortlisted":"Shortlisted","Interview Scheduled":"Interview Scheduled","offers":"Offer Released"};
+    portalState.appsPreset=presets[portalState.appsView]||"";
+    var af=$("appFilterForm");if(af&&af.elements.status)af.elements.status.value=portalState.appsPreset;
     renderApps();
    }else if(v==="payments"||v==="invoices"){
     portalState.payView=v;
@@ -10459,6 +10462,14 @@ header .brand .ref-brand-sub{display:block;font-size:11.5px;font-weight:800;lett
 #hwpBookDetailDialog{width:min(860px,calc(100vw - 28px));max-width:min(860px,calc(100vw - 28px))}
 #hwpBookDetailDialog .hwp-detail-meta{overflow-wrap:break-word}
 @media(max-width:900px){#hwpBookDetailDialog .hwp-detail-grid{grid-template-columns:1fr}}
+/* Client dashboard False fixes 22 Dec: Logout visible, stat numbers readable, featured wallet card text readable */
+#logoutBtn{color:#173F35;background:#FFFDF6;border:1.5px solid rgba(154,123,63,.75);font-weight:700}
+#logoutBtn:hover:not(:disabled),#logoutBtn:focus-visible{background:#173F35;color:#F7F3E8;border-color:#173F35}
+#clientAccount .credit-value{color:#173F35}
+#clientAccount #clientSummary .dash-card b,#clientAccount #clientLiveCounts .dash-card b{color:#173F35;font-size:26px;line-height:1.15}
+#clientAccount .wallet-plan.featured .plan-name{color:#F7F3E8}
+#clientAccount .wallet-plan.featured .plan-features b{color:#fff}
+#clientAccount .wallet-plan.featured .plan-kicker{color:#E3CD96}
 </style>
 <dialog id="unlockModal" aria-label="Unlock candidate">
   <div class="unlock-modal-in">
