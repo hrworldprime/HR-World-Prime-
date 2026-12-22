@@ -2790,7 +2790,7 @@ img,svg,video{max-width:100%}
       <script>
       window.hwpOpenBooksTab=function(name){var ours=document.getElementById('hwpPanelOurs'),auth=document.getElementById('hwpPanelAuthors');if(!ours||!auth)return;var showAuthors=(name==='authors');ours.classList.toggle('hidden',showAuthors);auth.classList.toggle('hidden',!showAuthors);document.querySelectorAll('[data-books-tab]').forEach(function(b){var on=(b.getAttribute('data-books-tab')===(showAuthors?'authors':'ours'));b.classList.toggle('is-active',on);b.setAttribute('aria-selected',on?'true':'false');});};
       document.querySelectorAll('[data-books-tab]').forEach(function(b){b.addEventListener('click',function(){window.hwpOpenBooksTab(b.getAttribute('data-books-tab'));});});
-      window.hwpRefreshBookPolicy=function(){var p=document.getElementById('hwpSellPolicy');if(!p)return;var s=null;try{s=JSON.parse(sessionStorage.getItem('hwpSession')||'null');}catch(e){}if(s&&s.role){p.innerHTML='<strong>A simple, transparent partnership.</strong> HWP Books retains <strong>30%</strong> of every sale for providing your store space, while <strong>70%</strong> goes directly to you, the publisher/author.';p.classList.remove('hidden');p.removeAttribute('aria-hidden');}else{p.innerHTML='';p.classList.add('hidden');p.setAttribute('aria-hidden','true');}};
+      window.hwpRefreshBookPolicy=function(){var p=document.getElementById('hwpSellPolicy');if(!p)return;var s=null;try{s=JSON.parse((localStorage.getItem('hwpSession')||sessionStorage.getItem('hwpSession'))||'null');}catch(e){}if(s&&s.role){p.innerHTML='<strong>A simple, transparent partnership.</strong> HWP Books retains <strong>30%</strong> of every sale for providing your store space, while <strong>70%</strong> goes directly to you, the publisher/author.';p.classList.remove('hidden');p.removeAttribute('aria-hidden');}else{p.innerHTML='';p.classList.add('hidden');p.setAttribute('aria-hidden','true');}};
       window.hwpRefreshBookPolicy();
       (function(){var n=document.getElementById('sellAuthorName'),t=document.getElementById('sellBookTitle'),w=document.getElementById('sellWhatsApp'),b=document.getElementById('sellBookBtn');if(!b)return;function up(){var msg='Hello HWP Books, I want to sell my book on your store.';if(n.value.trim())msg+='\nName: '+n.value.trim();if(t.value.trim())msg+='\nBook title: '+t.value.trim();if(w.value.trim())msg+='\nMy WhatsApp: '+w.value.trim();msg+='\nI am attaching my book file here.';b.href='https://wa.me/918700722831?text='+encodeURIComponent(msg);} [n,t,w].forEach(function(el){el.addEventListener('input',up);});up();})();
       </script>
@@ -4191,7 +4191,7 @@ const CAPITAL_CATEGORIES = ["Owner Capital"];
 const EXPENSE_CATEGORIES = ["Laptop Rent","Office Rent","Salary","Intern Incentive","Travel","Phone/Internet",
   "Software/Tools","Marketing","Food","Electricity","Stationery","Other Expense"];
 const PAYMENT_MODES = ["Cash","UPI","Bank Transfer","Cheque","Card","Other"];
-let session = JSON.parse(sessionStorage.getItem("hwpSession") || "null");
+let session = JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession")) || "null");
 let candidates = [], clients = [], institutes = [], users = [], accounts = [], accountsSummary = null, acctView = "pl";
 let loginId = "";       // Owner: WhatsApp number; Team: Employee Code
 const $ = id => document.getElementById(id);
@@ -4564,14 +4564,14 @@ $("otpVerifyForm").addEventListener("submit", async e => {
       return;
     }
     session = { token: data.token, email: data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
-    sessionStorage.setItem("hwpSession", JSON.stringify(session));
+    localStorage.setItem("hwpSession", JSON.stringify(session)); sessionStorage.removeItem("hwpSession");
     $("loginDialog").close();
     enterCrm();
   } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
 $("logoutBtn").onclick = async () => {
   try { await api("logout"); } catch (e) {}
-  session = null; sessionStorage.removeItem("hwpSession");
+  session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession");
   location.reload();
 };
 
@@ -8186,11 +8186,20 @@ async function deleteRecord() {
   } catch (err) { showMsg($("editMsg"), err.message, false); }
 }
 
-/* restore session */
-if (session && BACKEND_URL) {
-  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; enterCrm(); })
-    .catch(() => { session = null; sessionStorage.removeItem("hwpSession"); });
+/* restore session: dusri screen/app se wapas aane par login bana rahe;
+   sirf Logout click ya asal session-expired par hi logout hoga.
+   Network/server fail par session clear nahi hoga, retry hoga. */
+function restoreSession_(attempt) {
+  if (!session || !BACKEND_URL) return;
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {} enterCrm(); })
+    .catch(err => {
+      if (/session expired|invalid or expired|login again/i.test(String(err && err.message || ""))) {
+        session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession"); return;
+      }
+      if ((attempt || 0) < 3) setTimeout(() => restoreSession_((attempt || 0) + 1), 4000);
+    });
 }
+restoreSession_(0);
 </script>
 <script>
 /* scroll-reveal animations (visual only) */
@@ -9280,7 +9289,7 @@ var WA = "https://wa.me/918700722831";
 var state = { books:[], categories:[], cart:[], wishlist:[], catalogError:"",
   adminBooks:[], adminCategories:[], adminOrders:[], loaded:false };
 function $(id){ return document.getElementById(id); }
-function sess(){ try{ return JSON.parse(sessionStorage.getItem("hwpSession")||"null"); }catch(e){ return null; } }
+function sess(){ try{ return JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null"); }catch(e){ return null; } }
 function role(){ var s=sess(); return s&&s.role?String(s.role):""; }
 function isBookUser(){ return role().toLowerCase().replace(/[_-]/g,"")==="bookuser"; }
 function loggedIn(){ return !!role(); }
@@ -10214,7 +10223,7 @@ if(!btn||!panel)return;
 var greeted=false,lastRole=null;
 
 function role(){
-  try{var s=JSON.parse(sessionStorage.getItem("hwpSession")||"null");
+  try{var s=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
       return s&&s.role?s.role:null;}catch(e){return null;}
 }
 function isTeam(){var r=role();return r==="hr"||r==="freelancer"||r==="owner";}

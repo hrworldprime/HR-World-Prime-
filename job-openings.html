@@ -874,7 +874,7 @@ async function nativeShare(){
 /* Apply alerts: candidate apply kare to record CRM Applications me save
    hota hai aur owner ko email alert jata hai (recordJobApplication).
    Browser copy sirf candidate ke apne Apply Alerts view ke liye hai. */
-function applyToken(){try{return sessionStorage.getItem('hwp_apply_token')||''}catch(e){return ''}}
+function applyToken(){try{return (localStorage.getItem('hwp_apply_token')||sessionStorage.getItem('hwp_apply_token'))||''}catch(e){return ''}}
 let BACKEND_COUNTS=null;
 async function loadApplyCounts(){
  try{
@@ -2005,7 +2005,7 @@ async function saveProfile(){
    document.getElementById('pOtpCode').focus();
    return;
   }
-  if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
+  if(data.applyToken){try{localStorage.setItem('hwp_apply_token',data.applyToken);sessionStorage.removeItem('hwp_apply_token')}catch(e){}}
   resetBackendMatches();
   const resumeOk=await uploadSelectedResume(false);
   await loadCandidateState();
@@ -2026,7 +2026,7 @@ async function verifyRegOtp(){
    body:JSON.stringify({action:'verifyCandidateRegistrationOtp',email:window.__regOtpEmail||'',code:code})});
   const data=await res.json();
   if(!data.ok)throw new Error(data.error||'Something went wrong');
-  if(data.applyToken){try{sessionStorage.setItem('hwp_apply_token',data.applyToken)}catch(e){}}
+  if(data.applyToken){try{localStorage.setItem('hwp_apply_token',data.applyToken);sessionStorage.removeItem('hwp_apply_token')}catch(e){}}
   document.getElementById('regOtpBox').style.display='none';
   try{saveMatchProfile();resetBackendMatches();if(candMatchProfile().ready){F.sort='match';syncFilterPanels(null);}}catch(e){}
   const resumeOk=await uploadSelectedResume(false);
