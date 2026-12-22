@@ -4326,9 +4326,16 @@ $("companyForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("companySubmitBtn"); const btnOld = btn.textContent; btn.disabled = true; btn.textContent = "Creating your account…"; showMsg($("companyFormMsg"), "Creating your account… please wait a few seconds.", true);
   try {
-    const res = await api("submitCompanyRegistration", { data: Object.fromEntries(new FormData(e.target)) });
-    showMsg($("companyFormMsg"), (res.message || "Welcome to HR World Prime! Your employer account is ready.") + " For urgent hiring, WhatsApp or call 8700722831.", true);
+    const data = Object.fromEntries(new FormData(e.target));
+    const res = await api("submitCompanyRegistration", { data });
+    showMsg($("companyFormMsg"), (res.message || "Welcome to HR World Prime! Your employer account is ready.") + " Employer Login is opening. For urgent hiring, WhatsApp or call 8700722831.", true);
     e.target.reset();
+    setLoginMode("client");
+    const loginInput = document.querySelector('#otpRequestForm input[name="phone"]');
+    if (loginInput) loginInput.value = data.phone || data.email || "";
+    showMsg($("loginMsg"), "Registration successful. Please send OTP to open your employer dashboard.", true);
+    if (!$("loginDialog").open) $("loginDialog").showModal();
+    if (loginInput) loginInput.focus();
   } catch (err) {
     showMsg($("companyFormMsg"), err.message + " You can also WhatsApp or call us on 8700722831.", false);
   } finally { btn.disabled = false; btn.textContent = btnOld; }
