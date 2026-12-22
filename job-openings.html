@@ -289,7 +289,7 @@ footer{background:linear-gradient(120deg,#102F27,#173F35);letter-spacing:.4px;pa
 .woEmpty{background:#FFF8E6;border:1px solid #C9A44C;border-radius:16px;padding:20px;color:#173F35;font:15px/1.6 Arial}
 .aiMatchScore{display:inline-block;background:linear-gradient(120deg,#D9B878,#C5A15B);color:#173F35;border-radius:999px;padding:5px 14px;font:800 14px Arial;margin-bottom:10px}
 @media(max-width:640px){.workOpts,.aiMatchPanel{padding:20px 18px}.woChip{flex:1 1 42%}.planPrice{font-size:36px}}
-</style><style id="hwp-ds2">
+.fieldError{border:2px solid #9b2226!important;background:#fff5f5!important}.formTopMsg{display:none;background:#fff5f5;border:1px solid #9b2226;color:#9b2226;padding:12px;border-radius:10px;font:700 14px Arial;margin:12px 0}</style><style id="hwp-ds2">
 :root{--forest-950:#081B14;--forest-900:#102F28;--forest-800:#173F35;--forest-700:#1E5040;--cream-50:#FFFDF6;--cream-100:#F7F3E8;--cream-200:#EFE7D3;--gold-300:#E3CD96;--gold-500:#C5A15B;--gold-700:#77591F;--ink:#202923;--ink-2:#5C6860;--line:#DCE3DA;--line-strong:#8FA89A;--error:#B83B3B;--font-ui:'Inter',system-ui,'Segoe UI',Arial,sans-serif;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-pill:999px;--shadow-sm:0 1px 2px rgba(16,47,40,.06),0 8px 24px rgba(16,47,40,.08);--focus:0 0 0 3px rgba(197,161,91,.45)}
 :focus-visible{outline:2px solid var(--gold-700)!important;outline-offset:2px}
 button,a.btn,input[type=submit]{min-height:44px}
@@ -403,6 +403,15 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <button class="alertBtn" onclick="goJobAlerts()">🔔 Job Alerts</button>
 <button class="alertBtn" onclick="showAlerts()">📋 Application Tracker<span class="cnt" id="alertCnt" style="display:none">0</span></button>
 <button class="loginBtn" onclick="openRegister()">Candidate Login</button></div></header>
+<nav id="candTabs" aria-label="Candidate tabs" style="max-width:1200px;margin:14px auto 0;padding:0 5vw;display:flex;gap:9px;flex-wrap:wrap">
+<button type="button" class="candTab" onclick="openAllJobsTab()">All Jobs</button>
+<button type="button" class="candTab" onclick="goPro()">⭐ HWP Pro — Free View</button>
+<button type="button" class="candTab" onclick="goJobAlerts()">🔔 Job Alerts</button>
+<button type="button" class="candTab" data-locktab onclick="openLockedTab('tracker')">📋 Application Tracker</button>
+<button type="button" class="candTab" data-locktab onclick="openLockedTab('profile')">👤 My Profile</button>
+</nav>
+<style>.candTab{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:10px 18px;font:700 14px Arial;cursor:pointer;white-space:nowrap}.candTab:hover{background:#173F35;color:#F3EAD2}</style>
+
 
 <section class="alertPanel" id="jobAlertPanel" style="display:none"><div class="alertCard">
 <h2>🔔 Free Job Alerts</h2>
@@ -434,7 +443,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <section class="proPanel" id="proPanel" style="display:none"><div class="proCard">
 <div class="proEyebrow">HWP AI HUB · Candidate Plans<span class="launchTag">Launching Pricing</span></div>
 <h2>Choose your plan — <span class="proPrice">apply more, get noticed first</span></h2>
-<p class="proSub">Registration is free. Pick the plan that fits your job search — every plan activates only after HR World Prime verifies your payment.</p>
+<p class="proSub">View all plans and features freely. Registration is required only when you buy a plan — every plan activates only after HR World Prime verifies your payment.</p>
 <div class="planCards">
 <div class="planCard"><h3>Unlimited Apply</h3><div class="planPrice">₹99<span> / month</span></div>
 <ul><li><span>✓</span><span><b>Unlimited job applies</b> for one month</span></li>
@@ -458,6 +467,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <div class="proFoot"><span class="proFine">Launching Pricing for a limited launch period. UPI details appear only on the Pay screen. Your plan activates after HR World Prime verifies your payment.</span></div>
 </div></section>
 <div class="filterWrap" id="publicFilters"></div>
+<div id="allJobsHead" style="max-width:1200px;margin:18px auto 0;padding:0 5vw"><h1 style="color:#173F35;margin:0 0 4px;font-size:30px">All Jobs</h1><p id="allJobsCount" style="margin:0;color:#3E4A42;font:600 15px Arial"></p></div>
 <main class="grid" id="grid"></main>
 <section id="jobsView" style="display:none;max-width:1200px;margin:auto;padding:34px 5vw 60px">
 <h1 style="color:#173F35;margin:0 0 8px">All Jobs</h1>
@@ -514,7 +524,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <div class="field"><label>Notice period</label><select id="pNotice"><option value="">Select</option><option>Immediate joiner</option><option>15 days</option><option>30 days</option><option>60 days</option><option>90 days</option></select></div>
 </div></div>
 <div>
-<div class="pcard"><h2>Personal Details</h2><p class="sub">Name and contact — companies will connect with you here</p>
+<div class="pcard"><div class="formTopMsg" id="pTopMsg"></div><h2>Personal Details</h2><p class="sub">Name and contact — companies will connect with you here</p>
 <div class="frow"><div class="field"><label>Full name *</label><input id="pName" placeholder="Your full name"></div>
 <div class="field"><label>Profile headline</label><input id="pHeadline" placeholder="e.g. HR Executive | Recruitment | Delhi NCR"></div></div>
 <div class="frow"><div class="field"><label>Mobile number *</label><input id="pMobile" placeholder="Mobile number" inputmode="numeric"></div>
@@ -1297,13 +1307,13 @@ function proPlanDef(k){return PRO_PLANS[k]||PRO_PLANS.pro399;}
 function proPlanLabel(pro){return (pro&&(pro.plan==='all999'||Number(pro.amount)>=999))?'All Features Unlock Unlimited':'HWP AI Pro';}
 function proState(){return (CAND_PLAN&&CAND_PLAN.pro)||{active:false,amount:399,days:90};}
 function goPro(){
- if(!applyToken()){openRegister();document.getElementById('rerr').textContent='Register free first to view candidate plans.';return;}
  if(applyToken()){showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
  (function(){var h=document.querySelector('.hero');if(h)h.style.display='block';})();
- document.getElementById('jobAlertPanel').style.display='block';
+ document.getElementById('jobAlertPanel').style.display='none';
  document.getElementById('proPanel').style.display='block';
  document.getElementById('publicFilters').style.display='block';
  document.getElementById('grid').style.display='grid';
+ var ah2=document.getElementById('allJobsHead');if(ah2)ah2.style.display='block';
  document.getElementById('jobsView').style.display='none';
  document.getElementById('profileView').style.display='none';
  document.getElementById('alertsView').style.display='none';
@@ -1311,8 +1321,6 @@ function goPro(){
 }
 function openPro(planKey){
  const def=proPlanDef(planKey);proPlanKey=def.key;
- if(!applyToken()){window.__pendingPro=def.key;openRegister();
-  document.getElementById('rerr').textContent='Register free first — then pay ₹'+def.amount+' to activate '+def.label+'.';return;}
  const pro=proState();
  if(pro.active&&(def.key==='pro399'||pro.plan==='all999'||Number(pro.amount)>=999)){
   showJobs();setTimeout(()=>{const d=document.getElementById('proDash');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
@@ -1321,7 +1329,7 @@ function openPro(planKey){
  document.getElementById('proModalSub').textContent=def.sub;
  document.getElementById('proModalAmount').innerHTML='₹'+def.amount+'<span style="font-size:16px;color:#66716A"> / '+def.period+'</span>';
  document.getElementById('proModalList').innerHTML=def.features.map(f=>'<li><span>'+f[0]+'</span><span>'+f[1]+'</span></li>').join('');
- document.getElementById('proPayBtn').textContent='Pay ₹'+def.amount+' for '+def.label;
+ document.getElementById('proPayBtn').textContent=applyToken()?('Pay ₹'+def.amount+' for '+def.label):('Register to Buy — ₹'+def.amount);
  document.getElementById('proUpiLabel').textContent='₹'+def.amount+' · '+def.label+' · '+def.period;
  document.getElementById('proPayStart').style.display='block';
  document.getElementById('proPayUtr').style.display='none';
@@ -1331,6 +1339,8 @@ function openPro(planKey){
 }
 function closePro(){document.getElementById('proModal').style.display='none';}
 async function startProPayment(){
+ const def0=proPlanDef(proPlanKey);
+ if(!applyToken()){window.__pendingPro=def0.key;closePro();openRegister();document.getElementById('rerr').textContent='Register free first — then pay ₹'+def0.amount+' to activate '+def0.label+'.';return;}
  const msg=document.getElementById('proPayMsg'),btn=document.getElementById('proPayBtn');
  btn.disabled=true;msg.textContent='Preparing payment…';
   const def=proPlanDef(proPlanKey);
@@ -1861,7 +1871,7 @@ function clearFilters(){
  F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';
  syncFilterPanels(null);render();renderJobs();
 }
-function updateFilterCounts(n){
+function updateFilterCounts(n){var ah=document.getElementById('allJobsCount');if(ah)ah.textContent=n+(n===1?' live opening':' live openings')+' — view freely, register only to apply';
  const active=(F.q?1:0)+(F.company?1:0)+['city','budget','mode','cat','exp','jtype'].filter(k=>F[k]!=='All').length;
  ['pub','cand'].forEach(p=>{
   const el=document.getElementById(p+'Count');
@@ -1882,10 +1892,13 @@ function render(){
 }
 function openRegister(){document.getElementById('modal').style.display='flex'}
 function closeRegister(){document.getElementById('modal').style.display='none'}
+function markField(id,bad){const e=document.getElementById(id);if(e)e.classList.toggle('fieldError',!!bad);return e;}
 function submitRegister(){
- const name=document.getElementById('rname').value.trim(), mob=document.getElementById('rmobile').value.trim();
- if(!name||mob.replace(/\D/g,'').length<10){document.getElementById('rerr').textContent='Please enter your name and a correct mobile number.';return;}
- if(!document.getElementById('rconsent').checked){document.getElementById('rerr').textContent='Please tick the consent box so we can share your profile with relevant employers.';return;}
+ const name=document.getElementById('rname').value.trim(), mob=document.getElementById('rmobile').value.trim(), email=document.getElementById('remail').value.trim();
+ const bad=[];markField('rname',!name);markField('rmobile',mob.replace(/\D/g,'').length<10);markField('remail',!email.includes('@'));
+ if(!name)bad.push('rname');if(mob.replace(/\D/g,'').length<10)bad.push('rmobile');if(!email.includes('@'))bad.push('remail');
+ if(bad.length){document.getElementById('rerr').textContent='Please fill highlighted fields: full name, correct 10-digit mobile number and email.';const e=document.getElementById(bad[0]);e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();return;}
+ if(!document.getElementById('rconsent').checked){document.getElementById('rerr').textContent='Please tick the consent box so we can share your profile with relevant employers.';document.getElementById('rconsent').focus();return;}
  closeRegister();
  document.getElementById('pName').value=name;
  document.getElementById('pMobile').value=mob;
@@ -1899,6 +1912,7 @@ function hideMain(){
  const jap=document.getElementById('jobAlertPanel');if(jap)jap.style.display='none';
  const pp=document.getElementById('proPanel');if(pp)pp.style.display='none';
  document.getElementById('publicFilters').style.display='none';
+ var ah=document.getElementById('allJobsHead');if(ah)ah.style.display='none';
  document.getElementById('grid').style.display='none';
  document.getElementById('jobsView').style.display='none';
  document.getElementById('alertsView').style.display='none';
@@ -1942,7 +1956,10 @@ async function saveProfile(){
  const msg=document.getElementById('pMsg');
  const v=id=>document.getElementById(id).value.trim();
  const name=v('pName'),mob=v('pMobile'),email=v('pEmail');
- if(!name||mob.replace(/\D/g,'').length<10||!email.includes('@')){msg.style.color='#9b2226';msg.textContent='Please fill name, correct mobile number and email.';return;}
+ const bad=[];markField('pName',!name);markField('pMobile',mob.replace(/\D/g,'').length<10);markField('pEmail',!email.includes('@'));
+ if(!name)bad.push('pName');if(mob.replace(/\D/g,'').length<10)bad.push('pMobile');if(!email.includes('@'))bad.push('pEmail');
+ if(bad.length){const top=document.getElementById('pTopMsg');top.style.display='block';top.textContent='Please fill highlighted required fields: full name, correct 10-digit mobile number and email.';msg.style.color='#9b2226';msg.textContent=top.textContent;const e=document.getElementById(bad[0]);e.scrollIntoView({behavior:'smooth',block:'center'});e.focus();return;}
+ document.getElementById('pTopMsg').style.display='none';
  if(!fileCheck(document.getElementById('resumeFile'),'resumeName',['.pdf','.doc','.docx'],3))return;
  if(!fileCheck(document.getElementById('photoFile'),'photoName',['.jpg','.jpeg','.png'],2))return;
  const resumeName=document.getElementById('resumeFile').files[0]?document.getElementById('resumeFile').files[0].name:'';
@@ -1977,7 +1994,7 @@ async function saveProfile(){
   msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime.')
    +(resumeName?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
    +' Now view jobs and apply.';
-  setTimeout(()=>{showJobs();resumePendingPlan();},1800);
+  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' Please try again, or WhatsApp 8700722831.';}
 }
 async function verifyRegOtp(){
@@ -1999,7 +2016,7 @@ async function verifyRegOtp(){
   msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime.')
    +(document.getElementById('resumeFile').files.length||resumeOk?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
    +' Now view jobs and apply.';
-  setTimeout(()=>{showJobs();resumePendingPlan();},1800);
+  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent=e.message;}
  finally{btn.disabled=false;}
 }
@@ -2203,7 +2220,7 @@ html,body{overflow-x:clip}
     var chips=document.getElementById('portalChips');
     function chip(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=function(){fn();mark();};chips.appendChild(b);return b;}
     var btns=[];
-    btns.push([chip('All Jobs',function(){F.cat='All';F.mode='All';apply();}),function(){return F.cat==='All'&&F.mode==='All';}]);
+    btns.push([chip('All Jobs',function(){F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';window.HWP_SAVED_ONLY=false;var pq=document.getElementById('portalQ');if(pq)pq.value='';apply();}),function(){return F.cat==='All'&&F.mode==='All';}]);
     top.forEach(function(c){btns.push([chip(c,function(){F.cat=(F.cat===c?'All':c);apply();}),function(){return F.cat===c;}]);});
     ['Remote','Hybrid','On-site'].forEach(function(m){btns.push([chip(m,function(){F.mode=(F.mode===m?'All':m);apply();}),function(){return F.mode===m;}]);});
     function mark(){btns.forEach(function(x){x[0].classList.toggle('on',!!x[1]());});}
@@ -2473,7 +2490,7 @@ html,body{overflow-x:clip}
    document.querySelectorAll('.hwp-pill').forEach(function(x){if(x.textContent===label)x.classList.add('active')});
    if(typeof F!=='undefined'){
      if(kind==='mode'){F.mode=label;F.q='';}
-     else{F.q=(label==='Backend / MIS'?'MIS Backend':label==='Tech / AI'?'AI Tech':label);F.mode='All';}
+     else{F.q=(label==='Backend / MIS'?'MIS':label==='Tech / AI'?'AI':label);F.mode='All';}
      if(typeof syncFilterPanels==='function')syncFilterPanels(null);
      if(typeof render==='function')render();
      if(typeof renderJobs==='function')renderJobs();
@@ -2487,5 +2504,31 @@ html,body{overflow-x:clip}
  var grid=document.getElementById('grid');
  if(grid&&grid.parentNode)grid.parentNode.insertBefore(rail,grid);else document.body.appendChild(rail);
 })();
+</script>
+<script id="hwp-alljobs-tabs-fix">
+function updateCandidateTabs(){
+ var locked=!applyToken();
+ document.querySelectorAll('[data-locktab]').forEach(function(b){
+  var base=b.textContent.replace(/\s*🔒.*$/,'').replace(/\s*✓$/,'');
+  b.textContent=base+(locked?' 🔒 Register to open':' ✓');
+ });
+}
+function openAllJobsTab(){
+ F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';
+ if(typeof WORK_OPT!=='undefined')WORK_OPT='All';
+ window.HWP_SAVED_ONLY=false;
+ var q=document.getElementById('portalQ');if(q)q.value='';
+ ['proPanel','jobAlertPanel','jobsView','profileView','alertsView'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+ document.getElementById('publicFilters').style.display='block';
+ document.getElementById('allJobsHead').style.display='block';
+ document.getElementById('grid').style.display='grid';
+ syncFilterPanels(null);render();renderJobs();updateCandidateTabs();
+ document.getElementById('allJobsHead').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function openLockedTab(which){
+ if(!applyToken()){openRegister();var e=document.getElementById('rerr');if(e)e.textContent='Register free first — this tab opens right after registration. All Jobs and HWP Pro view stay free.';return;}
+ if(which==='tracker')showAlerts();else showProfile();
+}
+updateCandidateTabs();
 </script>
 </body></html>
