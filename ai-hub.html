@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-candidate-tips-after-registration-preview -->
+<!-- ai-hub-build:2026-12-22-professional-view-candidate-tips -->
 <meta name="hwp-build" content="2026-12-22-retest-false-v5">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
@@ -6644,7 +6644,7 @@ function printReport(title, subtitle, bodyHtml) {
     `<p class="note">Generated on ${exportDate()} · Based on entries recorded in CRM only, since 19 June 2026.</p>` +
     `
 
-</body></html>`);
+<style id="professional-view-preview">:root{--hwp-ink:#173f2c;--hwp-gold:#c9a227}body{letter-spacing:.01em}h1,h2,h3{letter-spacing:-.015em}.card,.panel,.dialog-card{box-shadow:0 10px 30px rgba(16,45,34,.08)}button,a.btn{transition:transform .15s ease,box-shadow .15s ease}button:hover,a.btn:hover{transform:translateY(-1px)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(201,162,39,.45);outline-offset:2px}@media(max-width:640px){h1{line-height:1.12}h2{line-height:1.18}button,a.btn{min-height:44px}}</style></body></html>`);
   w.document.close(); w.focus(); w.print();
 }
 /* ===== Owner Reports (sirf owner; backend action "ownerReports" bhi owner-only) ===== */
@@ -9843,16 +9843,16 @@ function renderCatalog(){
     if(rows.length){ grid.innerHTML=rows.map(cardHtml).join(""); return; }
     var note;
     if(!state.loaded && !state.catalogError)
-      note="<b>Books load ho rahi hain…</b><br>Ek pal rukiye, shelf taiyaar ho rahi hai.";
+      note="<b>Loading books…</b><br>Please wait while we prepare this section.";
     else if(state.catalogError)
-      note="<b>Books abhi load nahi ho payi.</b><br>Please tap Retry. "
-        +'Tab tak order ya help ke liye <a href="'+WA+'?text='+encodeURIComponent("Hello HWP Books, I want to buy a book.")+'" target="_blank" rel="noopener">WhatsApp 8700722831</a> par baat karo.'
+      note="<b>We could not load the books.</b><br>Please try again. "
+        +'For orders or assistance, contact us on <a href="'+WA+'?text='+encodeURIComponent("Hello HWP Books, I want to buy a book.")+'" target="_blank" rel="noopener">WhatsApp 8700722831</a>.'
         +'<br><button type="button" class="hwp-card-btn gold hwp-retry-btn" onclick="window.hwpRetryCatalog&&window.hwpRetryCatalog()">Retry</button>';
     else if(state.books.length)
       note="<b>No book matches this filter on this shelf.</b><br>Try another search or filter, or tap Clear filters.";
     else
-      note="<b>Is shelf me abhi koi book live nahi hai.</b><br>Nayi books jald yahan dikhengi. "
-        +'Help ke liye <a href="'+WA+'" target="_blank" rel="noopener">WhatsApp 8700722831</a>.';
+      note="<b>No books are available in this section yet.</b><br>New books will appear here soon. "
+        +'For assistance, contact us on <a href="'+WA+'" target="_blank" rel="noopener">WhatsApp 8700722831</a>.';
     grid.innerHTML='<div class="hwp-catalog-empty">'+note+"</div>";
   });
   var store=$("hwpStore"); if(store) store.classList.remove("hidden");
@@ -10239,7 +10239,7 @@ function renderLibraryRows_(rows){
     return lineItemHtml({cover:b.cover,title:b.title||row.title||"HWP Book",author:b.author,format:b.format},
       '<button type="button" class="hwp-card-btn forest" data-hwp-act="download" data-book-id="'+esc(b.id)+'">Read / Download</button>');
   }).join("")
-  :'<div class="hwp-catalog-empty"><b>Library me abhi koi book nahi hai.</b><br>Payment verify hone ke baad book yahan unlock hogi.</div>';
+  :'<div class="hwp-catalog-empty"><b>Your library is empty.</b><br>Your book will appear here after payment verification.</div>';
 }
 async function openLibrary(){
   openDialog("hwpLibraryDialog");
@@ -10256,7 +10256,7 @@ async function openLibrary(){
     saveBookCache_("library",rows); renderLibraryRows_(rows);
     msg("hwpLibraryMsg","",true);
   }catch(err){
-    if(!cached) $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Library load nahi ho payi.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="library">Retry</button></div>';
+    if(!cached) $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>We could not load your library.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="library">Retry</button></div>';
     msg("hwpLibraryMsg",cached?"":backendNote(err),!!cached);
   }
 }
@@ -10291,7 +10291,7 @@ async function openOrders(){
       return '<div class="hwp-line-item"><div class="hwp-li-main"><h4>Order '+esc(String(pick(o,["orderNo","orderId","id"])||"—"))+'</h4><p>'+esc(orderItemsText(o))+'</p><span class="hwp-status-pill">'+esc(cleanText(pick(o,["status","orderStatus"])||"Placed"))+'</span></div></div>';
     }).join("");
   }else if(cachedOrders){
-    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
+    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>You have no orders yet.</b></div>';
   }else $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
     var r=await api("myStoreOrders",{timeoutMs:4500});
@@ -10320,7 +10320,7 @@ async function openOrders(){
           +'<button type="submit" class="hwp-card-btn gold">Submit UTR</button></form>';
       return html+"</div></div>";
     }).join("")
-    :'<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b><br>Book pasand karo, cart me daalo aur checkout karo.</div>';
+    :'<div class="hwp-catalog-empty"><b>You have no orders yet.</b><br>Choose a book, add it to your cart and complete checkout.</div>';
     msg("hwpOrdersMsg","",true);
     document.querySelectorAll(".hwp-order-proof").forEach(function(f){
       f.addEventListener("submit",async function(e){
@@ -10336,10 +10336,10 @@ async function openOrders(){
       }).join("");
       msg("hwpOrdersMsg","",true);
     }else if(cachedOrders){
-      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
+      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>You have no orders yet.</b></div>';
       msg("hwpOrdersMsg","",true);
     }else{
-      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Orders load nahi ho paye.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="orders">Retry</button></div>';
+      $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>We could not load your orders.</b><br><button type="button" class="hwp-card-btn gold hwp-retry-btn" data-hwp-retry="orders">Retry</button></div>';
       msg("hwpOrdersMsg",backendNote(err),false);
     }
   }
