@@ -2195,7 +2195,7 @@ html,body{overflow-x:clip}
 .portalSearch button{background:#173F35;color:#F3EAD2;border:0;border-radius:12px;padding:0 28px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
 .portalChips{max-width:980px;margin:14px auto 4px;display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:0 12px}
 .portalChips button{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.portalChips button.on{background:#173F35;color:#F3EAD2}
+.portalChips button.on{background:#173F35;color:#F3EAD2}.chipCount{font-weight:800;color:#8a6d2f}.portalChips button.on .chipCount{color:#E9C979}
 .pkgBig{display:block;margin-top:8px;font-size:19px;font-weight:800;color:#173F35}
 .pkgBig small{font-size:13px;font-weight:600;color:#8a6d2f}
 .budgetField select:disabled{opacity:.65;cursor:not-allowed;background:#F3EFE3}
@@ -2215,14 +2215,20 @@ html,body{overflow-x:clip}
     var wrap=document.createElement('div');
     wrap.innerHTML='<div class="portalSearch"><input id="portalQ" type="search" placeholder="Search job, skills or company" aria-label="Search jobs"><button type="button" id="portalSearchBtn">Search</button></div><div class="portalChips" id="portalChips"></div>';
     hero.parentNode.insertBefore(wrap,hero);
-    var counts={};CATS.forEach(function(c){counts[c]=(counts[c]||0)+1;});
+    /* Counts CRM se generated live DATA/CATS/REVIEW se calculate hote hain, hardcode nahi.
+       Sirf Active jobs public count me; Inactive CRM me rehte hain, screen par nahi. */
+    var counts={},modeCounts={'Remote':0,'Hybrid':0,'On-site':0},totalActive=0;
+    DATA.forEach(function(r,i){if(typeof REVIEW!=='undefined'&&REVIEW[i]==='Inactive')return;totalActive++;counts[CATS[i]]=(counts[CATS[i]]||0)+1;
+      ['Remote','Hybrid','On-site'].forEach(function(m){var mv=String(r[2]||'');var ml=mv.toLowerCase();
+        if(mv===m||(mv==='On-site or Hybrid'&&(m==='On-site'||m==='Hybrid'))||(m==='On-site'&&!ml.includes('not stated')&&(ml.includes('on-site')||ml.includes('field')||ml.includes('in person')||ml.includes('work from office'))))modeCounts[m]++;});});
+    window.HWP_JOB_COUNTS={total:totalActive,categories:counts,modes:modeCounts};
     var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,8);
     var chips=document.getElementById('portalChips');
-    function chip(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=function(){fn();mark();};chips.appendChild(b);return b;}
+    function chip(label,fn,count){var b=document.createElement('button');b.type='button';b.innerHTML=label.replace(/&/g,'&amp;')+' <span class="chipCount">('+count+')</span>';b.setAttribute('aria-label',label+', '+count+' jobs');b.onclick=function(){fn();mark();};chips.appendChild(b);return b;}
     var btns=[];
-    btns.push([chip('All Jobs',function(){F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';window.HWP_SAVED_ONLY=false;var pq=document.getElementById('portalQ');if(pq)pq.value='';apply();}),function(){return F.cat==='All'&&F.mode==='All';}]);
-    top.forEach(function(c){btns.push([chip(c,function(){F.cat=(F.cat===c?'All':c);apply();}),function(){return F.cat===c;}]);});
-    ['Remote','Hybrid','On-site'].forEach(function(m){btns.push([chip(m,function(){F.mode=(F.mode===m?'All':m);apply();}),function(){return F.mode===m;}]);});
+    btns.push([chip('All Jobs',function(){F.q='';F.company='';F.city='All';F.budget='All';F.mode='All';F.cat='All';F.exp='All';F.jtype='All';F.sort='new';window.HWP_SAVED_ONLY=false;var pq=document.getElementById('portalQ');if(pq)pq.value='';apply();},totalActive),function(){return F.cat==='All'&&F.mode==='All';}]);
+    top.forEach(function(c){btns.push([chip(c,function(){F.cat=(F.cat===c?'All':c);apply();},counts[c]||0),function(){return F.cat===c;}]);});
+    ['Remote','Hybrid','On-site'].forEach(function(m){btns.push([chip(m,function(){F.mode=(F.mode===m?'All':m);apply();},modeCounts[m]||0),function(){return F.mode===m;}]);});
     function mark(){btns.forEach(function(x){x[0].classList.toggle('on',!!x[1]());});}
     function apply(){if(typeof syncFilterPanels==="function")syncFilterPanels(null);if(typeof render==="function")render();if(typeof renderJobs==="function")renderJobs();mark();}
     var q=document.getElementById('portalQ');
@@ -2275,7 +2281,7 @@ html,body{overflow-x:clip}
     b.setAttribute('aria-pressed',on?'true':'false');
    });
    var n=loadList('hwpSavedJobs').length;
-   document.querySelectorAll('.savedCount').forEach(function(el){el.textContent=n?' ('+n+')':'';});
+   document.querySelectorAll('.savedCount').forEach(function(el){el.textContent=' ('+n+')';});
   }
   window.toggleSaveJob=function(code){
    var list=loadList('hwpSavedJobs'),at=list.indexOf(code);
@@ -2487,7 +2493,7 @@ html,body{overflow-x:clip}
   var b=document.createElement('button');b.type='button';b.className='hwp-pill'+(kind==='mode'?' mode':'');b.textContent=label;
   b.onclick=function(){
    document.querySelectorAll('.hwp-pill').forEach(function(x){x.classList.remove('active')});
-   document.querySelectorAll('.hwp-pill').forEach(function(x){if(x.textContent===label)x.classList.add('active')});
+   document.querySelectorAll('.hwp-pill').forEach(function(x){if((x.getAttribute('data-label')||x.textContent)===label)x.classList.add('active')});
    if(typeof F!=='undefined'){
      if(kind==='mode'){F.mode=label;F.q='';}
      else{F.q=(label==='Backend / MIS'?'MIS':label==='Tech / AI'?'AI':label);F.mode='All';}
@@ -2529,6 +2535,21 @@ function openLockedTab(which){
  if(!applyToken()){openRegister();var e=document.getElementById('rerr');if(e)e.textContent='Register free first — this tab opens right after registration. All Jobs and HWP Pro view stay free.';return;}
  if(which==='tracker')showAlerts();else showProfile();
 }
+/* Tab + movable pill counts bhi wahi CRM/live DATA se, hardcode nahi */
+(function(){
+ try{
+  var total=(window.HWP_JOB_COUNTS&&window.HWP_JOB_COUNTS.total)||DATA.filter(function(r,i){return REVIEW[i]!=='Inactive';}).length;
+  document.querySelectorAll('.candTab').forEach(function(b){if(b.textContent.trim()==='All Jobs')b.textContent='All Jobs ('+total+')';});
+  function modeCount(m){return (window.HWP_JOB_COUNTS&&window.HWP_JOB_COUNTS.modes[m])||0;}
+  function profileCount(label){var q=(label==='Backend / MIS'?'mis':label==='Tech / AI'?'ai':label.toLowerCase());
+    return DATA.filter(function(r,i){if(REVIEW[i]==='Inactive')return false;
+      var hay=(r[0]+' '+(COMPANIES[i]||[])[0]+' '+CATS[i]+' '+((JD[i]&&JD[i][5])||'')).toLowerCase();
+      return q.split(/\s+/).every(function(w){return hay.includes(w);});}).length;}
+  document.querySelectorAll('.hwp-pill').forEach(function(b){
+    var label=b.textContent.trim();var n=['Remote','Hybrid','On-site'].indexOf(label)>=0?modeCount(label):profileCount(label);
+    b.innerHTML=label.replace(/&/g,'&amp;')+' <span class="chipCount">('+n+')</span>';b.setAttribute('data-label',label);});
+ }catch(e){console.error(e);}
+})();
 updateCandidateTabs();
 </script>
 </body></html>
