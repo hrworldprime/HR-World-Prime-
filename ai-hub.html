@@ -2282,7 +2282,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
         <div><label>Work mode</label><select id="liveJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
         <div><label>Employment type</label><select id="liveJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select></div>
         <div><label>Experience</label><select id="liveJobExperience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
-        <div><label>Salary range (monthly)</label><select id="liveJobSalary"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select></div>
+        <div id="liveJobSalaryWrap"><label>Salary range (monthly)</label><select id="liveJobSalary" disabled aria-label="Salary range (candidate login ke baad)"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select><small id="liveJobSalaryNote" style="display:block">🔒 Login as candidate to filter by package</small></div>
         <div><label>Work type</label><select id="liveJobWorkType"><option value="">All work types</option><option value="remote">Remote / Work from Home</option><option value="freelance">Freelance</option><option value="gig">Gig / Project-based</option><option value="women">Women-Friendly</option><option value="walkin">Walk-in Drive</option><option value="fresher">Fresher</option><option value="campus">Campus Placement</option></select></div>
       </div>
       <div class="usp-quick" aria-label="Quick job filters">
@@ -8589,13 +8589,13 @@ var FIRST_JOB={id:"hwp-hr-intern-2026",company:"HR World Prime",title:"HR Intern
 function withFirstJob(jobs){jobs=jobs||[];return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[FIRST_JOB].concat(jobs);}
 function jobShareUrl(j){return location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"");}
 function jobShareText(j){return "Hiring: "+(j.title||"Job")+" at "+(j.company||"HR World Prime")+
- (j.location?" | Location: "+j.location:"")+(j.salary?" | Salary: "+j.salary:"")+
+ (j.location?" | Location: "+j.location:"")+
  (j.experience?" | Experience: "+j.experience:"")+"\nApply here: "+jobShareUrl(j)+"\n- HR World Prime";}
 function shareJobButtons(j){
  return '<a class="small ghost" href="https://wa.me/?text='+encodeURIComponent(jobShareText(j))+'" target="_blank" rel="noopener">Share on WhatsApp</a> '+
  '<button type="button" class="small ghost" data-copy-job-link="'+pEsc(j.id)+'" data-job-title="'+pEsc(j.title||"")+
  '" data-job-company="'+pEsc(j.company||"HR World Prime")+'" data-job-location="'+pEsc(j.location||"")+
- '" data-job-salary="'+pEsc(j.salary||"")+'" data-job-experience="'+pEsc(j.experience||"")+'">Copy Job Link</button>';}
+ '" data-job-salary="" data-job-experience="'+pEsc(j.experience||"")+'">Copy Job Link</button>';}
 document.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest("[data-copy-job-link]"); if(!b)return;
  var j={id:b.dataset.copyJobLink,title:b.dataset.jobTitle,company:b.dataset.jobCompany,
@@ -8657,8 +8657,11 @@ function injectJobPostingSchema(jobs){
    sc.textContent=JSON.stringify(items.length===1?items[0]:items);
    document.head.appendChild(sc);
   }catch(e){}}
+function hwpCandidateLoggedIn(){try{return !!(typeof session!=="undefined"&&session&&session.role==="candidate");}catch(e){return false;}}
 function hwpHidePayText(j,txt){var t=String(txt||"");
- if(String(j.company||"").trim().toLowerCase()!=="hr world prime")return t;
+ /* Package public screen par nahi: candidate login se pehle har job ka
+    pay-text scrub; HR World Prime ki apni job ka pay hamesha scrub. */
+ if(hwpCandidateLoggedIn()&&String(j.company||"").trim().toLowerCase()!=="hr world prime")return t;
  return t.split("\n").filter(function(line){
    return !/(₹|\brs\.?\s*\d|\bincentive\b[^\n]*\d|\bsalary\b[^\n]*\d)/i.test(line);
  }).join("\n").replace(/(₹|\bRs\.?\s*)[\d,]+/gi,"").trim();}
@@ -8733,7 +8736,7 @@ function liveJobCard(j,applied){
     +row("Department",j.department)+row("Industry",j.industry)+row("Experience",j.experience)
     +row("Vacancies",j.vacancies)+row("Apply By",j.deadline)+row("Joining",j.joiningTimeline))
   +(j.description?section("About the Role",'<p>'+pEsc(hwpHidePayText(j,j.description))+'</p>'):"")
-  +(j.responsibilities?section("Key Responsibilities",jobBullets(j.responsibilities)):"")
+  +(j.responsibilities?section("Key Responsibilities",jobBullets(hwpHidePayText(j,j.responsibilities))):"")
   +section("Requirements",jobBullets([j.qualification,j.skills,j.languages].filter(Boolean).join("\n")))
   +(hwpHidePayText(j,j.benefits)?section("Benefits",jobBullets(hwpHidePayText(j,j.benefits))):"")
   +section("How to Apply",'<p>Click Apply Now and submit your application with your updated resume.'
@@ -8742,7 +8745,7 @@ function liveJobCard(j,applied){
   +'<div class="job-actions" style="margin-top:10px"><span class="job-share">'+shareJobButtons(j)+'</span></div>'
   +'</div>';
  var tags=jobTags(j);
- var salaryShown=String(j.company||"").trim().toLowerCase()==="hr world prime"?"":j.salary;
+ var salaryShown=(hwpCandidateLoggedIn()&&String(j.company||"").trim().toLowerCase()!=="hr world prime")?j.salary:"";
  var metaLine=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" \u00B7 ");
  var payLine=[salaryShown,j.experience].filter(Boolean).join(" \u00B7 ");
  return '<article class="job-card"><span class="job-company-row"><span class="job-code">'+pEsc(j.company||"HR World Prime")+'</span>'
@@ -8785,10 +8788,15 @@ function filterLiveJobs(q,loc,mode,type,extra){
   return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
   &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type)&&jobMatchesUsp(j,extra);});}
 function renderLivePostings(){var box=$("livePostings");if(!box)return;
+ var salEl=$("liveJobSalary"),salNote=$("liveJobSalaryNote"),salWrap=$("liveJobSalaryWrap"),candIn=hwpCandidateLoggedIn();
+ if(salEl){salEl.disabled=!candIn;if(!candIn)salEl.value="";}
+ if(salNote){salNote.textContent=candIn?"":"🔒 Login as candidate to filter by package";salNote.style.display=candIn?"none":"block";}
+ if(salWrap&&!salWrap.dataset.lockBound){salWrap.dataset.lockBound="1";
+  salWrap.addEventListener("click",function(){if(!hwpCandidateLoggedIn()&&typeof showPublicScreen==="function")showPublicScreen("candidate","apply");});}
  var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("liveJobLocation")||{}).value||"").toLowerCase(),
  mode=(($("liveJobMode")||{}).value||""),type=(($("liveJobType")||{}).value||"");
  var extra={experience:(($("liveJobExperience")||{}).value||""),
-  salary:(($("liveJobSalary")||{}).value||""),workType:(($("liveJobWorkType")||{}).value||"")};
+  salary:(hwpCandidateLoggedIn()?(($("liveJobSalary")||{}).value||""):""),workType:(($("liveJobWorkType")||{}).value||"")};
  var jobs=filterLiveJobs(q,loc,mode,type,extra),applied=appliedJobMap();
  if(window.hwpUspRefresh)window.hwpUspRefresh();
  if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length
@@ -10723,7 +10731,7 @@ var btn=document.getElementById("hwpAsstBtn"),panel=document.getElementById("hwp
     form=document.getElementById("hwpAsstForm"),input=document.getElementById("hwpAsstInput"),
     closeBtn=document.getElementById("hwpAsstClose");
 if(!btn||!panel)return;
-var greeted=false,lastRole=null;
+var greeted=false,lastRole=null,lastTopic=null; /* lastTopic: session ke andar follow-up context, save nahi hota */
 
 function role(){
   try{var s=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
@@ -10800,6 +10808,12 @@ var PUBLIC={
  sellBook:{label:"Book bechni hai",
   text:"Welcome hai! Tum apni book hamare HWP Books store par bech sakte ho.\n1. HWP Books tab me Sell Your Book form bharo\n2. Book upload karo\n3. Hamari team review karke WhatsApp par connect karegi, phir book store par live hogi.\nStore across India readers tak pahunchta hai. Baaki details account banane ke baad milengi.",
   act:{label:"Book bechne ka form kholo →",screen:"books",anchor:"booksScreen",scroll:".hwp-sell"}},
+ career:{label:"Resume / Interview help",topic:"resume-ats",
+  text:"Resume aur interview ki taiyaari me main guide kar sakta hoon.\n1. Resume me role se matching skills aur experience saaf likho\n2. ATS ke liye simple format, sahi headings aur keywords rakho\n3. Interview se pehle company aur role ke baare me padh lo.\nDetail ke liye chat me 'resume tips' ya 'interview prep' likho, ya 'aur batao' bolo.",
+  act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
+ astro:{label:"Astrology / Numerology",topic:"astrology",
+  text:"Astrology aur numerology par general, belief-based jaankari de sakta hoon. Numerology me main sirf simple digit-sum calculation karke dikha sakta hoon — jaise apni janm-tithi (DD/MM/YYYY) sirf apni marzi (consent) se bhejo to ank jod kar bata dunga.\nMain kundli ya grah (planetary) position calculate nahi kar sakta aur bana kar bhi nahi bataunga.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main taiyaar (scripted) jawab dene wala assistant hoon, real AI ya astrologer nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
+  act:null},
  talk:{label:"Baat karni hai",
   text:"Bilkul! Hamari team se seedha WhatsApp par baat karo — 8700722831.\nTiming: Monday–Friday, subah 9 se shaam 5 baje tak.",
   act:{label:"WhatsApp par baat karo",wa:"Namaste HR World Prime, mujhe baat karni hai."}}
@@ -10830,7 +10844,7 @@ function currentOptions(){
     list=[TEAM.addCand,TEAM.addInst,TEAM.attendance,TEAM.incentive,TEAM.todayWork];
   else if(r==="freelancer")
     list=[TEAM.addCand,TEAM.attendance,TEAM.incentive,TEAM.todayWork];
-  return list.concat([PUBLIC.job,PUBLIC.staff,PUBLIC.buyBook,PUBLIC.sellBook,PUBLIC.talk]);
+  return list.concat([PUBLIC.job,PUBLIC.staff,PUBLIC.career,PUBLIC.astro,PUBLIC.buyBook,PUBLIC.sellBook,PUBLIC.talk]);
 }
 function renderOptions(){
   opts.innerHTML="";
@@ -10838,16 +10852,80 @@ function renderOptions(){
     var b=document.createElement("button");
     b.type="button";b.textContent=o.label;
     b.onclick=function(){
-      addMsg(o.label,"me");
+      addMsg(o.label,"me");lastTopic=o.topic||o.label;
       if(o.act&&o.act.wa){botSay(o.text,[o.act]);}
-      else{botSay(o.text,null,function(){doAction(o.act);});}
+      else if(o.act){botSay(o.text,null,function(){doAction(o.act);});}
+      else{botSay(o.text);}
     };
     opts.appendChild(b);
   });
 }
 
+
+/* ---------- Naye topics: candidate, employer, astrology/numerology ----------
+   Assistant scripted hai (taiyaar jawab + keyword match), real AI nahi.
+   Astrology/numerology: belief-based disclaimer har jawab me, birth
+   details sirf user ke consent se, planetary placement fabricate nahi,
+   numerology sirf asal digit-sum calculation. Hiring/shortlisting/
+   job matching me astrology/numerology kabhi use nahi hoti. */
+var ASTRO_NOTE="\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main taiyaar (scripted) jawab dene wala assistant hoon, real AI ya astrologer nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.";
+var FOLLOW={
+ "resume-ats":"Resume par aur detail:\n1. Ek page (fresher) ya do page (experienced) rakho, photo/table zyada na ho — ATS simple text achhe se padhta hai\n2. Har job ke liye summary aur skills usi role ke shabdon se match karo, lekin jhoothi skill kabhi mat likho\n3. Numbers me result likho — jaise 'roz 40 calls', 'team of 5'\n4. File ka naam apne naam se rakho, PDF bhejo.\nChaho to 'interview prep' bhi pooch sakte ho.",
+ "interview":"Interview par aur detail:\n1. 'Apne baare me batao' ka 1-minute jawab taiyaar rakho — padhai, experience, is role me kyun\n2. Company ki website aur JD dhyaan se padho, 2-3 sawal khud poochne ke liye rakho\n3. Salary par pehle range samjho, turant haan/na ki jagah 'discussion ke liye open hoon' bolo\n4. Documents aur resume ki copy saath rakho, 10 minute pehle pahuncho.",
+ "application-status":"Application status par aur detail:\nStages aam taur par aise badhte hain — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined. Kuch applications par Rejected ya Withdrawn bhi dikh sakta hai.\nStage company/HR ke review par badalta hai, isliye samay lag sakta hai. Login karke tracker me latest stage dekho; stage badalne par wahi sabse sahi jaankari hai.",
+ "job-matching":"Job matching par aur detail:\nMatch tumhari profile (role/skills), location, experience aur work-mode preference ko job ki requirement se mila kar banta hai — jaha match % dikhta hai, wo login ke baad candidate screen par dikhta hai.\nZyada match ka matlab guarantee nahi hai; final shortlisting employer/HR profile dekh kar karta hai. Profile complete aur skills updated rakhne se match behtar hota hai.",
+ "jd":"JD par aur detail — ek chhota template:\nTitle: [Role] | Location: [City, On-site/Remote/Hybrid] | Experience: [X–Y years] | Type: [Full-time]\nAbout the Role: 2-3 line me kaam kya hai.\nResponsibilities: 5-7 bullet, asal kaam.\nRequirements: qualification, skills, language — sirf jo sach me chahiye.\nEligibility jo company ne tay ki ho wahi likho; package public screen par nahi dikhaya jata.",
+ "hiring-requirement":"Hiring requirement par aur detail:\nRequirement bhejte time ye bhi batao — joining kab chahiye, interview process kya hoga (telephonic/face-to-face), working days aur timing, aur candidate me koi must-have skill hai to wo.\nJitni saaf requirement, utne sahi candidates. Hamari team requirement samajh kar matching profiles share karegi.",
+ "job-post":"Job post process par aur detail:\n1. Employer account se job ki detail bharo — title, location, mode, experience, poori JD aur company ke baare me\n2. Submit karne par job review me jati hai; approve hone par hi public list me live hoti hai\n3. Job post karna free hai; responses dashboard me dikhte hain.\nAdhoori JD review me ruk sakti hai, isliye detail poori bharo.",
+ "astrology":"Astrology par aur detail:\nMain sirf general, belief-based jaankari de sakta hoon. Kundli ya grah-sthiti (planetary placement) main calculate nahi kar sakta, isliye bana kar koi placement ya pakki bhavishyavani nahi bataunga.\nPersonal kundli ke liye kisi yogya astrologer se salah lo. Janm ki detail bhejna sirf tumhari marzi (consent) se hai — yaha bheji detail is chat ke bahar save ya share nahi hoti."+ASTRO_NOTE,
+ "numerology":"Numerology par aur detail:\nMain sirf simple digit-sum calculation karta hoon — ank jod-jod kar ek ank (1–9) tak lata hoon aur calculation dikha deta hoon. Isse aage koi pakka daava main nahi karta.\nApni janm-tithi DD/MM/YYYY me sirf apni marzi (consent) se bhejo, main ank jod kar bata dunga."+ASTRO_NOTE
+};
+var NUM_MEANING={1:"netritva aur aatm-vishwas se joda jata hai",2:"santulan aur sahyog se joda jata hai",3:"abhivyakti aur rachnaatmakta se joda jata hai",4:"sthirta aur mehnat se joda jata hai",5:"badlav aur azadi se joda jata hai",6:"zimmedari aur parivar se joda jata hai",7:"soch-vichaar aur adhyayan se joda jata hai",8:"vyavastha aur safalta ki koshish se joda jata hai",9:"daya aur samarpan se joda jata hai"};
+function digitSumSteps(digits){
+  var steps=[],cur=digits.split("").map(Number);
+  while(cur.length>1){var sum=cur.reduce(function(a,b){return a+b;},0);
+    steps.push(cur.join("+")+" = "+sum);cur=String(sum).split("").map(Number);}
+  return {value:cur[0],steps:steps};
+}
+function numerologyAnswer(q){
+  var m=q.match(/(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})/)||q.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  var digits=null,label="";
+  if(m){
+    var d,mo,y;
+    if(m[1].length===4){y=+m[1];mo=+m[2];d=+m[3];}else{d=+m[1];mo=+m[2];y=+m[3];}
+    if(d<1||d>31||mo<1||mo>12||y<1900||y>2100)
+      return {text:"Ye tithi sahi nahi lag rahi. Sahi janm-tithi DD/MM/YYYY me bhejo — sirf apni marzi (consent) se."+ASTRO_NOTE,actions:null};
+    digits=("0"+d).slice(-2)+("0"+mo).slice(-2)+y;label="Janm-tithi "+("0"+d).slice(-2)+"/"+("0"+mo).slice(-2)+"/"+y;
+  }else{
+    var n=q.replace(/\D/g,"");
+    if(n.length>=6){digits=n;label="Diya gaya number "+n;}
+  }
+  if(!digits)
+    return {text:"Numerology me main sirf simple digit-sum calculation karta hoon. Apni janm-tithi DD/MM/YYYY me bhejo — sirf apni marzi (consent) se, bina marzi ke mat bhejo. Main ank jod-jod kar ek ank (1–9) nikal kar calculation ke saath dikha dunga. Bheji gayi detail is chat ke bahar save ya share nahi hoti."+ASTRO_NOTE,actions:null};
+  var r=digitSumSteps(digits);
+  return {text:label+" ka digit-sum calculation:\n"+r.steps.join("\n")+"\nAnk: "+r.value+"\nYe sirf ank (digit-sum) calculation hai, kundli ya grah-sthiti nahi.\nBelief-based maanyata me ank "+r.value+" ko "+NUM_MEANING[r.value]+" — ye sirf maanyata hai, pakka bhavishya nahi."+ASTRO_NOTE,actions:null};
+}
+function astrologyAnswer(q){
+  return {text:"Astrology par main sirf general, belief-based jaankari de sakta hoon.\nKundli, rashifal ki pakki bhavishyavani ya grah-sthiti (planetary placement) main calculate nahi kar sakta — aur bana kar bhi nahi bataunga. Personal kundli ke liye janm-tithi, samay aur sthan ke saath kisi yogya astrologer se salah lo.\nJanm ki koi detail yaha bhejni ho to sirf apni marzi (consent) se bhejo; bina marzi ke mat bhejo. Bheji gayi detail is chat ke bahar save ya share nahi hoti.\nNaukri ya career ka faisla sirf is par mat rakho — profile, skills aur mehnat hi asal aadhaar hain. Job me help chahiye to 'job chahiye' likho."+ASTRO_NOTE,
+          actions:[{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}]};
+}
+function isFollowUp(s){
+  var phrases=["aur batao","aur btao","aur detail","detail me batao","details batao","aage batao","continue","phir kya","uske baad","samjhao","example do","aur jaankari","more detail","aur samjhao"];
+  for(var i=0;i<phrases.length;i++)if(s.indexOf(phrases[i])>-1)return true;
+  return false;
+}
 /* ---------- Taiyaar sawal-jawab (keyword match) ---------- */
 var FAQ=[
+ {k:["numerology","ank jyotish","life path","lucky number","janm ank","mulank","bhagyank"],topic:"numerology",special:"numerology"},
+ {k:["astrology","jyotish","kundli","horoscope","rashifal","rashi","vastu","tarot","mangal dosh","shani","grah"],topic:"astrology",special:"astrology"},
+ {k:["real ai","tum ai","aap ai","chatgpt","artificial intelligence","scripted"],topic:"scripted",text:"Sach ye hai ki main taiyaar (scripted) jawab dene wala assistant hoon — keyword match karke pehle se likhe jawab deta hoon, real AI model nahi hoon aur koi paid AI API use nahi hoti. Isliye mera jawab na mile to WhatsApp par hamari team se baat karo — 8700722831."},
+ {k:["ats","resume tips","resume banana","resume kaise","resume improve","resume format","resume check","cv tips","cv banana"],topic:"resume-ats",text:"Resume/ATS tips:\n1. Simple format rakho — saaf headings (Summary, Skills, Experience, Education), zyada table/photo nahi\n2. JD ke important keywords apni asal skills me shamil karo, jhoothi skill mat likho\n3. Har kaam ke saath result likho, jaise 'roz 40 calls' ya 'team of 5'\n4. Naam, mobile, email, sheher upar saaf likho aur PDF bhejo.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
+ {k:["interview prep","interview ki taiyari","interview tips","interview me kya","interview questions","interview crack","interview"],topic:"interview",text:"Interview ki taiyaari:\n1. Company aur role ke baare me pehle padh lo\n2. 'Apne baare me batao' ka chhota, saaf jawab taiyaar rakho\n3. Apni skills ke asal example rakho — kya kiya, kya result aaya\n4. Samay par pahuncho, resume aur documents saath rakho.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
+ {k:["application status","apply status","meri application","application ka kya","status check","application track","tracker","shortlist hua"],topic:"application-status",text:"Application status samjho:\nApply ke baad stage aise badhta hai — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined.\nMain scripted assistant hoon, tumhari personal application nahi dekh sakta. Apna asal status candidate login ke baad dashboard ke tracker me dikhega. Login karke wahi check karo.",act:{label:"Jobs / candidate page kholo →",screen:"candidate",anchor:"jobs"}},
+ {k:["job matching","match score","matching score","match %","match percentage","recommended jobs","profile match","ai matching","matching kaise"],topic:"job-matching",text:"Job matching kaise kaam karti hai:\nTumhari profile — role, skills, location, experience aur work-mode preference — ko job ki requirement se milaya jata hai. Jaha match % dikhta hai, wo candidate login ke baad dikhta hai.\nZyada match guarantee nahi hai; final shortlisting employer/HR profile, skills aur experience dekh kar karta hai. Astrology/numerology matching ya shortlisting me kabhi use nahi hoti.",act:{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}},
+ {k:["job description","jd likh","jd banana","jd kaise"," jd "],topic:"jd",text:"JD (Job Description) likhne ka sahi tareeka:\n1. Job title, location, work mode (On-site/Remote/Hybrid), experience aur job type\n2. About the Role — 2-3 line me kaam kya hai\n3. Responsibilities — 5-7 asal kaam bullet me\n4. Requirements — qualification, skills, language jo sach me chahiye\n5. Eligibility wahi likho jo company ne tay ki hai.\nPackage public screen par nahi dikhaya jata. Aur detail ke liye 'aur batao' bolo.",act:{label:"For Employers page kholo →",screen:"company",anchor:"companyScreen"}},
+ {k:["hiring requirement","requirement dena","requirement share","staff requirement","manpower requirement","kitne candidate chahiye"],topic:"hiring-requirement",text:"Hiring requirement dene ke liye ye detail taiyaar rakho:\n1. Role/profile aur kitne log chahiye\n2. Location aur work mode\n3. Experience aur must-have skills\n4. Joining kab chahiye aur interview process kya hoga.\nFor Employers page se shuru karo, hamari team requirement samajh kar matching candidates share karegi.",act:{label:"Staff ke liye shuru karo →",screen:"company",anchor:"companyScreen"}},
+ {k:["job post kaise","job posting process","job post karna","post a job","job publish","vacancy post","job post"],topic:"job-post",text:"Job post karne ka process:\n1. Employer account banao/login karo\n2. Job ki poori detail bharo — title, company, location, mode, experience, poori JD aur company ke baare me\n3. Submit karne par job review me jati hai; approve hone par hi public list me live hoti hai.\nJob post karna free hai. Aur detail ke liye 'aur batao' bolo.",act:{label:"For Employers page kholo →",screen:"company",anchor:"companyScreen"}},
  {k:["bechni","bechna","sell","publish","author","meri book","apni book"],o:PUBLIC.sellBook},
  {k:["kharid","buy","book chahiye","real side"],o:PUBLIC.buyBook},
  {k:["book","kitab","hwp books"],o:PUBLIC.buyBook},
@@ -10873,17 +10951,32 @@ var FAQ=[
  {k:["namaste","hello","hi","hey"],text:"Namaste! Main HWP Assistant hoon. Batao, job chahiye, staff chahiye, ya book ke baare me jaanna hai? Neeche options bhi diye hain."}
 ];
 function answer(q){
-  var s=" "+q.toLowerCase().trim()+" ",r=role();
+  var s=" "+q.toLowerCase().trim()+" ",r=role(),follow=isFollowUp(s);
+  /* Numerology follow-up: pehle numerology topic chala ho aur ab sirf
+     tithi/number aaya ho to wahi calculation karo (consent user ne
+     khud detail bhej kar diya). */
+  if((lastTopic==="numerology"||lastTopic==="astrology")&&/\d/.test(q)&&!/(job|naukri|resume|interview|staff|hire)/.test(s)){
+    var na=numerologyAnswer(q);lastTopic="numerology";return na;
+  }
   for(var i=0;i<FAQ.length;i++){
     var f=FAQ[i];
     if(f.team&&!isTeam())continue;
     if(f.hrOnly&&r!=="hr"&&r!=="owner")continue;
     for(var j=0;j<f.k.length;j++){
       if(s.indexOf(f.k[j])>-1){
-        if(f.o)return {text:f.o.text,actions:[f.o.act]};
+        if(follow&&f.topic&&lastTopic===f.topic&&FOLLOW[f.topic])
+          return {text:FOLLOW[f.topic],actions:f.act?[f.act]:null};
+        if(f.topic)lastTopic=f.topic;
+        if(f.special==="numerology")return numerologyAnswer(q);
+        if(f.special==="astrology")return astrologyAnswer(q);
+        if(f.o)return {text:f.o.text,actions:f.o.act?[f.o.act]:null};
         return {text:f.text,actions:f.act?[f.act]:null};
       }
     }
+  }
+  if(follow&&lastTopic){
+    if(FOLLOW[lastTopic])return {text:FOLLOW[lastTopic],actions:null};
+    return {text:"Upar wale topic ("+lastTopic+") par aur detail ke liye apna sawal thoda saaf likho — jaise 'resume tips', 'interview prep', 'job post process' ya 'numerology'. Neeche options bhi diye hain.",actions:null};
   }
   return {text:"Ye samajh nahi aaya, maaf karo. Neeche diye options me se chuno, ya seedha WhatsApp par hamari team se baat karo — 8700722831.",
           actions:[{label:"WhatsApp par baat karo",wa:"Namaste HR World Prime, mujhe jaankari chahiye."}]};
@@ -10896,7 +10989,7 @@ function greet(){
   else if(r==="owner")
     botSay("Namaste! Main HWP Assistant hoon.\nTeam ke kaam — candidate/institute add, attendance, incentive, aaj ka kaam — aur public options, sab neeche diye hain. Option chuno, main sahi tab khol dunga.");
   else
-    botSay("Namaste! Main HWP Assistant hoon, HR World Prime se.\nBatao kya chahiye — job, staff, book kharidni hai ya book bechni hai? Neeche option chuno, main tumhe sahi jagah le jaunga.");
+    botSay("Namaste! Main HWP Assistant hoon, HR World Prime se — taiyaar (scripted) jawab deta hoon.\nBatao kya chahiye — job, staff, resume/interview help, book, ya astrology/numerology (belief-based)? Neeche option chuno, main tumhe sahi jagah le jaunga.");
 }
 
 btn.onclick=function(){

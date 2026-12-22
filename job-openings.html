@@ -5,7 +5,7 @@
 <title>HWP AI HUB — Job Openings | HR World Prime</title>
 <link rel="canonical" href="https://hrworldprime.github.io/HR-World-Prime-/job-openings.html">
 <meta name="robots" content="index,follow">
-<meta property="og:type" content="website"><meta property="og:site_name" content="HR World Prime"><meta name="application-name" content="HR World Prime"><meta property="og:title" content="HWP AI HUB — Job Openings | HR World Prime"><meta property="og:description" content="Live job openings with original company name and eligibility. Register free and apply."><meta property="og:url" content="https://hrworldprime.github.io/HR-World-Prime-/job-openings.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="HR World Prime"><meta name="application-name" content="HR World Prime"><meta property="og:title" content="HWP AI HUB — Job Openings | HR World Prime"><meta property="og:description" content="Live job openings with original company name and eligibility. Register free and apply."><meta property="og:url" content="https://hrworldprime.github.io/HR-World-Prime-/job-openings.html"><meta property="og:image" content="https://hrworldprime.github.io/HR-World-Prime-/og-image.jpg"><meta property="og:image:alt" content="HR World Prime — Hire staff and find jobs in India"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HWP AI HUB — Job Openings | HR World Prime"><meta name="twitter:description" content="Live job openings with original company name and eligibility. Register free and apply."><meta name="twitter:image" content="https://hrworldprime.github.io/HR-World-Prime-/og-image.jpg"><meta name="theme-color" content="#103729">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"HWP AI HUB — Job Openings","url":"https://hrworldprime.github.io/HR-World-Prime-/job-openings.html","publisher":{"@type":"Organization","name":"HR World Prime","url":"https://hrworldprime.github.io/HR-World-Prime-/"}}</script>
 <meta name="description" content="Live job openings with original company name — HR, AI and Digital Marketing roles. Register free and apply through the options given by the company.">
 <style>
@@ -721,6 +721,13 @@ function cleanSrc(s){return String(s==null?'':s)
  .replace(/\s*\(per post\)/gi,'')
  .replace(/;?\s*(?:About [^;.]*?heading )?in [A-Z][A-Za-z]+ listing\.?/g,'')
  .replace(/\bApply (?:on|via) [A-Z][A-Za-z]+(?: DM)?\b[^;.]*[;.]?/g,'')
+ .replace(/\s*\([^)]*\b(?:found in|seen in|noted in|mentioned in)\s+(?:the\s+)?(?:listing|post|original post)\b[^)]*\)/gi,'')
+ .replace(/\b(hiring|hire|recruiting|posted|listed)(\s+directly)?\s+(?:via|through|on)\s+(?:LinkedIn|Naukri|Apna|Indeed)(?:\.com)?(?:\s+(?:listing|post|posting|job post|job listing))?\b/gi,'$1$2')
+ .replace(/\b(?:via|through|on|from)\s+(?:the\s+)?(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|Monster|TimesJobs|Glassdoor|Internshala)(?:\.com)?\s+(?:listing|post|posting|job post|job listing|advertisement)\b/gi,'')
+ .replace(/\b(?:originally\s+)?(?:posted|listed|advertised|published)\s+(?:on|via|through)\s+(?:LinkedIn|Naukri|Apna|Indeed)(?:\.com)?\b/gi,'posted')
+ .replace(/[^;.]*\bsource\s*[:\-]\s*(?:LinkedIn|Naukri|Apna|Indeed)[^;.]*[;.]?/gi,'')
+ .replace(/\s*\bstated in (?:the\s+)?listing\b/gi,'')
+ .replace(/\s*\b(?:in|from|per|as per)\s+(?:the\s+)?(?:original\s+)?listing\b/gi,'')
  .replace(/\bfuller About Company text was not in the opened (?:post|listing)\.?/gi,'')
  .replace(/\bas stated on source\b/gi,'as stated')
  .replace(/As per original listing; see source JD for eligibility details\./gi,'Eligibility details as given by the company.')
