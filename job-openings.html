@@ -2449,4 +2449,43 @@ html,body{overflow-x:clip}
  }catch(e){console.error(e);}
 })();
 </script>
+
+<style id="hwp-profile-pills-preview">
+.hwp-pill-rail{max-width:1200px;margin:18px auto 6px;padding:0 5vw;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hwp-pill-track{display:flex;gap:10px;width:max-content;animation:hwpPillMove 28s linear infinite;padding:6px 0}
+.hwp-pill-rail:hover .hwp-pill-track{animation-play-state:paused}
+.hwp-pill{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:9px 18px;font:600 14px Arial;cursor:pointer;white-space:nowrap}
+.hwp-pill.mode{background:#173F35;color:#F7F3E8}
+.hwp-pill.active{background:#C5A15B;color:#173F35}
+@keyframes hwpPillMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.hwp-pill-track{animation:none;flex-wrap:wrap;width:auto}}
+</style>
+<script id="hwp-profile-pills-preview-js">
+(function(){
+ var profiles=['Sales','Tele Sales','HR','Accounts','Operations','Backend / MIS','Tech / AI','Fresher'];
+ var modes=['Remote','Hybrid','On-site'];
+ var rail=document.createElement('div');rail.className='hwp-pill-rail';rail.setAttribute('aria-label','Quick profile and work mode filters');
+ var track=document.createElement('div');track.className='hwp-pill-track';
+ function add(label,kind){
+  var b=document.createElement('button');b.type='button';b.className='hwp-pill'+(kind==='mode'?' mode':'');b.textContent=label;
+  b.onclick=function(){
+   document.querySelectorAll('.hwp-pill').forEach(function(x){x.classList.remove('active')});
+   document.querySelectorAll('.hwp-pill').forEach(function(x){if(x.textContent===label)x.classList.add('active')});
+   if(typeof F!=='undefined'){
+     if(kind==='mode'){F.mode=label;F.q='';}
+     else{F.q=(label==='Backend / MIS'?'MIS Backend':label==='Tech / AI'?'AI Tech':label);F.mode='All';}
+     if(typeof syncFilterPanels==='function')syncFilterPanels(null);
+     if(typeof render==='function')render();
+     if(typeof renderJobs==='function')renderJobs();
+   }
+   var g=document.getElementById('grid');if(g)g.scrollIntoView({behavior:'smooth'});
+  };
+  track.appendChild(b);
+ }
+ for(var r=0;r<2;r++){profiles.forEach(function(x){add(x,'profile')});modes.forEach(function(x){add(x,'mode')});}
+ rail.appendChild(track);
+ var grid=document.getElementById('grid');
+ if(grid&&grid.parentNode)grid.parentNode.insertBefore(rail,grid);else document.body.appendChild(rail);
+})();
+</script>
 </body></html>

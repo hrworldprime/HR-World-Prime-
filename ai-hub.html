@@ -10761,12 +10761,15 @@ function hwpDrawUpiQr(canvas, text) {
 
 <style id="portal-apply-21dec">
 html,body{overflow-x:clip}
-.hwp-hero>*{min-width:0}.portalSearch{max-width:100%;box-sizing:border-box;margin:22px auto 6px;background:#fff;border:2px solid #C5A15B;border-radius:18px;padding:8px;display:flex;gap:8px;box-shadow:0 16px 36px rgba(23,63,53,.16)}
-.portalSearch input{flex:1;border:0;outline:0;font-size:18px;padding:14px 16px;min-width:0;background:transparent;color:#173F35}
-.portalSearch button{background:#173F35;color:#F3EAD2;border:0;border-radius:12px;padding:0 28px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
-.portalChips{max-width:100%;box-sizing:border-box;margin:14px auto 4px;display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:0 12px}
-.portalChips a{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-@media(max-width:640px){.portalSearch{margin:16px 12px 4px}.portalSearch input{font-size:16px;padding:12px}.portalSearch button{padding:0 18px}.portalChips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.portalChips::-webkit-scrollbar{display:none}}
+.hwp-hero{position:relative;isolation:isolate;overflow:hidden;padding-bottom:clamp(28px,4vw,44px)}
+.hwp-hero>*{min-width:0;position:relative;z-index:2}
+.hwp-ring,.hn-nodes,.rd-nodes{pointer-events:none;z-index:0!important}
+.portalSearch{width:min(680px,100%);max-width:680px;height:58px;box-sizing:border-box;margin:24px auto 0;background:#fff;border:2px solid #C5A15B;border-radius:16px;padding:6px;display:flex;align-items:stretch;gap:8px;box-shadow:0 16px 36px rgba(23,63,53,.16);position:relative;z-index:3}
+.portalSearch input{flex:1 1 auto;border:0;outline:0;font-size:16px;line-height:1.2;padding:0 14px;min-width:0;width:100%;background:transparent;color:#173F35}
+.portalSearch button{flex:0 0 auto;background:#173F35;color:#F3EAD2;border:0;border-radius:11px;padding:0 26px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.portalChips{width:min(760px,100%);max-width:760px;box-sizing:border-box;margin:16px auto 0;display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:0 8px;position:relative;z-index:3}
+.portalChips a{border:1.5px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:8px 15px;font-size:13.5px;line-height:1.2;font-weight:600;text-decoration:none;white-space:nowrap}
+@media(max-width:640px){.portalSearch{width:calc(100% - 24px);height:54px;margin:18px auto 0;padding:5px}.portalSearch input{font-size:15px;padding:0 10px}.portalSearch button{padding:0 17px;font-size:14px}.portalChips{width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px 12px 6px;scrollbar-width:none}.portalChips::-webkit-scrollbar{display:none}.portalChips a{flex:0 0 auto}}
 </style>
 <script id="portal-apply-21dec-js">
 (function(){
@@ -10777,7 +10780,7 @@ html,body{overflow-x:clip}
   var cats=['HR / Recruitment','Digital Marketing','Accounts & Finance','Sales & Operations','Engineering & IT','Frontend Developer','Backend Developer','AI / ML / Data'];
   wrap.innerHTML='<form class="portalSearch" action="job-openings.html" method="get"><input name="q" type="search" placeholder="Search job, profile or company" aria-label="Search jobs"><button type="submit">Search</button></form>'
    +'<div class="portalChips">'+cats.map(function(c){return '<a href="job-openings.html?cat='+encodeURIComponent(c)+'">'+c+'</a>';}).join('')
-   +'<a href="job-openings.html">Remote</a><a href="job-openings.html">Hybrid</a><a href="job-openings.html">On-site</a></div>';
+   +'</div>';
   var actions=hero.querySelector('.hwp-actions');
   if(actions&&actions.parentNode)actions.parentNode.insertBefore(wrap,actions.nextSibling);else hero.appendChild(wrap);
  }catch(e){console.error(e);}
