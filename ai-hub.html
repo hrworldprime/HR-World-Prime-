@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-point3-optionA-nomove -->
+<!-- ai-hub-build:2026-12-22-candidate-tips-after-registration-preview -->
 <meta name="hwp-build" content="2026-12-22-retest-false-v5">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
@@ -2215,8 +2215,6 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
         <a href="#apply" data-public-screen="candidate" data-anchor="apply">Register / Profile</a>
         <button type="button" data-login-mode="candidate">Candidate Login</button>
         <a href="#jobAlerts" data-public-screen="candidate" data-anchor="jobAlerts">Job Alerts</a>
-        <a href="#salaryInsights" data-public-screen="candidate" data-anchor="salaryInsights">Salary Insights</a>
-        <a href="#careerTips" data-public-screen="candidate" data-anchor="careerTips">Career Tips</a>
         <a href="#how" data-public-screen="candidate" data-anchor="how">How It Works</a>
         <a href="#contact" data-public-screen="candidate" data-anchor="contact">Contact</a>
       </nav>
@@ -2375,68 +2373,6 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
           </div>
           <div class="msg" id="publicJobAlertMsg"></div>
         </form>
-      </div>
-    </section>
-
-    <section class="block" id="salaryInsights">
-      <div class="section-head reveal">
-        <div class="kicker">Salary Insights</div>
-        <h2>Know your <em>worth.</em></h2>
-        <p class="sub">Real salary ranges from live job postings on HWP AI Hub — no guessed numbers.
-           Enter a role to see what employers are offering right now.</p>
-      </div>
-      <div class="form-card reveal">
-        <h3>Check Salary Insights</h3>
-        <div class="row">
-          <div><label>Job role</label><input id="salaryRoleInput" maxlength="80" placeholder="e.g. Sales, Telecaller, Accounts"></div>
-          <div><label>Experience</label><select id="salaryExpInput">
-            <option value="">All experience</option><option value="fresher">Fresher (0 years)</option>
-            <option value="0-1">0–1 years</option><option value="1-3">1–3 years</option>
-            <option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
-        </div>
-        <div class="form-foot"><button type="button" class="small" id="salaryCheckBtn">Check Salary</button>
-          <span class="privacy">Based only on salaries employers have published in live postings.</span></div>
-        <div class="salary-result" id="salaryInsightResult">Loading live salary data…</div>
-        <ul class="usp-list">
-          <li><b>CTC vs in-hand:</b> CTC includes PF, insurance and bonuses — always ask the monthly in-hand amount.</li>
-          <li><b>Fixed + variable:</b> In sales roles, confirm the fixed salary separately from incentives.</li>
-          <li><b>Negotiate with data:</b> Share your current salary and expected range honestly; our team helps you discuss it.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="block" id="careerTips">
-      <div class="section-head reveal">
-        <div class="kicker">Career &amp; Resume Tips</div>
-        <h2>Get hired <em>faster.</em></h2>
-        <p class="sub">Practical guidance from the HR World Prime team — the same checks our recruiters
-           apply when they screen your profile.</p>
-      </div>
-      <div class="grid">
-        <div class="card reveal"><h3>Resume Tips</h3>
-          <ul class="usp-list">
-            <li>Keep it to one page for fresher and junior roles.</li>
-            <li>Put your role, city and skills at the very top.</li>
-            <li>Use numbers: calls handled, targets achieved, tools used.</li>
-            <li>Save as PDF with your name, e.g. <i>Priya-Sharma-Resume.pdf</i>.</li>
-            <li>Double-check your phone number and email before sending.</li>
-          </ul></div>
-        <div class="card reveal"><h3>Interview Tips</h3>
-          <ul class="usp-list">
-            <li>Prepare a 60-second introduction: who you are, what you do, what you want.</li>
-            <li>Research the company and role before the call.</li>
-            <li>Keep your resume, ID and certificates ready.</li>
-            <li>Ask about salary structure, timings and growth — politely.</li>
-            <li>Send a short thank-you message after the interview.</li>
-          </ul></div>
-        <div class="card reveal"><h3>For Freshers &amp; Women Returning to Work</h3>
-          <ul class="usp-list">
-            <li>Highlight internships, projects and transferable skills.</li>
-            <li>Look for the <b>Women-Friendly</b> and <b>Remote</b> tags on job cards.</li>
-            <li>Freelance and gig work are great ways to restart and build proof of work.</li>
-            <li>Subscribe to free job alerts so matching roles reach you first.</li>
-            <li>Chat directly with our team on WhatsApp for guidance — it is free.</li>
-          </ul></div>
       </div>
     </section>
 
@@ -3128,7 +3064,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
     <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
     <nav class="portal-tabs" aria-label="Candidate dashboard">
       <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">Application Tracker</a>
-      <a href="#candAlertPanel">Job Alerts</a><a href="#candProfilePanel">My Profile</a><a href="#candPrivacyPanel">Privacy</a>
+      <a href="#candAlertPanel">Job Alerts</a><a href="#candProfilePanel">My Profile</a><a href="#salaryInsights">Salary Insights</a><a href="#careerTips">Career Tips</a><a href="#candPrivacyPanel">Privacy</a>
     </nav>
     <div class="pd-panel"><h3>Overview</h3><div class="dash-grid">
       <div class="dash-card"><b id="candSumLive">–</b><br>Live job openings</div>
@@ -3186,6 +3122,68 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
         <span class="privacy" id="candProfileMeta"></span></div>
         <div class="msg" id="candProfileMsg"></div>
       </form></div>
+    <section class="pd-panel" id="salaryInsights">
+      <div class="section-head reveal">
+        <div class="kicker">Salary Insights</div>
+        <h2>Know your <em>worth.</em></h2>
+        <p class="sub">Real salary ranges from live job postings on HWP AI Hub — no guessed numbers.
+           Enter a role to see what employers are offering right now.</p>
+      </div>
+      <div class="form-card reveal">
+        <h3>Check Salary Insights</h3>
+        <div class="row">
+          <div><label>Job role</label><input id="salaryRoleInput" maxlength="80" placeholder="e.g. Sales, Telecaller, Accounts"></div>
+          <div><label>Experience</label><select id="salaryExpInput">
+            <option value="">All experience</option><option value="fresher">Fresher (0 years)</option>
+            <option value="0-1">0–1 years</option><option value="1-3">1–3 years</option>
+            <option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
+        </div>
+        <div class="form-foot"><button type="button" class="small" id="salaryCheckBtn">Check Salary</button>
+          <span class="privacy">Based only on salaries employers have published in live postings.</span></div>
+        <div class="salary-result" id="salaryInsightResult">Loading live salary data…</div>
+        <ul class="usp-list">
+          <li><b>CTC vs in-hand:</b> CTC includes PF, insurance and bonuses — always ask the monthly in-hand amount.</li>
+          <li><b>Fixed + variable:</b> In sales roles, confirm the fixed salary separately from incentives.</li>
+          <li><b>Negotiate with data:</b> Share your current salary and expected range honestly; our team helps you discuss it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pd-panel" id="careerTips">
+      <div class="section-head reveal">
+        <div class="kicker">Career &amp; Resume Tips</div>
+        <h2>Get hired <em>faster.</em></h2>
+        <p class="sub">Practical guidance from the HR World Prime team — the same checks our recruiters
+           apply when they screen your profile.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><h3>Resume Tips</h3>
+          <ul class="usp-list">
+            <li>Keep it to one page for fresher and junior roles.</li>
+            <li>Put your role, city and skills at the very top.</li>
+            <li>Use numbers: calls handled, targets achieved, tools used.</li>
+            <li>Save as PDF with your name, e.g. <i>Priya-Sharma-Resume.pdf</i>.</li>
+            <li>Double-check your phone number and email before sending.</li>
+          </ul></div>
+        <div class="card reveal"><h3>Interview Tips</h3>
+          <ul class="usp-list">
+            <li>Prepare a 60-second introduction: who you are, what you do, what you want.</li>
+            <li>Research the company and role before the call.</li>
+            <li>Keep your resume, ID and certificates ready.</li>
+            <li>Ask about salary structure, timings and growth — politely.</li>
+            <li>Send a short thank-you message after the interview.</li>
+          </ul></div>
+        <div class="card reveal"><h3>For Freshers &amp; Women Returning to Work</h3>
+          <ul class="usp-list">
+            <li>Highlight internships, projects and transferable skills.</li>
+            <li>Look for the <b>Women-Friendly</b> and <b>Remote</b> tags on job cards.</li>
+            <li>Freelance and gig work are great ways to restart and build proof of work.</li>
+            <li>Subscribe to free job alerts so matching roles reach you first.</li>
+            <li>Chat directly with our team on WhatsApp for guidance — it is free.</li>
+          </ul></div>
+      </div>
+    </section>
+
     <div class="pd-panel" id="candPrivacyPanel"><h3>Privacy</h3><p class="sub">WhatsApp <a href="https://wa.me/918700722831">8700722831</a> · <a href="mailto:careers.hrworldprime@outlook.in">careers.hrworldprime@outlook.in</a></p></div>
   </section>
 
@@ -4508,6 +4506,11 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
 function routeFromHash_() {
   const hash = location.hash.replace("#", "");
   if (hash === "company" && session && session.role === "client") { enterCrm(); return; }
+  if (["salaryInsights", "careerTips"].includes(hash)) {
+    if (session && session.role === "candidate") { enterCrm(); setTimeout(() => { const t = $(hash); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }
+    else showPublicScreen("candidate", "apply");
+    return;
+  }
   if (hash === "company" || hash === "requestStaff" || hash === "companyServices") {
     showPublicScreen("company", hash === "company" ? "companyScreen" : hash);
   } else if (hash === "books") {
@@ -4518,7 +4521,7 @@ function routeFromHash_() {
     showPublicScreen("about", "aboutScreen");
   } else if (hash === "endDetails") {
     showPublicScreen("choice", "endDetails");
-  } else if (["apply", "jobs", "services", "how", "contact", "jobAlerts", "salaryInsights", "careerTips", "fresherDrive"].includes(hash)) {
+  } else if (["apply", "jobs", "services", "how", "contact", "jobAlerts", "fresherDrive"].includes(hash)) {
     showPublicScreen("candidate", hash);
   } else {
     showPublicScreen("choice", hash === "home" || hash === "firstTabs" ? "firstTabs" : undefined);
@@ -8429,7 +8432,7 @@ function restoreSession_(attempt) {
   api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {}
       syncHeaderAuth();
       var h=(location.hash||"").replace("#","");
-      var publicHash=["about","books","author","home","firstTabs","contact","jobs","how","jobAlerts","salaryInsights","careerTips","fresherDrive","endDetails"].includes(h);
+      var publicHash=["about","books","author","home","firstTabs","contact","jobs","how","jobAlerts","fresherDrive","endDetails"].includes(h);
       var matchingDashboard=(h==="company"&&session.role==="client")||(h==="apply"&&session.role==="candidate");
       if (matchingDashboard || (!publicHash && !window.__hwpUserNavigated)) enterCrm();
       else if (window.hwpRefreshBookPolicy) window.hwpRefreshBookPolicy();
