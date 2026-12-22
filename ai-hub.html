@@ -8819,6 +8819,14 @@ function applyClientPermissions(){
  document.querySelectorAll("#clientAccount .portal-tabs a").forEach(function(a){
   var href=a.getAttribute("href")||"";
   if(Object.prototype.hasOwnProperty.call(navMap,href))a.classList.toggle("hidden",!navMap[href]);
+  if(a.dataset.clientView==="support-team")a.classList.toggle("hidden",!clientCan("manageAccess"));
+ });
+ show("supportCard-team",clientCan("manageAccess"));
+ document.querySelectorAll("#clientOverview .form-foot a").forEach(function(a){
+  var href=a.getAttribute("href")||"";
+  if(href==="#postJobPanel")a.classList.toggle("hidden",!clientCan("manageJobs"));
+  if(href==="#candSearchPanel")a.classList.toggle("hidden",!clientCan("searchCandidates"));
+  if(href==="#walletPanel")a.classList.toggle("hidden",!(clientCan("viewWallet")||clientCan("makePayments")));
  });
  document.querySelectorAll("[data-token-plan]").forEach(function(b){b.disabled=!clientCan("makePayments");});
  var utr=$("utrForm");if(utr)utr.classList.toggle("hidden",!clientCan("makePayments"));
