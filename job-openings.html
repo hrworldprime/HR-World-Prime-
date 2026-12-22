@@ -317,6 +317,7 @@ label{letter-spacing:.02em}
 .stage{font:700 11.5px Arial;color:#8a938c;border:1px solid #ddd6c2;border-radius:999px;padding:5px 10px;background:#faf7ee}
 .stage.on{color:#173F35;border-color:#C5A15B;background:linear-gradient(120deg,#F3E7C8,#E3CD96)}
 .appHist{font:13px/1.7 Arial;color:#46534B;margin:8px 0 0;padding-left:18px}
+.actTimeline{margin:12px 0 0;border-top:1px dashed #E7DFC9;padding-top:10px}.actTimeline h4{margin:0 0 6px;color:#173F35;font-size:14px}.actTimeline ul{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid #C5A15B}.actTimeline li{position:relative;font:13px/1.6 Arial;color:#46534B;padding:3px 0 3px 8px}.actTimeline li:before{content:'';position:absolute;left:-21px;top:9px;width:8px;height:8px;border-radius:50%;background:#C5A15B}.actTimeline b{color:#173F35}
 .resumeStatus{font:700 13.5px/1.55 Arial;color:#173F35;margin-top:10px}
 .resumeStatus.none{color:#66716A;font-weight:400}
 .uploadResumeBtn{margin-top:10px;background:#173F35;color:#F7F3E8;border:0;border-radius:999px;padding:11px 20px;font:700 14px Georgia;cursor:pointer;min-height:44px}
@@ -962,9 +963,23 @@ function nextStepText(a){
   'Withdrawn':'You withdrew this application. You can apply to other live openings any time.'};
  return map[a.status]||'Next step: HR World Prime will update your status here.';
 }
+function activityTimelineHtml(a){
+ const fmt=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const ev=[];
+ if(a.createdAt)ev.push({at:a.createdAt,title:'Applied',note:'Application saved with HR World Prime.'});
+ if(a.companySendStatus==='Sent')ev.push({at:a.companySentAt||a.createdAt,title:'Sent to Company HR',note:'Your application was sent to the hiring company HR.'});
+ else if(a.companySendStatus==='Failed')ev.push({at:a.updatedAt||a.createdAt,title:'Company HR mail could not be sent',note:'Please complete your application using the company call, WhatsApp or site option.'});
+ if(a.hrViewedAt)ev.push({at:a.hrViewedAt,title:'HR Viewed',note:'The company HR viewed your application on the HWP portal.'});
+ (a.history||[]).forEach(h=>{const t=h.step||h.status;if(t&&t!=='Applied')ev.push({at:h.at||'',title:t,note:h.note||''});});
+ if(a.interviewDate)ev.push({at:'',title:'Interview',note:'Interview date: '+a.interviewDate});
+ if(a.joiningDate)ev.push({at:'',title:'Joining',note:'Joining date: '+a.joiningDate});
+ ev.sort((x,y)=>String(y.at||'').localeCompare(String(x.at||'')));
+ if(!ev.length)return '';
+ return '<div class="actTimeline"><h4>Activity Timeline</h4><ul>'+ev.map(e=>'<li><b>'+esc(e.title)+'</b>'+(e.at?' · '+esc(fmt(e.at)):'')+(e.note?'<br>'+esc(e.note):'')+'</li>').join('')+'</ul></div>';
+}
 function applicationCardHtml(a){
  const pillCls=a.status==='Rejected'||a.status==='Withdrawn'?' bad':a.status==='Joined'?' done':'';
- const hist=(a.history||[]).slice().reverse().map(h=>'<li>'+esc(h.step||h.status)+(h.at?' · '+esc(new Date(h.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):'')+(h.note?' — '+esc(h.note):'')+'</li>').join('');
+ const hist=activityTimelineHtml(a);
  const canWithdraw=['Rejected','Withdrawn','Joined'].indexOf(a.status)<0;
  const stageIdx=APP_STAGES.indexOf(a.status);
  const pct=stageIdx>=0?Math.round((stageIdx+1)/APP_STAGES.length*100):0;
@@ -976,7 +991,7 @@ function applicationCardHtml(a){
   +stageTrackHtml(a.status)
   +'<p class="nextStep">'+esc(nextStepText(a))+'</p>'
   +(a.updatedAt?'<div class="appUpdated">Last status update: '+esc(new Date(a.updatedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+'</div>':'')
-  +(hist?'<ul class="appHist">'+hist+'</ul>':'')
+  +hist
   +(canWithdraw?'<button type="button" class="withdrawBtn" onclick="withdrawApplication(\''+esc(a.id)+'\')">Withdraw application</button>':'')
   +'</div>';
 }
