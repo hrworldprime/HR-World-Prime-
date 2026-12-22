@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-remaining-false-v4 -->
-<meta name="hwp-build" content="2026-12-22-remaining-false-v4">
+<!-- ai-hub-build:2026-12-22-retest-false-v5 -->
+<meta name="hwp-build" content="2026-12-22-retest-false-v5">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <!-- Frontend security (GitHub Pages par header nahi milta, isliye meta CSP).
@@ -1751,6 +1751,9 @@ img,svg,video{max-width:100%}
 .nav-dropdown::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
 nav.main-nav a.nav-link:not(.is-active)::after{transform:scaleX(0)!important}
 nav.main-nav a.nav-link.is-active::after{transform:scaleX(1)!important}
+header nav.main-nav a.nav-link,header nav.main-nav a.nav-link:hover,header nav.main-nav a.nav-link:focus,header nav.main-nav a.nav-link:focus-visible{text-decoration:none!important}
+header nav.main-nav a.nav-link::after{content:"";display:block;height:2px;background:#C5A15B;transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
+header nav.main-nav a.nav-link.is-active::after{transform:scaleX(1)!important}
 header .header-in{flex-wrap:nowrap!important}
 header nav.main-nav{flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap}
 header nav.main-nav a.nav-link{white-space:nowrap}
@@ -4415,7 +4418,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
     company: [["Company Details", "company", "requestStaff"], ["Post a Job", "company", "postJobFree"], ["Hiring Plans", "company", "hiringPlans"], ["Employer Login", "company", "company"]]
   };
   Object.keys(menus).forEach(screen => {
-    const link = document.querySelector('.main-nav .nav-link[data-public-screen="' + screen + '"]');
+    const link = document.querySelector('.main-nav .nav-link[href="' + (screen === "candidate" ? "#apply" : "#company") + '"]');
     if (!link || link.dataset.dropdownReady) return;
     link.dataset.dropdownReady = "1";
     link.setAttribute("aria-haspopup", "true");
@@ -4470,7 +4473,8 @@ function routeFromHash_() {
   } else {
     showPublicScreen("choice", hash === "home" || hash === "firstTabs" ? "firstTabs" : undefined);
   }
-  const activeHash = hash === "firstTabs" || hash === "" ? "home" : hash;
+  const activeHash = hash === "firstTabs" || hash === "" ? "home"
+    : ["endDetails", "contact", "landingReady"].includes(hash) ? "endDetails" : hash;
   document.querySelectorAll(".main-nav .nav-link").forEach(a =>
     a.classList.toggle("is-active", a.getAttribute("href") === "#" + activeHash ||
       (activeHash === "home" && a.getAttribute("href") === "#firstTabs")));
@@ -9088,10 +9092,12 @@ function paintProfile_(pr){pr=pr||{};
  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
   .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
  var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});}
-async function loadClientPortal(){
+async function loadClientPortal(isRetry){
  applyClientPermissions();paintDashCache_();
  var boot=null;
- try{boot=await api("clientDashboardBootstrap");}catch(e){boot=null;}
+ try{boot=await api("clientDashboardBootstrap",{timeoutMs:4500});}catch(e){boot=null;}
+ if(!boot&&!isRetry){setTimeout(function(){loadClientPortal(true);},1500);return;}
+ if(!boot)return; /* cached numbers screen par bane rahenge, 0 overwrite nahi */
  if(boot){
   portalState.jobs=boot.jobs||[];portalState.unlocks=boot.unlocks||[];
   portalState.apps=boot.applications||[];portalState.freeResponses=boot.freeResponses||null;
@@ -9110,9 +9116,8 @@ async function loadClientPortal(){
  }
  renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();loadAuthorisedAccess();
  saveDashCache_(boot&&boot.liveCounts);
- if(clientCan("searchCandidates")&&!portalState.candAutoLoaded){portalState.candAutoLoaded=true;
-  if($("candResultCount"))$("candResultCount").textContent="Matched candidates load ho rahe hain…";
-  runCandSearch(1);}}
+ /* Candidate search sirf Search/Database tab click par chalega — dashboard
+    load par auto scan Library/Orders/dashboard ko queue me nahi rokega. */}
 function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
  :["Rejected","Withdrawn"].indexOf(st)>=0?" bad":"";
  return '<span class="status-pill'+cls+'">'+pEsc(st||"Applied")+'</span>';}
@@ -9360,8 +9365,9 @@ document.addEventListener("DOMContentLoaded",function(){});
    var v=a.dataset.clientView;
    if(v==="search"||v==="database"){
     if($("candSearchTitle"))$("candSearchTitle").textContent=v==="database"?"Candidate Database":"Search Candidates";
-    if(v==="database"){var cf2=$("candSearchForm");if(cf2)cf2.reset();runCandSearch(1);}
-    else{var q=$("candSearchForm")&&$("candSearchForm").elements.q;if(q)setTimeout(function(){q.focus();},350);}
+    if(v==="database"){var cf2=$("candSearchForm");if(cf2)cf2.reset();portalState.candAutoLoaded=true;runCandSearch(1);}
+    else{if(!portalState.candAutoLoaded){portalState.candAutoLoaded=true;runCandSearch(1);}
+     var q=$("candSearchForm")&&$("candSearchForm").elements.q;if(q)setTimeout(function(){q.focus();},350);}
    }else if(v.indexOf("apps-")===0){
     portalState.appsView=v.slice(5);
     var titles={"all":"Applications Received","Shortlisted":"Shortlisted Candidates",
@@ -9695,7 +9701,7 @@ function normBook(b){
     format:(function(){var fm=cleanText(pick(b,["format","bookFormat","type"]));var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(t.indexOf("real side of hr")>-1&&!/flipbook/i.test(fm))fm=(fm?fm+" + ":"")+"Flipbook";return fm;})(),
     shortDescription:cleanText(pick(b,["shortDescription","description","desc","summary"])),
     longDescription:cleanText(pick(b,["longDescription","fullDescription","about"])),
-    cover:(function(){var c=String(pick(b,["cover","coverUrl","coverLink","coverFileLink","image","imageUrl","thumbnail"])||"");var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(!c&&t.indexOf("real side of hr")>-1)c="book-cover.jpg";return c;})(),
+    cover:(function(){var c=String(pick(b,["cover","coverUrl","coverLink","coverFileLink","image","imageUrl","thumbnail"])||"");var t=String(pick(b,["title","bookTitle","name"])||"").toLowerCase();if(String(pick(b,["id","bookId"])||"")==="hwp-own-the-real-side-of-hr"||t.indexOf("real side of hr")>-1)return "book-cover.jpg";var dm=c.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);if(dm)c="https://drive.google.com/thumbnail?id="+dm[1]+"&sz=w400";return c;})(),
     isbn:cleanText(pick(b,["isbn","ISBN"])), edition:cleanText(pick(b,["edition"])),
     publishedDate:String(pick(b,["publishedDate","publishDate","publicationDate","date","createdAt","addedAt"])||""),
     pages:cleanText(pick(b,["pages","pageCount"])),
@@ -9882,7 +9888,11 @@ function normCartItem(x){
     format:cleanText(pick(x,["format"])||pick(nested,["format"])||(b?b.format:"")),
     cover:(function(){var c=String(pick(x,["cover","coverUrl","coverLink","coverFileLink"])||pick(nested,["cover","coverUrl","coverLink","coverFileLink"])||(b?b.cover:"")||"");
       var t=String(pick(x,["title","bookTitle","name"])||pick(nested,["title","bookTitle","name"])||(b?b.title:"")).toLowerCase();
-      if((!c||!/^(https?:|data:|book-cover)/i.test(c))&&t.indexOf("real side of hr")>-1)c="book-cover.jpg";return c;})(),
+      var bid=String(pick(x,["bookId"])||pick(nested,["id","bookId"])||(b?b.id:""));
+      if(bid==="hwp-own-the-real-side-of-hr"||t.indexOf("real side of hr")>-1)return "book-cover.jpg";
+      var dm=c.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+      if(dm)c="https://drive.google.com/thumbnail?id="+dm[1]+"&sz=w400";
+      return c;})(),
     qty:Math.max(1,parseInt(pick(x,["qty","quantity","count"])||1,10)||1)
   };
 }
@@ -10167,7 +10177,7 @@ async function openLibrary(){
   if(cached) renderLibraryRows_(cached);
   else $("hwpLibraryBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myLibrary",{timeoutMs:4500});
+    var r=await api("myLibrary",{timeoutMs:8000});
     var rows=arrFrom(r,["library","books","items"]);
     saveBookCache_("library",rows); renderLibraryRows_(rows);
     msg("hwpLibraryMsg","",true);
@@ -10210,7 +10220,7 @@ async function openOrders(){
     $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Abhi koi order nahi hai.</b></div>';
   }else $("hwpOrdersBody").innerHTML='<p class="dialog-sub">Loading…</p>';
   try{
-    var r=await api("myStoreOrders",{timeoutMs:4500});
+    var r=await api("myStoreOrders",{timeoutMs:8000});
     var rows=arrFrom(r,["orders","storeOrders","items"]);
     saveBookCache_("orders",rows);
     $("hwpOrdersBody").innerHTML=rows.length?rows.map(function(o){
@@ -10312,12 +10322,13 @@ async function loadProfile(){
     if(isBookUser()) msg("bookAccountMsg",backendNote(err),false);
   }
 }
-window.hwpBooksOnLogin=async function(){
+window.hwpBooksOnLogin=function(){
   refreshAccountUI(null);
-  await syncGuestCart();
-  await syncGuestWishlist();
-  await loadCart(); await loadWishlist(); renderCatalog();
-  await loadProfile();
+  if(!state.cart.length) state.cart=guestCart().map(normCartItem);
+  renderCartCount(); renderCatalog();
+  /* Guest sync + cart/wishlist/profile Books screen ya Cart click par hoga,
+     dashboard login ke saath backend queue nahi banegi. */
+  setTimeout(function(){syncGuestCart().then(function(){return syncGuestWishlist();}).catch(function(){});},6000);
 };
 
 /* ---------- account bar buttons + card actions (delegation) ---------- */
@@ -10563,12 +10574,13 @@ document.addEventListener("click",function(e){
 });
 /* ---------- init ---------- */
 refreshAccountUI(null);
-loadCatalog();
-loadCart();
-loadWishlist().then(renderCatalog);
-if(loggedIn()) loadProfile();
+renderCatalog();
+if(!state.cart.length) state.cart=guestCart().map(normCartItem);
+renderCartCount();
+setTimeout(loadCatalog,2500);
+setTimeout(function(){loadWishlist().then(renderCatalog); if(loggedIn()) loadProfile();},4000);
 document.querySelectorAll('[data-public-screen="books"]').forEach(function(el){
-  el.addEventListener("click",function(){ refreshAccountUI(null); if(loggedIn()) loadProfile(); });
+  el.addEventListener("click",function(){ refreshAccountUI(null); loadCatalog(); if(loggedIn()) loadProfile(); });
 });
 })();
 
