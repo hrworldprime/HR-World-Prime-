@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- ai-hub-build:2026-12-22-v7-retest-rootfix-preview-v8 -->
+<!-- ai-hub-build:2026-12-22-v9-remaining-rootfix-preview -->
 <meta name="hwp-build" content="2026-12-22-retest-false-v5">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
@@ -1795,6 +1795,22 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
 .portal-dash .pd-panel h2,.portal-dash .pd-panel h3,.hwp-account-panel h2,.hwp-account-panel h3,dialog.hwp-dialog h2,dialog.hwp-dialog h3{color:var(--pm-cream)!important}
 .portal-dash .dash-card a,.portal-dash .job-card a,.hwp-line-item a{color:#14532d!important;font-weight:700;text-decoration:underline}
 .portal-dash .dash-card:nth-child(3n+2) a,.hwp-line-item:nth-child(even) a{color:var(--pm-gold)!important}
+
+/* V9 remaining rootfix preview: contrast deterministic, layout unchanged */
+.portal-dash .dash-card,.portal-dash .job-card,.hwp-line-item{background:rgba(255,248,231,.97)!important;color:var(--pm-ink)!important}
+.portal-dash .dash-card b,.portal-dash .job-card h3,.hwp-line-item b{color:var(--pm-ink)!important}
+.portal-dash .pd-panel .dash-card .sub,.portal-dash .pd-panel .job-card p,.portal-dash .pd-panel .job-card .sub,.hwp-line-item .sub{color:#42564a!important}
+.portal-dash .dash-card a,.portal-dash .job-card a,.hwp-line-item a{color:#14532d!important}
+.portal-dash #clientLiveCounts .profile-count-card{background:linear-gradient(180deg,#FFFDF6,#F7F3E8)!important;color:#42564a!important}
+.portal-dash #clientLiveCounts .profile-count-card.primary-total{background:linear-gradient(145deg,#1B4A3C,#102F28)!important;color:#DCE6DF!important}
+.portal-dash #clientLiveCounts .profile-count-value{color:#173F35!important}
+.portal-dash #clientLiveCounts .primary-total .profile-count-value{color:#F7F3E8!important}
+.portal-dash #clientLiveCounts .profile-count-label{color:#52665a!important}
+.portal-dash #clientLiveCounts .primary-total .profile-count-label{color:#E3CD96!important}
+.portal-dash #clientLiveCounts .profile-count-group{background:rgba(247,243,232,.96)!important}
+.portal-dash #clientLiveCounts .profile-count-group h5{color:#173F35!important}
+.portal-dash .pd-panel>h3,.portal-dash .pd-panel>h4,.portal-dash>h2{color:var(--pm-cream)!important}
+.portal-dash .pd-panel input,.portal-dash .pd-panel select,.portal-dash .pd-panel textarea{background:#fffdf6!important;color:#173f2c!important}
 </style>
 </head>
 <body>
@@ -4493,6 +4509,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
 })();
 function routeFromHash_() {
   const hash = location.hash.replace("#", "");
+  if (hash === "company" && session && session.role === "client") { enterCrm(); return; }
   if (hash === "company" || hash === "requestStaff" || hash === "companyServices") {
     showPublicScreen("company", hash === "company" ? "companyScreen" : hash);
   } else if (hash === "books") {
@@ -9127,12 +9144,24 @@ function paintProfile_(pr){pr=pr||{};
  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
   .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
  var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});}
+function dashLoadingDone_(msg){
+ var lc=$("clientLiveCounts");
+ if(lc&&/Loading live count/.test(lc.textContent))lc.innerHTML='<p class="sub">'+msg+'</p>';
+ var pg=$("companyProfileGrid");
+ if(pg&&/Loading/.test(pg.textContent))pg.innerHTML='<div class="dash-card"><b>Company Profile</b><br>'+msg+'</div>';
+}
+async function loadLiveCountsIdle_(){
+ try{var d=await api("liveCounts",{timeoutMs:9000});
+  if(d&&d.liveCounts){paintLiveCounts_(d.liveCounts);saveDashCache_(d.liveCounts);}
+ }catch(e){dashLoadingDone_("Live count could not be loaded. Please refresh and try again.");}
+}
 async function loadClientPortal(isRetry){
  applyClientPermissions();paintDashCache_();
+ if(!isRetry)setTimeout(function(){loadAuthorisedAccess();},600);
  var boot=null;
- try{boot=await api("clientDashboardBootstrap",{timeoutMs:4500});}catch(e){boot=null;}
- if(!boot&&!isRetry){setTimeout(function(){loadClientPortal(true);},12000);return;}
- if(!boot)return; /* cached numbers screen par bane rahenge, 0 overwrite nahi */
+ try{boot=await api("clientDashboardBootstrap",{timeoutMs:8000});}catch(e){boot=null;}
+ if(!boot&&!isRetry){dashLoadingDone_("Dashboard is refreshing in the background…");setTimeout(function(){loadClientPortal(true);},3000);return;}
+ if(!boot){dashLoadingDone_("Dashboard could not be loaded. Please refresh and try again.");return;}
  if(boot){
   portalState.jobs=boot.jobs||[];portalState.unlocks=boot.unlocks||[];
   portalState.apps=boot.applications||[];portalState.freeResponses=boot.freeResponses||null;
@@ -9149,8 +9178,9 @@ async function loadClientPortal(isRetry){
   if(v(6)&&v(6).liveCounts)paintLiveCounts_(v(6).liveCounts);
   boot={liveCounts:v(6)&&v(6).liveCounts};
  }
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();setTimeout(function(){loadAuthorisedAccess();},2500);
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();
  saveDashCache_(boot&&boot.liveCounts);
+ if(!(boot&&boot.liveCounts))setTimeout(loadLiveCountsIdle_,400);
  /* Candidate search sirf Search/Database tab click par chalega — dashboard
     load par auto scan Library/Orders/dashboard ko queue me nahi rokega. */}
 function statusPill(st){var cls=["Shortlisted","Interview Scheduled","Selected","Offer Released","Hired","Joined"].indexOf(st)>=0?" ok"
