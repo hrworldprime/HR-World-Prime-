@@ -8900,23 +8900,13 @@ async function loadAuthorisedAccess(){
   if($("authorisedAccessGrid"))$("authorisedAccessGrid").innerHTML='<p class="sub">Authorised access could not be loaded. Please refresh and try again.</p>';
  }
 }
-async function loadClientPortal(){
- applyClientPermissions();
- try{var d=await api("listMyJobPostings");portalState.jobs=d.jobs||[];}catch(e){portalState.jobs=[];
-  if($("clientDashNote"))$("clientDashNote").textContent="Jobs, applications and unlocks will go live after the portal update is deployed.";}
- try{portalState.unlocks=(await api("listMyUnlocks")).unlocks||[];}catch(e){portalState.unlocks=[];}
- try{var _la=await api("listJobApplications");portalState.apps=_la.applications||[];portalState.freeResponses=_la.freeResponses||null;}catch(e){portalState.apps=[];portalState.freeResponses=null;}
- try{portalState.payments=(await api("listMyPayments")).payments||[];}catch(e){portalState.payments=[];}
- try{portalState.wallet=await api("myTokenWallet");}catch(e){portalState.wallet=null;}
- try{var pr=(await api("myClientProfile")).profile||{};
-  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
-   .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
-  var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});
- }catch(e){$("companyProfileGrid").innerHTML='<p class="sub">Your company profile will appear here after the portal update.</p>';}
- try{var lc2=(await api("liveCounts")).liveCounts||{},cat2=(lc2.candidates&&lc2.candidates.categories)||{};
+/* Fast dashboard (22 Dec): cached numbers turant screen par, phir EK combined
+   backend request background me refresh karti hai. Screen kabhi stuck nahi. */
+function dashCacheKey_(){try{return "hwpDashCache:"+(session&&session.email||"");}catch(e){return "hwpDashCache:";}}
+function paintLiveCounts_(lc2){var cat2=(lc2&&lc2.candidates&&lc2.candidates.categories)||{};
   var profileCard=function(x,primary){var value=x[1]==null?"–":Number(x[1]).toLocaleString("en-IN");
    return '<div class="dash-card profile-count-card'+(primary?' primary-total':'')+'"><span class="profile-count-value">'+pEsc(value)+'</span><span class="profile-count-label">'+pEsc(x[0])+'</span></div>';};
-  var primaryCards=[["Total Candidates",lc2.candidates&&lc2.candidates.visibleToClient],["Sales",cat2.salesTotal],["BDE",cat2.bde],["Telecaller",cat2.telecaller],["HR",cat2.hr],["Fresher",cat2.fresher]];
+  var primaryCards=[["Total Candidates",lc2&&lc2.candidates&&lc2.candidates.visibleToClient],["Sales",cat2.salesTotal],["BDE",cat2.bde],["Telecaller",cat2.telecaller],["HR",cat2.hr],["Fresher",cat2.fresher]];
   var profileGroups=[
    ["Business & Finance",[["Accounts & Finance",cat2.accountsFinance],["BFSI & Banking",cat2.bfsiBanking],["Real Estate",cat2.realEstate],["E-commerce",cat2.ecommerce]]],
    ["Marketing & Creative",[["Digital Marketing",cat2.digitalMarketing],["Design & Creative",cat2.designCreative],["Content",cat2.content]]],
@@ -8929,9 +8919,42 @@ async function loadClientPortal(){
    profileGroups.map(function(group){
     return '<section class="profile-count-group"><h5>'+pEsc(group[0])+'</h5><div class="profile-count-grid">'+
      group[1].map(function(x){return profileCard(x,false);}).join("")+'</div></section>';
-   }).join("");
- }catch(e){if($("clientLiveCounts"))$("clientLiveCounts").innerHTML='<p class="sub">Live count abhi load nahi hua.</p>';}
+   }).join("");}
+function paintDashCache_(){try{var c=JSON.parse(localStorage.getItem(dashCacheKey_())||"null");if(!c)return;
+ if(c.liveCounts)paintLiveCounts_(c.liveCounts);
+ var set=function(id,v){if($(id)&&v!=null)$(id).textContent=v;};
+ if(c.sum){set("sumJobs",c.sum.jobs);set("sumApps",c.sum.apps);set("sumShort",c.sum.short);
+  set("sumUnlock",c.sum.unlock);set("sumHired",c.sum.hired);set("sumTokens",c.sum.wallet);set("sumUnlockCredits",c.sum.unlockCredits);}
+ }catch(e){}}
+function saveDashCache_(lc2){try{var g=function(id){var el=$(id);return el?el.textContent:null;};
+ localStorage.setItem(dashCacheKey_(),JSON.stringify({at:Date.now(),liveCounts:lc2||null,
+ sum:{jobs:g("sumJobs"),apps:g("sumApps"),short:g("sumShort"),unlock:g("sumUnlock"),hired:g("sumHired"),wallet:g("sumTokens"),unlockCredits:g("sumUnlockCredits")}}));}catch(e){}}
+function paintProfile_(pr){pr=pr||{};
+ $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
+  .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
+ var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});}
+async function loadClientPortal(){
+ applyClientPermissions();paintDashCache_();
+ var boot=null;
+ try{boot=await api("clientDashboardBootstrap");}catch(e){boot=null;}
+ if(boot){
+  portalState.jobs=boot.jobs||[];portalState.unlocks=boot.unlocks||[];
+  portalState.apps=boot.applications||[];portalState.freeResponses=boot.freeResponses||null;
+  portalState.payments=boot.payments||[];portalState.wallet=boot.wallet||null;
+  paintProfile_(boot.profile);
+  if(boot.liveCounts)paintLiveCounts_(boot.liveCounts);
+ }else{
+  var rs=await Promise.allSettled([api("listMyJobPostings"),api("listMyUnlocks"),api("listJobApplications"),api("listMyPayments"),api("myTokenWallet"),api("myClientProfile"),api("liveCounts")]);
+  var v=function(i){return rs[i].status==="fulfilled"?rs[i].value:null;};
+  portalState.jobs=(v(0)&&v(0).jobs)||[];portalState.unlocks=(v(1)&&v(1).unlocks)||[];
+  portalState.apps=(v(2)&&v(2).applications)||[];portalState.freeResponses=(v(2)&&v(2).freeResponses)||null;
+  portalState.payments=(v(3)&&v(3).payments)||[];portalState.wallet=v(4);
+  paintProfile_(v(5)&&v(5).profile);
+  if(v(6)&&v(6).liveCounts)paintLiveCounts_(v(6).liveCounts);
+  boot={liveCounts:v(6)&&v(6).liveCounts};
+ }
  renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();loadAuthorisedAccess();
+ saveDashCache_(boot&&boot.liveCounts);
  if(clientCan("searchCandidates")&&!portalState.candAutoLoaded){portalState.candAutoLoaded=true;
   if($("candResultCount"))$("candResultCount").textContent="Matched candidates load ho rahe hain…";
   runCandSearch(1);}}
