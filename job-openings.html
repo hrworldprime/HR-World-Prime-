@@ -1094,11 +1094,11 @@ function recordApply(i,option,demo){
     if(data.ok&&data.planRequired){if(data.plan){CAND_PLAN=data.plan;renderPlan();}openPayScreen(i);return;}
      if(data.ok&&data.already){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
       document.getElementById('successTitle').textContent='Already applied';
-      alertLine.textContent='✓ '+(data.message||'You have already applied for this job.')+' This did not use another free apply.';
+      alertLine.textContent='✓ '+(data.message||'You have already applied for this job.')+' This did not use another free apply.'+(data.companySendStatus==='Sent'?'':' Please complete your application using the company option shown.');
       loadCandidateState();loadApplyCounts();}
      else if(data.ok){if(data.plan){CAND_PLAN=data.plan;renderPlan();}
       document.getElementById('successTitle').textContent='Application submitted!';
-      alertLine.textContent='✓ Application recorded with HR World Prime. Track its status in your Application Tracker.';
+      alertLine.textContent=data.companySendStatus==='Sent'?'✓ Application sent to the company HR and recorded with HR World Prime. Track its status in your Application Tracker.':'✓ Application recorded with HR World Prime. Please complete your application using the company call, WhatsApp or site option shown. Track its status in your Application Tracker.';
       loadCandidateState();loadApplyCounts();}
     else alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';
    }).catch(()=>{alertLine.textContent='Please tap the WhatsApp button below to inform HR World Prime about your application.';});
@@ -1642,7 +1642,7 @@ async function fetchApplyContacts(i){
   const data=await res.json();
   if(data.ok&&data.plan){CAND_PLAN=data.plan;renderPlan();}
   if(data.ok&&data.planRequired)return{planRequired:true,mail:'',phone:'',whatsapp:'',applyUrl:''};
-  if(data.ok&&data.recorded&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp),applyUrl:statedVal(data.contacts.applyUrl),alreadyApplied:!!data.already};
+  if(data.ok&&data.recorded&&data.contacts)return{mail:statedVal(data.contacts.mail),phone:statedVal(data.contacts.phone),whatsapp:statedVal(data.contacts.whatsapp),applyUrl:statedVal(data.contacts.applyUrl),alreadyApplied:!!data.already,companySendStatus:data.companySendStatus||'',companySentAt:data.companySentAt||'',message:data.message||''};
   if(!data.ok)return{error:data.error||'Could not record your application right now.',mail:'',phone:'',whatsapp:'',applyUrl:''};
  }catch(e){return{error:'Could not reach the server. Please check your internet and tap Apply again.',mail:'',phone:'',whatsapp:'',applyUrl:''};}
  return null;
@@ -1676,7 +1676,9 @@ async function openApply(i,demo){
  document.getElementById('applyNote').textContent=demo
   ?'This is an example — on a real job, the verified company email / number / WhatsApp will appear here. Only the options given by the company will be shown.'
   :((fetched&&fetched.error)?fetched.error
-   :(c.mail||c.phone||c.whatsapp||c.applyUrl)?'Your application is recorded with HR World Prime. Apply through whichever option suits you best.'
+   :(c.companySendStatus==='Sent')?'✓ Your application has been sent to the company HR by email and recorded with HR World Prime. You may also use the options below.'
+   :(c.mail)?'Your application is recorded with HR World Prime, but the automatic email to the company could not be sent. Please complete your application by email using the option below.'
+   :(c.phone||c.whatsapp||c.applyUrl)?'Your application is recorded with HR World Prime. This company has no application email, so please complete your application using the call, WhatsApp or company site option below.'
    :(!applyToken()?'Register free to view the apply options given by the company.'
    :'Your application is recorded with HR World Prime. This company has not given an email / call / WhatsApp option — apply through the company site.'));
  document.getElementById('applyShareBtn').onclick=()=>openShare(i);
