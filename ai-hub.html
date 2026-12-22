@@ -8586,7 +8586,66 @@ var FIRST_JOB={id:"hwp-hr-intern-2026",company:"HR World Prime",title:"HR Intern
  duration:"6 Months",languages:"Hindi and English",
  interviewProcess:"Profile screening, telephonic discussion, final selection by HR World Prime",
  documents:"Updated resume",postedBy:"HR World Prime",verifiedEmployer:true,status:"Open"};
-function withFirstJob(jobs){jobs=jobs||[];return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[FIRST_JOB].concat(jobs);}
+/* Source platform public screen par kabhi nahi (Nidhi rule): backend se aane
+   wale har job ke sab public fields load par hi saaf — card, JD, share,
+   search, schema sab paths safe. CRM/backend data change nahi hota. */
+function cleanSrc(s){return String(s==null?'':s)
+ .replace(/[^;.]*\b(?:job\s+)?posted\s+(?:directly\s+)?by\s+[^;.]*?\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\.com)?\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bhiring\s+directly\s+(?:via|through|on)\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\b(?:company\s+)?location\s+shown\s+as\s+[^;.]*?\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bheading\s+in\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+listing\b[^;.]*[;.]?/gi,'')
+ .replace(/[^;.]*\bAbout\s+text\s+was\s+not\s+in\s+the\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^;.]*[;.]?/gi,'')
+ .replace(/\bApply\s+(?:on|via|through)\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\s+DM)?\b[^;.]*[;.]?/gi,'')
+ .replace(/\s*\([^)]*\b(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\b[^)]*\)/gi,'')
+ .replace(/;\s*(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\s*:[^;)|]*/gi,'')
+ .replace(/\b(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:\w+\s+)?(?:fields?|header)\s*:[^;)|]*/gi,'')
+ .replace(/\s*-\s*both\s+as\s+stated\s+in\s+(?:the\s+)?listing\b/gi,'')
+ .replace(/\s*\([^)]*\bper\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:FAQ|listing|post)\b[^)]*\)/gi,'')
+ .replace(/\bper\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\s+(?:FAQ|listing|post)\b/gi,'')
+ .replace(/\s*\(\s*LinkedIn\s*\)/g,'')
+ .replace(/\b(?:via|through|on|from)\s+(?:the\s+)?(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)(?:\.com)?\s+(?:listing|post|posting|job post|job listing|advertisement|JD extract)\b/gi,'')
+ .replace(/\bas\s+listed\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b/gi,'')
+ .replace(/\s*\([^)]*\bas\s+listed\s+on\s+(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|TimesJobs|WorkIndia|JobHai|Hirect|Wellfound|Internshala|Monster|Glassdoor)\b[^)]*\)/gi,'')
+ .replace(/\s*-\s*job posted by [^;.]*? on [A-Z][A-Za-z]+;?/gi,'')
+ .replace(/\bjob posted by [^;.]*? on [A-Z][A-Za-z]+\.?/gi,'')
+ .replace(/[^;.]*\(internal CRM use only[^)]*\)\.?/gi,'')
+ .replace(/[^;.]*\bseen in search\b[^;.]*\./gi,'')
+ .replace(/[^;.]*\bshown as [^;.]* on [A-Z][A-Za-z]+\./gi,'')
+ .replace(/\s*\((?:per [^)]*listing[^)]*|as [^)]*listing[^)]*|listing[^)]*|original listing|per post|as stated on source)\)/gi,'')
+ .replace(/\s*\([^)]*\b[A-Z][A-Za-z]+ (?:field|header)\b[^)]*\)/g,'')
+ .replace(/;\s*[A-Z][A-Za-z]+ (?:field|header)[: ][^;)]*/g,'')
+ .replace(/\b[A-Z][A-Za-z]+ (?:field|header):/g,'')
+ .replace(/\bNot stated in (?:listing summary|original post|listing)\b/gi,'Not stated')
+ .replace(/\bas listed on [A-Z][A-Za-z]+\b/g,'')
+ .replace(/\s*\(as listed\)/gi,'')
+ .replace(/\s+as listed\b/gi,'')
+ .replace(/\bper [A-Z][A-Za-z]+ FAQ\b/g,'')
+ .replace(/,?\s*\bper listing\b/gi,'')
+ .replace(/\s*\(per post\)/gi,'')
+ .replace(/;?\s*(?:About [^;.]*?heading )?in [A-Z][A-Za-z]+ listing\.?/g,'')
+ .replace(/\bApply (?:on|via) [A-Z][A-Za-z]+(?: DM)?\b[^;.]*[;.]?/g,'')
+ .replace(/\s*\([^)]*\b(?:found in|seen in|noted in|mentioned in)\s+(?:the\s+)?(?:listing|post|original post)\b[^)]*\)/gi,'')
+ .replace(/\b(hiring|hire|recruiting|posted|listed)(\s+directly)?\s+(?:via|through|on)\s+(?:LinkedIn|Naukri|Apna|Indeed)(?:\.com)?(?:\s+(?:listing|post|posting|job post|job listing))?\b/gi,'$1$2')
+ .replace(/\b(?:via|through|on|from)\s+(?:the\s+)?(?:LinkedIn|Naukri|Apna|Indeed|Foundit|Shine|Monster|TimesJobs|Glassdoor|Internshala)(?:\.com)?\s+(?:listing|post|posting|job post|job listing|advertisement)\b/gi,'')
+ .replace(/\b(?:originally\s+)?(?:posted|listed|advertised|published)\s+(?:on|via|through)\s+(?:LinkedIn|Naukri|Apna|Indeed)(?:\.com)?\b/gi,'posted')
+ .replace(/[^;.]*\bsource\s*[:\-]\s*(?:LinkedIn|Naukri|Apna|Indeed)[^;.]*[;.]?/gi,'')
+ .replace(/\s*\bstated in (?:the\s+)?listing\b/gi,'')
+ .replace(/\s*\b(?:in|from|per|as per)\s+(?:the\s+)?(?:original\s+)?listing\b/gi,'')
+ .replace(/\bfuller About Company text was not in the opened (?:post|listing)\.?/gi,'')
+ .replace(/\bas stated on source\b/gi,'as stated')
+ .replace(/As per original listing; see source JD for eligibility details\./gi,'Eligibility details as given by the company.')
+ .replace(/\bsee source JD\b/gi,'see job details')
+ .replace(/\(\s*\)/g,'')
+ .replace(/(?<!\.)\.\.(?!\.)/g,'.')
+ .replace(/\s+([;.])/g,'$1').replace(/\s{2,}/g,' ').trim()}
+/* Ek baar load par saaf: card, JD, share, search, saved, recent — sab paths safe. */
+function cleanJobFields(j){if(!j||typeof j!=="object")return j;
+ ["title","company","location","workMode","employmentType","experience","qualification",
+  "skills","languages","description","responsibilities","benefits","department","industry",
+  "duration","workingDays","joiningTimeline","interviewProcess","documents","postedBy"]
+ .forEach(function(k){if(typeof j[k]==="string")j[k]=cleanSrc(j[k]);});
+ return j;}
+function withFirstJob(jobs){jobs=(jobs||[]).map(cleanJobFields);return jobs.some(function(j){return j.id===FIRST_JOB.id;})?jobs:[cleanJobFields(Object.assign({},FIRST_JOB))].concat(jobs);}
 function jobShareUrl(j){return location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"");}
 function jobShareText(j){return "Hiring: "+(j.title||"Job")+" at "+(j.company||"HR World Prime")+
  (j.location?" | Location: "+j.location:"")+
