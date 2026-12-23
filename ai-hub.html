@@ -1979,7 +1979,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
           <a href="#portalCandidate" data-public-screen="choice" data-anchor="portalCandidate">Candidate Register / Login</a>
           <a href="#portalClient" data-public-screen="choice" data-anchor="portalClient">Employer Register / Login</a>
           <a href="#portalHow" data-public-screen="choice" data-anchor="portalHow">How It Works</a>
-          <a href="#portalUnlock" data-public-screen="choice" data-anchor="portalUnlock">Hiring Plans</a>
+          <!-- internal record: Hiring Plans nav link hidden from public screen 24 Dec --><a class="hidden" href="#portalUnlock" data-public-screen="choice" data-anchor="portalUnlock">Hiring Plans</a>
           <a href="#landingReady" data-public-screen="choice" data-anchor="landingReady">Contact</a>
         </nav>
 
@@ -2024,13 +2024,13 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
                 <li>Screened profiles matched to your role and location</li>
                 <li>Interview coordination and joining follow-up, handled for you</li>
                 <li>Fresher, campus and experienced hiring across India</li>
-                <li>Flexible hiring plans for growing teams</li>
+                <li class="hidden">Flexible hiring plans for growing teams</li><!-- internal record: hiring plans line hidden from public screen 24 Dec -->
               </ol>
               <a class="btn ref-btn ref-btn-gold" href="#company" data-public-screen="company" data-anchor="companyScreen">Register Company ↗</a>
               <button type="button" class="btn ref-btn ref-btn-outline" id="portalClientLogin" data-login-mode="client">Employer Login</button>
             </div>
           </div>
-          <div class="portal-unlock" id="portalUnlock">
+          <!-- internal record: Hiring Plans / token / credit section hidden from public screen 24 Dec (Nidhi: ye screen pr kyi h hide kro). Pricing sirf account ke andar. --><div class="portal-unlock hidden" id="portalUnlock" aria-hidden="true">
             <span class="portal-badge">Hiring Plans</span>
             <h3>Flexible plans, built for growing teams.</h3>
             <p>Job posting is unlimited and free. Choose the <b>Best Starter Plan</b> to explore screened
@@ -2468,7 +2468,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
         <a href="#requestStaff" data-public-screen="company" data-anchor="requestStaff">Company Details</a>
         <a href="#clientPreview" data-public-screen="company" data-anchor="clientPreview">Candidates</a>
         <a href="#postJobFree" data-public-screen="company" data-anchor="postJobFree">Post a Job — Free</a>
-        <a href="#hiringPlans" data-public-screen="company" data-anchor="hiringPlans">Hiring Plans</a>
+        <!-- internal record: Hiring Plans tab link hidden from public screen 24 Dec --><a class="hidden" href="#hiringPlans" data-public-screen="company" data-anchor="hiringPlans">Hiring Plans</a>
         <button type="button" data-login-mode="client">Employer Login</button>
       </nav>
 
@@ -2652,7 +2652,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
            job posts and candidate responses stay linked to your company account.</p>
       </section>
 
-      <section class="block" id="hiringPlans">
+      <!-- internal record: Hiring Plans section hidden from public screen 24 Dec. Pricing sirf account ke andar. --><section class="block hidden" id="hiringPlans" aria-hidden="true">
         <div class="section-head ds-reveal">
           <div class="kicker">Hiring Plans</div>
           <h2>Simple plans for <em>growing teams.</em></h2>
@@ -4470,7 +4470,7 @@ document.querySelectorAll("[data-public-screen]").forEach(el => {
 (function initMainDropdowns() {
   const menus = {
     candidate: [["Jobs", "candidate", "jobs"], ["Register / Profile", "candidate", "apply"], ["Job Alerts", "candidate", "jobAlerts"], ["How It Works", "candidate", "how"]],
-    company: [["Company Details", "company", "requestStaff"], ["Post a Job", "company", "postJobFree"], ["Hiring Plans", "company", "hiringPlans"], ["Employer Login", "company", "company"]]
+    company: [["Company Details", "company", "requestStaff"], ["Post a Job", "company", "postJobFree"], /* internal record: Hiring Plans menu entry hidden from public screen 24 Dec */ ["Employer Login", "company", "company"]]
   };
   Object.keys(menus).forEach(screen => {
     const link = document.querySelector('.main-nav .nav-link[href="' + (screen === "candidate" ? "#apply" : "#company") + '"]');
