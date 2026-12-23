@@ -11636,8 +11636,11 @@ function hwpDrawUpiQr(canvas, text) {
    var key=node.getAttribute("data-usp-count");
    var n=jobs.filter(function(j){
     return jobTags(j).some(function(x){return x.k===key;});}).length;
-   node.textContent=n>0?(n+" "+(labels[key]||"live opening(s)")+" right now")
-    :"No live opening in this drive right now — ask our team for the next drive date.";});
+   /* Hidden 2026-12-24 (Nidhi): count zero ho to negative line public par
+      nahi dikhegi, node hide rahega. Purani line internal record ke liye:
+      "No live opening in this drive right now — ask our team for the next drive date." */
+   if(n>0){node.style.display="";node.textContent=n+" "+(labels[key]||"live opening(s)")+" right now";}
+   else{node.style.display="none";node.textContent="";}});
   if(el("salaryInsightResult")&&/Loading live salary/.test(el("salaryInsightResult").textContent))
    salaryInsight();};
  window.hwpUspRefresh();
