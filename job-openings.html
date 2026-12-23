@@ -1684,6 +1684,7 @@ async function sendProMessage(){
  finally{btn.disabled=false;}
 }
 function openJD(i,fromJobs){
+ if(!applyToken()){window.__pendingJD={i:i,fromJobs:!!fromJobs};openRegister();var e=document.getElementById('rerr');if(e)e.textContent='Register free first — the complete job description opens inside HWP AI HUB after registration.';return;}
  const r=DATA[i]||[],company=(COMPANIES[i]||[])[0]||'Company not stated',j=JD[i]||[];
  const resp=Array.isArray(j[6])?j[6].filter(Boolean):[];
  const posted=(String(j[9]||'').match(/Posted ([0-9-]+)/)||[])[1];
@@ -2213,7 +2214,7 @@ async function saveProfile(){
   msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Your profile is saved with HR World Prime.')
    +(resumeName?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
    +' Now view jobs and apply.';
-  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();},1800);
+  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();if(window.__pendingJD){var p=window.__pendingJD;window.__pendingJD=null;openJD(p.i,true);}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent='Could not save right now: '+e.message+' Please try again, or WhatsApp 8700722831.';}
 }
 async function verifyRegOtp(){
@@ -2235,7 +2236,7 @@ async function verifyRegOtp(){
   msg.textContent=(data.duplicate?(data.message||'You are already registered with HR World Prime.'):'✓ Email verified. Your profile is saved with HR World Prime.')
    +(document.getElementById('resumeFile').files.length||resumeOk?(resumeOk?' ✓ Resume uploaded privately.':' Resume upload did not complete — please tap Upload Resume to try again.'):'')
    +' Now view jobs and apply.';
-  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();},1800);
+  setTimeout(()=>{showJobs();if(typeof updateCandidateTabs==='function')updateCandidateTabs();resumePendingPlan();if(window.__pendingJD){var p=window.__pendingJD;window.__pendingJD=null;openJD(p.i,true);}},1800);
  }catch(e){msg.style.color='#9b2226';msg.textContent=e.message;}
  finally{btn.disabled=false;}
 }
