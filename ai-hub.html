@@ -5023,23 +5023,32 @@ async function refreshAll() {
   /* Numbers pehle (cached turant, fresh background me sirf stats card update),
      baaki lists parallel background me — main screen/tab navigation block nahi hota. */
   paintCachedStats_();
+  window.__mbLoad = { candidates: "loading", institutes: "loading", clients: "loading" };
+  if (session.role === "owner" && typeof renderMsgbox === "function") renderMsgbox();
   const jobs = [];
   jobs.push(api("dashboard").then(dash => renderStats(dash)).catch(err => showMsg($("crmMsg"), err.message, false)));
   jobs.push(api("listCandidates").then(r => {
     candidates = r.candidates;
+    if (window.__mbLoad) window.__mbLoad.candidates = "ok";
     fillLocationFilters("cand", candidates);
     fillCandidateFilters();
     renderCandidates();
     if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
-  }).catch(() => {}));
+  }).catch(err => { if (window.__mbLoad) { window.__mbLoad.candidates = "error";
+    window.__mbLoad.candidatesErr = (err && err.message) || "load failed"; }
+    if (session.role === "owner") renderMsgbox(); }));
   if (session.role === "hr" || session.role === "owner") {
     jobs.push(api("listInstitutes").then(r => {
       institutes = r.institutes;
+      if (window.__mbLoad) window.__mbLoad.institutes = "ok";
       fillLocationFilters("inst", institutes);
       fillInstituteFilters();
       renderInstitutes();
       if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
-    }).catch(() => { institutes = institutes || []; }));
+    }).catch(err => { institutes = institutes || [];
+      if (window.__mbLoad) { window.__mbLoad.institutes = "error";
+        window.__mbLoad.institutesErr = (err && err.message) || "load failed"; }
+      if (session.role === "owner") renderMsgbox(); }));
   }
   loadReport();
   loadAttendance();
@@ -5049,12 +5058,15 @@ async function refreshAll() {
   if (session.role === "owner") {
     jobs.push(api("listClients").then(r => {
       clients = r.clients;
+      if (window.__mbLoad) window.__mbLoad.clients = "ok";
       fillLocationFilters("client", clients);
       fillClientFilters();
       renderClients();
       renderStatewise();
       renderMsgbox();
-    }).catch(() => {}));
+    }).catch(err => { if (window.__mbLoad) { window.__mbLoad.clients = "error";
+      window.__mbLoad.clientsErr = (err && err.message) || "load failed"; }
+      renderMsgbox(); }));
     jobs.push(api("listUsers").then(r => { users = r.users; renderUsers(); }).catch(() => {}));
     loadTeams();
     loadIncentives();
@@ -6348,11 +6360,13 @@ function mbTs(day, mon, year, hh, mm, ap) {
   return Date.UTC(year, mon, day, hh - 5, mm - 30); /* IST wall time -> epoch */
 }
 function mbParseWhen(text) {
+  /* message-box-date-order: ISO date pehle, warna "batch 4 Jan 2027"
+     reply ki date ban jaati thi */
   const t = String(text || "");
-  let m = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
-  if (m) return mbTs(+m[1], MB_MONTHS[m[2].toLowerCase()], +m[3], +(m[4] || 0), +(m[5] || 0), m[6]);
-  m = t.match(/(\d{4})-(\d{2})-(\d{2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+  let m = t.match(/(\d{4})-(\d{2})-(\d{2})(?:[,T\s]+(\d{1,2}):(\d{2}))?/);
   if (m) return mbTs(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), null);
+  m = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
+  if (m) return mbTs(+m[1], MB_MONTHS[m[2].toLowerCase()], +m[3], +(m[4] || 0), +(m[5] || 0), m[6]);
   m = t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/);
   if (m) return mbTs(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), m[6]);
   return null;
@@ -6381,30 +6395,59 @@ function mbChannelOf(text, mailbox) {
   return "";
 }
 function mbSegments(notes) {
+  /* message-box-fix-24dec: CRM notes ke asal formats —
+     "Reply: 24 Dec 2026 — ...", "Reply 2026-12-18: ...",
+     "2026-12-08 reply: ...", "WhatsApp par response aaya ...",
+     "Call: ... call aaya", "Reply mail sent ...", "BOUNCE ...".
+     Purane saare replies (sirf aaj ke nahi) yahi se aate hain. */
   const parts = String(notes || "").split(/\r?\n|\s\|\s/)
     .flatMap(part => part.split(/(?<!hamara )(?<!our )(?=(?:hamara reply|our reply|reply|bounce|delivery fail(?:ure)?)\s*:)/i))
     .map(x => x.trim()).filter(Boolean);
   const segs = [];
   parts.forEach(part => {
-    const isOut = /^(hamara reply|our reply|hamara mail|mail bheja|reply bheja)\b/i.test(part);
-    const isBounce = /bounce|delivery fail|undeliver|address not found|inbox full|message blocked/i.test(part);
+    if (/^(source|jd|signal|published|page text|hiring mode|outsourcing ready|enrichment|added|batch)\b/i.test(part)) return;
+    const isBounce = /\bbounce\b|delivery fail|undeliver|address not found|inbox (is )?full|out of storage|message blocked|do not resend/i.test(part);
+    const isOut = /^(hamara reply|our reply|hamara mail|reply mail sent|reply bheja|mail bheja)\b/i.test(part) ||
+      /\breply mail sent\b|\bhamara reply\b/i.test(part);
     const isAuto = /auto[- ]?reply|acknowledg|automated (reply|response|message)/i.test(part);
-    const isReply = isOut || /^(reply|bounce|delivery fail)/i.test(part) ||
-      /reply aaya|replied|response aaya|whatsapp par (baat|discussion|reply)/i.test(part);
-    if (!isReply && !isBounce && !isAuto) return;
+    const isFeedback = /^feedback\b/i.test(part);
+    const isIn = /^reply\b/i.test(part) ||
+      /^\d{4}-\d{2}-\d{2}\s+reply\b/i.test(part) ||
+      /reply aaya|replied|response aaya|whatsapp par (response|baat|discussion|reply)|call aaya|telephonic discussion/i.test(part) ||
+      (/^call\s*:/i.test(part) && /aaya|discussion|baat/i.test(part));
+    if (!isBounce && !isOut && !isAuto && !isIn && !isFeedback) return;
     const mailbox = /whatsapp/i.test(part) ? "WhatsApp"
       : /outlook/i.test(part) ? "Outlook" : /gmail/i.test(part) ? "Gmail" : "";
     const actorM = part.match(/([A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s*\(HWP\d+[^)]*\))/);
     segs.push({
       dir: isBounce ? "sys" : isOut ? "out" : "in",
       kind: isBounce ? "Bounce" : isAuto ? "Auto-reply" : isOut ? "Hamara reply" : "Reply",
-      text: part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?)\s*:\s*/i, "").trim(),
+      feedback: isFeedback,
+      text: part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?|feedback)\s*:\s*/i, "").trim(),
       ts: mbParseWhen(part), mailbox,
       channel: isBounce ? "Mail" : mbChannelOf(part, mailbox),
       actor: actorM ? actorM[1] : ""
     });
   });
-  return segs;
+  /* Feedback aksar usi din ke Reply ki summary hoti hai — double count nahi.
+     Sirf Feedback ho to wahi response dikhega. */
+  const replyDates = new Set(segs.filter(x => !x.feedback && x.kind === "Reply")
+    .map(x => mbIstDate(x.ts)).filter(Boolean));
+  const kept = [];
+  const words = t => new Set(t.toLowerCase().replace(/[^a-z0-9]+/g, " ")
+    .split(" ").filter(w => w.length > 2));
+  segs.forEach(x => {
+    if (x.feedback && x.ts && replyDates.has(mbIstDate(x.ts))) return;
+    const dup = kept.some(y => y.kind === x.kind &&
+      mbIstDate(y.ts) === mbIstDate(x.ts) && (x.kind === "Bounce" || (() => {
+        const a = words(x.text), b = words(y.text);
+        if (!a.size || !b.size) return false;
+        let common = 0; a.forEach(w => { if (b.has(w)) common++; });
+        return common / Math.min(a.size, b.size) > 0.4;
+      })()));
+    if (!dup) kept.push(x);
+  });
+  return kept;
 }
 /* Team Activity (pichhle 7 din) — team ne kya add kiya, WhatsApp/Call
    connect kahan hua. teamReport se aata hai, guess kuch nahi. */
@@ -6473,7 +6516,10 @@ function mbCandidateSegs(r) {
   });
   return segs;
 }
+let mbCache = null;
 function mbChats() {
+  if (mbCache && mbCache.c === clients && mbCache.i === institutes &&
+      mbCache.d === candidates && mbCache.a === mbActivity) return mbCache.chats;
   const chats = [];
   const add = (r, type) => {
     const name = type === "company" ? (r.company || "")
@@ -6486,7 +6532,7 @@ function mbChats() {
       /candidate form|google form|resume|applicant|application/i.test(r.source || "");
     const placed = type === "candidate" && r.placedCompany;
     const interesting = segs.length > 0 || actMsgs.length > 0 || srcApp || placed ||
-      status === "Discussion" || status === "Tie-up Done";
+      ["Discussion", "Tie-up Done", "Active", "Active Client", "Ongoing Client"].includes(status);
     if (!interesting) return; /* bina reply/application/activity wala list me nahi */
     const msgs = [];
     const addedTs = mbParseWhen(r.addedAt || r.createdAt || "");
@@ -6540,16 +6586,43 @@ function mbChats() {
   (clients || []).forEach(c => add(c, "company"));
   (institutes || []).forEach(i => add(i, "institute"));
   (candidates || []).forEach(c => add(c, "candidate"));
+  mbCache = { c: clients, i: institutes, d: candidates, a: mbActivity, chats };
   return chats;
 }
 function renderMsgbox() {
   if (!isOwner() || !$("msgboxList")) return;
   mbLoadActivity(); /* team activity background me load, phir re-render */
   const all = mbChats();
+  const mbLoad = window.__mbLoad || {};
+  const mbLoading = ["clients", "institutes", "candidates"].filter(k => mbLoad[k] === "loading");
+  const mbErrors = ["clients", "institutes", "candidates"].filter(k => mbLoad[k] === "error");
+  const mbErrNote = mbErrors.length
+    ? " · Kuch data load nahi hua (" + mbErrors.join(", ") + ") — Refresh dabao." : "";
+  if (!all.length && (mbLoading.length || mbErrors.length)) {
+    const loading = mbLoading.length > 0;
+    $("msgboxStats").innerHTML = ["Total Responses", "Responses Today", "Discussion",
+      "Candidate Chats", "Bounce"].map(l =>
+      `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
+    $("msgboxCount").textContent = loading
+      ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
+      : "Data load nahi ho paya — 0 nahi hai, connection/backend check karke dobara try karo.";
+    $("msgboxList").innerHTML = loading
+      ? '<div class="mb-empty">Loading responses…</div>'
+      : '<div class="mb-empty">Data load nahi ho paya.<br><br>' +
+        '<button type="button" class="small" id="msgboxRetryBtn">Retry</button></div>';
+    $("msgboxThread").innerHTML =
+      '<div class="mb-empty">Select a conversation to view it here.</div>';
+    const rb = $("msgboxRetryBtn");
+    if (rb) rb.onclick = () => { mbActLoaded = false; refreshAll(); };
+    return;
+  }
   const today = todayIst();
-  const totalReplies = all.reduce((n, c) => n + c.segs.length, 0);
+  /* Total Responses = sirf incoming replies (hamara reply/bounce alag),
+     purane saare replies shamil — sirf aaj ke nahi. */
+  const totalReplies = all.reduce((n, c) =>
+    n + c.segs.filter(sg => sg.dir === "in").length, 0);
   const todayReplies = all.reduce((n, c) =>
-    n + c.segs.filter(sg => mbIstDate(sg.ts) === today).length, 0);
+    n + c.segs.filter(sg => sg.dir === "in" && mbIstDate(sg.ts) === today).length, 0);
   const discussion = all.filter(c => c.status === "Discussion").length;
   const candChats = all.filter(c => c.type === "candidate").length;
   const bounces = all.reduce((n, c) => n + c.bounces, 0);
@@ -6583,7 +6656,8 @@ function renderMsgbox() {
   const MB_CAP = 300;
   $("msgboxCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
     all.length.toLocaleString("en-IN") + " chats shown" +
-    (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "");
+    (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "") +
+    mbErrNote;
   if (!rows.some(c => c.key === msgboxSelected))
     msgboxSelected = rows.length ? rows[0].key : "";
   $("msgboxList").innerHTML = rows.length ? rows.slice(0, MB_CAP).map(c => {
@@ -6599,7 +6673,7 @@ function renderMsgbox() {
       <span class="mb-item-meta"><span class="pill mb-${c.type}">${MB_TYPE_LABEL[c.type]}</span>
       <span class="pill">${esc(c.status)}</span>${c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
     </button>`;
-  }).join("") : '<div class="mb-empty">No responses yet.</div>';
+  }).join("") : '<div class="mb-empty">Is filter me koi response nahi mila.</div>';
   const chat = rows.find(c => c.key === msgboxSelected);
   $("msgboxThread").innerHTML = !chat
     ? '<div class="mb-empty">Select a conversation to view it here.</div>'
@@ -6625,8 +6699,9 @@ function renderMsgbox() {
   const box = $("msgboxThread").querySelector(".mb-msgs");
   if (box) box.scrollTop = box.scrollHeight;
 }
-["msgboxSearch", "msgboxType", "msgboxStatus", "msgboxDate", "msgboxSort"]
+["msgboxType", "msgboxStatus", "msgboxDate", "msgboxSort"]
   .forEach(id => $(id).addEventListener("input", renderMsgbox));
+$("msgboxSearch").addEventListener("input", debounce_(renderMsgbox, 180));
 $("msgboxClearBtn").addEventListener("click", () => {
   ["msgboxSearch", "msgboxType", "msgboxStatus", "msgboxDate"].forEach(id => { $(id).value = ""; });
   $("msgboxSort").value = "newest";
