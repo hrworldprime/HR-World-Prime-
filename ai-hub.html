@@ -3268,6 +3268,29 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       </section>
     </div>
 
+<style id="crm-tabs-view-24dec">
+/* CRM tab bar professional view (24 Dec): contained grid, no tab outside.
+   Tab order/names/access unchanged; container/alignment only. */
+#crm .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;
+  width:100%;max-width:100%;box-sizing:border-box;margin:22px 0 20px;padding:10px;
+  background:#FBF8F0;border:1px solid rgba(197,161,91,.5);border-radius:18px;
+  box-shadow:0 14px 34px rgba(16,47,40,.08);overflow:visible}
+#crm .tabs button{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;
+  border:1px solid transparent;background:transparent;color:#4C5A51;
+  font-family:var(--font-ds-head);font-size:14px;font-weight:600;line-height:1.25;
+  text-align:center;white-space:normal;overflow-wrap:break-word;justify-content:center;
+  box-sizing:border-box}
+#crm .tabs button:hover:not(:disabled){background:rgba(197,161,91,.16);color:#173F35;transform:none;box-shadow:none}
+#crm .tabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;
+  border-color:#C5A15B;box-shadow:0 6px 18px rgba(197,161,91,.35)}
+#crm .tabs button:focus-visible{outline:2px solid #C5A15B;outline-offset:2px}
+@media(max-width:920px){
+  #crm .tabs{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));overflow:visible}
+  #crm .tabs button{flex:none;white-space:normal}}
+@media(max-width:640px){
+  #crm .tabs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding:8px;border-radius:16px}
+  #crm .tabs button{flex:none;font-size:13px;min-height:44px;padding:9px 8px}}
+</style>
   <!-- ===== CRM (after OTP login) ===== -->
   <section id="crm" class="hidden" aria-hidden="true">
     <div class="crm-head">
