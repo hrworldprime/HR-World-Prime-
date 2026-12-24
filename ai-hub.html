@@ -3655,15 +3655,18 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
     <div id="tab-msgbox" class="hidden">
       <div class="toolbar"><h3>Message Box</h3>
         <span><button class="small ghost" id="msgboxRefreshBtn">Refresh</button></span></div>
-      <div class="stats" id="msgboxStats" style="margin-bottom:20px"></div>
+      <div class="stats" id="msgboxStats" style="margin-bottom:16px"></div>
+      <!-- message-box-sections-24dec: Client/Candidate/Institute alag tabs,
+           Bounce alag section (main cards/list me nahi). Sirf Active/Discussion
+           chats main sections me; closed/inactive CRM me rahenge, delete nahi. -->
+      <div class="filters" id="msgboxSections" role="tablist" aria-label="Message Box sections" style="margin-bottom:14px">
+        <button type="button" class="small" data-mb-section="company">Client Chats</button>
+        <button type="button" class="small ghost" data-mb-section="candidate">Candidate Chats</button>
+        <button type="button" class="small ghost" data-mb-section="institute">Institute Chats</button>
+        <button type="button" class="small ghost" data-mb-section="bounce">Bounce</button>
+      </div>
       <div class="filters">
         <input id="msgboxSearch" placeholder="Search company, institute, candidate, person, reply…">
-        <select id="msgboxType" aria-label="Filter by type">
-          <option value="">All — Companies + Institutes + Candidates</option>
-          <option value="company">Companies only</option>
-          <option value="institute">Institutes only</option>
-          <option value="candidate">Candidates only</option>
-        </select>
         <select id="msgboxStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
         <select id="msgboxDate" aria-label="Filter by reply date">
           <option value="">Replied anytime</option>
@@ -6633,7 +6636,7 @@ function renderMsgbox() {
   if (!all.length && (mbLoading.length || mbErrors.length)) {
     const loading = mbLoading.length > 0;
     $("msgboxStats").innerHTML = ["Total Responses", "Responses Today", "Discussion",
-      "Candidate Chats", "Bounce"].map(l =>
+      "Client Chats", "Candidate Chats"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
       ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
@@ -6649,31 +6652,50 @@ function renderMsgbox() {
     return;
   }
   const today = todayIst();
-  /* Total Responses = sirf incoming replies (hamara reply/bounce alag),
+  /* Sirf Active/Discussion chats main sections me. Closed/inactive/Lead/
+     Only Mail Sent yaha nahi — CRM me waise hi rahenge, delete kuch nahi.
+     Bounce sirf alag Bounce section me, main cards/list me nahi. */
+  const MB_ACTIVE = {
+    company: ["Discussion", "Active", "Active Client", "Ongoing Client"],
+    institute: ["Discussion", "Tie-up Done"],
+    candidate: ["New", "Screened", "Interview", "Shortlisted"]
+  };
+  const mbIsActive = c => (MB_ACTIVE[c.type] || []).includes(c.status);
+  const activeAll = all.filter(mbIsActive);
+  const section = window.__mbSection || "company";
+  document.querySelectorAll("[data-mb-section]").forEach(b => {
+    const on = b.dataset.mbSection === section;
+    b.classList.toggle("ghost", !on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  /* Total Responses = active chats ke incoming replies (bounce/hamara alag),
      purane saare replies shamil — sirf aaj ke nahi. */
-  const totalReplies = all.reduce((n, c) =>
+  const totalReplies = activeAll.reduce((n, c) =>
     n + c.segs.filter(sg => sg.dir === "in").length, 0);
-  const todayReplies = all.reduce((n, c) =>
+  const todayReplies = activeAll.reduce((n, c) =>
     n + c.segs.filter(sg => sg.dir === "in" && mbIstDate(sg.ts) === today).length, 0);
-  const discussion = all.filter(c => c.status === "Discussion").length;
-  const candChats = all.filter(c => c.type === "candidate").length;
-  const bounces = all.reduce((n, c) => n + c.bounces, 0);
+  const discussion = activeAll.filter(c => c.status === "Discussion").length;
+  const clientChats = activeAll.filter(c => c.type === "company").length;
+  const candChats = activeAll.filter(c => c.type === "candidate").length;
   $("msgboxStats").innerHTML =
     `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses</span></div>
      <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today</span></div>
      <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
-     <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>
-     <div class="stat"><b>${bounces.toLocaleString("en-IN")}</b><span>Bounce</span></div>`;
+     <div class="stat"><b>${clientChats.toLocaleString("en-IN")}</b><span>Client Chats</span></div>
+     <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>`;
+  const sectionAll = section === "bounce"
+    ? all.filter(c => c.bounces > 0)
+    : activeAll.filter(c => c.type === section &&
+        !(c.segs.length && c.segs.every(sg => sg.kind === "Bounce")));
   const statusMap = new Map();
-  all.forEach(c => statusMap.set(c.status, (statusMap.get(c.status) || 0) + 1));
+  sectionAll.forEach(c => statusMap.set(c.status, (statusMap.get(c.status) || 0) + 1));
   fillCountSelect("msgboxStatus", "All statuses",
     [...statusMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
   const q = ($("msgboxSearch").value || "").trim().toLowerCase();
-  const type = $("msgboxType").value, st = $("msgboxStatus").value;
+  const st = $("msgboxStatus").value;
   const dateF = $("msgboxDate").value, sort = $("msgboxSort").value || "newest";
   const now = Date.now();
-  let rows = all.filter(c =>
-    (!type || c.type === type) &&
+  let rows = sectionAll.filter(c =>
     (!st || c.status === st) &&
     (!dateF || (c.lastTs && (dateF === "today"
       ? mbIstDate(c.lastTs) === today
@@ -6687,7 +6709,9 @@ function renderMsgbox() {
   else rows.sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0)); /* naya reply sabse upar */
   const MB_CAP = 300;
   $("msgboxCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
-    all.length.toLocaleString("en-IN") + " chats shown" +
+    sectionAll.length.toLocaleString("en-IN") +
+    (section === "bounce" ? " bounce chats shown (alag section)"
+      : " active chats shown") +
     (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "") +
     mbErrNote;
   if (!rows.some(c => c.key === msgboxSelected))
@@ -6703,7 +6727,7 @@ function renderMsgbox() {
       <span class="mb-item-time">${esc(when)}</span></span>
       <span class="mb-item-sub">${esc(c.preview)}</span>
       <span class="mb-item-meta"><span class="pill mb-${c.type}">${MB_TYPE_LABEL[c.type]}</span>
-      <span class="pill">${esc(c.status)}</span>${c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
+      <span class="pill">${esc(c.status)}</span>${section === "bounce" && c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
     </button>`;
   }).join("") : '<div class="mb-empty">Is filter me koi response nahi mila.</div>';
   const chat = rows.find(c => c.key === msgboxSelected);
@@ -6715,7 +6739,9 @@ function renderMsgbox() {
        (chat.location ? " · " + esc(fmtLocation(chat.location)) : "") +
        (chat.phone ? " · " + esc(chat.phone) : "") +
        (chat.email ? " · " + esc(chat.email) : "") + `</p></div>
-       <div class="mb-msgs">` + chat.msgs.map(m => {
+       <div class="mb-msgs">` + chat.msgs
+        .filter(m => section === "bounce" ? m.kind === "Bounce" : m.kind !== "Bounce")
+        .map(m => {
         const who = m.actor ? m.actor
           : m.dir === "out" ? "HR World Prime"
           : m.dir === "in" ? (chat.type === "candidate" ? chat.name : (chat.person || chat.name))
@@ -6731,11 +6757,18 @@ function renderMsgbox() {
   const box = $("msgboxThread").querySelector(".mb-msgs");
   if (box) box.scrollTop = box.scrollHeight;
 }
-["msgboxType", "msgboxStatus", "msgboxDate", "msgboxSort"]
+["msgboxStatus", "msgboxDate", "msgboxSort"]
   .forEach(id => $(id).addEventListener("input", renderMsgbox));
+document.querySelectorAll("[data-mb-section]").forEach(b =>
+  b.addEventListener("click", () => {
+    window.__mbSection = b.dataset.mbSection;
+    msgboxSelected = "";
+    if ($("msgboxStatus")) $("msgboxStatus").value = "";
+    renderMsgbox();
+  }));
 $("msgboxSearch").addEventListener("input", debounce_(renderMsgbox, 180));
 $("msgboxClearBtn").addEventListener("click", () => {
-  ["msgboxSearch", "msgboxType", "msgboxStatus", "msgboxDate"].forEach(id => { $(id).value = ""; });
+  ["msgboxSearch", "msgboxStatus", "msgboxDate"].forEach(id => { $(id).value = ""; });
   $("msgboxSort").value = "newest";
   renderMsgbox();
 });
