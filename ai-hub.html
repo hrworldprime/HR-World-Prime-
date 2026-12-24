@@ -3897,32 +3897,80 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
         </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
       </div>
         <div id="tab-payroll" class="hidden">
-      <div class="toolbar"><h3>Payroll</h3></div>
-      <div class="panel"><h3>Monthly Salary</h3>
+      <div class="toolbar"><h3>Payroll — Salary, Compliance &amp; Accounts</h3>
+        <span><button type="button" class="small ghost" onclick="loadPayroll()">Refresh</button></span></div>
+      <p class="sub">Owner-only. Salary structure, attendance-linked pay, PF / ESI / PT / TDS, payslip, salary register, bank transfer sheet and Tally-style journal — all from your real payroll records. Auto-calculated amounts can be switched off and edited manually.</p>
+      <div class="panel"><h3>Payroll Summary</h3>
+      <div class="row"><div><label>Report month (blank = all months)</label><input id="payrollMonthFilter" type="month"></div>
+      <div><label>Search employee</label><input id="payrollSearch" placeholder="Name or Emp Code"></div></div>
+      <div id="payrollSummary" class="sub" style="margin-top:10px">Loading payroll…</div></div>
+      <div class="panel"><h3>Monthly Salary — Add / Edit</h3>
       <form id="payrollForm"><input type="hidden" name="id">
       <div class="row"><div><label>Month *</label><input name="month" type="month" required></div>
       <div><label>Employee name *</label><input name="employeeName" required maxlength="80"></div></div>
       <div class="row"><div><label>Emp Code</label><input name="empCode" maxlength="30"></div>
       <div><label>Email</label><input name="email" type="email" maxlength="120"></div></div>
-      <div class="row"><div><label>Monthly salary ₹ *</label><input name="monthlySalary" type="number" min="0" step="1" required></div>
-      <div><label>Working days</label><input name="workingDays" type="number" min="1" max="31" value="26"></div></div>
-      <div class="row"><div><label>Present days</label><input name="presentDays" type="number" min="0" max="31" value="26"></div>
-      <div><label>Paid leave days</label><input name="leaveDays" type="number" min="0" max="31" value="0"></div></div>
-      <div class="row"><div><label>Allowances / bonus ₹</label><input name="allowances" type="number" min="0" step="1" value="0"></div>
-      <div><label>Other deduction ₹</label><input name="otherDeduction" type="number" min="0" step="1" value="0"></div></div>
-      <div class="row"><div><label>PF ₹ (as applicable)</label><input name="pf" type="number" min="0" step="1" value="0"></div>
-      <div><label>ESI ₹ (as applicable)</label><input name="esi" type="number" min="0" step="1" value="0"></div></div>
-      <div class="row"><div><label>TDS ₹ (as applicable)</label><input name="tds" type="number" min="0" step="1" value="0"></div>
+      <div class="row"><div><label>Department</label><input name="department" maxlength="60"></div>
+      <div><label>Designation</label><input name="designation" maxlength="60"></div></div>
+      <div class="row"><div><label>PAN</label><input name="pan" maxlength="10" style="text-transform:uppercase"></div>
+      <div><label>UAN (PF)</label><input name="uan" maxlength="20"></div></div>
+      <div class="row"><div><label>ESIC No.</label><input name="esicNo" maxlength="20"></div>
+      <div><label>Bank name</label><input name="bankName" maxlength="60"></div></div>
+      <div class="row"><div><label>Bank account no.</label><input name="accountNo" maxlength="30"></div>
+      <div><label>IFSC</label><input name="ifsc" maxlength="11" style="text-transform:uppercase"></div></div>
+      <h4 style="margin:14px 0 6px">Salary Structure (monthly)</h4>
+      <div class="row"><div><label>Monthly gross salary ₹ *</label><input name="monthlySalary" type="number" min="0" step="1" required></div>
+      <div><label>Basic pay ₹ (blank = 50% of gross)</label><input name="basicPay" type="number" min="0" step="1" placeholder="Auto"></div></div>
+      <div class="row"><div><label>HRA ₹ (blank = 50% of Basic)</label><input name="hra" type="number" min="0" step="1" placeholder="Auto"></div>
+      <div><label>Conveyance ₹ (blank = auto)</label><input name="conveyance" type="number" min="0" step="1" placeholder="Auto"></div></div>
+      <div class="row"><div><label>Special allowance ₹ (blank = balance)</label><input name="specialAllowance" type="number" min="0" step="1" placeholder="Auto"></div>
+      <div><label>Other allowances ₹</label><input name="allowances" type="number" min="0" step="1" value="0"></div></div>
+      <h4 style="margin:14px 0 6px">Attendance &amp; Earnings</h4>
+      <div class="row"><div><label>Working days</label><input name="workingDays" type="number" min="1" max="31" value="26"></div>
+      <div><label>Present days</label><input name="presentDays" type="number" min="0" max="31" value="26"></div></div>
+      <div class="row"><div><label>Paid leave days</label><input name="leaveDays" type="number" min="0" max="31" value="0"></div>
+      <div><label>Overtime hours</label><input name="overtimeHours" type="number" min="0" step="0.5" value="0"></div></div>
+      <div class="row"><div><label>Overtime amount ₹ (blank = auto)</label><input name="overtimeAmount" type="number" min="0" step="1" placeholder="Auto"></div>
+      <div><label>Bonus ₹</label><input name="bonus" type="number" min="0" step="1" value="0"></div></div>
+      <div class="row"><div><label>Incentive ₹</label><input name="incentive" type="number" min="0" step="1" value="0"></div>
       <div><label>Status</label><select name="status"><option>Pending</option><option>Paid</option></select></div></div>
-      <div class="row"><div><label>Paid date</label><input name="paidDate" type="date"></div>
-      <div><label>Notes</label><input name="notes" maxlength="300"></div></div>
+      <h4 style="margin:14px 0 6px">Statutory Deductions</h4>
+      <div class="row"><div><label><input type="checkbox" name="autoCalc" value="Yes" checked style="width:auto"> Auto-calculate PF / ESI / PT</label></div>
+      <div><label><input type="checkbox" name="autoTds" value="Yes" style="width:auto"> Auto-estimate TDS (new regime)</label></div></div>
+      <div class="row"><div><label>PF (employee) ₹</label><input name="pf" type="number" min="0" step="1" value="0"></div>
+      <div><label>ESI (employee) ₹</label><input name="esi" type="number" min="0" step="1" value="0"></div></div>
+      <div class="row"><div><label>Professional Tax ₹</label><input name="pt" type="number" min="0" step="1" value="0"></div>
+      <div><label>TDS ₹</label><input name="tds" type="number" min="0" step="1" value="0"></div></div>
+      <div class="row"><div><label>Other deduction ₹</label><input name="otherDeduction" type="number" min="0" step="1" value="0"></div>
+      <div><label>Paid date</label><input name="paidDate" type="date"></div></div>
+      <div class="row"><div><label>Notes</label><input name="notes" maxlength="300"></div><div></div></div>
       <p class="sub" id="payrollNetPreview"></p>
       <div class="form-foot"><button type="submit" class="small">Save Payroll</button>
-      <button type="button" class="small ghost" id="payrollAttendanceBtn">Fill Present Days from Attendance</button></div>
+      <button type="button" class="small ghost" id="payrollAttendanceBtn">Fill Present Days from Attendance</button>
+      <button type="button" class="small ghost" id="payrollClearBtn">Clear / New Entry</button></div>
       <div class="msg" id="payrollMsg"></div></form></div>
-      <div class="panel"><h3>Payroll Records</h3>
-      <div class="tablewrap"><table><thead><tr><th>Month</th><th>Employee</th><th>Salary</th><th>Present</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="payrollRows"><tr><td colspan="8">Loading payroll…</td></tr></tbody></table></div></div>
+      <div class="panel"><h3>Payroll Records — Salary Register</h3>
+      <div class="tablewrap"><table><thead><tr><th>Month</th><th>Employee</th><th>Gross</th><th>Present</th><th>Deductions</th><th>Net Salary</th><th>Employer Cost</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="payrollRows"><tr><td colspan="9">Loading payroll…</td></tr></tbody></table></div></div>
+      <div class="panel"><h3>Reports &amp; Exports</h3>
+      <p class="sub">Reports use the month selected above (blank = all months) and only real saved records.</p>
+      <div class="form-foot" style="flex-wrap:wrap;gap:8px">
+      <button type="button" class="small" onclick="payrollExport('register')">Salary Register CSV</button>
+      <button type="button" class="small" onclick="payrollExport('bank')">Bank Transfer Sheet CSV</button>
+      <button type="button" class="small" onclick="payrollExport('journal')">Tally Journal CSV</button>
+      <button type="button" class="small" onclick="payrollExport('form16')">Form 16 / 24Q Summary CSV</button>
+      <button type="button" class="small" onclick="payrollExport('gsttds')">GST / TDS Report CSV</button>
+      <button type="button" class="small ghost" onclick="payrollExportExcel()">Excel (.xls)</button>
+      <button type="button" class="small ghost" onclick="payrollPrintRegister()">Print / PDF Register</button>
+      </div>
+      <h4 style="margin:16px 0 6px">Ledger / Journal Entries (Tally style)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ledger Account</th><th>Debit ₹</th><th>Credit ₹</th></tr></thead>
+      <tbody id="payrollJournalRows"><tr><td colspan="3">Loading…</td></tr></tbody></table></div>
+      <h4 style="margin:16px 0 6px">Form 16 / 24Q — Annual TDS Summary (from saved records)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Employee</th><th>PAN</th><th>Months</th><th>Gross (annual) ₹</th><th>TDS (annual) ₹</th></tr></thead>
+      <tbody id="payrollForm16Rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+      <p class="sub" style="margin-top:10px">Note: Salary is outside GST — GST payable on payroll is ₹0. TDS auto-estimate uses the new-regime slabs with standard deduction and Section 87A rebate; please verify with your CA before filing. PF is calculated at 12% of Basic (wage ceiling ₹15,000) and ESI at 0.75% / 3.25% where gross is up to ₹21,000 — switch off auto-calculate to enter exact amounts.</p>
+      </div>
     </div>
     <div id="tab-bookauthors" class="hidden">
       <div class="toolbar"><h3>HWP Books — Authors</h3>
@@ -10153,88 +10201,113 @@ document.querySelectorAll('[data-copyright-year]').forEach(function(el){el.textC
 </script>
 
 <script>
+/* payroll-sap-tally-24dec (part 1: calc + render + exports) */
+/* payroll-sap-tally-24dec: SAP/Tally-style owner payroll.
+   Salary structure + attendance-linked pay + PF/ESI/PT/TDS auto-calc
+   (owner can switch off and edit), payslip, salary register, bank sheet,
+   Tally journal, Form 16/24Q summary, GST/TDS report, CSV/Excel/PDF.
+   All reports run on real saved records only. */
 var _payrollRows=[];
-function payrollNet(d){var n=function(v){return Math.max(0,Number(v)||0);};
- var working=n(d.workingDays)||26,payable=Math.min(working,n(d.presentDays)+n(d.leaveDays));
- var earned=Math.round(n(d.monthlySalary)*payable/working);
- return Math.max(0,earned+n(d.allowances)-n(d.pf)-n(d.esi)-n(d.tds)-n(d.otherDeduction));}
-var _bookAuthorRows=[];
-async function loadBookAuthors(){var tb=document.getElementById("bookAuthorRows");if(!tb)return;
- try{var r=await api("listBookAuthors");_bookAuthorRows=r.bookAuthors||[];
-  var statuses=["New","Under Review","Connected","Listed","Closed"];
-  tb.innerHTML=_bookAuthorRows.length?_bookAuthorRows.map(function(x,i){
-   var phone=String(x.whatsapp||"").replace(/\D/g,"");
-   var wa=phone?'<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+phone+'">WhatsApp</a> ':"";
-   var opts=statuses.map(function(st){return '<option'+(st===x.status?" selected":"")+'>'+st+'</option>';}).join("");
-   var files=(x.bookFileLink?'<a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(x.bookFileLink)+'">Book file</a> ':"")
-    +(/^https:\/\//i.test(x.coverFileLink||"")?'<a class="small ghost" target="_blank" rel="noopener" href="'+pEsc(x.coverFileLink)+'">Cover</a> ':"")
-    +(!x.bookFileLink?'<span class="sub">No book file</span> ':"");
-   var approve=x.status==="Listed"
-    ?'<button type="button" class="small ghost" onclick="updateBookAuthorStatus('+i+',\'Under Review\')">Unlist</button> '
-    :'<button type="button" class="small" onclick="updateBookAuthorStatus('+i+',\'Listed\')">Approve &amp; List</button> ';
-   return "<tr><td>"+pEsc(String(x.createdAt||"").slice(0,10))+"</td><td><b>"+pEsc(x.authorName)+"</b></td><td>"+pEsc(x.bookTitle)
-   +(x.price?"<br><span class=\"sub\">Price ₹"+pEsc(x.price)+"</span>":"")+"</td><td>"+pEsc(x.whatsapp)
-   +'</td><td><select onchange="updateBookAuthorStatus('+i+',this.value)">'+opts+"</select></td>"
-   +"<td>"+files+approve+wa+'<button type="button" class="small ghost" onclick="deleteBookAuthorRow('+i+')">Delete</button></td></tr>';}).join("")
-  :'<tr><td colspan="6">No book authors yet.</td></tr>';
- }catch(e){tb.innerHTML='<tr><td colspan="6">Book authors will appear after the backend update is deployed.</td></tr>';}}
-async function updateBookAuthorStatus(i,status){var x=_bookAuthorRows[i];if(!x)return;
- try{await api("updateBookAuthorStatus",{id:x.id,status:status});x.status=status;loadBookAuthors();
-  if(status==="Listed")alert("Book is now live on the HWP Books store with Pay Now.");
-  if(status!=="Listed"&&window.loadStoreBooks)loadStoreBooks();}
- catch(e){alert(e.message);loadBookAuthors();}}
-async function deleteBookAuthorRow(i){var x=_bookAuthorRows[i];if(!x||!confirm("Delete this book author record?"))return;
- try{await api("deleteBookAuthor",{id:x.id});loadBookAuthors();}catch(e){alert(e.message);}}
-async function loadPayroll(){var tb=document.getElementById("payrollRows");if(!tb)return;
- try{var r=await api("listPayroll");_payrollRows=r.payroll||[];
-  tb.innerHTML=_payrollRows.length?_payrollRows.map(function(x,i){
-   var ded=(Number(x.pf)||0)+(Number(x.esi)||0)+(Number(x.tds)||0)+(Number(x.otherDeduction)||0);
-   return "<tr><td>"+pEsc(x.month)+"</td><td>"+pEsc(x.employeeName)+"<br>"+pEsc(x.empCode||"")+"</td><td>₹"+pEsc(x.monthlySalary)+
-   "</td><td>"+pEsc(x.presentDays)+"/"+pEsc(x.workingDays)+"</td><td>₹"+ded+"</td><td><b>₹"+pEsc(x.netSalary)+"</b></td><td>"+pEsc(x.status)+
+function prNum(v){var n=Number(v);return isFinite(n)&&n>0?n:0;}
+function prMoney(v){return "₹"+Math.round(Number(v)||0).toLocaleString("en-IN");}
+function payrollCalc(d){
+  var gross=prNum(d.monthlySalary), working=prNum(d.workingDays)||26;
+  var payable=Math.min(working,prNum(d.presentDays)+prNum(d.leaveDays));
+  var ratio=working>0?payable/working:1;
+  var basic=prNum(d.basicPay)||Math.round(gross*0.5);
+  var hra=(d.hra===""||d.hra==null)?Math.round(basic*0.5):prNum(d.hra);
+  var conv=(d.conveyance===""||d.conveyance==null)?Math.min(1600,Math.max(0,gross-basic-hra)):prNum(d.conveyance);
+  var special=(d.specialAllowance===""||d.specialAllowance==null)?Math.max(0,gross-basic-hra-conv):prNum(d.specialAllowance);
+  var earnedBasic=Math.round(basic*ratio),earnedHra=Math.round(hra*ratio),
+      earnedConv=Math.round(conv*ratio),earnedSpecial=Math.round(special*ratio),
+      earnedOther=Math.round(prNum(d.allowances)*ratio);
+  var otHours=prNum(d.overtimeHours);
+  var otAmount=(d.overtimeAmount===""||d.overtimeAmount==null)
+    ?Math.round(otHours*(basic/Math.max(1,working)/8)):prNum(d.overtimeAmount);
+  var bonus=prNum(d.bonus),incentive=prNum(d.incentive);
+  var earnedGross=earnedBasic+earnedHra+earnedConv+earnedSpecial+earnedOther+otAmount+bonus+incentive;
+  var auto=(d.autoCalc==="Yes"||d.autoCalc===true||d.autoCalc==="on");
+  var pf,esi,pt,employerPf,employerEsi;
+  if(auto){
+    var pfWage=Math.min(earnedBasic,15000);
+    pf=Math.round(pfWage*0.12); employerPf=pf;
+    esi=gross<=21000?Math.ceil(earnedGross*0.0075):0;
+    employerEsi=gross<=21000?Math.ceil(earnedGross*0.0325):0;
+    pt=earnedGross>15000?200:(earnedGross>10000?150:0);
+  }else{
+    pf=prNum(d.pf);esi=prNum(d.esi);pt=prNum(d.pt);
+    employerPf=prNum(d.employerPf)||pf;employerEsi=prNum(d.employerEsi);
+  }
+  var tds;
+  if(d.autoTds==="Yes"||d.autoTds===true||d.autoTds==="on"){
+    var taxable=Math.max(0,gross*12-75000),tax=0,slabs=[[400000,0],[800000,0.05],[1200000,0.10],[1600000,0.15],[2000000,0.20],[2400000,0.25],[Infinity,0.30]],prev=0;
+    for(var i=0;i<slabs.length;i++){var top=slabs[i][0];if(taxable>prev)tax+=(Math.min(taxable,top)-prev)*slabs[i][1];prev=top;if(taxable<=top)break;}
+    if(taxable<=1200000)tax=0;
+    tds=Math.round(tax*1.04/12);
+  }else tds=prNum(d.tds);
+  var other=prNum(d.otherDeduction);
+  var deductions=pf+esi+pt+tds+other;
+  var net=Math.max(0,earnedGross-deductions);
+  var ctc=earnedGross+employerPf+employerEsi;
+  return {basicPay:basic,hra:hra,conveyance:conv,specialAllowance:special,
+    earnedBasic:earnedBasic,earnedHra:earnedHra,earnedConv:earnedConv,earnedSpecial:earnedSpecial,
+    overtimeAmount:otAmount,bonus:bonus,incentive:incentive,grossSalary:earnedGross,
+    pf:pf,esi:esi,pt:pt,tds:tds,otherDeduction:other,totalDeductions:deductions,
+    employerPf:employerPf,employerEsi:employerEsi,ctc:ctc,netSalary:net,payableDays:payable};
+}
+function payrollNet(d){return payrollCalc(d).netSalary;}
+function payrollFiltered(){
+  var mf=document.getElementById("payrollMonthFilter"),sf=document.getElementById("payrollSearch");
+  var month=mf?mf.value:"",q=sf?sf.value.trim().toLowerCase():"";
+  return _payrollRows.filter(function(x){
+    if(month&&String(x.month)!==month)return false;
+    if(q&&String(x.employeeName||"").toLowerCase().indexOf(q)<0&&String(x.empCode||"").toLowerCase().indexOf(q)<0)return false;
+    return true;});
+}
+function payrollRowCalc(x){
+  if(x.grossSalary||x.basicPay)return {grossSalary:prNum(x.grossSalary),totalDeductions:prNum(x.totalDeductions),ctc:prNum(x.ctc),netSalary:prNum(x.netSalary)};
+  var c=payrollCalc(x);return {grossSalary:c.grossSalary,totalDeductions:c.totalDeductions,ctc:c.ctc,netSalary:prNum(x.netSalary)||c.netSalary};
+}
+function renderPayroll(){
+  var tb=document.getElementById("payrollRows");if(!tb)return;
+  var rows=payrollFiltered();
+  var sum={gross:0,ded:0,net:0,ctc:0,pf:0,esi:0,tds:0,pt:0};
+  rows.forEach(function(x){var c=payrollRowCalc(x);sum.gross+=c.grossSalary;sum.ded+=c.totalDeductions;sum.net+=c.netSalary;sum.ctc+=c.ctc;sum.pf+=prNum(x.pf);sum.esi+=prNum(x.esi);sum.tds+=prNum(x.tds);sum.pt+=prNum(x.pt);});
+  var sm=document.getElementById("payrollSummary");
+  if(sm)sm.innerHTML="<b>"+rows.length+"</b> employee record(s) · Gross <b>"+prMoney(sum.gross)+"</b> · Deductions <b>"+prMoney(sum.ded)+"</b> · Net payable <b>"+prMoney(sum.net)+"</b> · Employer cost <b>"+prMoney(sum.ctc)+"</b><br>PF payable "+prMoney(sum.pf)+" · ESI payable "+prMoney(sum.esi)+" · PT payable "+prMoney(sum.pt)+" · TDS payable "+prMoney(sum.tds);
+  tb.innerHTML=rows.length?rows.map(function(x){
+   var i=_payrollRows.indexOf(x),c=payrollRowCalc(x);
+   return "<tr><td>"+pEsc(x.month)+"</td><td><b>"+pEsc(x.employeeName)+"</b><br>"+pEsc(x.empCode||"")+(x.designation?" · "+pEsc(x.designation):"")+"</td><td>"+prMoney(c.grossSalary)+
+   "</td><td>"+pEsc(x.presentDays)+"/"+pEsc(x.workingDays)+"</td><td>"+prMoney(c.totalDeductions)+"</td><td><b>"+prMoney(c.netSalary)+"</b></td><td>"+prMoney(c.ctc)+"</td><td>"+pEsc(x.status)+
    '</td><td><button type="button" class="small ghost" onclick="printPayslip('+i+')">Payslip</button> '+
+   '<button type="button" class="small ghost" onclick="editPayrollRow('+i+')">Edit</button> '+
    '<button type="button" class="small ghost" onclick="deletePayrollRow(\''+pEsc(x.id)+'\')">Delete</button></td></tr>';}).join("")
-  :'<tr><td colspan="8">No payroll records yet.</td></tr>';
- }catch(e){tb.innerHTML='<tr><td colspan="8">Payroll will appear after the portal update is deployed.</td></tr>';}}
-async function deletePayrollRow(id){if(!confirm("Delete this payroll record?"))return;
- try{await api("deletePayroll",{id:id});loadPayroll();}catch(e){alert(e.message);}}
-function printPayslip(i){var x=_payrollRows[i];if(!x)return;
- var ded=(Number(x.pf)||0)+(Number(x.esi)||0)+(Number(x.tds)||0)+(Number(x.otherDeduction)||0);
- var w=window.open("","_blank");
- w.document.write("<html><head><title>Payslip - "+pEsc(x.employeeName)+"</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#202923}h1{color:#173F35}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:9px;text-align:left}.net{font-size:20px;font-weight:bold;color:#173F35}</style></head><body>"+
- "<h1>HR World Prime</h1><h2>Salary Payslip — "+pEsc(x.month)+"</h2>"+
- "<p>Employee: <b>"+pEsc(x.employeeName)+"</b> "+(x.empCode?"("+pEsc(x.empCode)+")":"")+"<br>Present days: "+pEsc(x.presentDays)+" / "+pEsc(x.workingDays)+" · Paid leave: "+pEsc(x.leaveDays)+"</p>"+
- "<table><tr><th>Particulars</th><th>Amount ₹</th></tr>"+
- "<tr><td>Monthly salary</td><td>"+pEsc(x.monthlySalary)+"</td></tr>"+
- "<tr><td>Allowances / bonus</td><td>"+pEsc(x.allowances||0)+"</td></tr>"+
- "<tr><td>PF</td><td>"+pEsc(x.pf||0)+"</td></tr><tr><td>ESI</td><td>"+pEsc(x.esi||0)+"</td></tr>"+
- "<tr><td>TDS</td><td>"+pEsc(x.tds||0)+"</td></tr><tr><td>Other deduction</td><td>"+pEsc(x.otherDeduction||0)+"</td></tr>"+
- "<tr><td>Total deductions</td><td>"+ded+"</td></tr></table>"+
- "<p class='net'>Net Salary: ₹"+pEsc(x.netSalary)+"</p><p>Status: "+pEsc(x.status)+(x.paidDate?" · Paid on "+pEsc(x.paidDate):"")+"</p>"+
- "<p>HR World Prime · WhatsApp 8700722831 · careers.hrworldprime@outlook.in</p></body></html>");
- w.document.close();w.focus();w.print();}
-(function(){var f=document.getElementById("payrollForm");if(!f)return;
- function preview(){var d=Object.fromEntries(new FormData(f));
-  document.getElementById("payrollNetPreview").textContent="Net salary preview: ₹"+payrollNet(d);}
- f.addEventListener("input",preview);
- f.addEventListener("submit",async function(e){e.preventDefault();
-  var d=Object.fromEntries(new FormData(f));
-  try{var r=await api("savePayroll",{data:d});
-   showMsg(document.getElementById("payrollMsg"),"Payroll saved. Net salary ₹"+r.payroll.netSalary,true);
-   f.reset();loadPayroll();
-  }catch(err){showMsg(document.getElementById("payrollMsg"),err.message,false);}});
- var ab=document.getElementById("payrollAttendanceBtn");
- if(ab)ab.addEventListener("click",async function(){
-  var d=Object.fromEntries(new FormData(f));
-  try{var r=await api("attendanceList",{month:d.month});
-   var member=(r.members||[]).filter(function(m){
-    return (d.email&&String(m.email||"").toLowerCase()===String(d.email).toLowerCase())
-     ||(d.empCode&&String(m.empCode||"")===String(d.empCode))
-     ||(d.employeeName&&String(m.name||"").toLowerCase()===String(d.employeeName).toLowerCase());})[0];
-   if(!member)throw new Error("Attendance me ye employee nahi mila. Email ya Emp Code check karo.");
-   f.elements.presentDays.value=member.counts.present;preview();
-   showMsg(document.getElementById("payrollMsg"),"Present days filled from attendance: "+member.counts.present,true);
-  }catch(err){showMsg(document.getElementById("payrollMsg"),err.message,false);}});
-})();
+  :'<tr><td colspan="9">No payroll records for this selection yet.</td></tr>';
+  var jr=document.getElementById("payrollJournalRows");
+  if(jr){
+    var empPf=0,empEsi=0;rows.forEach(function(x){empPf+=prNum(x.employerPf);empEsi+=prNum(x.employerEsi);});
+    var lines=[["Salary Account (Dr)",sum.gross,0],["Employer PF Contribution (Dr)",empPf,0],["Employer ESI Contribution (Dr)",empEsi,0],
+      ["PF Payable (Cr)",0,sum.pf+empPf],["ESI Payable (Cr)",0,sum.esi+empEsi],["Professional Tax Payable (Cr)",0,sum.pt],
+      ["TDS Payable (Cr)",0,sum.tds],["Other Deductions Payable (Cr)",0,Math.max(0,sum.ded-sum.pf-sum.esi-sum.pt-sum.tds)],
+      ["Salary Payable / Bank (Cr)",0,sum.net]];
+    var td=0,tc=0;lines.forEach(function(l){td+=l[1];tc+=l[2];});
+    jr.innerHTML=lines.filter(function(l){return l[1]||l[2];}).map(function(l){
+      return "<tr><td>"+pEsc(l[0])+"</td><td>"+(l[1]?prMoney(l[1]):"—")+"</td><td>"+(l[2]?prMoney(l[2]):"—")+"</td></tr>";}).join("")
+      +"<tr><td><b>Total</b></td><td><b>"+prMoney(td)+"</b></td><td><b>"+prMoney(tc)+"</b></td></tr>"
+      +(Math.abs(td-tc)<=rows.length?"":'<tr><td colspan="3">Difference '+prMoney(Math.abs(td-tc))+' — older records without employer contribution fields; edit and re-save to balance.</td></tr>');
+  }
+  var f16=document.getElementById("payrollForm16Rows");
+  if(f16){
+    var byEmp={};
+    _payrollRows.forEach(function(x){var k=(x.empCode||x.employeeName||"")+"|"+(x.employeeName||"");
+      if(!byEmp[k])byEmp[k]={name:x.employeeName,pan:x.pan||"",months:0,gross:0,tds:0};
+      byEmp[k].months++;byEmp[k].gross+=payrollRowCalc(x).grossSalary;byEmp[k].tds+=prNum(x.tds);if(x.pan)byEmp[k].pan=x.pan;});
+    var keys=Object.keys(byEmp);
+    f16.innerHTML=keys.length?keys.map(function(k){var e=byEmp[k];
+      return "<tr><td><b>"+pEsc(e.name)+"</b></td><td>"+pEsc(e.pan||"—")+"</td><td>"+e.months+"</td><td>"+prMoney(e.gross)+"</td><td>"+prMoney(e.tds)+"</td></tr>";}).join("")
+      :'<tr><td colspan="5">No payroll records yet.</td></tr>';
+  }
+}
 </script>
 <script>
 /* ===== HWP Books storefront + account + Manage Books (frontend only) =====
