@@ -6942,7 +6942,7 @@ function renderMsgbox() {
     const loading = mbLoading.length > 0;
     $("msgboxStats").innerHTML = ["Total Responses",
       "Responses Today", "Active Responses", "Discussion",
-      "Client Chats", "Candidate Chats", "Institute Chats", "All Chats (Mix)"].map(l =>
+      "Client Chats", "Candidate Chats", "Institute Chats", "All Chats"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
       ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
@@ -6999,7 +6999,7 @@ function renderMsgbox() {
      <div class="stat"><b>${clientChats.toLocaleString("en-IN")}</b><span>Client Chats</span></div>
      <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>
      <div class="stat"><b>${instChats.toLocaleString("en-IN")}</b><span>Institute Chats</span></div>
-     <div class="stat"><b>${allChats.toLocaleString("en-IN")}</b><span>All Chats (Mix)</span></div>`;
+     <div class="stat"><b>${allChats.toLocaleString("en-IN")}</b><span>All Chats</span></div>`;
   const mbNotBounceOnly = c =>
     !(c.segs.length && c.segs.every(sg => sg.kind === "Bounce"));
   const sectionAll = section === "bounce"
@@ -7032,7 +7032,7 @@ function renderMsgbox() {
     sectionAll.length.toLocaleString("en-IN") +
     (section === "bounce" ? " bounce chats shown (alag section)"
       : section === "all"
-        ? " active chats shown (All Chats — Client + Candidate + Institute mix, latest first)"
+        ? " active chats shown"
         : " active chats shown") +
     (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "") +
     mbErrNote;
