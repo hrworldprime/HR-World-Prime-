@@ -6508,7 +6508,10 @@ function mbSegments(notes) {
   const segs = [];
   parts.forEach(part => {
     if (/^(source|jd|signal|published|page text|hiring mode|outsourcing ready|enrichment|added|batch)\b/i.test(part)) return;
-    const isBounce = /\bbounce\b|delivery fail|undeliver|address not found|inbox (is )?full|out of storage|message blocked|do not resend/i.test(part);
+    /* message-box-classify-24dec: delivery delay bhi Bounce hai — list sirf
+       Bounce tab me, lekin count Total Responses me shamil. */
+    if (/^reply\s*:\s*blocked\b/i.test(part)) return; /* internal blocked note, response nahi */
+    const isBounce = /\bbounce\b|delivery fail|delivery delay|temporary delivery|mail delivery subsystem|undeliver|address not found|inbox (is )?full|out of storage|message blocked|do not resend/i.test(part);
     const isOut = /^(hamara reply|our reply|hamara mail|reply mail sent|reply bheja|mail bheja)\b/i.test(part) ||
       /\breply mail sent\b|\bhamara reply\b/i.test(part);
     const isAuto = /auto[- ]?reply|acknowledg|automated (reply|response|message)/i.test(part);
@@ -6685,7 +6688,20 @@ function mbChats() {
       bounces: segs.filter(sg => sg.kind === "Bounce").length
     });
   };
-  (clients || []).forEach(c => add(c, "company"));
+  /* message-box-classify-24dec: sahi section — Client sirf companies,
+     Candidate sirf candidates, Institute sirf institutes. Agar wahi
+     email/name institute ya candidate record me bhi hai (jaise Air Grace
+     Aviation Academy institute hai), to wo Client Chats me nahi aayega. */
+  const mbNorm = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const instKeys = new Set(), candKeys = new Set();
+  (institutes || []).forEach(i => { if (i.email) instKeys.add("e:" + i.email.toLowerCase());
+    if (i.institute) instKeys.add("n:" + mbNorm(i.institute)); });
+  (candidates || []).forEach(c => { if (c.email) candKeys.add("e:" + c.email.toLowerCase()); });
+  (clients || []).forEach(c => {
+    const ek = c.email ? "e:" + c.email.toLowerCase() : "", nk = "n:" + mbNorm(c.company);
+    if ((ek && (instKeys.has(ek) || candKeys.has(ek))) || instKeys.has(nk)) return;
+    add(c, "company");
+  });
   (institutes || []).forEach(i => add(i, "institute"));
   (candidates || []).forEach(c => add(c, "candidate"));
   mbCache = { c: clients, i: institutes, d: candidates, a: mbActivity, chats };
@@ -6702,8 +6718,9 @@ function renderMsgbox() {
     ? " · Kuch data load nahi hua (" + mbErrors.join(", ") + ") — Refresh dabao." : "";
   if (!all.length && (mbLoading.length || mbErrors.length)) {
     const loading = mbLoading.length > 0;
-    $("msgboxStats").innerHTML = ["Total Responses", "Responses Today", "Discussion",
-      "Client Chats", "Candidate Chats"].map(l =>
+    $("msgboxStats").innerHTML = ["Total Responses (All Till Today, Bounce Included)",
+      "Responses Today (All)", "Active Responses", "Discussion",
+      "Client Chats", "Candidate Chats", "Institute Chats"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
       ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
@@ -6735,21 +6752,29 @@ function renderMsgbox() {
     b.classList.toggle("ghost", !on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  /* Total Responses = active chats ke incoming replies (bounce/hamara alag),
-     purane saare replies shamil — sirf aaj ke nahi. */
-  const totalReplies = activeAll.reduce((n, c) =>
+  /* message-box-classify-24dec (Nidhi final): Total Responses me SAB add —
+     jinka reply aaya hai, bounce ho ya kaisa bhi (genuine/auto/bounce/delivery
+     delay), active+closed sab, koi date filter nahi (Dec se pehle ke mail
+     responses bhi). Bounce ki LIST sirf Bounce tab me hai, count Total me hai.
+     Active Responses alag card me taaki dono number clear rahen. */
+  const mbIsResponse = sg => sg.dir === "in" || sg.kind === "Bounce";
+  const totalReplies = all.reduce((n, c) => n + c.segs.filter(mbIsResponse).length, 0);
+  const todayReplies = all.reduce((n, c) =>
+    n + c.segs.filter(sg => mbIsResponse(sg) && mbIstDate(sg.ts) === today).length, 0);
+  const activeReplies = activeAll.reduce((n, c) =>
     n + c.segs.filter(sg => sg.dir === "in").length, 0);
-  const todayReplies = activeAll.reduce((n, c) =>
-    n + c.segs.filter(sg => sg.dir === "in" && mbIstDate(sg.ts) === today).length, 0);
   const discussion = activeAll.filter(c => c.status === "Discussion").length;
   const clientChats = activeAll.filter(c => c.type === "company").length;
   const candChats = activeAll.filter(c => c.type === "candidate").length;
+  const instChats = activeAll.filter(c => c.type === "institute").length;
   $("msgboxStats").innerHTML =
-    `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses</span></div>
-     <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today</span></div>
+    `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses (All Till Today, Bounce Included)</span></div>
+     <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today (All)</span></div>
+     <div class="stat"><b>${activeReplies.toLocaleString("en-IN")}</b><span>Active Responses</span></div>
      <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
      <div class="stat"><b>${clientChats.toLocaleString("en-IN")}</b><span>Client Chats</span></div>
-     <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>`;
+     <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>
+     <div class="stat"><b>${instChats.toLocaleString("en-IN")}</b><span>Institute Chats</span></div>`;
   const sectionAll = section === "bounce"
     ? all.filter(c => c.bounces > 0)
     : activeAll.filter(c => c.type === section &&
