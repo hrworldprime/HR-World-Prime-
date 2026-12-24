@@ -3305,6 +3305,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       <button data-tab="commandcentre" id="commandCentreTab" class="hidden">Command Centre</button>
       <button data-tab="securitycentre" id="securityCentreTab" class="hidden">Security Centre</button>
       <button data-tab="candidates">Candidates</button>
+      <button data-tab="placements" id="placementsTab" class="hidden">Placements</button>
       <button data-tab="aimatching" id="aiMatchingTab" class="hidden">AI Matching</button>
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
@@ -3445,6 +3446,21 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       <div class="tablewrap"><table><thead><tr id="candHead">
         <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
+    </div>
+
+    <div id="tab-placements" class="hidden">
+      <div class="toolbar"><h3>Placements</h3>
+        <span><button class="small ghost" type="button" onclick="refreshAll()">Refresh</button></span></div>
+      <p class="sub">Placed candidates from the CRM — candidate data stays in Candidates, placed candidates also show here with company, joining and replacement coverage. Fresh data syncs every time this tab opens.</p>
+      <div class="stats" id="placementStats"></div>
+      <div class="filters">
+        <input id="placementSearch" placeholder="Search candidate, company, profile…">
+        <button type="button" class="small ghost" id="placementClearBtn">Filters Clear</button>
+      </div>
+      <p class="sub" id="placementFilterCount"></p>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Added</th><th>Actions</th>
+      </tr></thead><tbody id="placementRows"></tbody></table></div>
     </div>
 
 
@@ -5010,6 +5026,7 @@ async function enterCrm() {
   if($("aiMatchingTab"))$("aiMatchingTab").classList.toggle("hidden", !(isOwner || session.role === "hr" || session.role === "freelancer"));
   $("statewiseTab").classList.toggle("hidden", !isOwner);
   $("msgboxTab").classList.toggle("hidden", !isOwner);
+  if($("placementsTab"))$("placementsTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
   if($("payrollTab"))$("payrollTab").classList.toggle("hidden", !isOwner);
   if($("bookAuthorsTab"))$("bookAuthorsTab").classList.toggle("hidden", !isOwner);
@@ -5113,13 +5130,17 @@ async function refreshAll() {
   jobs.push(api("listCandidates").then(r => {
     candidates = r.candidates;
     if (window.__mbLoad) window.__mbLoad.candidates = "ok";
+    /* placements-screen-24dec: last synced time Candidates + Placements dono par */
+    window.__candSyncAt = new Date().toLocaleTimeString("en-IN",
+      { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
     fillLocationFilters("cand", candidates);
     fillCandidateFilters();
     renderCandidates();
-    if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
+    if (session.role === "owner") { renderPlacements(); renderStatewise(); renderMsgbox(); }
   }).catch(err => { if (window.__mbLoad) { window.__mbLoad.candidates = "error";
     window.__mbLoad.candidatesErr = (err && err.message) || "load failed"; }
-    if (session.role === "owner") renderMsgbox(); }));
+    renderCandidates();
+    if (session.role === "owner") { renderPlacements(); renderMsgbox(); } }));
   if (session.role === "hr" || session.role === "owner") {
     jobs.push(api("listInstitutes").then(r => {
       institutes = r.institutes;
@@ -5401,7 +5422,7 @@ function renderStats(d, fromCache) {
   let html = `<div class="stat"><b>${fmt(d.totalCandidates)}</b><span>Total candidates</span></div>
     <div class="stat"><b>${fmt(d.newToday)}</b><span>New today</span></div>
     <div class="stat"><b>${fmt(d.byStatus.Interview || 0)}</b><span>In interview</span></div>
-    <div class="stat"><b>${fmt(d.placedCandidates ?? d.byStatus.Placed ?? 0)}</b><span>Placed candidates</span></div>`;
+    <div class="stat" ${session.role === "owner" ? 'style="cursor:pointer" title="Open Placements" onclick="showTab(\'placements\')"' : ""}><b>${fmt(d.placedCandidates ?? d.byStatus.Placed ?? 0)}</b><span>Placed candidates</span></div>`;
   if (session.role === "owner") html +=
     `<div class="stat"><b>${fmt(d.totalClients ?? 0)}</b><span>Total clients</span></div>
      <div class="stat"><b>${fmt(d.activeClients ?? 0)}</b><span>Active clients</span></div>
@@ -5412,7 +5433,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -5453,9 +5474,11 @@ function showTab(tab) {
        clients, institutes, jobs, accounts, users, statewise, msgbox).
        Ek hi sync chal raha ho to dobara nahi; 10 second ke andar ka
        sync fresh mana jata hai taaki screen slow na ho. */
-    if (["dashboard","candidates","clients","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
+    if (["dashboard","candidates","placements","clients","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
       if (tab === "statewise") renderStatewise();
       if (tab === "msgbox") renderMsgbox();
+      if (tab === "candidates") renderCandidates();
+      if (tab === "placements") renderPlacements();
       const now = Date.now();
       if (!window.__hwpSyncing && now - (window.__hwpLastSync || 0) > 10000) {
         window.__hwpSyncing = true; window.__hwpLastSync = now;
@@ -6407,7 +6430,8 @@ function renderCandidates() {
     (!st || c.status === st));
   filteredCandidates = rows;
   $("candFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
-    candidates.length.toLocaleString("en-IN") + " candidates shown";
+    candidates.length.toLocaleString("en-IN") + " candidates shown" +
+    (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
     ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
@@ -6432,7 +6456,12 @@ function renderCandidates() {
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, placedView ? 11 : 10)
-    : `<tr><td colspan="${placedView ? 11 : 10}">No candidates yet.</td></tr>`;
+    : `<tr><td colspan="${placedView ? 11 : 10}">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
+        ? "Syncing candidates… fresh data is loading, please wait a few seconds."
+        : !candidates.length && window.__mbLoad && window.__mbLoad.candidates === "error"
+        ? "Candidates could not sync. " + esc(window.__mbLoad.candidatesErr || "") +
+          ' <button type="button" class="small" onclick="refreshAll()">Retry</button>'
+        : "No candidates match the current search or filters."}</td></tr>`;
 }
 ["candSearch","candStatus","candProfile","candSalary","candExperience","candSource"]
   .forEach(id => $(id).addEventListener("input", debounce_(renderCandidates, 180)));
@@ -6442,6 +6471,60 @@ $("candClearFiltersBtn").addEventListener("click", () => {
     .forEach(id => { $(id).value = ""; });
   fillLocationFilters("cand", candidates);
   renderCandidates();
+});
+
+/* ===== Placements (owner only) — placements-screen-24dec =====
+   Sirf status=Placed candidates. placedCompany column me kuch New
+   candidates ke portfolio URL bhi hain, wo yahan kabhi nahi aayenge.
+   Ek hi placement ke duplicate CRM records screen par ek row me
+   dikhte hain (CRM record delete/merge nahi hota). */
+function placementKey_(c) {
+  const name = String(c.name || "").split("/")[0].trim().toLowerCase().replace(/\s+/g, " ");
+  return name + "|" + String(c.placedCompany || "").trim().toLowerCase() +
+    "|" + String(c.joiningDate || "").slice(0, 10);
+}
+function renderPlacements() {
+  const body = $("placementRows"); if (!body) return;
+  const placed = candidates.filter(c => String(c.status || "") === "Placed");
+  const seen = new Map();
+  placed.forEach(c => { const k = placementKey_(c); if (!seen.has(k)) seen.set(k, c); });
+  const unique = [...seen.values()].sort((a, b) =>
+    String(b.joiningDate || "").localeCompare(String(a.joiningDate || "")));
+  const q = ($("placementSearch").value || "").toLowerCase();
+  const rows = unique.filter(c => !q ||
+    [c.name, c.profile, c.placedCompany, c.location].join(" ").toLowerCase().includes(q));
+  const companies = new Set(unique.map(c => String(c.placedCompany || "").trim()).filter(Boolean));
+  const active = unique.filter(c =>
+    String(c.serviceTillDate || "").slice(0, 10) >= todayIst()).length;
+  $("placementStats").innerHTML =
+    `<div class="stat"><b>${unique.length.toLocaleString("en-IN")}</b><span>Total placements</span></div>
+     <div class="stat"><b>${placed.length.toLocaleString("en-IN")}</b><span>Placed records in CRM</span></div>
+     <div class="stat"><b>${companies.size.toLocaleString("en-IN")}</b><span>Companies</span></div>
+     <div class="stat"><b>${active.toLocaleString("en-IN")}</b><span>Replacement coverage active</span></div>`;
+  $("placementFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
+    unique.length.toLocaleString("en-IN") + " placements shown" +
+    (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
+  body.innerHTML = rows.length ? rows.map(c => `<tr>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${candidatePhoneCell(c)}</td>
+    <td>${esc(c.profile || "—")}</td>
+    <td><b>${esc(c.placedCompany || "—")}</b></td>
+    <td>${fmtPlacedDate(c.joiningDate)}</td>
+    <td>${fmtSalary(c.placedSalary)}</td>
+    <td>${fmtPlacedDate(c.serviceTillDate)}</td>
+    <td><span class="pill">${esc(c.status)}</span></td>
+    <td>${esc(addedInfo(c, true))}</td>
+    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="10">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
+        ? "Syncing placements… fresh data is loading, please wait a few seconds."
+        : !candidates.length && window.__mbLoad && window.__mbLoad.candidates === "error"
+        ? "Placements could not sync. " + esc(window.__mbLoad.candidatesErr || "") +
+          ' <button type="button" class="small" onclick="refreshAll()">Retry</button>'
+        : "No placements match the current search."}</td></tr>`;
+}
+$("placementSearch").addEventListener("input", debounce_(renderPlacements, 180));
+$("placementClearBtn").addEventListener("click", () => {
+  $("placementSearch").value = ""; renderPlacements();
 });
 
 /* ===== Message Box (chat) — owner only =====
