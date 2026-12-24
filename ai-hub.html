@@ -4970,46 +4970,51 @@ function fillClientFilters() {
     CLIENT_TYPES.map(ty => [ty, clients.filter(c => (c.companyType || "Company") === ty).length]));
 }
 async function refreshAll() {
-  try {
-    const dash = await api("dashboard");
-    renderStats(dash);
-    candidates = (await api("listCandidates")).candidates;
+  /* Numbers pehle (cached turant, fresh background me sirf stats card update),
+     baaki lists parallel background me — main screen/tab navigation block nahi hota. */
+  paintCachedStats_();
+  const jobs = [];
+  jobs.push(api("dashboard").then(dash => renderStats(dash)).catch(err => showMsg($("crmMsg"), err.message, false)));
+  jobs.push(api("listCandidates").then(r => {
+    candidates = r.candidates;
     fillLocationFilters("cand", candidates);
     fillCandidateFilters();
     renderCandidates();
-    if (session.role === "hr") {
-      try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
+    if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
+  }).catch(() => {}));
+  if (session.role === "hr" || session.role === "owner") {
+    jobs.push(api("listInstitutes").then(r => {
+      institutes = r.institutes;
       fillLocationFilters("inst", institutes);
       fillInstituteFilters();
       renderInstitutes();
-    }
-    loadReport();
-    loadAttendance();
-    loadOwnerJobs();
-    loadTeamDashboard();
-    if (session.role !== "owner") loadIncentives();
-    if (session.role === "owner") {
-      clients = (await api("listClients")).clients;
+      if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
+    }).catch(() => { institutes = institutes || []; }));
+  }
+  loadReport();
+  loadAttendance();
+  loadOwnerJobs();
+  loadTeamDashboard();
+  if (session.role !== "owner") loadIncentives();
+  if (session.role === "owner") {
+    jobs.push(api("listClients").then(r => {
+      clients = r.clients;
       fillLocationFilters("client", clients);
       fillClientFilters();
       renderClients();
-      try { institutes = (await api("listInstitutes")).institutes; } catch (e) { institutes = []; }
-      fillLocationFilters("inst", institutes);
-      fillInstituteFilters();
-      renderInstitutes();
       renderStatewise();
       renderMsgbox();
-      users = (await api("listUsers")).users;
-      renderUsers();
-      loadTeams();
-      loadIncentives();
-      accounts = (await api("listAccounts")).accounts;
-      accountsSummary = await api("accountsSummary");
-      renderAccounts();
-      loadOwnerTokenPayments();
-      loadInternalWallet();
-    }
-  } catch (err) { showMsg($("crmMsg"), err.message, false); }
+    }).catch(() => {}));
+    jobs.push(api("listUsers").then(r => { users = r.users; renderUsers(); }).catch(() => {}));
+    loadTeams();
+    loadIncentives();
+    jobs.push(Promise.all([api("listAccounts"), api("accountsSummary")]).then(([a, sm]) => {
+      accounts = a.accounts; accountsSummary = sm; renderAccounts();
+    }).catch(() => {}));
+    loadOwnerTokenPayments();
+    loadInternalWallet();
+  }
+  await Promise.allSettled(jobs);
 }
 
 async function loadOwnerTokenPayments(){
@@ -5226,7 +5231,27 @@ document.addEventListener("click",async function(e){
     loadInternalWallet();
   }catch(err){showMsg($("internalWalletMsg"),err.message,false);}
 });
-function renderStats(d) {
+/* Performance (24 Dec): backend load main screen ko block nahi karega.
+   Badi lists (31k+ rows) ek saath render karne se screen freeze hoti thi,
+   isliye table me pehle RENDER_ROW_CAP rows dikhte hain; poora filtered
+   data count/export ke liye memory me same rehta hai. */
+const RENDER_ROW_CAP = 200;
+function capNote_(total, cols) {
+  return total > RENDER_ROW_CAP
+    ? `<tr><td colspan="${cols}">Showing first ${RENDER_ROW_CAP} of ${total.toLocaleString("en-IN")} records. Use search or filters to narrow the list.</td></tr>`
+    : "";
+}
+function debounce_(fn, ms) {
+  let t = null;
+  return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+}
+function paintCachedStats_() {
+  try {
+    const c = JSON.parse(localStorage.getItem("hwpStatsCache_" + (session && session.role)) || "null");
+    if (c && c.d) renderStats(c.d, true);
+  } catch (e) {}
+}
+function renderStats(d, fromCache) {
   const fmt = v => Number(v || 0).toLocaleString("en-IN");
   let html = `<div class="stat"><b>${fmt(d.totalCandidates)}</b><span>Total candidates</span></div>
     <div class="stat"><b>${fmt(d.newToday)}</b><span>New today</span></div>
@@ -5238,6 +5263,9 @@ function renderStats(d) {
      <div class="stat"><b>${fmt(d.totalInstitutes ?? institutes.length)}</b><span>Campus institutes</span></div>
      <div class="stat"><b>${fmt(d.instituteTieUps ?? 0)}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
+  if (!fromCache) {
+    try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
+  }
 }
 const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
@@ -5258,16 +5286,19 @@ function showTab(tab) {
   document.querySelectorAll(".tabs button").forEach(x =>
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
-  if (tab === "ats") loadAtsTool();
-  if (tab === "aimatching") loadMatchDashboard();
-  if (tab === "statewise") renderStatewise();
-  if (tab === "msgbox") renderMsgbox();
-  if (tab === "payroll") loadPayroll();
-  if (tab === "commandcentre") loadCommandCentre();
-  if (tab === "reports") loadOwnerReports();
-  if (tab === "securitycentre") loadSecurityCentre();
-  if (tab === "bookauthors") loadBookAuthors();
-  if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
+  /* Tab turant paint ho, backend/heavy load uske baad background me chale. */
+  setTimeout(() => {
+    if (tab === "ats") loadAtsTool();
+    if (tab === "aimatching") loadMatchDashboard();
+    if (tab === "statewise") renderStatewise();
+    if (tab === "msgbox") renderMsgbox();
+    if (tab === "payroll") loadPayroll();
+    if (tab === "commandcentre") loadCommandCentre();
+    if (tab === "reports") loadOwnerReports();
+    if (tab === "securitycentre") loadSecurityCentre();
+    if (tab === "bookauthors") loadBookAuthors();
+    if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
+  }, 0);
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
@@ -6083,7 +6114,7 @@ function renderCandidates() {
   $("candHead").innerHTML = placedView
     ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
     : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>";
-  $("candRows").innerHTML = rows.length ? rows.map(c => placedView ? `<tr>
+  $("candRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(c => placedView ? `<tr>
     <td><b>${esc(c.name)}</b></td>
     <td>${candidatePhoneCell(c)}</td>
     <td>${esc(c.profile)}</td>
@@ -6102,11 +6133,11 @@ function renderCandidates() {
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
-    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
+    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, placedView ? 11 : 10)
     : `<tr><td colspan="${placedView ? 11 : 10}">No candidates yet.</td></tr>`;
 }
 ["candSearch","candStatus","candProfile","candSalary","candExperience","candSource"]
-  .forEach(id => $(id).addEventListener("input", renderCandidates));
+  .forEach(id => $(id).addEventListener("input", debounce_(renderCandidates, 180)));
 bindLocationFilters("cand", renderCandidates);
 $("candClearFiltersBtn").addEventListener("click", () => {
   ["candSearch","candState","candCity","candProfile","candSalary","candExperience","candSource","candStatus"]
@@ -6456,7 +6487,7 @@ function renderClients() {
   $("clientFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
     clients.length.toLocaleString("en-IN") + " companies shown";
   $("exportClientsBtn").textContent = `Export CSV (${rows.length})`;
-  $("clientRows").innerHTML = rows.length ? rows.map(c => {
+  $("clientRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(c => {
     const phoneCell = waCell(c.phone, clientWaMsg(c));
     const emailCell = mailCell(c.email, `Regarding hiring at ${c.company || ""}`.trim(), clientMailBody(c));
     return `<tr>
@@ -6473,11 +6504,11 @@ function renderClients() {
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${clientActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editClient('${c.id}')">Open</button></td></tr>`;
-  }).join("")
+  }).join("") + capNote_(rows.length, 14)
     : '<tr><td colspan="14">No clients yet.</td></tr>';
 }
 ["clientSearch","clientStatus","clientType","clientIndustry","clientRequirement","clientAdded","clientSort"]
-  .forEach(id => $(id).addEventListener("input", renderClients));
+  .forEach(id => $(id).addEventListener("input", debounce_(renderClients, 180)));
 bindLocationFilters("client", renderClients);
 $("clientClearFiltersBtn").addEventListener("click", () => {
   ["clientSearch","clientState","clientCity","clientIndustry","clientRequirement","clientStatus","clientType","clientAdded","clientSort"]
@@ -6499,7 +6530,7 @@ function renderInstitutes() {
   $("instFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
     institutes.length.toLocaleString("en-IN") + " institutes shown";
   $("exportInstitutesBtn").textContent = `Export CSV (${rows.length})`;
-  $("instRows").innerHTML = rows.length ? rows.map(i => `<tr>
+  $("instRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(i => `<tr>
     <td><b>${esc(i.institute)}</b></td>
     <td>${esc(i.courses || "—")}</td>
     <td>${esc(fmtLocation(i.location))}</td>
@@ -6509,10 +6540,10 @@ function renderInstitutes() {
     <td><span class="pill">${esc(i.status || "Lead")}</span></td>
     <td>${esc(i.notes || "—")}</td>
     <td>${esc(addedInfo(i, true))}</td>
-    <td>${instituteActions(i)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button>` : ""}</td></tr>`).join("")
+    <td>${instituteActions(i)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, 10)
     : '<tr><td colspan="10">No institutes yet.</td></tr>';
 }
-["instSearch","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", renderInstitutes));
+["instSearch","instCourse","instStatus"].forEach(id => $(id).addEventListener("input", debounce_(renderInstitutes, 180)));
 bindLocationFilters("inst", renderInstitutes);
 $("instClearFiltersBtn").addEventListener("click", () => {
   ["instSearch","instState","instCity","instCourse","instStatus"]
