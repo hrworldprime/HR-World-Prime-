@@ -41,6 +41,7 @@
 body.ats-unlocked #atsTool{display:block}
 body.ats-unlocked #atsGate{display:none}
 body.ats-unlocked .hero{display:none}
+body.ats-unlocked .topbar,body.ats-unlocked header{display:none} /* ats-owner-direct-24dec: owner/HR direct builder, no public page */
 #atsGate .gateCard{background:#173F35;color:#F7F3E8;border:1px solid #C5A15B;border-top:4px solid #C5A15B;border-radius:18px;padding:28px 24px;max-width:760px;margin:0 auto;text-align:center}
 #atsGate .gateCard h2{color:#E9D9AE;margin:0 0 10px}
 #atsGate .gateCard p{font:15px/1.65 Arial;margin:0 0 18px}
@@ -150,7 +151,7 @@ function api(body){var c=('AbortController' in window)?new AbortController():nul
 function serverError(){msg('Server se connect nahi ho raha. Please check your internet and tap Retry.');var b=document.getElementById('atsRetryBtn');if(b)b.style.display='inline-block';notify('server-error','Server se connect nahi ho raha. Please tap Retry.');}
 function locked(){notify('locked','ATS Resume Builder opens after registration and payment activation.');msg('This tool opens inside your candidate account after registration and payment. If you have already paid, open your candidate account and use the ATS Resume Builder from there. Owner and HR Team can sign in through Team Login.');}
 var applyToken='';try{applyToken=sessionStorage.getItem('hwp_apply_token')||'';}catch(e){}
-var team=null;try{team=JSON.parse(sessionStorage.getItem('hwpSession')||'null');}catch(e){}
+var team=null;try{team=JSON.parse((localStorage.getItem('hwpSession')||sessionStorage.getItem('hwpSession'))||'null');}catch(e){} /* ats-owner-direct-24dec */
 function checkTeam(){
   if(team&&team.token&&(team.role==='owner'||team.role==='hr')){
     return api({action:'me',token:team.token}).then(function(d){
