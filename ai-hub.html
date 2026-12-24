@@ -3458,6 +3458,47 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 @media(max-width:640px){
   #crm .tabs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding:8px;border-radius:16px}
   #crm .tabs button{flex:none;font-size:13px;min-height:44px;padding:9px 8px}}
+
+/* ===== Advance interface layer 25 Dec: team / owner / jobs / candidate / client =====
+   Design only — no section, button, form or data moved. Layout positions unchanged. */
+#crm .tabs button,#clientAccount .portal-tabs button,#candidateAccount .portal-tabs button,#clientAccount .portal-tabs a,#candidateAccount .portal-tabs a,
+#companyScreen .portal-tabs button,#candidateScreen .portal-tabs button{transition:transform .22s ease,box-shadow .22s ease,background .22s ease,color .22s ease}
+#crm .tabs button:hover,#clientAccount .portal-tabs button:hover,#candidateAccount .portal-tabs button:hover{transform:translateY(-2px)}
+#crm .tabs button.active{background:linear-gradient(135deg,#0B4A39,#06382B);color:#FFF8E9;box-shadow:0 10px 24px rgba(6,56,43,.28),inset 0 0 0 1px rgba(232,199,102,.65)}
+#crm .stat,#crm .panel,#crm .dash-card,.portal-dash .dash-card,.portal-dash .job-card,
+#candidateScreen .job-card,#companyScreen .job-card,.jobs-grid .job-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#crm .stat:hover,#crm .dash-card:hover,.portal-dash .dash-card:hover,.portal-dash .job-card:hover,
+#candidateScreen .job-card:hover,#companyScreen .job-card:hover,.jobs-grid .job-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(6,56,43,.18);border-color:rgba(201,154,44,.75)}
+#crm button:focus-visible,#crm input:focus-visible,#crm select:focus-visible,#crm textarea:focus-visible,
+#clientAccount button:focus-visible,#candidateAccount button:focus-visible,#clientAccount input:focus-visible,
+#candidateAccount input:focus-visible,#candidateScreen input:focus-visible,#companyScreen input:focus-visible{outline:3px solid rgba(232,199,102,.9);outline-offset:2px}
+#crm input,#crm select,#crm textarea,#clientAccount input,#candidateAccount input{border-radius:12px}
+#crm .toolbar h3{letter-spacing:.01em}
+#crmWho,#clientAccountWho,#candidateAccountWho{font-weight:750;font-size:16px}
+@media(prefers-reduced-motion:reduce){#crm *,#clientAccount *,#candidateAccount *{transition:none!important}}
+/* Founder Dashboard (owner only) — movable V2 */
+#tab-founderdashboard{--fd-ink:#10251E;--fd-muted:#5F7167;--fd-card:rgba(255,253,247,.97);--fd-line:#E7DCC2;--fd-gold:#C99A2C;color:var(--fd-ink)}
+#tab-founderdashboard.fd-dark{--fd-ink:#EEF7F2;--fd-muted:#A9BEB4;--fd-card:rgba(8,45,35,.97);--fd-line:rgba(232,199,102,.28)}
+.fd-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px;border-radius:22px;color:#FFF8E9;background:linear-gradient(145deg,#052D22,#0B4A39 62%,#06382B);box-shadow:0 18px 42px rgba(6,56,43,.25);border:1px solid rgba(232,199,102,.55)}
+.fd-head h3{margin:2px 0 4px;font-size:clamp(24px,4vw,38px);color:#FFF8E9}
+.fd-head p{margin:0;color:#CFE5DA}.fd-kicker{color:#E8C766;font-weight:800;letter-spacing:.14em;font-size:11px;text-transform:uppercase}
+.fd-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.fd-tools input{flex:1 1 220px;padding:12px 14px;border:1px solid var(--fd-line);background:var(--fd-card);color:var(--fd-ink)}
+.fd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fd-card{position:relative;padding:20px;border-radius:20px;background:var(--fd-card);border:1px solid var(--fd-line);box-shadow:0 14px 34px rgba(6,56,43,.10);transition:transform .25s ease,box-shadow .25s ease,opacity .25s ease}
+.fd-card:hover{box-shadow:0 20px 42px rgba(6,56,43,.17)}
+#tab-founderdashboard .fd-card h4{margin:0 34px 8px 0;font-size:15px;color:var(--fd-ink)}
+.fd-value{font-size:clamp(28px,4vw,42px);font-weight:850;line-height:1.05;color:var(--fd-ink)}
+.fd-sub{color:var(--fd-muted);font-size:13.5px;line-height:1.55;margin-top:8px}
+.fd-bar{height:8px;border-radius:99px;background:rgba(201,154,44,.18);overflow:hidden;margin-top:14px}
+.fd-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0B4A39,#C99A2C);transition:width .8s ease}
+.fd-handle{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--fd-line);background:transparent;color:var(--fd-muted);cursor:grab;display:none;align-items:center;justify-content:center;font-size:17px}
+#tab-founderdashboard.fd-arrange .fd-handle{display:flex}
+#tab-founderdashboard.fd-arrange .fd-card{border-style:dashed}
+.fd-card.fd-dim{opacity:.28}.fd-card.fd-hit{border-color:var(--fd-gold);box-shadow:0 0 0 3px rgba(232,199,102,.35)}
+.fd-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:980px){.fd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.fd-grid{grid-template-columns:1fr}.fd-head{padding:18px}}
 </style>
 <section id="crm" class="hidden" aria-hidden="true">
     <div class="crm-head">
@@ -3469,6 +3510,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     </div>
     <div class="tabs">
       <button data-tab="dashboard" id="dashboardTab" class="active">Dashboard</button>
+      <button data-tab="founderdashboard" id="founderDashboardTab" class="hidden">Founder Dashboard</button>
       <button data-tab="commandcentre" id="commandCentreTab" class="hidden">Command Centre</button>
       <button data-tab="securitycentre" id="securityCentreTab" class="hidden">Security Centre</button>
       <button data-tab="candidates">Candidates</button>
@@ -3502,6 +3544,31 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
         <div class="dash-grid" id="ownerTokenGrid"></div>
       </div>
 </div>
+
+    <div id="tab-founderdashboard" class="hidden">
+      <div class="fd-head"><div><div class="fd-kicker">Founder Command Centre · Owner Only</div>
+      <h3 id="fdGreeting">Good Morning, Nidhi</h3><p>Live CRM data — one screen. Cards can be arranged your way.</p></div>
+      <button type="button" class="small ghost" id="fdRefreshBtn">Refresh Live Data</button></div>
+      <div class="fd-tools"><input id="fdSearch" placeholder="Search cards — revenue, jobs, team…" aria-label="Search dashboard cards">
+      <button type="button" class="small" id="fdArrangeBtn" aria-pressed="false">Arrange Cards</button>
+      <button type="button" class="small ghost" id="fdResetBtn">Reset Layout</button>
+      <button type="button" class="small ghost" id="fdThemeBtn">Dark / Light</button></div>
+      <div class="msg" id="fdMsg"></div>
+      <div class="fd-grid" id="fdGrid">
+        <article class="fd-card" data-fd-card="needs" tabindex="0"><button class="fd-handle" aria-label="Drag Needs You card">⠿</button><h4>Needs You</h4><div class="fd-value" data-fd="needs">—</div><div class="fd-sub" data-fd-sub="needs">Loading live priorities…</div><div class="fd-bar"><i data-fd-bar="needs"></i></div></article>
+        <article class="fd-card" data-fd-card="jobs" tabindex="0"><button class="fd-handle" aria-label="Drag Live Jobs card">⠿</button><h4>Live Jobs</h4><div class="fd-value" data-fd="jobs">—</div><div class="fd-sub">Active vacancies from live CRM records.</div><div class="fd-links"><button type="button" class="small" onclick="showTab('jobs')">Open Jobs</button></div></article>
+        <article class="fd-card" data-fd-card="candidates" tabindex="0"><button class="fd-handle" aria-label="Drag Candidates card">⠿</button><h4>Candidates</h4><div class="fd-value" data-fd="candidates">—</div><div class="fd-sub" data-fd-sub="candidates">Live candidate records.</div><div class="fd-bar"><i data-fd-bar="candidates"></i></div></article>
+        <article class="fd-card" data-fd-card="clients" tabindex="0"><button class="fd-handle" aria-label="Drag Clients card">⠿</button><h4>Clients</h4><div class="fd-value" data-fd="clients">—</div><div class="fd-sub" data-fd-sub="clients">Live client records.</div><div class="fd-bar"><i data-fd-bar="clients"></i></div></article>
+        <article class="fd-card" data-fd-card="institutes" tabindex="0"><button class="fd-handle" aria-label="Drag Institutes card">⠿</button><h4>Institutes</h4><div class="fd-value" data-fd="institutes">—</div><div class="fd-sub">Campus placement institute records.</div><div class="fd-bar"><i data-fd-bar="institutes"></i></div></article>
+        <article class="fd-card" data-fd-card="revenue" tabindex="0"><button class="fd-handle" aria-label="Drag Revenue card">⠿</button><h4>Verified Revenue</h4><div class="fd-value" data-fd="revenue">—</div><div class="fd-sub">Only verified received payments are counted.</div><div class="fd-links"><button type="button" class="small" onclick="showTab('accounts')">Open Accounts</button></div></article>
+        <article class="fd-card" data-fd-card="approvals" tabindex="0"><button class="fd-handle" aria-label="Drag Approvals card">⠿</button><h4>Approval Queue</h4><div class="fd-value" data-fd="approvals">—</div><div class="fd-sub">Responses waiting for owner approval.</div><div class="fd-links"><button type="button" class="small" onclick="showTab('jobs')">Review</button></div></article>
+        <article class="fd-card" data-fd-card="team" tabindex="0"><button class="fd-handle" aria-label="Drag Team card">⠿</button><h4>Team Activity</h4><div class="fd-value" data-fd="team">—</div><div class="fd-sub" data-fd-sub="team">Team members and pending follow-ups.</div><div class="fd-links"><button type="button" class="small" onclick="showTab('teamdash')">Team Dashboard</button></div></article>
+        <article class="fd-card" data-fd-card="inbox" tabindex="0"><button class="fd-handle" aria-label="Drag Inbox card">⠿</button><h4>Unified Inbox</h4><div class="fd-value" data-fd="inbox">—</div><div class="fd-sub">Discussion clients and follow-ups due. WhatsApp remains manual / forwarded.</div><div class="fd-links"><button type="button" class="small" onclick="showTab('clients')">Open Clients</button></div></article>
+        <article class="fd-card" data-fd-card="connected" tabindex="0"><button class="fd-handle" aria-label="Drag Connected Apps card">⠿</button><h4>Connected Apps</h4><div class="fd-sub">Google Sheets CRM: <b>Connected</b><br>Gmail / Outlook / Instagram / YouTube: <b>Verify before live</b><br>Ad Spend: <b>Paused</b></div></article>
+        <article class="fd-card" data-fd-card="askai" tabindex="0"><button class="fd-handle" aria-label="Drag Ask AI card">⠿</button><h4>Ask AI</h4><div class="fd-sub" id="fdAskAnswer">Choose a question — the answer uses only the live numbers on this screen.</div><div class="fd-links"><button type="button" class="small" data-fd-ask="priority">Today's Priority</button><button type="button" class="small ghost" data-fd-ask="revenue">Revenue Status</button><button type="button" class="small ghost" data-fd-ask="approvals">Approval Queue</button></div></article>
+        <article class="fd-card" data-fd-card="quick" tabindex="0"><button class="fd-handle" aria-label="Drag Quick Links card">⠿</button><h4>Quick Links</h4><div class="fd-links"><button type="button" class="small" onclick="showTab('commandcentre')">Command Centre</button><button type="button" class="small ghost" onclick="showTab('reports')">Reports</button><button type="button" class="small ghost" onclick="showTab('candidates')">Candidates</button><button type="button" class="small ghost" onclick="showTab('clients')">Clients</button></div></article>
+      </div>
+    </div>
 
     <div id="tab-commandcentre" class="hidden">
 <div class="toolbar"><h3>Owner Command Centre</h3></div>
@@ -5229,9 +5296,11 @@ async function enterCrm() {
     $("crm").classList.add("hidden"); $("crm").setAttribute("aria-hidden", "true"); $("crm").style.display = "none";
     const panel = session.role === "client" ? $("clientAccount") : $("candidateAccount");
     panel.classList.remove("hidden"); panel.removeAttribute("aria-hidden");
-    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent = session.role === "client" && session.accessId
-      ? (session.name || "Authorised user") + (session.accessRole ? " · " + session.accessRole : "") + (session.company ? " · " + session.company : "") + " · Authorised access"
-      : "Logged in as " + session.email + "." + (session.tokenMessage ? " " + session.tokenMessage : "");
+    $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent =
+      "Welcome, " + (session.name || session.company || (session.role === "client" ? "Client" : "Candidate")) +
+      (session.role === "client" && session.company && session.name ? " · " + session.company : "") +
+      (session.accessRole ? " · " + session.accessRole : "") +
+      " · Logged in as " + session.email + "." + (session.tokenMessage ? " " + session.tokenMessage : "");
     $("loginBtn").classList.add("hidden"); $("logoutBtn").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (window.hwpRefreshBookPolicy) window.hwpRefreshBookPolicy();
@@ -5248,7 +5317,8 @@ async function enterCrm() {
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
-  $("crmWho").textContent = (isOwner ? "Owner view — clients + candidates + accounts · "
+  $("crmWho").textContent = "Welcome, " + (session.name || (isOwner ? "Nidhi" : "Team Member")) + " · " +
+    (isOwner ? "Owner view — clients + candidates + accounts · "
     : session.role === "freelancer" ? "Freelancer view — candidates only, add only · "
     : "HR view — candidates + campus placement institutes, add only · ") +
     (session.empCode ? session.empCode + " · " : "") + session.email;
@@ -5259,6 +5329,7 @@ async function enterCrm() {
     if (session.role !== "hr") institutes = []; }
   $("dashboardTab").classList.toggle("hidden", !isOwner);
   if($("commandCentreTab"))$("commandCentreTab").classList.toggle("hidden", !isOwner);
+  if($("founderDashboardTab"))$("founderDashboardTab").classList.toggle("hidden", !isOwner);
   if($("securityCentreTab"))$("securityCentreTab").classList.toggle("hidden", !isOwner);
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
@@ -5950,7 +6021,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -5978,6 +6049,7 @@ function showTab(tab) {
     if (tab === "aimatching") loadMatchDashboard();
     if (tab === "payroll") loadPayroll();
     if (tab === "commandcentre") loadCommandCentre();
+    if (tab === "founderdashboard") loadFounderDashboard();
     if (tab === "reports") loadOwnerReports();
     if (tab === "securitycentre") loadSecurityCentre();
     if (tab === "bookauthors") loadBookAuthors();
@@ -7883,6 +7955,101 @@ function renderGrowth(g){
   ? g.leadFollowUpsDue.map(function(x){return '<div class="panel"><strong>'+esc(x.company)+'</strong> · '+esc(x.status)+' · Follow-up '+esc(x.nextFollowUpDate)+(x.overdue?' · <b>Overdue</b>':' · Aaj')+(x.requirement?'<br>'+esc(x.requirement):'')+'</div>';}).join('')
   : '<p>Aaj koi lead follow-up due nahi hai.</p>';
 }
+
+/* ===== Founder Dashboard V2 (owner only, live backend data) ===== */
+let fdData = null, fdLoading = false;
+function fdNum(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+function fdSet(key, value){ const el=document.querySelector('[data-fd="'+key+'"]'); if(el) el.textContent=value; }
+function fdSub(key, value){ const el=document.querySelector('[data-fd-sub="'+key+'"]'); if(el) el.textContent=value; }
+function fdBar(key, pct){ const el=document.querySelector('[data-fd-bar="'+key+'"]'); if(el) el.style.width=Math.max(0,Math.min(100,pct))+'%'; }
+async function loadFounderDashboard(force){
+  const root=$("tab-founderdashboard"); if(!root) return;
+  if(!session || session.role!=="owner"){ root.classList.add("hidden"); return; }
+  const h=new Date().getHours();
+  $("fdGreeting").textContent=(h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening")+", Nidhi";
+  if(fdData && !force){ renderFounderDashboard(); return; }
+  if(fdLoading) return; fdLoading=true;
+  $("fdMsg").textContent="Live data load ho raha hai…";
+  try{
+    const r=await api("commandCentre",{data:{from:"",to:""}});
+    fdData=r.commandCentre||{}; renderFounderDashboard(); $("fdMsg").textContent="";
+  }catch(e){ $("fdMsg").textContent="Live data abhi load nahi hua. Refresh dabakar dobara try karein."; }
+  fdLoading=false;
+}
+function renderFounderDashboard(){
+  if(!fdData) return;
+  const m=fdData.metrics||{}, b=fdData.briefing||{}, lc=fdData.liveCounts||{};
+  const cand=fdNum(lc.candidates&&lc.candidates.total)||fdNum(m.totalCandidates);
+  const clients=fdNum(lc.clients&&lc.clients.total)||fdNum(m.totalClients);
+  const inst=fdNum(lc.institutes&&lc.institutes.total);
+  const core=Math.max(1,cand+clients+inst);
+  const approvals=fdNum(fdData.tracking&&fdData.tracking.summary&&fdData.tracking.summary.pendingApproval);
+  const pending=Array.isArray(fdData.pendingActions)?fdData.pendingActions.length:0;
+  const needs=approvals+pending+fdNum(b.followUpsDueToday)+fdNum(b.overdue);
+  const revenue=fdNum(lc.payments&&lc.payments.accountsIncome)||fdNum(m.paymentsReceived);
+  const fmt=v=>fdNum(v).toLocaleString("en-IN");
+  fdSet("needs",fmt(needs)); fdSub("needs",fmt(approvals)+" approvals · "+fmt(b.followUpsDueToday)+" follow-ups due · "+fmt(b.overdue)+" overdue");
+  fdBar("needs",needs?100:0);
+  fdSet("jobs",fmt(m.activeVacancies)); fdSet("candidates",fmt(cand)); fdSet("clients",fmt(clients)); fdSet("institutes",fmt(inst));
+  fdBar("candidates",cand/core*100); fdBar("clients",clients/core*100); fdBar("institutes",inst/core*100);
+  fdSub("candidates",fmt(lc.candidates&&lc.candidates.placed)+" placed · live records");
+  fdSub("clients",fmt(lc.clients&&lc.clients.discussion)+" in discussion · "+fmt(lc.clients&&lc.clients.active)+" active");
+  fdSet("revenue","₹"+fmt(revenue)); fdSet("approvals",fmt(approvals));
+  fdSet("team",fmt(m.teamMembers)); fdSub("team",fmt(m.pendingFollowUps)+" pending follow-ups");
+  fdSet("inbox",fmt(fdNum(lc.clients&&lc.clients.discussion)+fdNum(b.followUpsDueToday)));
+  fdData._fd={needs:needs,approvals:approvals,revenue:revenue};
+}
+function fdSaveLayout(){
+  try{ const out={}; document.querySelectorAll(".fd-card").forEach(c=>{out[c.dataset.fdCard]=c.style.transform||"";});
+  localStorage.setItem("hwpFounderLayout",JSON.stringify(out)); }catch(e){}
+}
+function fdRestoreLayout(){
+  try{ const out=JSON.parse(localStorage.getItem("hwpFounderLayout")||"{}");
+  document.querySelectorAll(".fd-card").forEach(c=>{ if(out[c.dataset.fdCard]) c.style.transform=out[c.dataset.fdCard]; }); }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",function(){
+  fdRestoreLayout();
+  const root=$("tab-founderdashboard"); if(!root) return;
+  $("fdRefreshBtn").onclick=function(){ loadFounderDashboard(true); };
+  $("fdThemeBtn").onclick=function(){ root.classList.toggle("fd-dark"); };
+  $("fdArrangeBtn").onclick=function(){ const on=root.classList.toggle("fd-arrange");
+    this.setAttribute("aria-pressed",on?"true":"false"); this.textContent=on?"Done Arranging":"Arrange Cards"; };
+  $("fdResetBtn").onclick=function(){ document.querySelectorAll(".fd-card").forEach(c=>c.style.transform="");
+    try{localStorage.removeItem("hwpFounderLayout");}catch(e){} };
+  $("fdSearch").addEventListener("input",function(){
+    const q=this.value.trim().toLowerCase();
+    document.querySelectorAll(".fd-card").forEach(c=>{ const hit=!q||c.textContent.toLowerCase().includes(q);
+      c.classList.toggle("fd-dim",!!q&&!hit); c.classList.toggle("fd-hit",!!q&&hit); });
+  });
+  document.querySelectorAll("[data-fd-ask]").forEach(btn=>btn.onclick=function(){
+    const d=(fdData&&fdData._fd)||{needs:0,approvals:0,revenue:0}; const a=$("fdAskAnswer");
+    if(this.dataset.fdAsk==="revenue") a.textContent="Verified revenue is ₹"+fdNum(d.revenue).toLocaleString("en-IN")+". Only verified received payments are counted.";
+    else if(this.dataset.fdAsk==="approvals") a.textContent=fdNum(d.approvals).toLocaleString("en-IN")+" responses are waiting for owner approval.";
+    else a.textContent="Today's priority: "+fdNum(d.needs).toLocaleString("en-IN")+" items need attention — approvals and due follow-ups first.";
+  });
+  document.querySelectorAll(".fd-card").forEach(card=>{
+    card.addEventListener("dblclick",function(){ card.style.transform=""; fdSaveLayout(); });
+    card.addEventListener("keydown",function(e){
+      if(!root.classList.contains("fd-arrange")) return;
+      const step=e.shiftKey?24:8; const cur=card.style.transform.match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/);
+      let x=cur?parseFloat(cur[1]):0, y=cur?parseFloat(cur[2]):0;
+      if(e.key==="ArrowLeft")x-=step; else if(e.key==="ArrowRight")x+=step;
+      else if(e.key==="ArrowUp")y-=step; else if(e.key==="ArrowDown")y+=step; else return;
+      e.preventDefault(); card.style.transform="translate("+x+"px,"+y+"px)"; fdSaveLayout();
+    });
+    const handle=card.querySelector(".fd-handle"); if(!handle) return;
+    handle.addEventListener("pointerdown",function(e){
+      if(!root.classList.contains("fd-arrange")) return;
+      e.preventDefault(); handle.setPointerCapture(e.pointerId);
+      const cur=card.style.transform.match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/);
+      const sx=e.clientX-(cur?parseFloat(cur[1]):0), sy=e.clientY-(cur?parseFloat(cur[2]):0);
+      function move(ev){ card.style.transform="translate("+(ev.clientX-sx)+"px,"+(ev.clientY-sy)+"px)"; }
+      function up(){ handle.removeEventListener("pointermove",move); handle.removeEventListener("pointerup",up); fdSaveLayout(); }
+      handle.addEventListener("pointermove",move); handle.addEventListener("pointerup",up);
+    });
+  });
+});
+
 async function loadCommandCentre(){
  var msg=document.getElementById('ccMsg'); if(!msg)return;
  try{ var r=await api('commandCentre',{data:{from:document.getElementById('ccFrom').value,to:document.getElementById('ccTo').value}});
