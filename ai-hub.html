@@ -3430,6 +3430,24 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
         <h3 id="ownerJobsTitle">Job Postings — Candidate Portal</h3>
         <div class="msg" id="ownerJobMsg"></div>
+        <!-- jobs-tab-list-24dec (Nidhi): jobs ki tab me live jobs ki
+             list/count/search bhi, form ke saath. Auto-sync fresh har baar
+             tab khulne par; data wahi backend live vacancies jo AI
+             Matching use karta hai (held jobs bahar). -->
+        <div id="liveJobsPanel">
+          <div class="toolbar"><h4 style="margin:8px 0">Live Jobs</h4>
+            <span><button class="small ghost" type="button" id="liveJobsRefreshBtn">Refresh</button></span></div>
+          <p class="sub">All live vacancies on HWP AI HUB. Fresh data syncs every time this tab opens.</p>
+          <div class="stats" id="liveJobsStats"></div>
+          <div class="filters">
+            <input id="liveJobSearch" placeholder="Search job title, company, city or Job ID…">
+            <button type="button" class="small ghost" id="liveJobClearBtn">Filters Clear</button>
+          </div>
+          <p class="sub" id="liveJobCount"></p>
+          <div class="dash-grid" id="liveJobsGrid"><p class="sub">Syncing live jobs…</p></div>
+          <button type="button" class="small ghost" id="liveJobsMoreBtn" style="display:none;margin-top:12px">Load more live jobs</button>
+        </div>
+        <h4 style="margin:24px 0 8px">Post a New Job</h4>
         <form id="ownerPostJobForm">
           <div class="row"><div><label>Company</label><input name="company" maxlength="120" placeholder="HR World Prime"></div>
           <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
@@ -5274,6 +5292,68 @@ async function loadOwnerTokenPayments(){
 }
 
 let ownerPendingJobsCache = [], ownerMyJobsCache = [], ownerJobsLoaded = false;
+/* jobs-tab-list-24dec: Live Jobs panel state */
+let liveJobsState = { query: "", offset: 0, hasMore: false, total: 0,
+  matching: 0, list: [], timer: null, loading: false, syncedAt: "" };
+function renderLiveJobs() {
+  const st = liveJobsState;
+  $("liveJobsStats").innerHTML =
+    '<div class="stat"><b>' + st.total.toLocaleString("en-IN") + '</b><span>Live Jobs (Total)</span></div>' +
+    '<div class="stat"><b>' + st.matching.toLocaleString("en-IN") + '</b><span>' +
+      (st.query ? "Matching Jobs" : "Showing Jobs") + '</span></div>' +
+    '<div class="stat"><b>' + (st.syncedAt || "—") + '</b><span>Last synced</span></div>';
+  $("liveJobCount").textContent = st.matching
+    ? "Showing " + st.list.length.toLocaleString("en-IN") + " of " +
+      st.matching.toLocaleString("en-IN") + " live jobs" +
+      (st.query ? ' for "' + st.query + '"' : "") + " — latest first"
+    : "";
+  $("liveJobsGrid").innerHTML = st.list.length ? st.list.map(function(j) {
+    var meta = [j.company, j.location, j.mode, j.experience].filter(Boolean).join(" \u00B7 ");
+    return '<div class="dash-card"><b>' + pEsc(j.title) + '</b>' +
+      '<br>' + pEsc(meta) +
+      '<br><span class="cand-job-meta">' + pEsc(j.jobId || "") +
+      ' \u00B7 <span class="status-pill ok">Live</span></span></div>';
+  }).join("") : '<p class="sub">No live job matches this search.</p>';
+  $("liveJobsMoreBtn").style.display = st.hasMore ? "" : "none";
+}
+async function loadLiveJobsTab(append) {
+  if (!session || ["owner","hr","freelancer"].indexOf(session.role) < 0) return;
+  const st = liveJobsState;
+  if (st.loading) return;
+  st.loading = true;
+  if (!append && !st.list.length)
+    $("liveJobsGrid").innerHTML = '<p class="sub">Syncing live jobs…</p>';
+  try {
+    const d = await api("matchVacancySearch",
+      { data: { query: st.query, offset: append ? st.offset : 0, limit: 50 } });
+    const page = d.vacancies || [];
+    st.list = append ? st.list.concat(page) : page;
+    st.offset = st.list.length;
+    st.hasMore = !!d.hasMore;
+    st.total = d.totalVacancies || st.total;
+    st.matching = d.totalMatching || 0;
+    st.syncedAt = new Date().toLocaleTimeString("en-IN",
+      { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+    renderLiveJobs();
+  } catch (e) {
+    $("liveJobsGrid").innerHTML =
+      '<p class="sub">Live jobs load nahi hue. ' +
+      '<button type="button" class="small ghost" onclick="loadLiveJobsTab(false)">Retry</button></p>';
+  } finally { st.loading = false; }
+}
+$("liveJobSearch").addEventListener("input", function() {
+  clearTimeout(liveJobsState.timer);
+  liveJobsState.timer = setTimeout(function() {
+    liveJobsState.query = $("liveJobSearch").value.trim();
+    loadLiveJobsTab(false);
+  }, 400);
+});
+$("liveJobClearBtn").addEventListener("click", function() {
+  $("liveJobSearch").value = ""; liveJobsState.query = "";
+  loadLiveJobsTab(false);
+});
+$("liveJobsMoreBtn").addEventListener("click", function() { loadLiveJobsTab(true); });
+$("liveJobsRefreshBtn").addEventListener("click", function() { loadLiveJobsTab(false); });
 function ownerJobMatch(j) {
   const q = ($("myJobSearch").value || "").toLowerCase(), st = $("myJobStatus").value;
   return (!q || [j.title,j.company,j.location,j.salary,j.experience,j.status,j.clientEmail].join(" ").toLowerCase().includes(q)) &&
@@ -5397,6 +5477,7 @@ async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
  panel.classList.remove("hidden");
+ loadLiveJobsTab(false); /* jobs-tab-list-24dec: fresh auto-sync */
  var isOwn=session.role==="owner";
  if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent=isOwn?"Publish Job — Live for Candidates":"Submit Job for Owner Review";
  if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
