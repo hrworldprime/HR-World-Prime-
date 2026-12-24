@@ -11069,6 +11069,11 @@ document.querySelectorAll('[data-public-screen="books"]').forEach(function(el){
 #hwpAsstSend:hover{transform:translateY(-1px)}
 @media(max-width:560px){#hwpAsstPanel{right:12px;bottom:82px}#hwpAsstBtn{right:12px;bottom:14px;padding:12px 17px 12px 14px}}
 @media(prefers-reduced-motion:reduce){#hwpAsstBtn,#hwpAsstBtn .hwp-asst-dot,.hwp-asst-ava,#hwpAsstPanel.open,.hwp-asst-msg,.hwp-asst-typing i{animation:none}}
+/* whatsapp-button-fix-24dec: WhatsApp Assistant ke upar stacked, overlap nahi */
+.hwp-wa-float{right:18px;bottom:82px;z-index:9997}
+.hwp-wa-float:focus-visible{outline:3px solid #C5A15B;outline-offset:3px}
+#hwpAsstPanel{bottom:150px;max-height:min(640px,calc(100dvh - 172px))}
+@media(max-width:560px){.hwp-wa-float{right:12px;bottom:74px;width:50px;height:50px}#hwpAsstPanel{bottom:136px;max-height:calc(100dvh - 156px)}}
 </style>
 <button type="button" id="hwpAsstBtn" aria-label="Open HWP AI Assistant" aria-expanded="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
