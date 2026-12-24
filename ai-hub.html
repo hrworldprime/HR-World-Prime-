@@ -6940,8 +6940,8 @@ function renderMsgbox() {
     ? " · Kuch data load nahi hua (" + mbErrors.join(", ") + ") — Refresh dabao." : "";
   if (!all.length && (mbLoading.length || mbErrors.length)) {
     const loading = mbLoading.length > 0;
-    $("msgboxStats").innerHTML = ["Total Responses (All Till Today, Bounce Included)",
-      "Responses Today (All)", "Active Responses", "Discussion",
+    $("msgboxStats").innerHTML = ["Total Responses",
+      "Responses Today", "Active Responses", "Discussion",
       "Client Chats", "Candidate Chats", "Institute Chats", "All Chats (Mix)"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
@@ -6992,8 +6992,8 @@ function renderMsgbox() {
   const instChats = activeAll.filter(c => c.type === "institute").length;
   const allChats = activeAll.length; /* message-box-allmix-24dec: mix total */
   $("msgboxStats").innerHTML =
-    `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses (All Till Today, Bounce Included)</span></div>
-     <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today (All)</span></div>
+    `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses</span></div>
+     <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today</span></div>
      <div class="stat"><b>${activeReplies.toLocaleString("en-IN")}</b><span>Active Responses</span></div>
      <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
      <div class="stat"><b>${clientChats.toLocaleString("en-IN")}</b><span>Client Chats</span></div>
