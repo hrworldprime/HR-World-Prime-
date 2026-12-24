@@ -3541,8 +3541,22 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <p class="sub">All live vacancies on HWP AI HUB. Fresh data syncs every time this tab opens.</p>
           <div class="stats" id="liveJobsStats"></div>
           <div class="filters">
-            <input id="liveJobSearch" placeholder="Search job title, company, city or Job ID…">
-            <button type="button" class="small ghost" id="liveJobClearBtn">Filters Clear</button>
+            <input id="liveJobSearch" placeholder="Search job title, company, city or Job ID…" aria-label="Search live jobs">
+            <select id="liveJobProfile" aria-label="Filter by profile"><option value="">All Profiles</option></select>
+            <select id="liveJobIndustry" aria-label="Filter by industry"><option value="">All Industries</option></select>
+            <select id="liveJobLocation" aria-label="Filter by location"><option value="">All Locations</option></select>
+            <select id="liveJobCompany" aria-label="Filter by company"><option value="">All Companies</option></select>
+            <select id="liveJobMode" aria-label="Filter by work mode"><option value="">All Work Modes</option></select>
+            <select id="liveJobExperience" aria-label="Filter by experience"><option value="">All Experience</option></select>
+            <select id="liveJobCategory" aria-label="Filter by category"><option value="">All Categories</option></select>
+            <select id="liveJobType" aria-label="Filter by job type"><option value="">All Job Types</option></select>
+            <select id="liveJobSort" aria-label="Sort live jobs">
+              <option value="">Sort: Latest First</option>
+              <option value="title">Sort: Profile A–Z</option>
+              <option value="company">Sort: Company A–Z</option>
+              <option value="location">Sort: Location A–Z</option>
+            </select>
+            <button type="button" class="small ghost" id="liveJobClearBtn">Clear All Filters</button>
           </div>
           <p class="sub" id="liveJobCount"></p>
           <div class="dash-grid" id="liveJobsGrid"><p class="sub">Syncing live jobs…</p></div>
@@ -5395,7 +5409,39 @@ async function loadOwnerTokenPayments(){
 let ownerPendingJobsCache = [], ownerMyJobsCache = [], ownerJobsLoaded = false;
 /* jobs-tab-list-24dec: Live Jobs panel state */
 let liveJobsState = { query: "", offset: 0, hasMore: false, total: 0,
-  matching: 0, list: [], timer: null, loading: false, syncedAt: "" };
+  matching: 0, list: [], timer: null, loading: false, syncedAt: "",
+  filters: {}, sort: "", facets: null };
+const LIVE_JOB_FILTERS = [
+  ["liveJobProfile","profile","All Profiles"],
+  ["liveJobIndustry","industry","All Industries"],
+  ["liveJobLocation","location","All Locations"],
+  ["liveJobCompany","company","All Companies"],
+  ["liveJobMode","mode","All Work Modes"],
+  ["liveJobExperience","experience","All Experience"],
+  ["liveJobCategory","category","All Categories"],
+  ["liveJobType","type","All Job Types"]];
+function liveJobCleanLoc(v){ return String(v||"").replace(/pan\s*india/gi,"Across India"); }
+function fillLiveJobFacets(facets){
+  if(!facets) return;
+  LIVE_JOB_FILTERS.forEach(function(cfg){
+    const sel=$(cfg[0]); if(!sel) return;
+    const keep=sel.value, vals=facets[cfg[1]]||[];
+    sel.innerHTML='<option value="">'+cfg[2]+'</option>'+vals.map(function(x){
+      return '<option value="'+pEsc(x.value)+'">'+pEsc(liveJobCleanLoc(x.value))+
+        ' ('+Number(x.count).toLocaleString("en-IN")+')</option>';
+    }).join("");
+    if(keep && vals.some(function(x){return x.value===keep;})) sel.value=keep;
+  });
+}
+function readLiveJobFilters(){
+  const f={};
+  LIVE_JOB_FILTERS.forEach(function(cfg){
+    const v=$(cfg[0]) ? $(cfg[0]).value : ""; if(v) f[cfg[1]]=v;
+  });
+  liveJobsState.filters=f;
+  liveJobsState.sort=$("liveJobSort") ? $("liveJobSort").value : "";
+  return f;
+}
 function renderLiveJobs() {
   const st = liveJobsState;
   $("liveJobsStats").innerHTML =
@@ -5406,10 +5452,12 @@ function renderLiveJobs() {
   $("liveJobCount").textContent = st.matching
     ? "Showing " + st.list.length.toLocaleString("en-IN") + " of " +
       st.matching.toLocaleString("en-IN") + " live jobs" +
-      (st.query ? ' for "' + st.query + '"' : "") + " — latest first"
+      (st.query ? ' for "' + st.query + '"' : "") +
+      (st.sort ? "" : " — latest first")
     : "";
   $("liveJobsGrid").innerHTML = st.list.length ? st.list.map(function(j) {
-    var meta = [j.company, j.location, j.mode, j.experience].filter(Boolean).join(" \u00B7 ");
+    var meta = [j.company, liveJobCleanLoc(j.location), j.mode, j.experience,
+      j.industry, j.category, j.type].filter(Boolean).join(" \u00B7 ");
     return '<div class="dash-card"><b>' + pEsc(j.title) + '</b>' +
       '<br>' + pEsc(meta) +
       '<br><span class="cand-job-meta">' + pEsc(j.jobId || "") +
@@ -5426,7 +5474,9 @@ async function loadLiveJobsTab(append) {
     $("liveJobsGrid").innerHTML = '<p class="sub">Syncing live jobs…</p>';
   try {
     const d = await api("matchVacancySearch",
-      { data: { query: st.query, offset: append ? st.offset : 0, limit: 50 } });
+      { data: { query: st.query, offset: append ? st.offset : 0, limit: 50,
+        filters: st.filters, sort: st.sort } });
+    if (d.facets) { st.facets = d.facets; fillLiveJobFacets(d.facets); }
     const page = d.vacancies || [];
     st.list = append ? st.list.concat(page) : page;
     st.offset = st.list.length;
@@ -5446,12 +5496,23 @@ $("liveJobSearch").addEventListener("input", function() {
   clearTimeout(liveJobsState.timer);
   liveJobsState.timer = setTimeout(function() {
     liveJobsState.query = $("liveJobSearch").value.trim();
+    readLiveJobFilters();
     loadLiveJobsTab(false);
   }, 400);
 });
 $("liveJobClearBtn").addEventListener("click", function() {
   $("liveJobSearch").value = ""; liveJobsState.query = "";
+  LIVE_JOB_FILTERS.forEach(function(cfg){ if($(cfg[0])) $(cfg[0]).value=""; });
+  if($("liveJobSort")) $("liveJobSort").value="";
+  readLiveJobFilters();
   loadLiveJobsTab(false);
+});
+LIVE_JOB_FILTERS.forEach(function(cfg){
+  const sel=$(cfg[0]); if(!sel) return;
+  sel.addEventListener("change", function(){ readLiveJobFilters(); loadLiveJobsTab(false); });
+});
+$("liveJobSort").addEventListener("change", function(){
+  readLiveJobFilters(); loadLiveJobsTab(false);
 });
 $("liveJobsMoreBtn").addEventListener("click", function() { loadLiveJobsTab(true); });
 $("liveJobsRefreshBtn").addEventListener("click", function() { loadLiveJobsTab(false); });
