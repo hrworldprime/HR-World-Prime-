@@ -1009,7 +1009,7 @@ dialog h3{color:#F7F3E8}dialog .dialog-sub{color:#B9C9BF}
 @keyframes livePulseH{0%{box-shadow:0 0 0 0 rgba(30,158,87,.45)}70%{box-shadow:0 0 0 8px rgba(30,158,87,0)}100%{box-shadow:0 0 0 0 rgba(30,158,87,0)}}
 @media(prefers-reduced-motion:reduce){#crm::before,#clientAccount::before,#candidateAccount::before,#crm [id^="tab-"],#crm .stat,#crm .stat b,#crm .mb-row,#companyScreen #companyServices .card{animation:none}}
 
-/* ===== Classic colour + animation: PURA CRM, har tab ke hisaab se accent =====
+/* ===== Classic colour + animation: PURA CRM, har tab indicate that accent =====
    Public screens (Home/Jobs/Candidate/Client) + owner sab tabs + team screens.
    Har tab ka halka accent farak uske kaam ke mutabiq, lekin poora CRM ek hi
    classic premium family me: gehra forest green, soft cream, antique gold.
@@ -2444,7 +2444,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
         <div><label>Work mode</label><select id="pubJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
         <div><label>Employment type</label><select id="pubJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select></div>
         <div><label>Experience</label><select id="pubJobExperience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
-        <div id="liveJobSalaryWrap"><label>Salary range (monthly)</label><select id="liveJobSalary" disabled aria-label="Salary range (candidate login ke baad)"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select><small id="liveJobSalaryNote" style="display:block">🔒 Login as candidate to filter by package</small></div>
+        <div id="liveJobSalaryWrap"><label>Salary range (monthly)</label><select id="liveJobSalary" disabled aria-label="Salary range (after candidate login)"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select><small id="liveJobSalaryNote" style="display:block">🔒 Login as candidate to filter by package</small></div>
         <div><label>Company</label><input id="pubJobCompany" placeholder="Search company name"></div>
         <div><label>Category</label><select id="pubJobCategory"><option value="">All Categories</option></select></div>
         <div><label>Sort By</label><select id="pubJobSort"><option value="">Default order</option><option value="title">Title A-Z</option><option value="company">Company A-Z</option></select></div>
@@ -3261,7 +3261,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <p class="sub" id="candLiveJobsCount"></p><div class="msg" id="candApplyMsg"></div>
       <div class="jobs-grid" id="candLiveJobsGrid"></div></div>
     <div class="pd-panel" id="candAlertPanel"><h3>Job Alerts</h3>
-      <p class="sub">Get new matching openings on email and WhatsApp. Nayi job ki khabar sabse pehle aapko milegi.</p>
+      <p class="sub">Get new matching openings on email and WhatsApp. Be the first to hear about new jobs.</p>
       <form id="jobAlertForm"><div class="row">
       <div><label>Your name</label><input name="name" maxlength="80" placeholder="Your name"></div></div>
       <div class="row"><div><label>Job role</label><input name="role" maxlength="80" placeholder="e.g. Sales, Telecaller, HR"></div>
@@ -3576,13 +3576,13 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <div class="msg" id="ccMsg"></div>
 <h4>Daily Briefing</h4><div class="stats" id="ccBriefing"></div>
 <h4>Business Overview</h4><div class="stats" id="ccMetrics"></div>
-<h4>Live Automatic Calculation</h4><div class="stats" id="ccLiveCounts"><p class="sub">Live count load ho raha hai…</p></div>
-<h4>Sales Pipeline — Lead se Client tak</h4><div class="stats" id="ccPipeline"><p class="sub">Pipeline load ho raha hai…</p></div>
+<h4>Live Automatic Calculation</h4><div class="stats" id="ccLiveCounts"><p class="sub">Live count is loading…</p></div>
+<h4>Sales Pipeline — Lead to Client</h4><div class="stats" id="ccPipeline"><p class="sub">Pipeline is loading…</p></div>
 <h4>Revenue &amp; Collections — Invoiced / Received / Outstanding</h4><div class="stats" id="ccRevenue"></div><div id="ccOutstanding"></div>
 <h4>Lead Follow-ups Due — Discussion / Active Clients</h4><div id="ccLeadFollowUps"></div>
 <h4>Client Tracking — Jobs, Response, Free, Payment</h4>
 <div class="stats" id="ccTrackingSummary"></div>
-<input id="ccTrackSearch" placeholder="Company / candidate / job search karo" style="margin:8px 0;width:100%;max-width:420px">
+<input id="ccTrackSearch" placeholder="Search company / candidate / job" style="margin:8px 0;width:100%;max-width:420px">
 <div id="ccClientTracking"></div>
 <h4>Connect History — Kab, Kaun, Kis Company, Kis Job</h4>
 <div id="ccConnectEvents"></div>
@@ -3595,16 +3595,16 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <h4>Pending Actions</h4><div id="ccPending"></div>
 <form id="ccFollowForm"><h4>Create Follow-up</h4><div class="row"><input name="title" required placeholder="Follow-up title"><input name="assignedTo" placeholder="Assigned to"><input name="dueDate" type="date"><select name="priority"><option>High</option><option>Medium</option><option>Low</option></select></div><button class="small" type="submit">Save Follow-up</button></form>
 <h4>Marketing Calendar</h4><div id="ccMarketing"></div>
-<form id="ccMarketingForm"><div class="row"><input name="campaign" placeholder="Campaign"><select name="platform"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>WhatsApp Channel</option><option>Telegram</option></select><input name="scheduledDate" type="date"><select name="status"><option>Draft</option><option>Ready for Review</option><option>Approved</option><option>Scheduled</option><option>Published</option></select></div><textarea name="caption" required placeholder="Caption likho"></textarea><button class="small" type="submit">Save Content</button></form>
-<h4>System Health</h4><div id="ccHealth">Health check ke liye upar System Health dabao.</div>
-<h4>SEO & Google</h4><p>Sitemap aur Search Console verified hai. Hourly indexing check chal raha hai.</p>
+<form id="ccMarketingForm"><div class="row"><input name="campaign" placeholder="Campaign"><select name="platform"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>WhatsApp Channel</option><option>Telegram</option></select><input name="scheduledDate" type="date"><select name="status"><option>Draft</option><option>Ready for Review</option><option>Approved</option><option>Scheduled</option><option>Published</option></select></div><textarea name="caption" required placeholder="Write a caption"></textarea><button class="small" type="submit">Save Content</button></form>
+<h4>System Health</h4><div id="ccHealth">Tap System Health above to run a health check.</div>
+<h4>SEO & Google</h4><p>Sitemap and Search Console are verified. Hourly indexing checks are running.</p>
 </div>
 <div id="tab-securitycentre" class="hidden">
 <div class="toolbar"><h3>Owner Security Centre</h3><span><button class="small" id="securityCentreRefreshBtn" type="button">Refresh</button></span></div>
-<p class="sub">Ye panel sirf Owner ke liye hai. Security ki jaankari backend se aayegi — yahan koi andaaza wala number nahi dikhaya jayega.</p>
+<p class="sub">This panel is for the Owner only. Security information will come from the backend — no estimated numbers are shown here.</p>
 <div class="msg" id="secMsg"></div>
 <h4>Security Overview</h4><div class="stats" id="secSummary"></div>
-<div id="secDetails"><p class="sub">Security jaankari dekhne ke liye Refresh dabao.</p></div>
+<div id="secDetails"><p class="sub">Tap Refresh to view security information.</p></div>
 </div>
 <div id="tab-jobs" class="hidden">
       <div id="ownerJobsPanel" class="hidden" style="margin-top:24px">
@@ -3702,7 +3702,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
         </div>
         <p class="sub" id="myJobFilterCount"></p>
         <div id="ownerResponseQueueWrap"><h4 style="margin:20px 0 8px">Response Queue — Owner Approval <span id="ownerQueueCount"></span></h4>
-        <p class="sub">Candidate response pehle yahan aata hai. Approve karne par hi client ko dikhega. 5 free count approve hone par ginta hai.</p>
+        <p class="sub">Candidate responses appear here first. The client sees a response only after approval. The 5 free responses are counted on approval.</p>
         <div class="msg" id="ownerQueueMsg"></div>
         <div class="dash-grid" id="ownerResponseQueueGrid"></div>
         <h4 style="margin:20px 0 8px">Recent Responses — Kisne Kis Job Par Apply Kiya</h4>
@@ -4031,7 +4031,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <div class="msg" id="reportsMsg"></div>
       <h4 id="reportsPeriodTitle">Daily Report</h4>
-      <div class="stats" id="reportsCards" style="margin-bottom:20px"><p class="sub">Report load ho raha hai…</p></div>
+      <div class="stats" id="reportsCards" style="margin-bottom:20px"><p class="sub">Report is loading…</p></div>
       <h4>Trend</h4>
       <div class="tablewrap"><table><thead><tr>
         <th>Period</th><th>Mail</th><th>Replies</th><th>New Clients</th><th>New Candidates</th>
@@ -4648,7 +4648,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <form id="hwpPaymentProofForm">
       <input type="hidden" name="orderId">
       <label>UTR / Transaction ID *</label>
-      <input name="utr" required maxlength="40" placeholder="Payment ke baad mila UTR number">
+      <input name="utr" required maxlength="40" placeholder="UTR number received after payment">
       <label>Payment screenshot (optional, up to 3 MB)</label>
       <input name="screenshot" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
       <p><button type="submit">Submit Payment Proof</button></p>
@@ -4660,8 +4660,8 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <dialog id="hwpRegisterDialog" class="hwp-dialog wide" aria-label="New user registration">
   <button type="button" class="hwp-dialog-close" data-hwp-close aria-label="Close">×</button>
   <div class="kicker">HWP Books</div><h3 style="margin-top:10px">New User Registration</h3>
-  <p class="dialog-sub">Account banane ke baad login OTP se hoga — koi password nahi chahiye.
-    OTP aapke registered email par aayega.</p>
+  <p class="dialog-sub">After creating your account, login will be by OTP — no password is needed.
+    The OTP will be sent to your registered email.</p>
   <form id="hwpRegisterForm">
     <div class="hwp-form-row">
       <div><label>Full name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
@@ -4691,7 +4691,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <dialog id="hwpLibraryDialog" class="hwp-dialog wide" aria-label="My Library">
   <button type="button" class="hwp-dialog-close" data-hwp-close aria-label="Close">×</button>
   <div class="kicker">HWP Books</div><h3 style="margin-top:10px">My Library</h3>
-  <p class="dialog-sub">Aapki kharidi hui books yahan milengi.</p>
+  <p class="dialog-sub">Your purchased books will appear here.</p>
   <div id="hwpLibraryBody"></div>
   <div class="msg" id="hwpLibraryMsg" role="status"></div>
 </dialog>
@@ -4699,7 +4699,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <dialog id="hwpOrdersDialog" class="hwp-dialog wide" aria-label="My Orders">
   <button type="button" class="hwp-dialog-close" data-hwp-close aria-label="Close">×</button>
   <div class="kicker">HWP Books</div><h3 style="margin-top:10px">My Orders</h3>
-  <p class="dialog-sub">Order status aur payment verification yahan dikhega.</p>
+  <p class="dialog-sub">Order status and payment verification will appear here.</p>
   <div id="hwpOrdersBody"></div>
   <div class="msg" id="hwpOrdersMsg" role="status"></div>
 </dialog>
@@ -4714,8 +4714,8 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <dialog id="hwpSupportDialog" class="hwp-dialog" aria-label="HWP Books support">
   <button type="button" class="hwp-dialog-close" data-hwp-close aria-label="Close">×</button>
   <div class="kicker">HWP Books</div><h3 style="margin-top:10px">Support</h3>
-  <p class="dialog-sub">Order, payment ya book access me dikkat ho to yahan likho,
-    ya seedha WhatsApp karo — <a href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20need%20help." target="_blank" rel="noopener">8700722831</a>.</p>
+  <p class="dialog-sub">If you face any issue with your order, payment or book access, write here,
+    or message us directly on WhatsApp — <a href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20need%20help." target="_blank" rel="noopener">8700722831</a>.</p>
   <form id="hwpSupportForm">
     <div class="hwp-form-row">
       <div><label>Your name *</label><input name="name" required maxlength="100" autocomplete="name"></div>
@@ -4730,7 +4730,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <p style="display:flex;gap:10px;flex-wrap:wrap">
       <button type="submit" id="hwpSupportSubmitBtn">Send to Support</button>
       <a class="hwp-card-btn" target="_blank" rel="noopener"
-         href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20need%20help.">WhatsApp par baat karo</a></p>
+         href="https://wa.me/918700722831?text=Hello%20HWP%20Books%2C%20I%20need%20help.">Chat on WhatsApp</a></p>
   </form>
   <div class="msg" id="hwpSupportMsg" role="status"></div>
 </dialog>
@@ -4752,7 +4752,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <div id="ownerPinWrap" class="hidden">
       <label id="ownerPinLabel">Enter your 6-digit Owner PIN</label>
       <input name="ownerPin" type="password" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••">
-      <p class="sub">Two-step verification: OTP ke baad PIN bhi lagega. PIN sirf aapko pata hai.</p>
+      <p class="sub">Two-step verification: after the OTP, your PIN will also be required. Only you know your PIN.</p>
     </div>
     <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button type="submit">Login</button>
     <button type="button" class="ghost" onclick="loginDialog.close()">Cancel</button></p>
@@ -5273,7 +5273,7 @@ $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = String(new FormData(e.target).get("phone") || "").trim();
   loginId = normPhone(raw) || (raw.includes("@") ? raw.toLowerCase() : raw.toUpperCase());
-  if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), loginMode === "owner" ? "Apna WhatsApp number daalo." : "Apna Employee Code daalo.", false); return; }
+  if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), loginMode === "owner" ? "Enter your WhatsApp number." : "Enter your Employee Code.", false); return; }
   try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
 $("otpVerifyForm").addEventListener("submit", async e => {
@@ -5285,8 +5285,8 @@ $("otpVerifyForm").addEventListener("submit", async e => {
     if (data.pinRequired || data.pinSetupRequired) {
       if (mode !== "owner") { if ($("ownerPinWrap")) $("ownerPinWrap").classList.add("hidden"); showMsg($("loginMsg"), "This number is registered for Owner Login. Please use Owner Login, or login with your registered client number/email.", false); return; }
       $("ownerPinWrap").classList.remove("hidden");
-      $("ownerPinLabel").textContent = data.pinSetupRequired ? "Pehli baar apna 6-digit Owner PIN set karo" : "Enter your 6-digit Owner PIN";
-      showMsg($("loginMsg"), data.message || "Ab apna Owner PIN daalo.", true);
+      $("ownerPinLabel").textContent = data.pinSetupRequired ? "Set your 6-digit Owner PIN for the first time" : "Enter your 6-digit Owner PIN";
+      showMsg($("loginMsg"), data.message || "Now enter your Owner PIN.", true);
       const pinInput = e.target.querySelector('[name="ownerPin"]'); if (pinInput) pinInput.focus();
       return;
     }
@@ -5668,7 +5668,7 @@ async function loadLiveJobsTab(append) {
     renderLiveJobs();
   } catch (e) {
     $("liveJobsGrid").innerHTML =
-      '<p class="sub">Live jobs load nahi hue. ' +
+      '<p class="sub">Live jobs could not be loaded. ' +
       '<button type="button" class="small ghost" onclick="loadLiveJobsTab(false)">Retry</button></p>';
   } finally { st.loading = false; }
 }
@@ -5714,8 +5714,8 @@ async function shareLiveJobsSummary(copyOnly){
   try{
     if(!copyOnly && navigator.share){ await navigator.share({title:"HWP AI HUB — Live Jobs",text:text}); if(msg)msg.textContent="Shared."; return; }
     await navigator.clipboard.writeText(text);
-    if(msg)msg.textContent="Jobs summary copied — kahin bhi paste karke dikha sakte hain.";
-  }catch(e){ if(msg)msg.textContent="Copy nahi hua, dobara try karein."; }
+    if(msg)msg.textContent="Jobs summary copied — you can paste and share it anywhere.";
+  }catch(e){ if(msg)msg.textContent="Copy failed, please try again."; }
 }
 $("liveJobsShareBtn").addEventListener("click", function(){ shareLiveJobsSummary(false); });
 $("liveJobsCopyBtn").addEventListener("click", function(){ shareLiveJobsSummary(true); });
@@ -5827,7 +5827,7 @@ async function loadTransferredJobs(){
         (j.assignedEmpCode?' ('+pEsc(j.assignedEmpCode)+')':'')+
         ' \u00B7 View only</span></div>';
     }).join("") : '<p class="sub">No transferred jobs yet.</p>';
-  } catch(e){ grid.innerHTML = '<p class="sub">Transferred jobs load nahi hue.</p>'; }
+  } catch(e){ grid.innerHTML = '<p class="sub">Transferred jobs could not be loaded.</p>'; }
 }
 function ownerJobMatch(j) {
   const q = ($("myJobSearch").value || "").toLowerCase(), st = $("myJobStatus").value;
@@ -5915,17 +5915,17 @@ async function loadResponseQueue(){
    '<br>Client: '+pEsc(a.clientEmail||"")+' · '+pEsc(a.freeSlot||"")+
    '<br>Applied: '+pEsc(String(a.createdAt||"").slice(0,10))+'</span>'+
    '<br><button class="small ghost" data-owner-resume="'+pEsc(a.id)+'">View Resume</button> '+
-   '<button class="small" data-queue-approve="'+pEsc(a.id)+'">Approve — Client Ko Bhejo</button> '+
+   '<button class="small" data-queue-approve="'+pEsc(a.id)+'">Approve — Send to Client</button> '+
    '<button class="small ghost" data-queue-reject="'+pEsc(a.id)+'">Reject</button></div>';
-  }).join(""):'<p class="sub">Koi response pending nahi hai.</p>';
+  }).join(""):'<p class="sub">No response is pending.</p>';
   grid.querySelectorAll("[data-queue-approve]").forEach(function(b){b.onclick=async function(){
    try{var r=await api("approveResponse",{id:b.dataset.queueApprove});
-    showMsg($("ownerQueueMsg"),r.message||"Approve ho gaya.",true);loadResponseQueue();}
+    showMsg($("ownerQueueMsg"),r.message||"Approved successfully.",true);loadResponseQueue();}
    catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
   grid.querySelectorAll("[data-queue-reject]").forEach(function(b){b.onclick=async function(){
-   if(!confirm("Ye response reject kar dein? Client ko nahi jayega."))return;
+   if(!confirm("Reject this response? It will not be sent to the client."))return;
    try{var r=await api("rejectResponse",{id:b.dataset.queueReject});
-    showMsg($("ownerQueueMsg"),r.message||"Reject ho gaya.",true);loadResponseQueue();}
+    showMsg($("ownerQueueMsg"),r.message||"Rejected successfully.",true);loadResponseQueue();}
    catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
   var rg=$("ownerRecentResponsesGrid");
   if(rg){var rec=d.recent||[];
@@ -5938,15 +5938,15 @@ async function loadResponseQueue(){
     '<br><select data-owner-app-stage="'+pEsc(a.id)+'" aria-label="Candidate status badlo">'+
     ostages.map(function(s){return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+
     '</select> <button class="small ghost" data-owner-resume="'+pEsc(a.id)+'">View Resume</button>'+
-    ' <span class="cand-job-meta">Status badalte hi candidate ko timeline me dikhega</span></div>';
-   }).join(""):'<p class="sub">Abhi koi response nahi aaya.</p>';}
+    ' <span class="cand-job-meta">As soon as the status changes, the candidate will see it in the timeline</span></div>';
+   }).join(""):'<p class="sub">No response has been received yet.</p>';}
   grid.parentElement.querySelectorAll("[data-owner-resume]").forEach(function(b){b.onclick=function(){
    openAuthorisedResume("ownerGetCandidateResume",{applicationId:b.dataset.ownerResume},b);};});
   grid.parentElement.querySelectorAll("[data-owner-app-stage]").forEach(function(sel){sel.onchange=async function(){
    try{var r=await api("ownerUpdateApplicationStatus",{data:{id:sel.dataset.ownerAppStage,status:sel.value}});
-    showMsg($("ownerQueueMsg"),"Status "+r.status+" ho gaya — candidate ko timeline me dikhega.",true);loadResponseQueue();}
+    showMsg($("ownerQueueMsg"),"Status "+r.status+" completed — the candidate will see it in the timeline.",true);loadResponseQueue();}
    catch(e){showMsg($("ownerQueueMsg"),e.message,false);}};});
- }catch(e){grid.innerHTML='<p class="sub">Response queue load nahi hui.</p>';}
+ }catch(e){grid.innerHTML='<p class="sub">Response queue could not be loaded.</p>';}
 }
 async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
@@ -6152,18 +6152,18 @@ function matchInsights(list, job) {
     </div>`;
 }
 function matchSkeleton(text) {
-  return `<div class="ai-skel" role="status">${esc(text)}<div class="sub" style="margin-top:6px">Sirf matching section load ho raha hai — baaki screen normal chalegi.</div></div>`;
+  return `<div class="ai-skel" role="status">${esc(text)}<div class="sub" style="margin-top:6px">Only the matching section is loading — the rest of the screen will work normally.</div></div>`;
 }
 async function matchAiExplain(key) {
   const box = $("matchAi_" + key);
   const payload = matchAiPayloads[key];
   if (!box || !payload) return;
-  box.innerHTML = matchSkeleton("AI explanation taiyaar ho raha hai…");
+  box.innerHTML = matchSkeleton("AI explanation is being prepared…");
   try {
     const d = await api("matchAiExplain", { timeoutMs: 30000, data: payload });
     box.innerHTML = `<div class="ai-explain"><span class="ai-src">${esc(d.source || "AI explanation")}</span>\n${esc(d.explanation || "")}</div>`;
   } catch (e) {
-    box.innerHTML = `<div class="ai-explain"><span class="ai-src">Rule-based summary (AI unavailable)</span>\n${esc(payload.fallback || "Profile review karke shortlist decision lo.")}</div>`;
+    box.innerHTML = `<div class="ai-explain"><span class="ai-src">Rule-based summary (AI unavailable)</span>\n${esc(payload.fallback || "Review the profile and take the shortlist decision.")}</div>`;
   }
 }
 
@@ -6219,7 +6219,7 @@ function matchScoreBadge(score, band) {
 async function loadMatchDashboard() {
   const msg = $("matchMsg");
   try {
-    showMsg(msg, "Loading AI Matching…", true); $("matchStats").innerHTML = matchSkeleton("Live vacancies aur matching insights load ho rahe hain…");
+    showMsg(msg, "Loading AI Matching…", true); $("matchStats").innerHTML = matchSkeleton("Live vacancies and matching insights are loading…");
     const d = await api("matchDashboard");
     matchVacanciesCache = d.vacancies || [];
     matchVacancyState = { ...matchVacancyState, query: "", offset: matchVacanciesCache.length,
@@ -6271,7 +6271,7 @@ async function runMatchForJob() {
   if (!jobKey) { showMsg($("matchMsg"), "No live vacancy selected.", false); return; }
   const msg = $("matchMsg");
   try {
-    showMsg(msg, "Scoring candidates for this vacancy…", true); $("matchResults").innerHTML = matchSkeleton("Candidates score ho rahe hain — skills, experience, location aur role fit check ho raha hai…");
+    showMsg(msg, "Scoring candidates for this vacancy…", true); $("matchResults").innerHTML = matchSkeleton("Candidates are being scored — skills, experience, location and role fit are being checked…");
     const d = await api("matchForJob", { data: { jobKey,
       location: $("matchFilterLocation").value.trim(),
       skill: $("matchFilterSkill").value.trim(),
@@ -6299,10 +6299,10 @@ async function runMatchForJob() {
         <div style="margin-top:8px"><span class="ai-rank">Rank #${idx + 1}</span><span class="sub">${matchShortlistReason(m, idx + 1)}</span></div>
         ${matchBars(m.breakdown)}
         <div class="ai-cols">
-          <div class="ai-box"><h4>Strengths</h4>${m.matched.length ? esc(m.matched.join(" · ")) : "Profile data se strong signal confirm nahi hua."}</div>
-          <div class="ai-box"><h4>Weak points / verify</h4>${m.missing.length ? esc(m.missing.join(" · ")) : "Koi major weak point nahi mila."}</div>
+          <div class="ai-box"><h4>Strengths</h4>${m.matched.length ? esc(m.matched.join(" · ")) : "No strong signal was confirmed from the profile data."}</div>
+          <div class="ai-box"><h4>Weak points / verify</h4>${m.missing.length ? esc(m.missing.join(" · ")) : "No major weak point was found."}</div>
           <div class="ai-box"><h4>Skill gap</h4>${esc(matchSkillGap(m.missing))}</div>
-          <div class="ai-box"><h4>Interview focus</h4>${esc((m.missing && m.missing.length ? "Pehle ye verify karo: " + m.missing.slice(0,2).join("; ") + ". " : "") + "Role ke real kaam, recent experience aur availability par sawal poochho. AI Explain se candidate-wise questions milenge.")}</div>
+          <div class="ai-box"><h4>Interview focus</h4>${esc((m.missing && m.missing.length ? "Verify this first: " + m.missing.slice(0,2).join("; ") + ". " : "") + "Ask questions about the actual work of the role, recent experience and availability. Use AI Explain to get candidate-specific questions.")}</div>
         </div>
         <div class="sub" style="margin-top:4px">Next action: ${esc(m.nextAction)}</div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -6362,7 +6362,7 @@ async function runMatchForCandidate() {
   const candidateId = $("matchCandidateId").value.trim();
   if (!candidateId) { showMsg($("matchMsg"), "Enter a Candidate ID first.", false); return; }
   try {
-    showMsg($("matchMsg"), "Finding best jobs for this candidate…", true); $("matchCandidateResults").innerHTML = matchSkeleton("Best jobs rank ho rahe hain…");
+    showMsg($("matchMsg"), "Finding best jobs for this candidate…", true); $("matchCandidateResults").innerHTML = matchSkeleton("Best jobs are being ranked…");
     const d = await api("matchForCandidate", { data: { candidateId } });
     const list = d.jobs || [];
     $("matchCandidateResults").innerHTML =
@@ -6437,10 +6437,10 @@ async function loadSecurityCentre() {
   if (!isOwner()) {
     summary.innerHTML = "";
     details.innerHTML = "";
-    showMsg(msg, "Security Centre sirf Owner ke liye hai.", false);
+    showMsg(msg, "Security Centre is for the Owner only.", false);
     return;
   }
-  showMsg(msg, "Security jaankari load ho rahi hai…", true);
+  showMsg(msg, "Security information is loading…", true);
   try {
     const r = await api("securityCentre");
     const data = (r && (r.securityCentre || r.security || r.data)) || {};
@@ -6459,7 +6459,7 @@ async function loadSecurityCentre() {
           return `<div class="panel">${parts.join(" · ") || "—"}</div>`;
         }).join("");
         sections.push(`<h4>${esc(secLabel(key))}</h4>` +
-          (rows || '<p class="sub">Is section me abhi koi record nahi hai.</p>'));
+          (rows || '<p class="sub">There is no record in this section yet.</p>'));
       } else {
         const inner = Object.keys(v)
           .filter(k => v[k] === null || typeof v[k] !== "object")
@@ -6470,12 +6470,12 @@ async function loadSecurityCentre() {
     });
     summary.innerHTML = cards.join("");
     details.innerHTML = sections.join("") ||
-      '<p class="sub">Backend se abhi koi security detail nahi aayi hai.</p>';
-    showMsg(msg, "Security jaankari backend se load ho gayi hai.", true);
+      '<p class="sub">No security details have been received from the backend yet.</p>';
+    showMsg(msg, "Security information has been loaded from the backend.", true);
   } catch (e) {
     summary.innerHTML = "";
-    details.innerHTML = '<p class="sub">Jab backend live hoga, asli security jaankari yahin dikhegi.</p>';
-    showMsg(msg, "Security Centre ka backend abhi live nahi hai. Backend update ke baad yahan asli security jaankari dikhegi — tab tak koi number nahi dikhaya ja raha hai.", false);
+    details.innerHTML = '<p class="sub">When the backend is live, the actual security information will appear here.</p>';
+    showMsg(msg, "The Security Centre backend is not live yet. After the backend update, the actual security information will appear here — until then, no figures are being shown.", false);
   }
 }
 if ($("securityCentreRefreshBtn"))
@@ -6493,11 +6493,11 @@ function waCell(phone, message, logDetail) {
   const wa = waNumber(phone);
   if (!wa) return esc(phone);
   const log = logDetail ? ` data-log-type="whatsapp_click" data-log-detail="${esc(logDetail)}"` : "";
-  return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" title="WhatsApp par message bhejo"${log}>${esc(phone)}</a>`;
+  return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener" title="Send a message on WhatsApp"${log}>${esc(phone)}</a>`;
 }
 function mailCell(email, subject, body) {
   if (!email) return "—";
-  return `<a href="mailto:${esc(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Mail bhejo">${esc(email)}</a>`;
+  return `<a href="mailto:${esc(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Send mail">${esc(email)}</a>`;
 }
 const ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/></svg>';
 const ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>';
@@ -6512,10 +6512,10 @@ function actionButtons(phone, waMsg, email, subject, body, cc, logDetail) {
   const wa = phone ? waNumber(phone) : "";
   const tel = phone ? telNumber(phone) : "";
   const waBtn = wa
-    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" title="WhatsApp message bhejo"${logDetail ? ` data-log-type="whatsapp_click" data-log-detail="${esc(logDetail)}"` : ""}>${ICON_WA}WhatsApp</a>`
+    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" title="Send WhatsApp message"${logDetail ? ` data-log-type="whatsapp_click" data-log-detail="${esc(logDetail)}"` : ""}>${ICON_WA}WhatsApp</a>`
     : `<span class="act-btn act-off" title="Number not available">${ICON_WA}WhatsApp</span>`;
   const mailBtn = email
-    ? `<a class="act-btn act-mail" href="mailto:${esc(email)}?${cc ? "cc=" + encodeURIComponent(cc) + "&" : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Mail bhejo">${ICON_MAIL}Mail</a>`
+    ? `<a class="act-btn act-mail" href="mailto:${esc(email)}?${cc ? "cc=" + encodeURIComponent(cc) + "&" : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" title="Send mail">${ICON_MAIL}Mail</a>`
     : `<span class="act-btn act-off" title="Email not available">${ICON_MAIL}Mail</span>`;
   const callBtn = tel
     ? `<a class="act-btn act-call" href="tel:${tel}" title="Call"${logDetail ? ` data-log-type="call_click" data-log-detail="${esc(logDetail)}"` : ""}>${ICON_CALL}Call</a>`
@@ -6525,7 +6525,7 @@ function actionButtons(phone, waMsg, email, subject, body, cc, logDetail) {
 function candidateActions(c) {
   // WhatsApp + Call buttons number ke paas hain (candidatePhoneCell); yahan sirf Mail.
   return c.email
-    ? `<span class="row-actions"><a class="act-btn act-mail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Regarding job opportunities - HR World Prime")}&body=${encodeURIComponent(candidateMailBody(c))}" title="Mail bhejo">${ICON_MAIL}Mail</a></span>`
+    ? `<span class="row-actions"><a class="act-btn act-mail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Regarding job opportunities - HR World Prime")}&body=${encodeURIComponent(candidateMailBody(c))}" title="Send mail">${ICON_MAIL}Mail</a></span>`
     : `<span class="row-actions"><span class="act-btn act-off" title="Email not available">${ICON_MAIL}Mail</span></span>`;
 }
 /* Candidate number + uske paas WhatsApp / Call button (team + owner dono ke liye) */
@@ -6534,7 +6534,7 @@ function candidatePhoneCell(c) {
   const wa = waNumber(c.phone), tel = telNumber(c.phone);
   const detail = `${c.name || "Candidate"}${c.profile ? " (" + c.profile + ")" : ""} — ${c.phone}`;
   const waBtn = wa
-    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(candidateWaMsg(c))}" target="_blank" rel="noopener" title="WhatsApp par message bhejo" data-log-type="whatsapp_click" data-log-detail="${esc(detail)}">${ICON_WA}WhatsApp</a>` : "";
+    ? `<a class="act-btn act-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(candidateWaMsg(c))}" target="_blank" rel="noopener" title="Send a message on WhatsApp" data-log-type="whatsapp_click" data-log-detail="${esc(detail)}">${ICON_WA}WhatsApp</a>` : "";
   const callBtn = tel
     ? `<a class="act-btn act-call" href="tel:${tel}" title="Call" data-log-type="call_click" data-log-detail="${esc(detail)}">${ICON_CALL}Call</a>` : "";
   return `${waCell(c.phone, candidateWaMsg(c), detail)}<span class="phone-actions">${waBtn}${callBtn}</span>`;
@@ -6583,7 +6583,7 @@ function instituteMailCell(i) {
   if (!i.email) return "—";
   const cc = "careers.hrworldprime@outlook.in,info.hrworldprime@gmail.com";
   const subject = `Campus placement tie-up proposal - ${i.institute || "your institute"} | HR World Prime`;
-  return `<a href="mailto:${esc(i.email)}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(instituteMailBody(i))}" title="Campus tie-up mail bhejo (CC dono)">${esc(i.email)}</a>`;
+  return `<a href="mailto:${esc(i.email)}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(instituteMailBody(i))}" title="Send campus tie-up mail (CC both)">${esc(i.email)}</a>`;
 }
 
 /* CSV export (filtered view, client-side only) */
@@ -7148,8 +7148,8 @@ $("placementClearBtn").addEventListener("click", () => {
    teamReport) se banta hai — har bubble par channel (Mail / WhatsApp /
    Call / CRM Add) aur kisne kiya, jahan record me hai wahi dikhta hai.
    Clients/Institutes/Candidates ke notes se:
-   "Reply: 19 Dec 2026, 4:04 PM IST — kya reply aaya" aur
-   "Hamara reply: 18 Dec 2026, 2:46 PM IST — ..." lines.
+   "Reply: 19 Dec 2026, 4:04 PM IST — what reply was received" aur
+   "Our reply: 18 Dec 2026, 2:46 PM IST — ..." lines.
    Backend/Sheet structure change nahi hota. Jo parse na ho wo bhi
    naam/status ke saath dikhta hai, kuch guess nahi kiya jata. */
 let msgboxSelected = "";
@@ -7197,7 +7197,7 @@ function mbChannelOf(text, mailbox) {
 function mbSegments(notes) {
   /* message-box-fix-24dec: CRM notes ke asal formats —
      "Reply: 24 Dec 2026 — ...", "Reply 2026-12-18: ...",
-     "2026-12-08 reply: ...", "WhatsApp par response aaya ...",
+     "2026-12-08 reply: ...", "Response received on WhatsApp ...",
      "Call: ... call aaya", "Reply mail sent ...", "BOUNCE ...".
      Purane saare replies (sirf aaj ke nahi) yahi se aate hain. */
   const parts = String(notes || "").split(/\r?\n|\s\|\s/)
@@ -7224,7 +7224,7 @@ function mbSegments(notes) {
     const actorM = part.match(/([A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s*\(HWP\d+[^)]*\))/);
     segs.push({
       dir: isBounce ? "sys" : isOut ? "out" : "in",
-      kind: isBounce ? "Bounce" : isAuto ? "Auto-reply" : isOut ? "Hamara reply" : "Reply",
+      kind: isBounce ? "Bounce" : isAuto ? "Auto-reply" : isOut ? "Our reply" : "Reply",
       feedback: isFeedback,
       text: part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?|feedback)\s*:\s*/i, "").trim(),
       ts: mbParseWhen(part), mailbox,
@@ -7345,7 +7345,7 @@ function mbChats() {
       text: "Added to CRM" + (actor ? " — by " + actor : "") +
         (r.source ? " · Source: " + r.source : "") });
     const mailTs = r.mailSentDate ? mbParseWhen(r.mailSentDate) : null;
-    if (mailTs) msgs.push({ dir: "out", kind: "Hamara mail", ts: mailTs, mailbox: "",
+    if (mailTs) msgs.push({ dir: "out", kind: "Our mail", ts: mailTs, mailbox: "",
       channel: "Mail", actor: "",
       text: (type === "company" ? "Hiring Collaboration Proposal" : "Placement Collaboration") +
         " mail bheja" + (r.requirement ? " — requirement: " + r.requirement : "") +
@@ -7356,7 +7356,7 @@ function mbChats() {
         text: "Application received — Source: " + r.source +
           (r.profile ? " · Profile: " + r.profile : "") });
     segs.forEach(sg => { if (type !== "candidate" && !sg.channel &&
-      ["Reply","Hamara reply","Auto-reply"].includes(sg.kind)) sg.channel = "Mail";
+      ["Reply","Our reply","Auto-reply"].includes(sg.kind)) sg.channel = "Mail";
       msgs.push(sg); });
     actMsgs.forEach(m => msgs.push(m));
     if (placed) msgs.push({ dir: "sys", kind: "Placed",
@@ -7413,7 +7413,7 @@ function renderMsgbox() {
   const mbLoading = ["clients", "institutes", "candidates"].filter(k => mbLoad[k] === "loading");
   const mbErrors = ["clients", "institutes", "candidates"].filter(k => mbLoad[k] === "error");
   const mbErrNote = mbErrors.length
-    ? " · Kuch data load nahi hua (" + mbErrors.join(", ") + ") — Refresh dabao." : "";
+    ? " · Some data could not be loaded (" + mbErrors.join(", ") + ") — tap Refresh." : "";
   if (!all.length && (mbLoading.length || mbErrors.length)) {
     const loading = mbLoading.length > 0;
     $("msgboxStats").innerHTML = ["Total Responses",
@@ -7421,11 +7421,11 @@ function renderMsgbox() {
       "Client Chats", "Candidate Chats", "Institute Chats", "All Chats"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
-      ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
-      : "Data load nahi ho paya — 0 nahi hai, connection/backend check karke dobara try karo.";
+      ? "Responses are loading… (" + mbLoading.join(", ") + ")"
+      : "Data could not be loaded — this is not zero; please check the connection/backend and try again.";
     $("msgboxList").innerHTML = loading
       ? '<div class="mb-empty">Loading responses…</div>'
-      : '<div class="mb-empty">Data load nahi ho paya.<br><br>' +
+      : '<div class="mb-empty">Data could not be loaded.<br><br>' +
         '<button type="button" class="small" id="msgboxRetryBtn">Retry</button></div>';
     $("msgboxThread").innerHTML =
       '<div class="mb-empty">Select a conversation to view it here.</div>';
@@ -7510,7 +7510,7 @@ function renderMsgbox() {
       : section === "all"
         ? " active chats shown"
         : " active chats shown") +
-    (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "") +
+    (rows.length > MB_CAP ? " (first " + MB_CAP + " in the list — use filter/search to narrow down)" : "") +
     mbErrNote;
   if (!rows.some(c => c.key === msgboxSelected))
     msgboxSelected = rows.length ? rows[0].key : "";
@@ -7527,7 +7527,7 @@ function renderMsgbox() {
       <span class="mb-item-meta"><span class="pill mb-${c.type}">${MB_TYPE_LABEL[c.type]}</span>
       <span class="pill">${esc(c.status)}</span>${section === "bounce" && c.bounces ? '<span class="pill">Bounce</span>' : ""}</span>
     </button>`;
-  }).join("") : '<div class="mb-empty">Is filter me koi response nahi mila.</div>';
+  }).join("") : '<div class="mb-empty">No response was found in this filter.</div>';
   const chat = rows.find(c => c.key === msgboxSelected);
   $("msgboxThread").innerHTML = !chat
     ? '<div class="mb-empty">Select a conversation to view it here.</div>'
@@ -7890,10 +7890,10 @@ function renderOwnerReports() {
     card("Placements (joining date se)", m.placements) + card("Invoices", m.invoices) +
     card("Invoiced", m.invoiced, 1) + card("Payment Received", m.received, 1) +
     card("Outstanding (is period ka)", m.outstanding, 1) +
-    card("Outstanding Total (abhi tak)", t.outstandingTotal, 1) +
+    card("Outstanding Total (so far)", t.outstandingTotal, 1) +
     card("Expenses", m.expenses, 1) + card("Net (Received − Expenses)", m.net, 1) +
-    card("Total Clients (abhi)", t.clients) + card("Total Candidates (abhi)", t.candidates) +
-    card("Discussion Clients (abhi)", t.discussion) + card("Active Clients (abhi)", t.active);
+    card("Total Clients (current)", t.clients) + card("Total Candidates (current)", t.candidates) +
+    card("Discussion Clients (current)", t.discussion) + card("Active Clients (current)", t.active);
   const cell = (v, money) => `<td>${esc(rptVal(v, money))}</td>`;
   rows.innerHTML = (per.trend || []).length ? per.trend.map(r => {
     const x = r.metrics || {};
@@ -7916,14 +7916,14 @@ async function loadOwnerReports() {
     return;
   }
   if (ownerReportsData) { renderOwnerReports(); return; }
-  if (msg) msg.textContent = "Report load ho raha hai…";
+  if (msg) msg.textContent = "Report is loading…";
   try {
     const r = await api("ownerReports");
     ownerReportsData = r.ownerReports;
     if (msg) msg.textContent = "";
     renderOwnerReports();
   } catch (e) {
-    if (msg) msg.textContent = "Reports backend update ke baad live hoga.";
+    if (msg) msg.textContent = "Reports will go live after the backend update.";
     if ($("reportsCards")) $("reportsCards").innerHTML = '<p class="sub">Insufficient data — backend pending.</p>';
   }
 }
@@ -7964,7 +7964,7 @@ function renderGrowth(g){
  var p=document.getElementById('ccPipeline'),r=document.getElementById('ccRevenue'),
      o=document.getElementById('ccOutstanding'),f=document.getElementById('ccLeadFollowUps');
  if(!p)return;
- if(!g){p.innerHTML='<p class="sub">Growth data backend update ke baad live hoga.</p>';return;}
+ if(!g){p.innerHTML='<p class="sub">Growth data will go live after the backend update.</p>';return;}
  var s=g.pipeline||{},cv=g.conversion||{},rv=g.revenue||{};
  p.innerHTML=ccCard('Lead',s.lead)+ccCard('Contacted (Mail/WhatsApp)',s.contacted)
   +ccCard('Discussion',s.discussion)+ccCard('Active Client',s.active)+ccCard('Closed',s.closed)
@@ -7975,11 +7975,11 @@ function renderGrowth(g){
  r.innerHTML=ccCard('Invoiced Rs',rv.invoiced)+ccCard('Received Rs',rv.received)
   +ccCard('Outstanding Rs',rv.outstanding)+ccCard('Pending Invoices',rv.outstandingCount);
  o.innerHTML=(rv.outstandingList&&rv.outstandingList.length)
-  ? rv.outstandingList.map(function(x){return '<div class="panel"><strong>'+esc(x.party||'—')+'</strong> · Rs '+esc(String(x.amount))+' · '+esc(x.date)+(x.daysPending!=null?' · '+esc(String(x.daysPending))+' din pending':'')+'</div>';}).join('')
-  : '<p>Koi outstanding payment nahi hai.</p>';
+  ? rv.outstandingList.map(function(x){return '<div class="panel"><strong>'+esc(x.party||'—')+'</strong> · Rs '+esc(String(x.amount))+' · '+esc(x.date)+(x.daysPending!=null?' · '+esc(String(x.daysPending))+' days pending':'')+'</div>';}).join('')
+  : '<p>There is no outstanding payment.</p>';
  f.innerHTML=(g.leadFollowUpsDue&&g.leadFollowUpsDue.length)
-  ? g.leadFollowUpsDue.map(function(x){return '<div class="panel"><strong>'+esc(x.company)+'</strong> · '+esc(x.status)+' · Follow-up '+esc(x.nextFollowUpDate)+(x.overdue?' · <b>Overdue</b>':' · Aaj')+(x.requirement?'<br>'+esc(x.requirement):'')+'</div>';}).join('')
-  : '<p>Aaj koi lead follow-up due nahi hai.</p>';
+  ? g.leadFollowUpsDue.map(function(x){return '<div class="panel"><strong>'+esc(x.company)+'</strong> · '+esc(x.status)+' · Follow-up '+esc(x.nextFollowUpDate)+(x.overdue?' · <b>Overdue</b>':' · Today')+(x.requirement?'<br>'+esc(x.requirement):'')+'</div>';}).join('')
+  : '<p>No lead follow-up is due today.</p>';
 }
 
 /* ===== Founder Dashboard V2 (owner only, live backend data) ===== */
@@ -7994,11 +7994,11 @@ async function loadFounderDashboard(force){
   hwpRefreshGreetings();
   if(fdData && !force){ renderFounderDashboard(); return; }
   if(fdLoading) return; fdLoading=true;
-  $("fdMsg").textContent="Live data load ho raha hai…";
+  $("fdMsg").textContent="Live data is loading…";
   try{
     const r=await api("commandCentre",{data:{from:"",to:""}});
     fdData=r.commandCentre||{}; renderFounderDashboard(); $("fdMsg").textContent="";
-  }catch(e){ $("fdMsg").textContent="Live data abhi load nahi hua. Refresh dabakar dobara try karein."; }
+  }catch(e){ $("fdMsg").textContent="Live data has not loaded yet. Press Refresh and try again."; }
   fdLoading=false;
 }
 function renderFounderDashboard(){
@@ -8083,7 +8083,7 @@ async function loadCommandCentre(){
   document.getElementById('ccMetrics').innerHTML=ccCard('Total Clients',m.totalClients)+ccCard('New Clients',m.newClients)+ccCard('Active Clients',m.activeClients)+ccCard('Total Candidates',m.totalCandidates)+ccCard('New Candidates',m.newCandidates)+ccCard('Active Vacancies',m.activeVacancies)+ccCard('Screening',m.screening)+ccCard('Interviews',m.interviews)+ccCard('Offers',m.offers)+ccCard('Placements',m.placements)+ccCard('Team Members',m.teamMembers)+ccCard('Pending Follow-ups',m.pendingFollowUps)+ccCard('Payments Received Rs',m.paymentsReceived)+ccCard('Book Orders',m.bookOrders)+ccCard('Book Sales',m.bookSales)+ccCard('Analytics Events',m.analyticsEvents);
   var lc=c.liveCounts||{},lcat=(lc.candidates&&lc.candidates.categories)||{};
   document.getElementById('ccLiveCounts').innerHTML=
-   ccCard('Total Candidates',lc.candidates&&lc.candidates.total)+ccCard('Client Ko Dikhne Wale',lc.candidates&&lc.candidates.visibleToClient)
+   ccCard('Total Candidates',lc.candidates&&lc.candidates.total)+ccCard('Visible to Clients',lc.candidates&&lc.candidates.visibleToClient)
    +ccCard('Sales Total',lcat.salesTotal)+ccCard('Sales',lcat.sales)+ccCard('BDE',lcat.bde)+ccCard('Telecaller',lcat.telecaller)
    +ccCard('HR',lcat.hr)+ccCard('Fresher',lcat.fresher)+ccCard('Placed',lc.candidates&&lc.candidates.placed)
    +ccCard('Total Clients',lc.clients&&lc.clients.total)+ccCard('Discussion Clients',lc.clients&&lc.clients.discussion)+ccCard('Active Clients',lc.clients&&lc.clients.active)
@@ -8096,10 +8096,10 @@ async function loadCommandCentre(){
    +ccCard('Store Payment Verified',lc.payments&&lc.payments.storeVerifiedCount)+ccCard('Store Verified Rs',lc.payments&&lc.payments.storeVerifiedAmount);
   renderGrowth(c.growth||null);
   renderTracking(c.tracking||{});
-  document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>Koi pending action nahi hai.</p>';
-  document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>Marketing calendar khali hai.</p>';
+  document.getElementById('ccPending').innerHTML=c.pendingActions.length?c.pendingActions.map(function(x){return '<div class="panel"><strong>'+esc(x.title)+'</strong> · '+esc(x.priority)+' · Due '+esc(x.dueDate)+' · '+esc(x.assignedTo)+' <button class="small" onclick="ccDone(\''+esc(x.id)+'\')">Done</button></div>';}).join(''):'<p>There is no pending action.</p>';
+  document.getElementById('ccMarketing').innerHTML=c.marketing.length?c.marketing.map(function(x){return '<div class="panel"><strong>'+esc(x.platform)+'</strong> · '+esc(x.status)+' · '+esc(x.scheduledDate)+'<br>'+esc(x.caption)+'</div>';}).join(''):'<p>The marketing calendar is empty.</p>';
   msg.textContent='';
- }catch(e){ msg.textContent='Command Centre backend update ke baad live hoga. Tab tak Dashboard se kaam karo.'; }
+ }catch(e){ msg.textContent='The Command Centre will go live after the backend update. Until then, please work from the Dashboard.'; }
 }
 var ccTrackingData=null;
 function ccDateTime(v){return v?String(v).slice(0,16).replace('T',' '):'';}
@@ -8109,7 +8109,7 @@ function renderTracking(tr){
  function match(x){return !q||JSON.stringify(x).toLowerCase().indexOf(q)>=0;}
  var sm=tr.summary||{};
  document.getElementById('ccTrackingSummary').innerHTML=
-  ccCard('Job Post Karne Wale Client',sm.clientsWithJobs)+ccCard('Total Job Post',sm.jobsPosted)
+  ccCard('Clients Posting Jobs',sm.clientsWithJobs)+ccCard('Total Job Post',sm.jobsPosted)
   +ccCard('Total Response',sm.responses)+ccCard('Approval Pending',sm.pendingApproval)
   +ccCard('Approve Hue',sm.approved)+ccCard('Reject Hue',sm.rejected)
   +ccCard('Paid Client',sm.paidClients)+ccCard('Total Connect',sm.connects);
@@ -8121,31 +8121,31 @@ function renderTracking(tr){
   ' · Pending: '+c.pending+' · Approve: '+c.approved+' · Reject: '+c.rejected+
   '<br>Free: '+c.freeUsed+'/5 use, '+c.freeRemaining+' bache'+(c.locked?' · Locked: '+c.locked:'')+
   ' · Payment: <strong>'+esc(c.payment)+'</strong>'+(c.paidAmount?' (Rs '+c.paidAmount+')':'')+
-  (stages?'<br>Candidate kahan tak: '+esc(stages):'')+'</div>';
- }).join(''):'<p>Abhi koi client job tracking nahi hai.</p>';
+  (stages?'<br>Candidate progress: '+esc(stages):'')+'</div>';
+ }).join(''):'<p>There is no client job tracking yet.</p>';
  var ev=(tr.connectEvents||[]).filter(match);
  document.getElementById('ccConnectEvents').innerHTML=ev.length?ev.map(function(e){
   return '<div class="panel"><strong>'+esc(e.candidate||'Candidate')+'</strong> → '+esc(e.company||e.clientEmail)+
   (e.job?' · Job: '+esc(e.job):'')+'<br>'+esc(e.type)+' · '+esc(ccDateTime(e.dateTime))+' · Status: '+esc(e.status)+'</div>';
- }).join(''):'<p>Abhi koi connect nahi hua.</p>';
+ }).join(''):'<p>No one has connected yet.</p>';
  var ch=(tr.candidateHistory||[]).filter(match);
  document.getElementById('ccCandidateHistory').innerHTML=ch.length?ch.map(function(x){
   return '<div class="panel"><strong>'+esc(x.candidate||'Candidate')+'</strong> · '+x.companyCount+
   ' company se connect · total '+x.connects+' connect<br>'+esc(x.companyList)+
   '<br>Last connect: '+esc(ccDateTime(x.lastConnect))+'</div>';
- }).join(''):'<p>Candidate history khali hai.</p>';
+ }).join(''):'<p>Candidate history is empty.</p>';
  var co=(tr.companyHistory||[]).filter(match);
  document.getElementById('ccCompanyHistory').innerHTML=co.length?co.map(function(x){
   return '<div class="panel"><strong>'+esc(x.company||x.clientEmail)+'</strong> · '+x.candidateCount+
   ' candidate se connect · total '+x.connects+' connect<br>Last connect: '+esc(ccDateTime(x.lastConnect))+'</div>';
- }).join(''):'<p>Company history khali hai.</p>';
+ }).join(''):'<p>Company history is empty.</p>';
  var si=document.getElementById('ccTrackSearch');
  if(si&&!si.dataset.bound){si.dataset.bound='1';si.addEventListener('input',function(){if(ccTrackingData)renderTracking(ccTrackingData);});}
 }
 async function ccDone(id){try{await api('updateFollowUp',{data:{id:id,status:'Done'}});loadCommandCentre();}catch(e){alert(e.message);}}
 async function loadHealth(){var el=document.getElementById('ccHealth');
  try{var r=await api('systemHealth');el.innerHTML=r.health.sheets.map(function(x){return '<div class="panel">'+esc(x.name)+': '+(x.ok?esc(String(x.rows))+' records':'Error')+'</div>';}).join('');}
- catch(e){el.textContent='Health monitor backend update ke baad live hoga.';}}
+ catch(e){el.textContent='The health monitor will go live after the backend update.';}}
 document.addEventListener('submit',async function(ev){
  if(ev.target.id==='ccFollowForm'){ev.preventDefault();var d=Object.fromEntries(new FormData(ev.target));
   try{await api('saveFollowUp',{data:d});ev.target.reset();loadCommandCentre();}catch(e){alert(e.message);}}
@@ -8671,7 +8671,7 @@ $("shareInvoiceBtn").onclick=()=>{
 };
 $("waInvoiceBtn").onclick=()=>{
   const v=invoiceData(); const wa=waNumber(v.phone);
-  const text=invoiceSummary(v)+"\n\nInvoice PDF main alag se bhej rahi hoon.\n\nThank you,\nNidhi\nHR World Prime";
+  const text=invoiceSummary(v)+"\n\nI am sending the invoice PDF separately.\n\nThank you,\nNidhi\nHR World Prime";
   window.open(wa?`https://wa.me/${wa}?text=${encodeURIComponent(text)}`
     :"https://wa.me/?text="+encodeURIComponent(text),"_blank");
 };
@@ -8830,7 +8830,7 @@ async function loadReport() {
 function memberReportHtml(m) {
   const stats = [
     [m.firstLogin || "—", "Login timing"],
-    [m.lastActivity || "—", "Last activity (kitne baje tak)"],
+    [m.lastActivity || "—", "Last activity (until what time)"],
     [m.candidateAdds, "Candidate add"],
     ...(m.role === "hr" ? [[m.instituteAdds, "Institute add"]] : []),
     [m.whatsappClicks, "WhatsApp connect"],
@@ -8848,7 +8848,7 @@ function memberReportHtml(m) {
     <h3>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""} <span class="pill">${m.role === "hr" ? "HR Team" : "Freelancer Team"}</span></h3>
     <p class="sub">${esc(m.email)}${m.joiningDate ? " · Date of Joining: " + esc(String(m.joiningDate).slice(0,10)) : ""}${(() => { const ii = internshipInfo(m); return ii ? " · Internship " + (ii.months ? ii.months + " months, " : "") + "end " + ii.end + " · Completed: " + ii.doneText + " · Remaining: " + ii.leftText : ""; })()}${m.loginTimes.length > 1 ? " · Logins: " + esc(m.loginTimes.join(", ")) : ""}</p>
     <div class="stats" style="margin-bottom:14px">${stats}</div>
-    <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Kaam</th><th>Detail</th></tr></thead>
+    <div class="tablewrap"><table><thead><tr><th>Timing</th><th>Work</th><th>Detail</th></tr></thead>
     <tbody>${rows}</tbody></table></div></div>`;
 }
 function renderReport(data) {
@@ -9088,7 +9088,7 @@ function renderIncentives() {
   if (!isOwner()) {
     const who = (session.empCode ? session.empCode + " · " : "") + session.email;
     $("incentivesBody").innerHTML =
-      incentivePanelHtml(`Mera incentive <span class="pill">${esc(who)}</span>`, filtered, false) +
+      incentivePanelHtml(`My incentive <span class="pill">${esc(who)}</span>`, filtered, false) +
       '';
     return;
   }
@@ -9166,7 +9166,7 @@ function editIncentive(id) {
 }
 async function deleteIncentive(id) {
   if (!isOwner()) return;
-  if (!confirm("Ye incentive entry delete kar dein?")) return;
+  if (!confirm("Delete this incentive entry?")) return;
   try { await api("deleteIncentive", { id }); await loadIncentives(); }
   catch (err) { showMsg($("incentiveMsg"), err.message, false); }
 }
@@ -9302,7 +9302,7 @@ async function setTaskStatus(id,status){
   try { await api("updateTeamTask",{data:{id,status}}); await loadTeamDashboard(); } catch(e){ alert(e.message); }
 }
 async function deleteTeamTask(id){
-  if(!confirm("Task delete karein?")) return;
+  if(!confirm("Delete this task?")) return;
   try { await api("deleteTeamTask",{id}); await loadTeamDashboard(); } catch(e){ alert(e.message); }
 }
 function memberDashHtml(m) {
@@ -9323,7 +9323,7 @@ function memberDashHtml(m) {
     <p class="sub">${esc(m.email)}${m.phone ? " · " + esc(m.phone) : ""}</p>
     <div class="stats" style="margin-bottom:14px">
       <div class="stat"><b>${esc(doj || "—")}</b><span>Date of joining</span></div>
-      <div class="stat"><b>${esc(tenureText(doj))}</b><span>Team me samay</span></div>
+      <div class="stat"><b>${esc(tenureText(doj))}</b><span>Time with the team</span></div>
       ${ii ? `<div class="stat"><b>${ii.months ? ii.months + " months" : "—"}</b><span>Internship duration (end ${esc(ii.end)})</span></div>
       <div class="stat"><b>${esc(ii.doneText)}</b><span>Internship completed</span></div>
       <div class="stat"><b>${esc(ii.leftText)}</b><span>Internship bacha hua</span></div>` : ""}
@@ -9411,7 +9411,7 @@ async function editJoiningDate(email, current) {
   const doj = prompt("Date of joining for " + email + " (YYYY-MM-DD, leave blank to remove):", current || "");
   if (doj === null) return;
   try { await api("setJoiningDate", { email, joiningDate: doj.trim() }); await refreshAll();
-    showMsg($("crmMsg"), "Date of joining save ho gayi: " + (doj.trim() || "(blank)"), true);
+    showMsg($("crmMsg"), "Date of joining saved: " + (doj.trim() || "(blank)"), true);
   } catch (err) { showMsg($("crmMsg"), err.message, false); }
 }
 
@@ -9435,7 +9435,7 @@ async function setEmpStatusUi(email, status) {
     leaveDate = prompt("Leave date (YYYY-MM-DD):", todayIst());
     if (leaveDate === null) return;
     if (!confirm("Mark this member as Left? The Employee Code will be deactivated and login disabled. The code will not be reassigned.")) return;
-  } else if (!confirm("Is member ko wapas Active karein? Emp Code se login phir chalega.")) return;
+  } else if (!confirm("Reactivate this member? Login with the Emp Code will work again.")) return;
   try {
     await api("setEmpStatus", { email, empStatus: status, leaveDate: (leaveDate || "").trim() });
     await refreshAll(); await loadTeams();
@@ -9576,7 +9576,7 @@ function renderUsers() {
   $("userRowsHr").innerHTML = hrUsers.length ? hrUsers.map(u => row(u, "HR")).join("")
     : '<tr><td colspan="9">No HR logins yet. Add your team above.</td></tr>';
   $("userRowsFreelancer").innerHTML = frUsers.length ? frUsers.map(u => row(u, "Freelancer")).join("")
-    : '<tr><td colspan="9">No freelancer logins yet. Add above, Team type me Freelancer choose karke.</td></tr>';
+    : '<tr><td colspan="9">No freelancer logins yet. Add one above by choosing Freelancer as the Team type.</td></tr>';
 }
 ["userSearch","userTeam","userPosition"].forEach(id => $(id).addEventListener("input", renderUsers));
 $("userClearFiltersBtn").addEventListener("click", () => {
@@ -10271,7 +10271,7 @@ function renderApps(){var f=$("appFilterForm");var d=f?Object.fromEntries(new Fo
    '<br><a class="small unlock-btn" href="tel:+91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">Call</a> '+
    '<a class="small ghost" target="_blank" rel="noopener" href="https://wa.me/91'+String(a.phone).replace(/\D/g,"").slice(-10)+'">WhatsApp</a>'+
    (a.resumeAvailable&&clientCan("manageApplications")?' <button class="small ghost" data-client-resume="'+pEsc(a.id)+'">View Resume</button>':"")
-   :'<br><span class="cand-job-meta">Number band hai — unlock payment ke baad</span>')+
+   :'<br><span class="cand-job-meta">Number is locked — unlock after payment</span>')+
   (a.interviewDate?'<br>Interview: '+pEsc(a.interviewDate):"")+
   (clientCan("manageApplications")?'<br><select data-app-stage="'+pEsc(a.id)+'" aria-label="Update stage">'+stages.map(function(s){
    return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select>':"")+'</div>';}).join("")
@@ -10304,7 +10304,7 @@ function renderWallet(){var w=portalState.wallet;var bal=w?w.balance:"–";
  if($("walletUnlockCredits"))$("walletUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
  if($("sumTokens"))$("sumTokens").textContent=bal;
  if($("sumUnlockCredits"))$("sumUnlockCredits").textContent=w?(w.unlockCredits||0):"–";
- if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"Next login par";
+ if($("walletNextFree"))$("walletNextFree").textContent=w&&w.nextFreeAt?new Date(w.nextFreeAt).toLocaleString("en-IN"):"On next login";
  var fj=w&&w.freeJob;
  if(fj){var fjTxt="Unlimited & FREE";
   var fjNote="Job posting is unlimited and free · published after approval · first 5 candidate responses free"+
@@ -10602,7 +10602,7 @@ function appTimeline(a){
  var defs=[
   {label:"Job Apply Done",done:!!a.createdAt,ev:whenFor(["Job Apply Done"],["Applied"]),when:a.createdAt},
   {label:"Mail Done",done:!!a.mailSentAt||!!whenFor(["Mail Done"],[]),ev:whenFor(["Mail Done"],[]),when:a.mailSentAt},
-  {label:"HR ne dekha",done:!!a.hrViewedAt||r>=2,ev:whenFor(["HR ne dekha"],["Under Review"]),when:a.hrViewedAt,pendingNote:"HR ne abhi nahi dekha"},
+  {label:"HR ne dekha",done:!!a.hrViewedAt||r>=2,ev:whenFor(["HR ne dekha"],["Under Review"]),when:a.hrViewedAt,pendingNote:"HR has not viewed it yet"},
   {label:resumeLabel,done:r>=3,ev:whenFor(["Resume Selected","Resume Rejected","Resume Hold"],["Shortlisted","Selected","Rejected","On Hold"]),cls:st==="Rejected"?"bad":st==="On Hold"?"hold":""},
   {label:"Interview Call",done:r>=4,ev:whenFor(["Interview Call"],["Interview Scheduled"]),when:a.interviewDate,note:a.interviewDate?"Interview: "+a.interviewDate:""},
   {label:"Interview Done",done:r>=5,ev:whenFor(["Interview Done"],["Interview Done"])},
@@ -10837,14 +10837,14 @@ function cancelJobEdit(){var pf=$("postJobForm");editingJobId="";if(!pf)return;p
  if(pf)pf.addEventListener("submit",async function(e){e.preventDefault();
   var data=Object.fromEntries(new FormData(pf));
   var sMin=parseInt(String(data.salaryMin||"").replace(/\D/g,""),10),sMax=parseInt(String(data.salaryMax||"").replace(/\D/g,""),10);
-  if((sMin&&sMax&&sMin>sMax)){showMsg($("postJobMsg"),"Minimum salary maximum salary se zyada hai. Please check.",false);return;}
+  if((sMin&&sMax&&sMin>sMax)){showMsg($("postJobMsg"),"Minimum salary is greater than maximum salary. Please check.",false);return;}
   if(sMin||sMax)data.salary=(sMin&&sMax?"\u20B9"+sMin.toLocaleString("en-IN")+"\u2013\u20B9"+sMax.toLocaleString("en-IN")
    :"\u20B9"+(sMin||sMax).toLocaleString("en-IN"))+"/month";
   if(data.fresherFriendly==="1"&&!/fresher/i.test(data.experience||""))
    data.experience=((data.experience||"").trim()?(data.experience.trim()+" · "):"")+"Freshers can apply";
   if(data.interviewType==="Walk-in Interview"){
    if(!data.walkInDate||!String(data.walkInVenue||"").trim()){
-    showMsg($("postJobMsg"),"Walk-in ke liye date aur venue/address dono bharein.",false);return;}
+    showMsg($("postJobMsg"),"For a walk-in, please fill in both the date and venue/address.",false);return;}
    data.interviewProcess="Walk-in Interview on "+data.walkInDate+(data.walkInTime?" · "+data.walkInTime:"")
     +" at "+String(data.walkInVenue).trim()+(data.interviewProcess?"\n"+data.interviewProcess:"");}
   else if(data.interviewType&&data.interviewType!=="Regular Interview")
@@ -11230,8 +11230,8 @@ function msg(id,text,ok){ var el=$(id); if(el) showMsg(el,cleanText(text),!!ok);
 function backendNote(err){
   var m = String((err&&err.message)||err||"");
   if(/unknown|not found|invalid action|unsupported|no such/i.test(m))
-    return "Ye feature backend update/redeploy ke baad live hoga. Tab tak WhatsApp 8700722831 par help le sakte hain.";
-  return m || "Kuch gadbad ho gayi. Dobara try karo ya WhatsApp 8700722831 par batao.";
+    return "This feature will go live after the backend update/redeploy. Until then, you can get help on WhatsApp 8700722831.";
+  return m || "Something went wrong. Please try again or let us know on WhatsApp 8700722831.";
 }
 function arrFrom(r,keys){
   if(!r) return [];
@@ -11506,7 +11506,7 @@ async function addToCart(id,quiet){
     try{
       await api("cartAdd",{bookId:b.id,id:b.id,qty:1,timeoutMs:4500});
       await loadCart();
-      if(!quiet) msg("hwpCatalogMsg","“"+b.title+"” cart me add ho gayi.",true);
+      if(!quiet) msg("hwpCatalogMsg","“"+b.title+"” has been added to the cart.",true);
       return true;
     }catch(err){
       if(!quiet) msg("hwpCatalogMsg",backendNote(err),false);
@@ -11518,7 +11518,7 @@ async function addToCart(id,quiet){
   if(found) found.qty=(found.qty||1)+1;
   else items.push({bookId:b.id,title:b.title,author:b.author,format:b.format,cover:b.cover,qty:1});
   saveGuestCart(items); state.cart=items.map(normCartItem); renderCartCount();
-  if(!quiet) msg("hwpCatalogMsg","“"+b.title+"” cart me add ho gayi. Checkout ke liye login karo.",true);
+  if(!quiet) msg("hwpCatalogMsg","“"+b.title+"” has been added to the cart. Please log in to check out.",true);
   return true;
 }
 function lineItemHtml(x,actions){
@@ -11531,11 +11531,11 @@ function lineItemHtml(x,actions){
 function renderCart(){
   var body=$("hwpCartBody");
   if(!state.cart.length){
-    body.innerHTML='<div class="hwp-catalog-empty"><b>Cart khaali hai.</b><br>Our Books ya New Authors shelf se book chuno aur Add to Cart dabao.</div>';
+    body.innerHTML='<div class="hwp-catalog-empty"><b>Your cart is empty.</b><br>Choose a book from the Our Books or New Authors shelf and press Add to Cart.</div>';
   }else{
     body.innerHTML=state.cart.map(function(x){
       return lineItemHtml(x,
-        '<span class="hwp-qty"><button type="button" data-hwp-act="qty-minus" data-book-id="'+esc(x.bookId)+'" aria-label="Quantity kam karo">−</button>'
+        '<span class="hwp-qty"><button type="button" data-hwp-act="qty-minus" data-book-id="'+esc(x.bookId)+'" aria-label="Decrease quantity">−</button>'
         +"<b>"+x.qty+"</b>"
         +'<button type="button" data-hwp-act="qty-plus" data-book-id="'+esc(x.bookId)+'" aria-label="Quantity badhao">+</button></span> '
         +'<button type="button" class="hwp-card-btn" data-hwp-act="cart-remove" data-book-id="'+esc(x.bookId)+'">Remove</button>');
@@ -11576,12 +11576,12 @@ async function removeFromCart(id){
     var items=guestCart().filter(function(x){ return String(x.bookId)!==item.bookId; });
     saveGuestCart(items); state.cart=items.map(normCartItem);
   }
-  renderCart(); msg("hwpCartMsg","Book cart se hat gayi.",true);
+  renderCart(); msg("hwpCartMsg","Book removed from cart.",true);
 }
 
 /* ---------- checkout + Pay Now (UPI) + UTR proof ---------- */
 function openCheckout(){
-  if(!state.cart.length){ msg("hwpCartMsg","Cart khaali hai. Pehle book add karo.",false); return; }
+  if(!state.cart.length){ msg("hwpCartMsg","Your cart is empty. Please add a book first.",false); return; }
   $("hwpCheckoutItems").innerHTML=state.cart.map(function(x){
     return lineItemHtml(x,"<p>Quantity: <b>"+x.qty+"</b></p>"); }).join("");
   $("hwpCheckoutForm").classList.remove("hidden");
@@ -11590,14 +11590,14 @@ function openCheckout(){
   if(s){ if(s.name&&!f.elements.name.value) f.elements.name.value=s.name;
     if(s.email&&!f.elements.email.value) f.elements.email.value=s.email;
     if(s.phone&&!f.elements.mobile.value) f.elements.mobile.value=s.phone; }
-  msg("hwpCheckoutMsg",loggedIn()?"":"Checkout ke liye pehle HWP Books account se login karo — New User Registration ya Login button upar hai.",loggedIn());
+  msg("hwpCheckoutMsg",loggedIn()?"":"To check out, first log in with your HWP Books account — the New User Registration or Login button is at the top.",loggedIn());
   openDialog("hwpCheckoutDialog");
 }
 $("hwpCheckoutOpenBtn").addEventListener("click",openCheckout);
 $("hwpCheckoutForm").addEventListener("submit",async function(e){
   e.preventDefault();
   if(!loggedIn()){
-    msg("hwpCheckoutMsg","Order ke liye pehle login karo. Registration ke baad OTP se login hoga, password nahi chahiye.",false);
+    msg("hwpCheckoutMsg","Please log in first to place an order. After registration, login will be via OTP; no password is needed.",false);
     return;
   }
   var btn=$("hwpPlaceOrderBtn"); btn.disabled=true;
@@ -11618,8 +11618,8 @@ $("hwpCheckoutForm").addEventListener("submit",async function(e){
     if(payLink){ pay.href=payLink; pay.classList.remove("hidden"); }
     else pay.classList.add("hidden");
     $("hwpCheckoutWa").href=WA+"?text="+encodeURIComponent(
-      "Hello HWP Books, I have placed an order"+(orderId?(" (Order ID: "+orderId+")"):"")+". Payment screenshot bhej raha/rahi hoon.");
-    msg("hwpCheckoutMsg",r.message||"Order mil gaya. Ab Pay Now dabakar payment karo, phir UTR bhar do.",true);
+      "Hello HWP Books, I have placed an order"+(orderId?(" (Order ID: "+orderId+")"):"")+". I am sending the payment screenshot.");
+    msg("hwpCheckoutMsg",r.message||"Order received. Now press Pay Now to make the payment, then enter the UTR.",true);
     await loadCart();
   }catch(err){ msg("hwpCheckoutMsg",backendNote(err),false); }
   finally{ btn.disabled=false; }
@@ -11628,12 +11628,12 @@ function readFileBase64(input,maxMb,label){
   var file=input&&input.files&&input.files[0];
   if(!file) return Promise.resolve(null);
   if(file.size>maxMb*1024*1024)
-    return Promise.reject(new Error(label+" file bahut badi hai. "+maxMb+" MB se chhoti file chuno."));
+    return Promise.reject(new Error(label+" file is too large. "+maxMb+" MB limit. Please choose a smaller file."));
   return new Promise(function(resolve,reject){
     var reader=new FileReader();
     reader.onload=function(){ resolve({fileName:file.name,mimeType:file.type,
       base64:String(reader.result).split(",")[1]||""}); };
-    reader.onerror=function(){ reject(new Error(label+" file padhi nahi ja saki. Dobara chuno.")); };
+    reader.onerror=function(){ reject(new Error(label+" file could not be read. Please choose again.")); };
     reader.readAsDataURL(file);
   });
 }
@@ -11642,7 +11642,7 @@ async function submitProof(orderId,utr,screenshotInput,msgId){
   var payload={orderId:orderId,id:orderId,utr:utr,paymentUtr:utr};
   if(shot){ payload.screenshot=shot; payload.proofFile=shot; }
   var r=await api("submitStorePaymentProof",payload);
-  msg(msgId,r.message||"Payment proof mil gaya. Team UTR verify karke update degi.",true);
+  msg(msgId,r.message||"Payment proof received. The team will verify the UTR and update you.",true);
   return r;
 }
 $("hwpPaymentProofForm").addEventListener("submit",async function(e){
@@ -11667,7 +11667,7 @@ $("hwpRegisterForm").addEventListener("submit",async function(e){
     termsAccepted:!!raw.termsAccepted,privacyAccepted:!!raw.privacyAccepted};
   try{
     var r=await api("registerBookUser",Object.assign({},data,{data:data}));
-    msg("hwpRegisterMsg",(r.message||"Account ban gaya.")+" Ab Login button dabao — OTP registered email par aayega, password nahi chahiye.",true);
+    msg("hwpRegisterMsg",(r.message||"Account created.")+" Now press the Login button — the OTP will be sent to your registered email; no password is needed.",true);
     e.target.reset();
     setTimeout(function(){ closeDialogs(); var b=$("hwpBooksLoginBtn"); if(b) b.click(); },1400);
   }catch(err){ msg("hwpRegisterMsg",backendNote(err),false); }
@@ -11708,7 +11708,7 @@ async function toggleWishlist(id){
     saveGuestWishlist(ids); state.wishlist=ids;
   }
   renderCatalog();
-  msg("hwpCatalogMsg",on?"Book wishlist se hat gayi.":"Book wishlist me add ho gayi.",true);
+  msg("hwpCatalogMsg",on?"Book removed from wishlist.":"Book added to wishlist.",true);
 }
 async function openWishlist(){
   await loadWishlist();
@@ -11719,7 +11719,7 @@ async function openWishlist(){
       +'<button type="button" class="hwp-card-btn forest" data-hwp-act="buy-now" data-book-id="'+esc(b.id)+'">Buy Now</button> '
       +'<button type="button" class="hwp-card-btn" data-hwp-act="wishlist" data-book-id="'+esc(b.id)+'">Remove</button>');
   }).join("")
-  :'<div class="hwp-catalog-empty"><b>Wishlist khaali hai.</b><br>Book card par Wishlist dabao, book yahan aa jayegi.</div>';
+  :'<div class="hwp-catalog-empty"><b>Your wishlist is empty.</b><br>Press Wishlist on a book card and the book will appear here.</div>';
   openDialog("hwpWishlistDialog");
 }
 
@@ -11743,7 +11743,7 @@ function renderLibraryRows_(rows){
 async function openLibrary(){
   openDialog("hwpLibraryDialog");
   if(needLogin("hwpLibraryMsg")){
-    $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Login ke baad aapki books yahan dikhengi.</b></div>';
+    $("hwpLibraryBody").innerHTML='<div class="hwp-catalog-empty"><b>Your books will appear here after you log in.</b></div>';
     return;
   }
   var cached=readBookCache_("library");
@@ -11764,8 +11764,8 @@ async function downloadBook(id){
     var r=await api("bookAccessDownload",{bookId:id,id:id});
     var url=String(pick(r,["url","downloadUrl","accessUrl","link","fileLink","bookFileLink"])||"");
     if(url){ window.open(url,"_blank","noopener");
-      msg("hwpLibraryMsg","Book khul rahi hai. Nayi tab me dekho.",true); }
-    else msg("hwpLibraryMsg",r.message||"Book access abhi ready nahi hai. WhatsApp 8700722831 par batao.",false);
+      msg("hwpLibraryMsg","The book is opening. View it in the new tab.",true); }
+    else msg("hwpLibraryMsg",r.message||"Book access is not ready yet. Please let us know on WhatsApp 8700722831.",false);
   }catch(err){ msg("hwpLibraryMsg",backendNote(err),false); }
 }
 function orderItemsText(o){
@@ -11781,7 +11781,7 @@ function orderItemsText(o){
 async function openOrders(){
   openDialog("hwpOrdersDialog");
   if(needLogin("hwpOrdersMsg")){
-    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Login ke baad aapke orders yahan dikhenge.</b></div>';
+    $("hwpOrdersBody").innerHTML='<div class="hwp-catalog-empty"><b>Your orders will appear here after you log in.</b></div>';
     return;
   }
   var cachedOrders=readBookCache_("orders");
@@ -11814,7 +11814,7 @@ async function openOrders(){
         html+='<p style="margin-top:10px"><a class="hwp-book-pay" href="'+esc(payLink)+'">Pay Now</a></p>';
       if(!/verif|paid/i.test(payStatus))
         html+='<form class="hwp-order-proof" data-order-id="'+esc(oid)+'" style="margin-top:12px">'
-          +'<label>Payment ke baad UTR number bharo</label>'
+          +'<label>Enter the UTR number after payment</label>'
           +'<input name="utr" required maxlength="40" placeholder="UTR / Transaction ID">'
           +'<button type="submit" class="hwp-card-btn gold">Submit UTR</button></form>';
       return html+"</div></div>";
@@ -11851,7 +11851,7 @@ $("hwpSupportForm").addEventListener("submit",async function(e){
   var data=Object.fromEntries(new FormData(e.target));
   try{
     var r=await api("supportSubmit",Object.assign({},data,{data:data}));
-    msg("hwpSupportMsg",r.message||"Message mil gaya. Team jald connect karegi.",true);
+    msg("hwpSupportMsg",r.message||"Message received. Our team will connect with you shortly.",true);
     e.target.reset();
   }catch(err){ msg("hwpSupportMsg",backendNote(err),false); }
   finally{ btn.disabled=false; }
@@ -11877,8 +11877,8 @@ function refreshAccountUI(profile){
   var bits=[cleanText((profile&&pick(profile,["email"]))||s.email||""),
     cleanText((profile&&pick(profile,["city","location"]))||""),
     cleanText((profile&&pick(profile,["state"]))||"")].filter(Boolean);
-  $("bookAccountWho").textContent=(isBookUser()?"Aapka HWP Books account. ":"Logged in. ")
-    +"Books, orders, wishlist aur library yahi se milegi."+(bits.length?" "+bits.join(" · "):"");
+  $("bookAccountWho").textContent=(isBookUser()?"Your HWP Books account. ":"Logged in. ")
+    +"Books, orders, wishlist and library are available here."+(bits.length?" "+bits.join(" · "):"");
   var pol=$("bookAccountPolicy");
   pol.innerHTML="<strong>Author partnership:</strong> HWP Books retains <strong>30%</strong> of every sale "
     +"for providing your store space, while <strong>70%</strong> goes directly to you, the publisher/author.";
@@ -11970,14 +11970,14 @@ function renderAdminBooks(){
         ?'<button type="button" class="small ghost" data-admin-act="unpublish" data-book-id="'+esc(b.id)+'">Unpublish</button> '
         :'<button type="button" class="small" data-admin-act="publish" data-book-id="'+esc(b.id)+'">Publish</button> ')
       +'<button type="button" class="small ghost" data-admin-act="archive" data-book-id="'+esc(b.id)+'">Archive</button></td></tr>';
-  }).join(""):'<tr><td colspan="8">Abhi koi book nahi hai. Upar form se pehli book add karo.</td></tr>';
+  }).join(""):'<tr><td colspan="8">There are no books yet. Add the first book using the form above.</td></tr>';
 }
 function renderAdminCategories(){
   var names=state.adminCategories.map(function(c){
     return cleanText(typeof c==="string"?c:pick(c,["name","category","title"])); }).filter(Boolean);
   $("manageCategoryChips").innerHTML=names.length
     ?names.map(function(n){ return "<span>"+esc(n)+"</span>"; }).join("")
-    :'<span>Abhi koi category nahi hai.</span>';
+    :'<span>There are no categories yet.</span>';
   var dl=$("manageCategoryList");
   if(dl) dl.innerHTML=names.map(function(n){ return '<option value="'+esc(n)+'">'; }).join("");
 }
@@ -12004,13 +12004,13 @@ function renderAdminOrders(){
       +"<td>"+(utr&&!verified
         ?'<button type="button" class="small" data-admin-act="verify-utr" data-order-id="'+esc(oid)+'" data-utr="'+esc(utr)+'">Verify UTR</button>'
         :(verified?"Verified":"—"))+"</td></tr>";
-  }).join(""):'<tr><td colspan="8">Abhi koi store order nahi hai.</td></tr>';
+  }).join(""):'<tr><td colspan="8">There are no store orders yet.</td></tr>';
   tb.querySelectorAll("[data-admin-order-status]").forEach(function(sel){
     sel.addEventListener("change",async function(){
       try{
         await api("updateStoreOrderStatus",{orderId:sel.dataset.adminOrderStatus,
           id:sel.dataset.adminOrderStatus,status:sel.value});
-        adminMsg("Order status update ho gaya: "+sel.value,true);
+        adminMsg("Order status updated: "+sel.value,true);
         window.loadManageBooks();
       }catch(err){ adminMsg(backendNote(err),false); window.loadManageBooks(); }
     });
@@ -12096,7 +12096,7 @@ $("manageBookForm").addEventListener("submit",async function(e){
     if(coverFile) data.coverFile=coverFile;
     if(bookFile) data.bookFile=bookFile;
     var r=await api("saveStoreBook",Object.assign({},data,{data:data}));
-    msg("manageBookFormMsg",r.message||"Book save ho gayi.",true);
+    msg("manageBookFormMsg",r.message||"Book saved successfully.",true);
     resetAdminForm(); window.loadManageBooks(); loadCatalog();
   }catch(err){ msg("manageBookFormMsg",backendNote(err),false); }
   finally{ btn.disabled=false; }
@@ -12106,7 +12106,7 @@ $("manageCategoryForm").addEventListener("submit",async function(e){
   var data=Object.fromEntries(new FormData(e.target));
   try{
     var r=await api("saveBookCategory",Object.assign({},data,{data:data}));
-    msg("manageCategoryMsg",r.message||"Category add ho gayi.",true);
+    msg("manageCategoryMsg",r.message||"Category added successfully.",true);
     e.target.reset(); window.loadManageBooks(); loadCatalog();
   }catch(err){ msg("manageCategoryMsg",backendNote(err),false); }
 });
@@ -12120,17 +12120,17 @@ document.addEventListener("click",async function(e){
     return;
   }
   if(act==="verify-utr"){
-    if(!confirm("UTR verify karna hai? Payment check karke hi haan karo.")) return;
+    if(!confirm("Verify this UTR? Confirm only after checking the payment.")) return;
     try{
       var r=await api("verifyStorePayment",{orderId:btn.dataset.orderId,
         id:btn.dataset.orderId,utr:btn.dataset.utr});
-      adminMsg(r.message||"Payment verify ho gaya.",true);
+      adminMsg(r.message||"Payment verified successfully.",true);
       window.loadManageBooks();
     }catch(err){ adminMsg(backendNote(err),false); }
     return;
   }
   var status=act==="publish"?"Published":act==="unpublish"?"Unpublished":"Archived";
-  if(act==="archive"&&!confirm("Book archive karni hai? Store par nahi dikhegi.")) return;
+  if(act==="archive"&&!confirm("Archive this book? It will not be visible in the store.")) return;
   try{
     var res=await api("saveStoreBook",{id:btn.dataset.bookId,status:status,
       data:{id:btn.dataset.bookId,status:status}});
@@ -12209,13 +12209,13 @@ document.querySelectorAll('[data-public-screen="books"]').forEach(function(el){
   <div class="hwp-asst-head">
     <div class="hwp-asst-ava" aria-hidden="true">H</div>
     <div><b>HWP AI Assistant</b><span>HR World Prime · India</span></div>
-    <button type="button" id="hwpAsstClose" aria-label="Chat band karo">×</button>
+    <button type="button" id="hwpAsstClose" aria-label="Close chat">×</button>
   </div>
   <div id="hwpAsstMsgs" aria-live="polite"></div>
   <div id="hwpAsstOpts"></div>
   <form class="hwp-asst-form" id="hwpAsstForm">
-    <input id="hwpAsstInput" type="text" placeholder="Apna sawal likho…" autocomplete="off" aria-label="Apna sawal likho">
-    <button type="submit" id="hwpAsstSend">Bhejo</button>
+    <input id="hwpAsstInput" type="text" placeholder="Write your question…" autocomplete="off" aria-label="Write your question">
+    <button type="submit" id="hwpAsstSend">Send</button>
   </form>
 </div>
 <script>
@@ -12305,7 +12305,7 @@ function botSayBackend(q,localAns,topic){
     finish(r&&r.answer?r.answer:(localAns?localAns.text:""));
   }).catch(function(){
     /* Backend na mile to wahi scripted jawab, screen rukti nahi. */
-    finish(localAns?localAns.text:"Maaf karo, abhi jawab nahi mil pa raha. WhatsApp par baat karo — 8700722831.");
+    finish(localAns?localAns.text:"Sorry, we are unable to respond right now. Please chat with us on WhatsApp — 8700722831.");
   });
 }
 
@@ -12334,46 +12334,46 @@ function doAction(a){
 
 /* ---------- Public jawab ---------- */
 var PUBLIC={
- job:{label:"Job chahiye",
-  text:"Bahut badhiya! Jobs wala page khol raha hoon.\n1. Apni pasand ki job dekho\n2. Profile register karo\n3. Apply karo — hamari team tumhe relevant openings ke liye connect karegi.\nHum across India hiring karte hain, freshers bhi welcome hain.",
-  act:{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}},
- staff:{label:"Staff chahiye",
-  text:"Welcome! Staff hiring ke liye For Employers wala page khol raha hoon.\n1. Company ki basic details bharo\n2. Account ban jayega\n3. Hamari team tumhari requirement ke hisaab se candidates share karegi.\nHiring across India hoti hai — startups aur growing companies ke liye budget-friendly charges hain.",
-  act:{label:"Staff ke liye shuru karo →",screen:"company",anchor:"companyScreen"}},
- buyBook:{label:"Book kharidni hai",
-  text:"Hamari book hai — “The Real Side of HR — My HR Journey”, 45 chapters ke saath. Hiring, resume, interview aur asli HR work par hai.\nHWP Books tab khol raha hoon — wahan Pay Now ya WhatsApp se book mil jayegi. Payment ka amount Pay dabane par dikhega.",
-  act:{label:"HWP Books kholo →",screen:"books",anchor:"booksScreen"}},
- sellBook:{label:"Book bechni hai",
-  text:"Welcome hai! Tum apni book hamare HWP Books store par bech sakte ho.\n1. HWP Books tab me Sell Your Book form bharo\n2. Book upload karo\n3. Hamari team review karke WhatsApp par connect karegi, phir book store par live hogi.\nStore across India readers tak pahunchta hai. Baaki details account banane ke baad milengi.",
-  act:{label:"Book bechne ka form kholo →",screen:"books",anchor:"booksScreen",scroll:".hwp-sell"}},
+ job:{label:"I need a job",
+  text:"Excellent! Opening the Jobs page for you.\n1. View a job you like\n2. Register your profile\n3. Apply — our team will connect with you for relevant openings.\nWe hire across India, and freshers are also welcome.",
+  act:{label:"View jobs →",screen:"candidate",anchor:"jobs"}},
+ staff:{label:"I need staff",
+  text:"Welcome! Opening the For Employers page for staff hiring.\n1. Fill in your company's basic details\n2. Your account will be created\n3. Our team will share candidates as per your requirement.\nHiring takes place across India — with budget-friendly charges for startups and growing companies.",
+  act:{label:"Get started for staff →",screen:"company",anchor:"companyScreen"}},
+ buyBook:{label:"I want to buy a book",
+  text:"Our book is — “The Real Side of HR — My HR Journey”, with 45 chapters. It covers hiring, resumes, interviews and real HR work.\nOpening the HWP Books tab — you can get the book there via Pay Now or WhatsApp. The payment amount will be shown when you press Pay.",
+  act:{label:"Open HWP Books →",screen:"books",anchor:"booksScreen"}},
+ sellBook:{label:"I want to sell a book",
+  text:"Welcome! You can sell your book on our HWP Books store.\n1. Fill in the Sell Your Book form in the HWP Books tab\n2. Upload your book\n3. Our team will review it and connect with you on WhatsApp, after which the book will go live in the store.\nThe store reaches readers across India. Further details will be available after you create an account.",
+  act:{label:"Open the Sell Your Book form →",screen:"books",anchor:"booksScreen",scroll:".hwp-sell"}},
  career:{label:"Resume / Interview help",topic:"resume-ats",
-  text:"Resume aur interview ki taiyaari me main guide kar sakta hoon.\n1. Resume me role se matching skills aur experience saaf likho\n2. ATS ke liye simple format, sahi headings aur keywords rakho\n3. Interview se pehle company aur role ke baare me padh lo.\nDetail ke liye chat me 'resume tips' ya 'interview prep' likho, ya 'aur batao' bolo.",
-  act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
+  text:"I can guide you on resume and interview preparation.\n1. Clearly list skills and experience matching the role in your resume\n2. For ATS, use a simple format with correct headings and keywords\n3. Before the interview, read about the company and the role.\nFor details, type 'resume tips' or 'interview prep' in the chat, or say 'aur batao'.",
+  act:{label:"View career tips →",screen:"candidate",anchor:"careerTips"}},
  astro:{label:"Astrology / Numerology",topic:"astrology",
-  text:"Iske liye ✦ HWP Guru hai — neeche Guru button dabao, date of birth bharo, turant best career/job suggestion aur Astrology + Numerology report milegi. Guru chat me advance command bhi hai: /career 19-06-1996. Guru details internal backend sheet me save hongi; public/AI me share nahi hongi.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
+  text:"For this, use ✦ HWP Guru — tap the Guru button below, enter your date of birth, and you will instantly get the best career/job suggestions and an Astrology + Numerology report. The Guru chat also has an advanced command: /career 19-06-1996. Guru details will be saved in the internal backend sheet; they will not be shared publicly or with AI.\nNote: This is belief-based information, not a scientific guarantee. Astrology/numerology is never used in hiring, shortlisting or job matching — selection is based only on profile, skills and experience.",
   act:null},
- talk:{label:"Baat karni hai",
-  text:"Bilkul! Hamari team se seedha WhatsApp par baat karo — 8700722831.\nTiming: Monday–Friday, subah 9 se shaam 5 baje tak.",
-  act:{label:"WhatsApp par baat karo",wa:"Namaste HR World Prime, mujhe baat karni hai."}}
+ talk:{label:"I want to talk",
+  text:"Certainly! Talk directly to our team on WhatsApp — 8700722831.\nTiming: Monday–Friday, 9 AM to 5 PM.",
+  act:{label:"Chat on WhatsApp",wa:"Hello HR World Prime, I would like to talk."}}
 };
 
 /* ---------- Team jawab (sirf login ke baad, role ke hisaab se) ---------- */
 var TEAM={
- addCand:{label:"Candidate add karna hai",
-  text:"Candidate add karne ke steps:\n1. Candidates tab khul raha hai\n2. Upar “+ Add candidate” button dabao\n3. Naam, mobile number, location aur profile/role bharo\n4. Save dabao — candidate CRM me add ho jayega.\nMain sirf guide kar raha hoon, data tum khud bharoge. Sirf sahi aur verified detail bharo, number galat na ho.",
-  act:{label:"Candidates tab kholo →",tab:"candidates"}},
- addInst:{label:"Institute add karna hai",
-  text:"Institute add karne ke steps:\n1. Campus Placement Institutes tab khul raha hai\n2. Upar “+ Add institute” button dabao\n3. Institute ka naam, sheher aur contact detail bharo\n4. Save dabao — institute CRM me add ho jayega.\nMain sirf guide kar raha hoon, data tum khud bharoge. Sirf sahi, publicly mili hui detail bharo.",
-  act:{label:"Institutes tab kholo →",tab:"institutes"}},
+ addCand:{label:"I want to add a candidate",
+  text:"Steps to add a candidate:\n1. The Candidates tab is opening\n2. Tap the “+ Add candidate” button at the top\n3. Enter the name, mobile number, location and profile/role\n4. Tap Save — the candidate will be added to the CRM.\nI am only guiding you; you will enter the data yourself. Enter only correct and verified details, and make sure the number is not wrong.",
+  act:{label:"Open Candidates tab →",tab:"candidates"}},
+ addInst:{label:"I want to add an institute",
+  text:"Steps to add an institute:\n1. The Campus Placement Institutes tab is opening\n2. Tap the “+ Add institute” button at the top\n3. Enter the institute name, city and contact details\n4. Tap Save — the institute will be added to the CRM.\nI am only guiding you; you will enter the data yourself. Enter only correct, publicly available details.",
+  act:{label:"Open Institutes tab →",tab:"institutes"}},
  attendance:{label:"Attendance",
-  text:"Attendance wala tab khol raha hoon.\nLogin karte hi attendance auto mark ho jati hai — pehla login hi check-in time hai.\n9:30 AM tak login = Present, 10 baje ke baad = Short Day, 11:30 ke baad = Half Day.\nShaam 5 baje Check-out dabao. Monday–Friday kaam hota hai, Saturday–Sunday chhutti. Tumhe sirf apni attendance dikhegi.",
-  act:{label:"Meri attendance kholo →",tab:"attendance"}},
- incentive:{label:"Mera incentive",
-  text:"My Incentives tab khol raha hoon — yahan sirf tumhare apne incentives dikhenge.\nCandidate placement par ₹200 aur company hiring par ₹500 milta hai. Status Replacement Active ke baad Due hota hai, phir Paid.",
-  act:{label:"Mera incentive dekho →",tab:"incentives"}},
- todayWork:{label:"Aaj ka kaam",
-  text:"My Dashboard khol raha hoon — yahan aaj ke tasks, checklist aur aapka kaam dikhega.\nJo task pura ho jaye, use Done mark kar dein taaki report sahi bane.",
-  act:{label:"Aaj ka kaam dekho →",tab:"teamdash"}}
+  text:"Opening the Attendance tab.\nAttendance is marked automatically when you log in — your first login is your check-in time.\nLogin by 9:30 AM = Present, after 10 AM = Short Day, after 11:30 AM = Half Day.\nTap Check-out at 5 PM. Work is Monday–Friday; Saturday–Sunday are off. You will see only your own attendance.",
+  act:{label:"Open my attendance →",tab:"attendance"}},
+ incentive:{label:"My incentive",
+  text:"Opening the My Incentives tab — only your own incentives will be shown here.\nYou receive ₹200 for a candidate placement and ₹500 for company hiring. The status becomes Due after Replacement Active, then Paid.",
+  act:{label:"View my incentive →",tab:"incentives"}},
+ todayWork:{label:"Today's work",
+  text:"Opening My Dashboard — today's tasks, checklist and your work will be shown here.\nMark each completed task as Done so the report is accurate.",
+  act:{label:"View today's work →",tab:"teamdash"}}
 };
 
 function currentOptions(){
@@ -12410,19 +12410,19 @@ function renderOptions(){
    details sirf user ke consent se, planetary placement fabricate nahi,
    numerology sirf asal digit-sum calculation. Hiring/shortlisting/
    job matching me astrology/numerology kabhi use nahi hoti. */
-var ASTRO_NOTE="\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main astrologer nahi hoon. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.";
+var ASTRO_NOTE="\nNote: This is belief-based information, not a scientific guarantee. I am not an astrologer. Astrology/numerology is never used in hiring, shortlisting or job matching — selection is based only on profile, skills and experience.";
 var FOLLOW={
- "resume-ats":"Resume par aur detail:\n1. Ek page (fresher) ya do page (experienced) rakho, photo/table zyada na ho — ATS simple text achhe se padhta hai\n2. Har job ke liye summary aur skills usi role ke shabdon se match karo, lekin jhoothi skill kabhi mat likho\n3. Numbers me result likho — jaise 'roz 40 calls', 'team of 5'\n4. File ka naam apne naam se rakho, PDF bhejo.\nChaho to 'interview prep' bhi pooch sakte ho.",
- "interview":"Interview par aur detail:\n1. 'Apne baare me batao' ka 1-minute jawab taiyaar rakho — padhai, experience, is role me kyun\n2. Company ki website aur JD dhyaan se padho, 2-3 sawal khud poochne ke liye rakho\n3. Salary par pehle range samjho, turant haan/na ki jagah 'discussion ke liye open hoon' bolo\n4. Documents aur resume ki copy saath rakho, 10 minute pehle pahuncho.",
- "application-status":"Application status par aur detail:\nStages aam taur par aise badhte hain — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined. Kuch applications par Rejected ya Withdrawn bhi dikh sakta hai.\nStage company/HR ke review par badalta hai, isliye samay lag sakta hai. Login karke tracker me latest stage dekho; stage badalne par wahi sabse sahi jaankari hai.",
- "job-matching":"Job matching par aur detail:\nMatch tumhari profile (role/skills), location, experience aur work-mode preference ko job ki requirement se mila kar banta hai — jaha match % dikhta hai, wo login ke baad candidate screen par dikhta hai.\nZyada match ka matlab guarantee nahi hai; final shortlisting employer/HR profile dekh kar karta hai. Profile complete aur skills updated rakhne se match behtar hota hai.",
- "jd":"JD par aur detail — ek chhota template:\nTitle: [Role] | Location: [City, On-site/Remote/Hybrid] | Experience: [X–Y years] | Type: [Full-time]\nAbout the Role: 2-3 line me kaam kya hai.\nResponsibilities: 5-7 bullet, asal kaam.\nRequirements: qualification, skills, language — sirf jo sach me chahiye.\nEligibility jo company ne tay ki ho wahi likho; package public screen par nahi dikhaya jata.",
- "hiring-requirement":"Hiring requirement par aur detail:\nRequirement bhejte time ye bhi batao — joining kab chahiye, interview process kya hoga (telephonic/face-to-face), working days aur timing, aur candidate me koi must-have skill hai to wo.\nJitni saaf requirement, utne sahi candidates. Hamari team requirement samajh kar matching profiles share karegi.",
- "job-post":"Job post process par aur detail:\n1. Employer account se job ki detail bharo — title, location, mode, experience, poori JD aur company ke baare me\n2. Submit karne par job review me jati hai; approve hone par hi public list me live hoti hai\n3. Job post karna free hai; responses dashboard me dikhte hain.\nAdhoori JD review me ruk sakti hai, isliye detail poori bharo.",
- "astrology":"Astrology par aur detail:\nMain sirf general, belief-based jaankari de sakta hoon. Kundli ya grah-sthiti (planetary placement) main calculate nahi kar sakta, isliye bana kar koi placement ya pakki bhavishyavani nahi bataunga.\nPersonal kundli ke liye kisi yogya astrologer se salah lo. Janm ki detail bhejna sirf tumhari marzi (consent) se hai — yaha bheji detail is chat ke bahar save ya share nahi hoti."+ASTRO_NOTE,
- "numerology":"Numerology par aur detail:\nMain sirf simple digit-sum calculation karta hoon — ank jod-jod kar ek ank (1–9) tak lata hoon aur calculation dikha deta hoon. Isse aage koi pakka daava main nahi karta.\nApni janm-tithi DD/MM/YYYY me sirf apni marzi (consent) se bhejo, main ank jod kar bata dunga."+ASTRO_NOTE
+ "resume-ats":"More detail on resumes:\n1. Keep it to one page (fresher) or two pages (experienced), with minimal photos/tables — ATS reads simple text well\n2. For each job, match the summary and skills to the words of that role, but never list a false skill\n3. State results in numbers — for example, '40 calls a day', 'team of 5'\n4. Name the file after yourself and send a PDF.\nYou can also ask for 'interview prep'.",
+ "interview":"More detail on interviews:\n1. Prepare a 1-minute answer to 'Tell me about yourself' — education, experience, and why this role\n2. Read the company website and JD carefully, and keep 2-3 questions ready to ask\n3. For salary, first understand the range; instead of an immediate yes/no, say 'I am open to discussion'\n4. Carry your documents and a copy of your resume, and arrive 10 minutes early.",
+ "application-status":"More detail on application status:\nStages generally progress as follows — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined. Some applications may also show Rejected or Withdrawn.\nThe stage changes based on the company/HR review, so it may take time. Log in and check the latest stage in the tracker; when the stage changes, that is the most accurate information.",
+ "job-matching":"More detail on job matching:\nThe match is created by comparing your profile (role/skills), location, experience and work-mode preference with the job requirements — where a match % is shown, it appears on the candidate screen after login.\nA higher match is not a guarantee; final shortlisting is done by the employer/HR after reviewing the profile. Keeping your profile complete and skills updated improves the match.",
+ "jd":"More detail on JDs — a short template:\nTitle: [Role] | Location: [City, On-site/Remote/Hybrid] | Experience: [X–Y years] | Type: [Full-time]\nAbout the Role: What the work is, in 2-3 lines.\nResponsibilities: 5-7 bullets covering the actual work.\nRequirements: Qualification, skills, language — only what is genuinely required.\nWrite only the eligibility set by the company; the package is not shown on the public screen.",
+ "hiring-requirement":"More detail on hiring requirements:\nWhen sending a requirement, also mention — when joining is required, what the interview process will be (telephonic/face-to-face), working days and timings, and any must-have skill required in the candidate.\nThe clearer the requirement, the better the candidates. Our team will understand the requirement and share matching profiles.",
+ "job-post":"More detail on the job posting process:\n1. Enter the job details from your employer account — title, location, mode, experience, complete JD and about the company\n2. On submission, the job goes for review; it goes live on the public list only after approval\n3. Posting a job is free; responses are shown in the dashboard.\nAn incomplete JD may be held in review, so enter the complete details.",
+ "astrology":"More detail on Astrology:\nI can only provide general, belief-based information. I cannot calculate a birth chart or planetary placement, so I will not invent any placement or definite prediction.\nFor a personal birth chart, consult a qualified astrologer. Sharing birth details is entirely your choice (consent) — details shared here are not saved or shared outside this chat."+ASTRO_NOTE,
+ "numerology":"More detail on Numerology:\nI only do a simple digit-sum calculation — I keep adding the digits until I reach a single digit (1–9) and show the calculation. I make no definite claim beyond this.\nSend your date of birth in DD/MM/YYYY format only with your consent, and I will add the digits and tell you the result."+ASTRO_NOTE
 };
-var NUM_MEANING={1:"netritva aur aatm-vishwas se joda jata hai",2:"santulan aur sahyog se joda jata hai",3:"abhivyakti aur rachnaatmakta se joda jata hai",4:"sthirta aur mehnat se joda jata hai",5:"badlav aur azadi se joda jata hai",6:"zimmedari aur parivar se joda jata hai",7:"soch-vichaar aur adhyayan se joda jata hai",8:"vyavastha aur safalta ki koshish se joda jata hai",9:"daya aur samarpan se joda jata hai"};
+var NUM_MEANING={1:"is associated with leadership and self-confidence",2:"is associated with balance and cooperation",3:"is associated with expression and creativity",4:"is associated with stability and hard work",5:"is associated with change and freedom",6:"is associated with responsibility and family",7:"is associated with reflection and study",8:"is associated with organisation and striving for success",9:"is associated with compassion and dedication"};
 function digitSumSteps(digits){
   var steps=[],cur=digits.split("").map(Number);
   while(cur.length>1){var sum=cur.reduce(function(a,b){return a+b;},0);
@@ -12436,20 +12436,20 @@ function numerologyAnswer(q){
     var d,mo,y;
     if(m[1].length===4){y=+m[1];mo=+m[2];d=+m[3];}else{d=+m[1];mo=+m[2];y=+m[3];}
     if(d<1||d>31||mo<1||mo>12||y<1900||y>2100)
-      return {text:"Ye tithi sahi nahi lag rahi. Sahi janm-tithi DD/MM/YYYY me bhejo — sirf apni marzi (consent) se."+ASTRO_NOTE,actions:null};
+      return {text:"This date does not look correct. Send the correct date of birth in DD/MM/YYYY format — only with your consent."+ASTRO_NOTE,actions:null};
     digits=("0"+d).slice(-2)+("0"+mo).slice(-2)+y;label="Janm-tithi "+("0"+d).slice(-2)+"/"+("0"+mo).slice(-2)+"/"+y;
   }else{
     var n=q.replace(/\D/g,"");
-    if(n.length>=6){digits=n;label="Diya gaya number "+n;}
+    if(n.length>=6){digits=n;label="The number provided "+n;}
   }
   if(!digits)
-    return {text:"Numerology me main sirf simple digit-sum calculation karta hoon. Apni janm-tithi DD/MM/YYYY me bhejo — sirf apni marzi (consent) se, bina marzi ke mat bhejo. Main ank jod-jod kar ek ank (1–9) nikal kar calculation ke saath dikha dunga. Bheji gayi detail is chat ke bahar save ya share nahi hoti."+ASTRO_NOTE,actions:null};
+    return {text:"In Numerology, I only do a simple digit-sum calculation. Send your date of birth in DD/MM/YYYY format — only with your consent; do not send it without consent. I will keep adding the digits to reach a single digit (1–9) and show it with the calculation. Details shared are not saved or shared outside this chat."+ASTRO_NOTE,actions:null};
   var r=digitSumSteps(digits);
-  return {text:label+" ka digit-sum calculation:\n"+r.steps.join("\n")+"\nAnk: "+r.value+"\nYe sirf ank (digit-sum) calculation hai, kundli ya grah-sthiti nahi.\nBelief-based maanyata me ank "+r.value+" ko "+NUM_MEANING[r.value]+" — ye sirf maanyata hai, pakka bhavishya nahi."+ASTRO_NOTE,actions:null};
+  return {text:label+" ka digit-sum calculation:\n"+r.steps.join("\n")+"\nAnk: "+r.value+"\nThis is only a number (digit-sum) calculation, not a birth chart or planetary placement.\nIn belief-based tradition, the number "+r.value+" ko "+NUM_MEANING[r.value]+" — this is only a belief, not a definite future."+ASTRO_NOTE,actions:null};
 }
 function astrologyAnswer(q){
-  return {text:"Iske liye ✦ HWP Guru kholo — neeche Guru button hai. Date of birth bharte hi best career/job suggestion (rank-wise) aur Astrology + Numerology report turant milegi. Guru chat me advance command: /career 19-06-1996. Guru details internal backend sheet me save hongi; public/AI me share nahi hongi.\nNaukri ka asal faisla profile, skills aur mehnat par hota hai."+ASTRO_NOTE,
-          actions:[{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}]};
+  return {text:"For this, open ✦ HWP Guru — the Guru button is below. As soon as you enter your date of birth, you will instantly get the best career/job suggestions (rank-wise) and an Astrology + Numerology report. Advanced command in the Guru chat: /career 19-06-1996. Guru details will be saved in the internal backend sheet; they will not be shared publicly or with AI.\nThe real decision on a job is based on profile, skills and hard work."+ASTRO_NOTE,
+          actions:[{label:"View jobs →",screen:"candidate",anchor:"jobs"}]};
 }
 function isFollowUp(s){
   var phrases=["aur batao","aur btao","aur detail","detail me batao","details batao","aage batao","continue","phir kya","uske baad","samjhao","example do","aur jaankari","more detail","aur samjhao"];
@@ -12460,37 +12460,37 @@ function isFollowUp(s){
 var FAQ=[
  {k:["numerology","ank jyotish","life path","lucky number","janm ank","mulank","bhagyank"],topic:"numerology",special:"numerology"},
  {k:["astrology","jyotish","kundli","horoscope","rashifal","rashi","vastu","tarot","mangal dosh","shani","grah"],topic:"astrology",special:"astrology"},
- {k:["real ai","tum ai","aap ai","chatgpt","artificial intelligence","scripted"],topic:"scripted",text:"Main HWP AI Assistant hoon — job, career aur company ke public sawalon ke brief jawab deta hoon. Private ya personal jaankari main nahi deta. Jawab na mile to WhatsApp par hamari team se baat karo — 8700722831."},
- {k:["ats","resume tips","resume banana","resume kaise","resume improve","resume format","resume check","cv tips","cv banana"],topic:"resume-ats",text:"Resume/ATS tips:\n1. Simple format rakho — saaf headings (Summary, Skills, Experience, Education), zyada table/photo nahi\n2. JD ke important keywords apni asal skills me shamil karo, jhoothi skill mat likho\n3. Har kaam ke saath result likho, jaise 'roz 40 calls' ya 'team of 5'\n4. Naam, mobile, email, sheher upar saaf likho aur PDF bhejo.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
- {k:["interview prep","interview ki taiyari","interview tips","interview me kya","interview questions","interview crack","interview"],topic:"interview",text:"Interview ki taiyaari:\n1. Company aur role ke baare me pehle padh lo\n2. 'Apne baare me batao' ka chhota, saaf jawab taiyaar rakho\n3. Apni skills ke asal example rakho — kya kiya, kya result aaya\n4. Samay par pahuncho, resume aur documents saath rakho.\nAur detail chahiye to 'aur batao' bolo.",act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
- {k:["application status","apply status","meri application","application ka kya","status check","application track","tracker","shortlist hua"],topic:"application-status",text:"Application status samjho:\nApply ke baad stage aise badhta hai — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined.\nMain tumhari personal application yaha nahi dekh sakta. Apna asal status candidate login ke baad dashboard ke tracker me dikhega. Login karke wahi check karo.",act:{label:"Jobs / candidate page kholo →",screen:"candidate",anchor:"jobs"}},
- {k:["job matching","match score","matching score","match %","match percentage","recommended jobs","profile match","ai matching","matching kaise"],topic:"job-matching",text:"Job matching kaise kaam karti hai:\nTumhari profile — role, skills, location, experience aur work-mode preference — ko job ki requirement se milaya jata hai. Jaha match % dikhta hai, wo candidate login ke baad dikhta hai.\nZyada match guarantee nahi hai; final shortlisting employer/HR profile, skills aur experience dekh kar karta hai. Astrology/numerology matching ya shortlisting me kabhi use nahi hoti.",act:{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}},
- {k:["job description","jd likh","jd banana","jd kaise"," jd "],topic:"jd",text:"JD (Job Description) likhne ka sahi tareeka:\n1. Job title, location, work mode (On-site/Remote/Hybrid), experience aur job type\n2. About the Role — 2-3 line me kaam kya hai\n3. Responsibilities — 5-7 asal kaam bullet me\n4. Requirements — qualification, skills, language jo sach me chahiye\n5. Eligibility wahi likho jo company ne tay ki hai.\nPackage public screen par nahi dikhaya jata. Aur detail ke liye 'aur batao' bolo.",act:{label:"For Employers page kholo →",screen:"company",anchor:"companyScreen"}},
- {k:["hiring requirement","requirement dena","requirement share","staff requirement","manpower requirement","kitne candidate chahiye"],topic:"hiring-requirement",text:"Hiring requirement dene ke liye ye detail taiyaar rakho:\n1. Role/profile aur kitne log chahiye\n2. Location aur work mode\n3. Experience aur must-have skills\n4. Joining kab chahiye aur interview process kya hoga.\nFor Employers page se shuru karo, hamari team requirement samajh kar matching candidates share karegi.",act:{label:"Staff ke liye shuru karo →",screen:"company",anchor:"companyScreen"}},
- {k:["job post kaise","job posting process","job post karna","post a job","job publish","vacancy post","job post"],topic:"job-post",text:"Job post karne ka process:\n1. Employer account banao/login karo\n2. Job ki poori detail bharo — title, company, location, mode, experience, poori JD aur company ke baare me\n3. Submit karne par job review me jati hai; approve hone par hi public list me live hoti hai.\nJob post karna free hai. Aur detail ke liye 'aur batao' bolo.",act:{label:"For Employers page kholo →",screen:"company",anchor:"companyScreen"}},
+ {k:["real ai","tum ai","aap ai","chatgpt","artificial intelligence","scripted"],topic:"scripted",text:"I am the HWP AI Assistant — I give brief answers to public questions about jobs, careers and companies. I do not share private or personal information. If you do not get an answer, talk to our team on WhatsApp — 8700722831."},
+ {k:["ats","resume tips","resume banana","resume kaise","resume improve","resume format","resume check","cv tips","cv banana"],topic:"resume-ats",text:"Resume/ATS tips:\n1. Keep a simple format — clear headings (Summary, Skills, Experience, Education), with minimal tables/photos\n2. Include the important JD keywords in your actual skills; do not list a false skill\n3. State the result with each task, for example '40 calls a day' or 'team of 5'\n4. Clearly write your name, mobile, email and city at the top and send a PDF.\nIf you need more detail, say 'aur batao'.",act:{label:"View career tips →",screen:"candidate",anchor:"careerTips"}},
+ {k:["interview prep","interview ki taiyari","interview tips","interview me kya","interview questions","interview crack","interview"],topic:"interview",text:"Interview preparation:\n1. Read about the company and the role beforehand\n2. Prepare a short, clear answer to 'Tell me about yourself'\n3. Keep real examples of your skills ready — what you did and what result you achieved\n4. Arrive on time and carry your resume and documents.\nIf you need more detail, say 'aur batao'.",act:{label:"View career tips →",screen:"candidate",anchor:"careerTips"}},
+ {k:["application status","apply status","meri application","application ka kya","status check","application track","tracker","shortlist hua"],topic:"application-status",text:"Understanding application status:\nAfter applying, the stage progresses as follows — Applied → Under Review → Shortlisted → Interview → Selected/Offer → Joined.\nI cannot view your personal application here. Your actual status will be shown in the dashboard tracker after candidate login. Log in and check it there.",act:{label:"Open Jobs / candidate page →",screen:"candidate",anchor:"jobs"}},
+ {k:["job matching","match score","matching score","match %","match percentage","recommended jobs","profile match","ai matching","matching kaise"],topic:"job-matching",text:"How job matching works:\nYour profile — role, skills, location, experience and work-mode preference — is matched against the job requirements. Where a match % is shown, it appears after candidate login.\nA higher match is not a guarantee; final shortlisting is done by the employer/HR after reviewing the profile, skills and experience. Astrology/numerology is never used in matching or shortlisting.",act:{label:"View jobs →",screen:"candidate",anchor:"jobs"}},
+ {k:["job description","jd likh","jd banana","jd kaise"," jd "],topic:"jd",text:"The right way to write a JD (Job Description):\n1. Job title, location, work mode (On-site/Remote/Hybrid), experience and job type\n2. About the Role — what the work is, in 2-3 lines\n3. Responsibilities — 5-7 actual tasks in bullets\n4. Requirements — qualification, skills and language that are genuinely required\n5. Write only the eligibility set by the company.\nThe package is not shown on the public screen. For more detail, say 'aur batao'.",act:{label:"Open For Employers page →",screen:"company",anchor:"companyScreen"}},
+ {k:["hiring requirement","requirement dena","requirement share","staff requirement","manpower requirement","kitne candidate chahiye"],topic:"hiring-requirement",text:"To share a hiring requirement, keep these details ready:\n1. Role/profile and how many people are required\n2. Location and work mode\n3. Experience and must-have skills\n4. When joining is required and what the interview process will be.\nStart from the For Employers page; our team will understand the requirement and share matching candidates.",act:{label:"Get started for staff →",screen:"company",anchor:"companyScreen"}},
+ {k:["job post kaise","job posting process","job post karna","post a job","job publish","vacancy post","job post"],topic:"job-post",text:"The job posting process:\n1. Create an employer account / log in\n2. Enter the complete job details — title, company, location, mode, experience, complete JD and about the company\n3. On submission, the job goes for review; it goes live on the public list only after approval.\nPosting a job is free. For more detail, say 'aur batao'.",act:{label:"Open For Employers page →",screen:"company",anchor:"companyScreen"}},
  {k:["bechni","bechna","sell","publish","author","meri book","apni book"],o:PUBLIC.sellBook},
  {k:["kharid","buy","book chahiye","real side"],o:PUBLIC.buyBook},
  {k:["book","kitab","hwp books"],o:PUBLIC.buyBook},
- {k:["pan india","pure india","all india","kis sheher","location","kahan"],text:"Hum across India kaam karte hain — Delhi NCR, Mumbai, Bengaluru, Hyderabad, Pune, Lucknow, Jaipur aur pure India me hiring aur HWP Books ki reach hai. Kaam remote hota hai, aap kahin se bhi jud sakte hain."},
+ {k:["pan india","pure india","all india","kis sheher","location","kahan"],text:"We work across India — we hire and HWP Books reach Delhi NCR, Mumbai, Bengaluru, Hyderabad, Pune, Lucknow, Jaipur and all of India. Work is remote, so you can join from anywhere."},
  {k:["staff","hire","hiring","employee chahiye","team chahiye","recruit"],o:PUBLIC.staff},
- {k:["delete","edit","change karo","badal","hatao","galat ho gaya"],text:"Main CRM me koi change nahi kar sakta — main sirf guide aur jawab deta hoon. Data badalna, edit ya delete sirf owner Nidhi ki permission se hota hai. Team ke liye add-only rule hai: aap naya candidate/institute add kar sakte hain, purana data edit/delete nahi. Kuch galat ho gaya ho to owner ko batao.",team:true},
+ {k:["delete","edit","change karo","badal","hatao","galat ho gaya"],text:"I cannot make any changes in the CRM — I only guide and answer questions. Data can be changed, edited or deleted only with owner Nidhi's permission. The team follows an add-only rule: you can add a new candidate/institute, but cannot edit or delete existing data. If something has gone wrong, please inform the owner.",team:true},
  {k:["candidate add","add candidate","candidate dalna","candidate jodna"],o:TEAM.addCand,team:true},
  {k:["institute add","add institute","college add","institute dalna"],o:TEAM.addInst,team:true,hrOnly:true},
  {k:["attendance","check-in","check in","check-out","check out","hazri"],o:TEAM.attendance,team:true},
  {k:["incentive","mera paisa","payment kab"],o:TEAM.incentive,team:true},
  {k:["aaj ka kaam","task","dashboard","checklist"],o:TEAM.todayWork,team:true},
- {k:["intern","internship"],text:"HR Internship remote hai, across India se freshers aur students apply kar sakte hain. Monday–Friday, subah 9 se shaam 5, 6 months, certificate aur performance par full-time ka mauka milta hai.\nJobs page khol raha hoon — wahan HR Intern par apply karo.",
-  act:{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}},
+ {k:["intern","internship"],text:"The HR Internship is remote, and freshers and students from across India can apply. Monday–Friday, 9 AM to 5 PM, for 6 months, with a certificate and a performance-based opportunity for a full-time role.\nOpening the Jobs page — apply for HR Intern there.",
+  act:{label:"View jobs →",screen:"candidate",anchor:"jobs"}},
  {k:["fresher","nayi job","job","naukri","apply","vacancy","opening","kaam chahiye"],o:PUBLIC.job},
- {k:["register","profile","resume","cv"],text:"Profile register karna aasan hai:\n1. For Candidates page kholo\n2. Naam, number, sheher aur apni profile bharo\n3. Resume upload kar dein\nPhir hamari team tumhe sahi jobs ke liye connect karegi.",
-  act:{label:"Profile register karo →",screen:"candidate",anchor:"apply"}},
- {k:["campus","college","placement"],text:"Campus placement ke liye hum institutes ke saath milkar freshers ki hiring karte hain. Apne institute ki detail WhatsApp par bhejo, team connect karegi.",
-  act:{label:"WhatsApp par bhejo",wa:"Namaste, campus placement ke baare me baat karni hai."}},
- {k:["price","daam","cost","charge","fees","kitne ka","kitna lagega"],text:"Book ka payment amount Pay Now dabane par dikhta hai. Hiring ke charges tumhari requirement ke hisaab se discuss hote hain — budget-friendly rakhe jate hain. Sahi jaankari ke liye WhatsApp par baat karo.",
-  act:{label:"WhatsApp par poochho",wa:"Namaste, charges ke baare me jaankari chahiye."}},
- {k:["timing","time","kab khulta","office"],text:"Hamari team Monday–Friday, subah 9 baje se shaam 5 baje tak milti hai. Kaam remote hota hai aur hum across India serve karte hain."},
+ {k:["register","profile","resume","cv"],text:"Registering your profile is easy:\n1. Open the For Candidates page\n2. Enter your name, number, city and profile\n3. Upload your resume\nOur team will then connect with you for suitable jobs.",
+  act:{label:"Register your profile →",screen:"candidate",anchor:"apply"}},
+ {k:["campus","college","placement"],text:"For campus placement, we work with institutes to hire freshers. Send your institute details on WhatsApp and our team will connect with you.",
+  act:{label:"Send on WhatsApp",wa:"Hello, I would like to discuss campus placement."}},
+ {k:["price","daam","cost","charge","fees","kitne ka","kitna lagega"],text:"The book payment amount is shown when you tap Pay Now. Hiring charges are discussed based on your requirement and are kept budget-friendly. For accurate information, please speak with us on WhatsApp.",
+  act:{label:"Ask on WhatsApp",wa:"Hello, I would like information about the charges."}},
+ {k:["timing","time","kab khulta","office"],text:"Our team is available Monday–Friday, from 9 AM to 5 PM. We work remotely and serve clients across India."},
  {k:["whatsapp","call","phone","number","contact","baat"],o:PUBLIC.talk},
- {k:["namaste","hello","hi","hey"],text:"Namaste! Main HWP Assistant hoon. Batao, job chahiye, staff chahiye, ya book ke baare me jaanna hai? Neeche options bhi diye hain."}
+ {k:["namaste","hello","hi","hey"],text:"Hello! I am the HWP Assistant. Tell me, are you looking for a job, do you need staff, or would you like to know about the book? Options are also given below."}
 ];
 function answer(q){
   var s=" "+q.toLowerCase().trim()+" ",r=role(),follow=isFollowUp(s);
@@ -12518,20 +12518,20 @@ function answer(q){
   }
   if(follow&&lastTopic){
     if(FOLLOW[lastTopic])return {text:FOLLOW[lastTopic],actions:null};
-    return {text:"Upar wale topic ("+lastTopic+") par aur detail ke liye apna sawal thoda saaf likho — jaise 'resume tips', 'interview prep', 'job post process' ya 'numerology'. Neeche options bhi diye hain.",actions:null};
+    return {text:"For more detail on the above topic ("+lastTopic+"), please write your question a little more clearly — for example 'resume tips', 'interview prep', 'job post process' or 'numerology'. Options are also given below.",actions:null};
   }
-  return {text:"Ye samajh nahi aaya, maaf karo. Neeche diye options me se chuno, ya seedha WhatsApp par hamari team se baat karo — 8700722831.",
-          actions:[{label:"WhatsApp par baat karo",wa:"Namaste HR World Prime, mujhe jaankari chahiye."}]};
+  return {text:"Sorry, I did not understand that. Please choose from the options below, or speak directly with our team on WhatsApp — 8700722831.",
+          actions:[{label:"Chat on WhatsApp",wa:"Hello HR World Prime, I would like some information."}]};
 }
 
 function greet(){
   var r=role();
   if(r==="hr"||r==="freelancer")
-    botSay("Namaste! Main HWP Assistant hoon, tumhari team help ke liye yahan hoon.\nCandidate add karna, attendance, incentive ya aaj ka kaam — neeche option chuno, main step-by-step sahi jagah le jaunga. Tumhe sirf apni cheezein dikhengi. Main sirf guide karunga — CRM me koi change main nahi karunga, data tum khud bharoge.");
+    botSay("Hello! I am the HWP Assistant, here to help your team.\nTo add a candidate, check attendance or incentives, or view today's work, choose an option below and I will take you step by step to the right place. You will only see your own items. I will only guide you — I will not make any changes in the CRM; you will enter the data yourself.");
   else if(r==="owner")
-    botSay("Namaste! Main HWP Assistant hoon.\nTeam ke kaam — candidate/institute add, attendance, incentive, aaj ka kaam — aur public options, sab neeche diye hain. Option chuno, main sahi tab khol dunga.");
+    botSay("Hello! I am the HWP Assistant.\nTeam tasks — adding candidates/institutes, attendance, incentives and today's work — and public options are all given below. Choose an option and I will open the right tab.");
   else
-    botSay("Namaste! Main HWP AI Assistant hoon, HR World Prime se.\nJob, career ya company ke baare me kuch bhi poochho, brief me jawab dunga. Neeche option bhi chuno sakte ho.\nNote: Apna phone, email ya personal detail chat me mat likho.");
+    botSay("Hello! I am the HWP AI Assistant from HR World Prime.\nAsk anything about jobs, careers or the company, and I will answer briefly. You can also choose an option below.\nNote: Do not write your phone number, email or personal details in the chat.");
 }
 
 btn.onclick=function(){
@@ -13099,7 +13099,7 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
   <div class="hwp-guru-head">
     <div class="hwp-guru-ava" aria-hidden="true">✦</div>
     <div><b>HWP Guru</b><span>Career Suggestion · Astrology · Numerology</span></div>
-    <button type="button" id="hwpGuruClose" aria-label="Band karo">×</button>
+    <button type="button" id="hwpGuruClose" aria-label="Close">×</button>
   </div>
   <div class="hwp-guru-body">
     <div class="hwp-guru-tabs" role="tablist">
@@ -13108,7 +13108,7 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
       <button type="button" data-t="both" class="on">Combined</button>
     </div>
     <label for="hwpGuruName">Full Name (Optional)</label>
-    <input id="hwpGuruName" type="text" placeholder="Apna poora naam" autocomplete="off">
+    <input id="hwpGuruName" type="text" placeholder="Your full name" autocomplete="off">
     <div class="row">
       <div><label for="hwpGuruDob">Date of Birth</label><input id="hwpGuruDob" type="date"></div>
       <div><label for="hwpGuruTime">Birth Time</label><input id="hwpGuruTime" type="time"></div>
@@ -13119,30 +13119,30 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
     <input id="hwpGuruJob" type="text" placeholder="Jaise HR Executive, Sales, Developer" autocomplete="off">
     <div class="row">
       <div><label for="hwpGuruQual">Qualification (Optional)</label><input id="hwpGuruQual" type="text" placeholder="Jaise BCom, BTech, 12th" autocomplete="off"></div>
-      <div><label for="hwpGuruExp">Experience (Optional)</label><input id="hwpGuruExp" type="text" placeholder="Jaise Fresher, 2 saal HR" autocomplete="off"></div>
+      <div><label for="hwpGuruExp">Experience (Optional)</label><input id="hwpGuruExp" type="text" placeholder="For example: Fresher, 2 years HR" autocomplete="off"></div>
     </div>
     <label for="hwpGuruSkills">Skills / Interest (Optional)</label>
     <input id="hwpGuruSkills" type="text" placeholder="Jaise Excel, calling, coding, teaching" autocomplete="off">
     <label>Client–Candidate Compatibility (Optional)</label>
     <div class="row">
-      <div><input id="hwpGuruName2" type="text" placeholder="Dusra naam (client/candidate)" autocomplete="off"></div>
-      <div><input id="hwpGuruDob2" type="date" aria-label="Dusri date of birth"></div>
+      <div><input id="hwpGuruName2" type="text" placeholder="Second name (client/candidate)" autocomplete="off"></div>
+      <div><input id="hwpGuruDob2" type="date" aria-label="Second date of birth"></div>
     </div>
     <button type="button" id="hwpGuruGo">✦ Career Suggestion + Report Banao</button>
-    <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> Report banane par aapki bhari hui Guru details aur output HR World Prime ki internal backend sheet me save honge, taaki team aapko sahi career guidance de sake. Ye details public screen par nahi dikhengi aur AI ko nahi bheji jayengi.</div>
+    <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> When you generate a report, your Guru details and output are saved in HR World Prime's internal backend sheet so the team can guide your career correctly. These details are never shown on the public screen and are not sent to AI.</div>
     <div id="hwpGuruReport"></div>
     <div class="hwp-guru-chat">
-      <h4>✦ HWP Guru se sawal poochho</h4>
+      <h4>✦ Ask HWP Guru poochho</h4>
       <div class="hwp-guru-quick">
-        <button type="button" data-q="Mere liye kaunsi job suit karegi?">Job suit?</button>
-        <button type="button" data-q="Mera career kab growth karega?">Career growth?</button>
-        <button type="button" data-q="Paisa aur business ke liye kya guidance hai?">Paisa / Business?</button>
-        <button type="button" data-q="Relationship ke liye kya guidance hai?">Relationship?</button>
-        <button type="button" data-q="Meri strengths aur kamzori kya hain?">Strengths?</button>
+        <button type="button" data-q="Which job will suit me best?">Job suit?</button>
+        <button type="button" data-q="When will my career grow?">Career growth?</button>
+        <button type="button" data-q="What guidance is there for money and business?">Paisa / Business?</button>
+        <button type="button" data-q="What guidance is there for relationships?">Relationship?</button>
+        <button type="button" data-q="What are my strengths and weaknesses?">Strengths?</button>
       </div>
       <div id="hwpGuruMsgs" aria-live="polite"></div>
       <div class="hwp-guru-ask">
-        <input id="hwpGuruQ" type="text" placeholder="Apna sawal likho…" autocomplete="off" aria-label="HWP Guru se sawal">
+        <input id="hwpGuruQ" type="text" placeholder="Write your question…" autocomplete="off" aria-label="Ask HWP Guru">
         <button type="button" id="hwpGuruAsk">Poochho</button>
       </div>
     </div>
@@ -13162,7 +13162,7 @@ document.querySelectorAll(".hwp-guru-tabs button").forEach(function(b){b.onclick
 
 var RASHI=["Mesh (Aries)","Vrishabh (Taurus)","Mithun (Gemini)","Kark (Cancer)","Singh (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchik (Scorpio)","Dhanu (Sagittarius)","Makar (Capricorn)","Kumbh (Aquarius)","Meen (Pisces)"];
 var NAK=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
-var NUM={1:"Leader energy — nayi shuruaat, confidence aur apni pehchan banane ki taakat.",2:"Diplomat energy — samajhdari, patience aur rishton me balance.",3:"Creator energy — expression, khushi aur logon ko inspire karna.",4:"Builder energy — mehnat, system aur stable foundation.",5:"Explorer energy — change, freedom aur naye experiences.",6:"Caretaker energy — zimmedari, ghar-parivar aur seva bhav.",7:"Seeker energy — gehri soch, research aur inner growth.",8:"Achiever energy — ambition, paisa aur bade goals.",9:"Humanitarian energy — daya, completion aur sabke liye sochna.",11:"Master intuitive energy — inspiration aur spiritual insight (2 ka higher roop).",22:"Master builder energy — bade sapne ko asal roop dena (4 ka higher roop).",33:"Master teacher energy — pyaar aur guidance se uthana (6 ka higher roop)."};
+var NUM={1:"Leader energy — new beginnings, confidence and the strength to build your own identity.",2:"Diplomat energy — wisdom, patience and balance in relationships.",3:"Creator energy — expression, joy and inspiring people.",4:"Builder energy — hard work, systems and a stable foundation.",5:"Explorer energy — change, freedom and new experiences.",6:"Caretaker energy — responsibility, home and family, and a spirit of service.",7:"Seeker energy — deep thinking, research and inner growth.",8:"Achiever energy — ambition, money and big goals.",9:"Humanitarian energy — compassion, completion and thinking of everyone.",11:"Master intuitive energy — inspiration and spiritual insight (the higher form of 2).",22:"Master builder energy — giving real shape to big dreams (the higher form of 4).",33:"Master teacher energy — uplifting others with love and guidance (the higher form of 6)."};
 function norm(x){x=x%360;return x<0?x+360:x;}
 function julian(d){return d.getTime()/86400000+2440587.5;}
 function sunLon(jd){var T=(jd-2451545)/36525,L0=280.46646+T*(36000.76983+0.0003032*T),
@@ -13192,10 +13192,10 @@ document.getElementById("hwpGuruGo").onclick=function(){
       place=document.getElementById("hwpGuruPlace").value.trim(),
       out=document.getElementById("hwpGuruReport");
   if(!dob){out.style.display="block";
-    out.innerHTML='<div class="hwp-guru-rep"><p><b>Date of Birth</b> bharna zaroori hai, tabhi career suggestion aur report banegi. Naam optional hai.</p></div>';return;}
+    out.innerHTML='<div class="hwp-guru-rep"><p><b>Date of Birth</b> is required; only then can the career suggestion and report be generated. Name is optional.</p></div>';return;}
   var rawName=name; if(!name)name="Aap";
   var parts=dob.split("-").map(Number),tp=time.split(":").map(Number);
-  /* IST (UTC+5:30) maan kar UTC me badla — place ke hisaab se live version me timezone confirm hoga */
+  /* IST (UTC+5:30) maan kar UTC me badla — place indicate that live version me timezone confirm hoga */
   var utc=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],tp[0]-5,tp[1]-30));
   var jd=julian(utc),ay=ayanamsa(jd);
   var moonSid=norm(moonLon(jd)-ay),sunSid=norm(sunLon(jd)-ay),sunTrop=sunLon(jd);
@@ -13212,7 +13212,7 @@ document.getElementById("hwpGuruGo").onclick=function(){
       +'<div class="hwp-guru-cell"><small>Janma Nakshatra</small><b>'+NAK[nakIdx]+' · Pada '+pada+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Surya Rashi (Vedic Sun)</small><b>'+surya+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Sun Sign (Western)</small><b>'+RASHI[Math.floor(sunTrop/30)].split(" (")[1].replace(")","")+'</b></div>';
-    body+='<p><b>Astrology:</b> Aapki Chandra Rashi <b>'+rashi+'</b> aur Janma Nakshatra <b>'+NAK[nakIdx]+'</b> hai — Vedic astrology me mann, swabhav aur jeevan ki disha inhi se padhi jati hai. Surya Rashi <b>'+surya+'</b> aapki pehchan aur aatm-vishwas ko dikhati hai.</p>';
+    body+='<p><b>Astrology:</b> Your Moon Sign is <b>'+rashi+'</b> and your Birth Star is <b>'+NAK[nakIdx]+'</b> — in Vedic astrology, the mind, temperament and direction of life are read from these. Your Sun Sign is <b>'+surya+'</b>, which reflects your identity and self-confidence.</p>';
   }
   if(mode!=="astro"){
     cells+='<div class="hwp-guru-cell"><small>Life Path Number</small><b>'+life+'</b></div>'
@@ -13220,41 +13220,41 @@ document.getElementById("hwpGuruGo").onclick=function(){
       +'<div class="hwp-guru-cell"><small>Soul Urge Number</small><b>'+soul+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Birth Day Number</small><b>'+birthDay+'</b></div>';
     body+='<p><b>Numerology:</b> Life Path <b>'+life+'</b> — '+NUM[life]+'</p>'
-      +'<p>Destiny Number <b>'+destiny+'</b> — '+NUM[destiny]+' Personal Year <b>'+py+'</b> chal raha hai: '+(py===1?"nayi shuruaat ka saal.":py===9?"purana band karke aage badhne ka saal.":"mehnat aur growth ka saal, apne goals par focus rakhein.")+'</p>';
+      +'<p>Destiny Number <b>'+destiny+'</b> — '+NUM[destiny]+' Personal Year <b>'+py+'</b> is currently running: '+(py===1?"a year of new beginnings.":py===9?"a year to close the old chapter and move forward.":"a year of hard work and growth; stay focused on your goals.")+'</p>';
   }
   /* Career suitability — belief-based guidance only */
   var job=document.getElementById("hwpGuruJob").value.trim();
-  var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
-  var RANK={1:[["Team Lead / Manager","leadership aur decision lene ki taakat"],["Business Development Manager","apni pehchan aur target ownership"],["Entrepreneur / Apna Business","nayi shuruaat ki energy"],["Senior Sales Executive","confidence ke saath client jeetna"],["Operations Head","poori team ko disha dena"]],
-  2:[["HR Executive / Recruiter","logon ko samajhna aur jodna"],["Client Relationship Manager","bharosa aur patience"],["Counsellor / Student Advisor","sunna aur sahi salah dena"],["Customer Support Lead","shaanti se problem suljhana"],["Admin / Coordinator","balance ke saath kaam sambhalna"]],
-  3:[["Sales / Marketing Executive","expression aur logon ko convince karna"],["Trainer / Teacher","samjhana aur inspire karna"],["Content Creator / Writer","creative expression"],["Public Relations Executive","public-facing confidence"],["Business Development Executive","baat-cheet se mauke banana"]],
-  4:[["Operations Executive","system aur process ki taakat"],["Accounts Executive","hisaab-kitaab me safai"],["MIS / Data Entry Specialist","discipline aur accuracy"],["Engineer / Technician","practical building skill"],["Quality / Process Analyst","stable foundation banana"]],
-  5:[["Business Development Executive","change aur naye mauke pakadna"],["Field Sales / Travel Roles","ghumna aur logon se milna"],["Media / Marketing Roles","variety aur freedom"],["Customer Success Executive","har din naya challenge"],["Multi-tasking Operations Roles","ek saath kai kaam sambhalna"]],
-  6:[["Hospitality / Front Desk","seva aur zimmedari"],["Healthcare Support Roles","care aur bharosa"],["Teacher / Education Counsellor","guidance dena"],["HR / Admin Executive","parivar jaisa mahaul banana"],["Customer Care Lead","logon ki madad karna"]],
-  7:[["Data Analyst / MIS Analyst","gehri soch aur research"],["IT / Software Roles","specialist banna"],["Research / Content Analyst","sach tak pahunchna"],["Quality Analyst","detail par nazar"],["Finance Analyst","numbers ke peeche ka sach"]],
-  8:[["Finance / Accounts Manager","paisa aur bade goals"],["Real Estate Sales Manager","bade deal ki ambition"],["Business Manager","authority aur growth"],["Banking / Loan Executive","hisaab aur target"],["Operations Manager","bade scale par kaam"]],
-  9:[["Teacher / Mentor","dusron ko uthana"],["Healthcare / Social Sector Roles","seva bhav"],["Creative Lead","dil se kaam karna"],["HR / People Roles","sabke liye sochna"],["NGO / Community Roles","samaj ke liye kaam"]],
-  11:[["Counsellor / Coach","intuition aur guidance"],["Trainer / Motivational Speaker","inspire karna"],["HR / People Development","logon ki growth"],["Content Creator","gehra message dena"],["Team Lead","vision ke saath lead karna"]],
-  22:[["Project Manager","bade sapne ko asal roop dena"],["Operations Head","enterprise banana"],["Construction / Infra Roles","mazboot foundation"],["Business Head","bade scale ki planning"],["Senior Manager","lambe samay ka impact"]],
-  33:[["Teacher / Mentor","pyaar se guidance"],["Healthcare Roles","seva aur care"],["Education Counsellor","sahi raasta dikhana"],["Community / NGO Lead","sabko saath lena"],["HR / Training Roles","logon ko uthana"]]};
+  var CAREER={1:"leadership, management, own business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
+  var RANK={1:[["Team Lead / Manager","leadership and decision-making ability"],["Business Development Manager","your identity and ownership of targets"],["Entrepreneur / Own Business","energy of new beginnings"],["Senior Sales Executive","winning clients with confidence"],["Operations Head","giving direction to the whole team"]],
+  2:[["HR Executive / Recruiter","understanding and connecting with people"],["Client Relationship Manager","trust and patience"],["Counsellor / Student Advisor","listening and giving the right advice"],["Customer Support Lead","shaanti se problem suljhana"],["Admin / Coordinator","managing work with balance"]],
+  3:[["Sales / Marketing Executive","expression and convincing people"],["Trainer / Teacher","explaining and inspiring"],["Content Creator / Writer","creative expression"],["Public Relations Executive","public-facing confidence"],["Business Development Executive","creating opportunities through conversation"]],
+  4:[["Operations Executive","strength in systems and processes"],["Accounts Executive","clarity in accounts and records"],["MIS / Data Entry Specialist","discipline and accuracy"],["Engineer / Technician","practical building skill"],["Quality / Process Analyst","building a stable foundation"]],
+  5:[["Business Development Executive","embracing change and seizing new opportunities"],["Field Sales / Travel Roles","travelling and meeting people"],["Media / Marketing Roles","variety and freedom"],["Customer Success Executive","a new challenge every day"],["Multi-tasking Operations Roles","handling several tasks at once"]],
+  6:[["Hospitality / Front Desk","service and responsibility"],["Healthcare Support Roles","care and trust"],["Teacher / Education Counsellor","providing guidance"],["HR / Admin Executive","creating a family-like environment"],["Customer Care Lead","helping people"]],
+  7:[["Data Analyst / MIS Analyst","deep thinking and research"],["IT / Software Roles","becoming a specialist"],["Research / Content Analyst","reaching the truth"],["Quality Analyst","an eye for detail"],["Finance Analyst","the truth behind the numbers"]],
+  8:[["Finance / Accounts Manager","money and big goals"],["Real Estate Sales Manager","ambition for big deals"],["Business Manager","authority and growth"],["Banking / Loan Executive","accounts and targets"],["Operations Manager","working at a large scale"]],
+  9:[["Teacher / Mentor","uplifting others"],["Healthcare / Social Sector Roles","spirit of service"],["Creative Lead","working from the heart"],["HR / People Roles","thinking for everyone"],["NGO / Community Roles","working for society"]],
+  11:[["Counsellor / Coach","intuition and guidance"],["Trainer / Motivational Speaker","inspiring others"],["HR / People Development","people's growth"],["Content Creator","delivering a deep message"],["Team Lead","leading with vision"]],
+  22:[["Project Manager","giving real shape to big dreams"],["Operations Head","building an enterprise"],["Construction / Infra Roles","a strong foundation"],["Business Head","large-scale planning"],["Senior Manager","long-term impact"]],
+  33:[["Teacher / Mentor","pyaar se guidance"],["Healthcare Roles","service and care"],["Education Counsellor","showing the right path"],["Community / NGO Lead","taking everyone along"],["HR / Training Roles","uplifting people"]]};
   var filled=(job+" "+document.getElementById("hwpGuruQual").value+" "+document.getElementById("hwpGuruExp").value+" "+document.getElementById("hwpGuruSkills").value).toLowerCase();
   var ranked=(RANK[life]||RANK[reduceNum(life,false)]).map(function(r,i){
     var score=100-i*8,why=r[1];
     var words=r[0].toLowerCase().split(/[^a-z]+/);
-    for(var w=0;w<words.length;w++){if(words[w].length>3&&filled.indexOf(words[w])>-1){score+=25;why+=" · aapki bhari detail se bhi match";break;}}
-    if(/excel|data|mis|computer/.test(filled)&&/data|mis|analyst|accounts/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
-    if(/calling|sales|communication|bolna/.test(filled)&&/sales|business development|customer/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
-    if(/coding|software|developer|it\b/.test(filled)&&/it |software|data/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
-    if(/teach|padhana|training/.test(filled)&&/teacher|trainer|mentor/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
-    if(/hr|recruit|hiring/.test(filled)&&/hr |recruiter|people/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    for(var w=0;w<words.length;w++){if(words[w].length>3&&filled.indexOf(words[w])>-1){score+=25;why+=" · also matches the details you entered";break;}}
+    if(/excel|data|mis|computer/.test(filled)&&/data|mis|analyst|accounts/.test(r[0].toLowerCase())){score+=18;why+=" · a practical fit with your skills";}
+    if(/calling|sales|communication|bolna/.test(filled)&&/sales|business development|customer/.test(r[0].toLowerCase())){score+=18;why+=" · a practical fit with your skills";}
+    if(/coding|software|developer|it\b/.test(filled)&&/it |software|data/.test(r[0].toLowerCase())){score+=18;why+=" · a practical fit with your skills";}
+    if(/teach|padhana|training/.test(filled)&&/teacher|trainer|mentor/.test(r[0].toLowerCase())){score+=18;why+=" · a practical fit with your skills";}
+    if(/hr|recruit|hiring/.test(filled)&&/hr |recruiter|people/.test(r[0].toLowerCase())){score+=18;why+=" · a practical fit with your skills";}
     return {role:r[0],why:why,score:score};}).sort(function(a,b){return b.score-a.score;});
   window.__hwpGuruCtx.ranked=ranked;
   body+='<p><b>✦ Best Career / Job Suggestion (rank-wise):</b></p><p>'
     +ranked.map(function(r,i){return "<b>"+(i+1)+". "+esc(r.role)+"</b> — "+esc(r.why);}).join("<br>")
-    +'</p><p>Ye suggestion Life Path <b>'+life+'</b> (belief-based) aur aapki bhari details (qualification / experience / skills) ke practical fit ko mila kar hai.'
-    +(job?' Aapka target profile <b>'+esc(job)+'</b> hai — upar ki list se compare karke dekho, asal suitability skill, experience aur interview se tay hogi.':'')
-    +' <b>Final hiring decision hamesha skill, experience aur merit par hoga — astrology/numerology se kisi ko reject nahi kiya jayega.</b></p>'
-    +'<p><b>Agla kadam:</b> Upar ke pehle 2 role All Jobs me search karke apply karo, resume me wahi skills upar rakho jo role se match karti hain.</p>';
+    +'</p><p>This suggestion is based on Life Path <b>'+life+'</b> (belief-based) combined with the practical fit of the details you entered (qualification / experience / skills).'
+    +(job?' Your target profile is <b>'+esc(job)+'</b> — compare it with the list above; actual suitability will be determined by skills, experience and the interview.':'')
+    +' <b>The final hiring decision will always be based on skills, experience and merit — no one will be rejected based on astrology/numerology.</b></p>'
+    +'<p><b>Next step:</b> Search for the first 2 roles above in All Jobs and apply; place the skills that match the role at the top of your resume.</p>';
   /* Client–candidate compatibility — belief-based harmony only */
   var name2=document.getElementById("hwpGuruName2").value.trim(),dob2=document.getElementById("hwpGuruDob2").value;
   if(name2&&dob2){
@@ -13262,15 +13262,15 @@ document.getElementById("hwpGuruGo").onclick=function(){
     var life2=reduceNum(d2.reduce(function(a,c){return a+c;},0),true);
     var a=reduceNum(life,false),b=reduceNum(life2,false);
     var friendly={1:[1,2,3,9],2:[1,2,4,7],3:[1,3,5,9],4:[2,4,7,8],5:[1,3,5,6],6:[3,6,9,5],7:[2,4,7],8:[4,8,6],9:[1,3,6,9]};
-    var score=(friendly[a]&&friendly[a].indexOf(b)>-1)?"Achhi harmony mani jati hai":"Alag working style mana jata hai — clear communication se balance banega";
-    body+='<p><b>Compatibility — '+esc(name)+' × '+esc(name2)+' (belief-based):</b> Life Path '+life+' aur '+life2+' — '+score+'. Ye sirf kaam ke mahaul ki ek belief-based jhalak hai. <b>Candidate client ko suit karega ya nahi, ye final decision skill, experience, JD match aur interview se hoga — astrology se reject kabhi nahi.</b></p>';
+    var score=(friendly[a]&&friendly[a].indexOf(b)>-1)?"Considered to have good harmony":"A different working style is indicated — balance will come through clear communication";
+    body+='<p><b>Compatibility — '+esc(name)+' × '+esc(name2)+' (belief-based):</b> Life Path '+life+' aur '+life2+' — '+score+'. This is only a belief-based glimpse of the work environment. <b>Whether a candidate suits a client will finally be decided by skills, experience, JD match and the interview — never rejected based on astrology.</b></p>';
   }
   out.style.display="block";
   out.innerHTML='<div class="hwp-guru-rep"><h3>✦ '+esc(name)+' — HWP Guru Report</h3>'
     +'<div class="sub">'+dob+' · '+time+(place?' · '+esc(place):'')+' · Real astronomical calculation (Lahiri ayanamsa)</div>'
     +'<div class="hwp-guru-grid">'+cells+'</div>'+body
-    +'<div class="hwp-guru-disc"><b>Note:</b> Ye report belief-based hai, sirf personal guidance aur manoranjan ke liye. Ye koi scientific guarantee nahi hai aur <b>hiring, selection ya kisi bhi professional decision me iska use bilkul nahi hoga</b>.</div>'
-    +'<p id="hwpGuruSaveStatus" role="status">Details internal backend sheet me save ho rahi hain…</p></div>';
+    +'<div class="hwp-guru-disc"><b>Note:</b> This report is belief-based and is only for personal guidance and entertainment. It is not a scientific guarantee, and <b>it must not be used in hiring, selection or any professional decision</b>.</div>'
+    +'<p id="hwpGuruSaveStatus" role="status">Details are being saved to the internal backend sheet…</p></div>';
   out.scrollIntoView({behavior:"smooth",block:"nearest"});
   /* Nidhi rule: Guru filled details + output backend sheet me save.
      Save background me hota hai, report screen stuck nahi hoti. */
@@ -13293,13 +13293,13 @@ document.getElementById("hwpGuruGo").onclick=function(){
       rankedSuggestions:(window.__hwpGuruCtx&&window.__hwpGuruCtx.ranked)||[],
       reportText:(out.innerText||"").slice(0,6000)};
     if(typeof api!=="function"){
-      if(statusEl)statusEl.textContent="Details save nahi ho payi — backend connection check karke report dobara banao.";
+      if(statusEl)statusEl.textContent="Details could not be saved — check the backend connection and generate the report again.";
       return;
     }
     api("saveGuruReport",{applyToken:applyTok,timeoutMs:25000,data:payload}).then(function(r){
-      if(statusEl)statusEl.textContent=r&&r.saved?"✓ Details internal backend sheet me save ho gayi hain.":"Details save nahi ho payi — report dobara banao.";
+      if(statusEl)statusEl.textContent=r&&r.saved?"✓ Details have been saved to the internal backend sheet.":"Details could not be saved — generate the report again.";
     }).catch(function(){
-      if(statusEl)statusEl.textContent="Details save nahi ho payi — internet check karke report dobara banao.";
+      if(statusEl)statusEl.textContent="Details could not be saved — check your internet connection and generate the report again.";
     });
   })();
 };
@@ -13310,40 +13310,40 @@ document.getElementById("hwpGuruGo").onclick=function(){
 var msgs=document.getElementById("hwpGuruMsgs"),q=document.getElementById("hwpGuruQ");
 function add(text,who){var d=document.createElement("div");d.className="hwp-guru-msg "+who;
   d.appendChild(document.createTextNode(text));msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
-add("Namaste! Main HWP Guru hoon. Mera main kaam hai DOB aur bhari details se best career/job suggest karna. Upar details bharo, ya yahan advance command likho: /career 19-06-1996 — turant output dunga. Saare commands ke liye /help likho.","bot");
-var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
+add("Hello! I am HWP Guru. My main role is to suggest the best career/job based on your DOB and the details you enter. Enter your details above, or write an advanced command here: /career 19-06-1996 — I will give you the output immediately. For all commands, write /help.","bot");
+var CAREER={1:"leadership, management, own business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
 function answer(text){
   var c=window.__hwpGuruCtx,t=text.toLowerCase();
-  if(!c)return "Pehle upar date of birth bhar kar report banao, ya yahan advance command likho: /career 19-06-1996 — turant best career/job suggestion dunga. Bina DOB ke guess nahi karunga.";
-  var head=c.name.split(" ")[0]+", aapki Chandra Rashi "+c.rashi+", Nakshatra "+c.nak+" (Pada "+c.pada+") aur Life Path "+c.life+" hai. ";
-  var tail="\n\nYe belief-based guidance hai, guarantee nahi. Asal result aapke kaam, skill aur faislon se banta hai.";
+  if(!c)return "First enter your date of birth above and generate the report, or write an advanced command here: /career 19-06-1996 — I will immediately suggest the best career/job. I will not guess without a DOB.";
+  var head=c.name.split(" ")[0]+", your Moon Sign is "+c.rashi+", Nakshatra "+c.nak+" (Pada "+c.pada+") and Life Path is "+c.life+". ";
+  var tail="\n\nThis is belief-based guidance, not a guarantee. Actual results come from your work, skills and decisions.";
   if(/job|career|naukri|kaam|suit|profile|interview|promotion|growth/.test(t)){
     return head+"Best career/job suggestion rank-wise:\n"+((c.ranked||[]).map(function(r,i){return (i+1)+". "+r.role+" — "+r.why;}).join("\n")||(CAREER[c.life]||CAREER[reduceNum(c.life,false)]))+"."
-    +(c.job?" Aapka target profile '"+c.job+"' hai — uske liye skill aur experience hi asal suitability tay karenge, ye sirf ek sanket hai.":"")
-    +" Personal Year "+c.py+" chal raha hai: "+(c.py===1?"nayi shuruaat aur naye role ke liye achha samay mana jata hai.":c.py===8?"mehnat ka phal aur authority badhne ka saal mana jata hai.":c.py===9?"purani cheezein band karke nayi disha lene ka saal mana jata hai.":"steady mehnat aur skill badhane se growth ka saal mana jata hai.")
-    +"\n\nPractical kadam: apni profile ki 2-3 core skills mazboot karo, roz apply/network karo, aur interview ki taiyaari rakho. Hiring ka final decision hamesha skill aur merit par hoga — astrology se koi reject nahi hoga."+tail;}
+    +(c.job?" Your target profile is '"+c.job+"' — for that, skills and experience alone will determine actual suitability; this is only an indication.":"")
+    +" Personal Year "+c.py+" is currently running: "+(c.py===1?"is considered a good time for a new beginning and a new role.":c.py===8?"is considered a year when hard work bears fruit and authority grows.":c.py===9?"is considered a year to close old matters and take a new direction.":"is considered a year of growth through steady hard work and skill development.")
+    +"\n\nPractical step: Strengthen 2-3 core skills in your profile, apply and network every day, and stay prepared for interviews. The final hiring decision will always be based on skills and merit — no one will be rejected based on astrology."+tail;}
   if(/paisa|money|business|dhan|income|salary|wealth/.test(t)){
-    return head+"Paisa/business me Life Path "+c.life+" aur Destiny "+c.destiny+" ke hisaab se "+(c.life===8||c.life===4?"system, hisaab-kitaab aur lambe samay ki planning aapki taakat mani jati hai.":"logon se judkar aur apni pehchan banakar aamdani badhane ka yog mana jata hai.")
-    +" Personal Year "+c.py+" me bade kharche se pehle budget zaroor banao."
-    +"\n\nPractical kadam: kharcha likho, emergency saving shuru karo, aur koi bhi investment bina samjhe mat karo. Ye financial advice nahi hai."+tail;}
+    return head+"In money/business, Life Path "+c.life+" and Destiny "+c.destiny+" indicate that "+(c.life===8||c.life===4?"systems, accounts and long-term planning are considered your strengths.":"growing your income by connecting with people and building your identity is considered favourable.")
+    +" Personal Year "+c.py+" — always make a budget before major expenses."
+    +"\n\nPractical step: Track your expenses, start emergency savings, and do not make any investment without understanding it. This is not financial advice."+tail;}
   if(/love|relationship|shaadi|shadi|partner|rishta|marriage/.test(t)){
-    return head+"Rishton me Soul Urge "+c.soul+" aapki andar ki chahat dikhata hai — "+(NUM[c.soul]||"")
-    +" Chandra Rashi "+c.rashi+" ke hisaab se saaf baat-cheet aur bharosa aapke liye sabse zaroori mana jata hai."
-    +"\n\nPractical kadam: jo baat mann me hai wo shaanti se saamne rakho, dusre ki baat bhi poori suno. Kisi ke faisle ki guarantee astrology nahi de sakti."+tail;}
+    return head+"Rishton me Soul Urge "+c.soul+" shows your inner desire — "+(NUM[c.soul]||"")
+    +" Chandra Rashi "+c.rashi+", clear communication and trust are considered most important for you."
+    +"\n\nPractical step: Express what is on your mind calmly, and listen fully to the other person as well. Astrology cannot guarantee anyone's decision."+tail;}
   if(/health|sehat|bimari|tension|stress/.test(t)){
-    return head+"Sehat ke liye main sirf itna kahunga: neend, khana aur roz thoda chalna — ye teen cheezein aapke chart se zyada asar karti hain. Koi takleef ho to doctor ko zaroor dikhao, astrology ilaaj nahi hai."+tail;}
+    return head+"For health, I will only say this: sleep, food and a short walk every day — these three things have more impact than your chart. If you have any problem, please see a doctor; astrology is not a treatment."+tail;}
   if(/strength|kamzori|weak|taakat|swabhav|personality/.test(t)){
-    return head+"Aapki taakat: "+(NUM[c.life]||"")+" Destiny "+c.destiny+" aapki bahari pehchan hai: "+(NUM[c.destiny]||"")
-    +"\n\nDhyaan dene wali baat: Personal Year "+c.py+" me jaldbazi ke faisle taalna aur ek kaam par focus rakhna faydemand mana jata hai."+tail;}
+    return head+"Your strength: "+(NUM[c.life]||"")+" Destiny "+c.destiny+" is your outer identity: "+(NUM[c.destiny]||"")
+    +"\n\nPoint to note: In Personal Year "+c.py+", avoiding hasty decisions and focusing on one task is considered beneficial."+tail;}
   if(/candidate|client|compatib|match/.test(t)){
-    return head+"Client–candidate compatibility ke liye upar dusra naam aur uski date of birth bhar kar report banao, wahan harmony ka sanket milega. Final decision hamesha skill, JD match aur interview se hoga — astrology se reject kabhi nahi."+tail;}
-  return head+"Aapke sawal par mera sanket ye hai: "+(NUM[c.life]||"")
-    +" Personal Year "+c.py+" me jo kaam aap lagatar aur imaandari se karoge, wahi aage badhega."
-    +"\n\nAur saaf jawab ke liye sawal thoda khol kar poochho — jaise career, paisa, relationship ya strengths."+tail;
+    return head+"For client–candidate compatibility, enter the second name and their date of birth above and generate the report; you will find an indication of harmony there. The final decision will always be based on skills, JD match and the interview — never rejected based on astrology."+tail;}
+  return head+"My indication on your question is this: "+(NUM[c.life]||"")
+    +" Personal Year "+c.py+", the work you do consistently and honestly will progress."
+    +"\n\nFor a clearer answer, please ask your question in a little more detail — for example, career, money, relationships or strengths."+tail;
 }
 function ask(text){text=(text||"").trim();if(!text)return;add(text,"me");q.value="";
   var dm=text.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
-  if(/^\/(help|commands)\b/i.test(text)){setTimeout(function(){add("Advance commands:\n/career DD-MM-YYYY — DOB se best career/job suggestion + report\n/report DD-MM-YYYY — poori report\nSirf date likho (jaise 19-06-1996) to bhi output milega.\nReport ke baad poochho: job suit, career growth, paisa, relationship, strengths.","bot");},350);return;}
+  if(/^\/(help|commands)\b/i.test(text)){setTimeout(function(){add("Advanced commands:\n/career DD-MM-YYYY — best career/job suggestion + report from DOB\n/report DD-MM-YYYY — full report\nYou can also just write the date (for example 19-06-1996) to get the output.\nAfter the report, ask about: job suitability, career growth, money, relationships, strengths.","bot");},350);return;}
   if(dm&&(/(career|job|report|suggest|best)/i.test(text)||text.replace(/[\d\-\/.\s]/g,"")==="")){
     var dd=("0"+dm[1]).slice(-2),mm=("0"+dm[2]).slice(-2);
     document.getElementById("hwpGuruDob").value=dm[3]+"-"+mm+"-"+dd;
@@ -13378,8 +13378,8 @@ if(!panel||!msgs||!form||!input)return;
 var sub=panel.querySelector(".hwp-asst-head span");
 if(sub)sub.textContent="Advance AI · Jobs · Career · Company";
 var bar=document.createElement("div");bar.id="hwpAsstAdvance";
-[["💼 Jobs","Mujhe job chahiye"],["🧭 Career Guidance","Career guidance chahiye"],
- ["🏢 Hire Staff","Mujhe staff hire karna hai"],["✦ HWP Guru",null],
+[["💼 Jobs","I need a job"],["🧭 Career Guidance","I need career guidance"],
+ ["🏢 Hire Staff","I need to hire staff"],["✦ HWP Guru",null],
  ["↺ Clear Chat",null]].forEach(function(x){
   var b=document.createElement("button");b.type="button";b.textContent=x[0];
   b.onclick=function(){
@@ -13411,7 +13411,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   var v=document.createElement("button");v.type="button";v.id="hwpAsstVoice";
-  v.textContent="🎤";v.setAttribute("aria-label","Bol kar sawal poochho");
+  v.textContent="🎤";v.setAttribute("aria-label","Ask by speaking");
   v.onclick=function(){
     var r=new SR();r.lang="hi-IN";r.interimResults=false;
     r.onresult=function(e){input.value=e.results[0][0].transcript;input.focus();};
