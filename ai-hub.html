@@ -253,6 +253,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)
 .stat b{font-size:34px;display:block;color:var(--primary);font-family:var(--font-head);font-weight:700;line-height:1.15}
 .stat span{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:6px 0 16px}
+/* jobs-display-chips-24dec: number cards ke neeche count chips */
+#liveJobChips{margin:12px 0 4px;display:grid;gap:8px}
+#liveJobChips .chip-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#liveJobChips .chip-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#68716B;min-width:86px}
+#liveJobChips .job-chip{border:1px solid #E7DFC9;background:#FCFAF3;color:#174D3A;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+#liveJobChips .job-chip:hover{border-color:#C5A15B;background:#F7F3E8}
+#liveJobChips .job-chip.active{background:#174D3A;border-color:#174D3A;color:#fff}
+#liveJobChips .job-chip b{color:#C5A15B;font-weight:800}
+#liveJobChips .job-chip.active b{color:#E9D9AE}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .toolbar h3{font-size:18px}
 .tablewrap{overflow-x:auto;border-radius:var(--r-md);box-shadow:var(--shadow-sm);border:1px solid var(--border);background:var(--surface)}
@@ -3540,6 +3549,12 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
             <span><button class="small ghost" type="button" id="liveJobsRefreshBtn">Refresh</button></span></div>
           <p class="sub">All live vacancies on HWP AI HUB. Fresh data syncs every time this tab opens.</p>
           <div class="stats" id="liveJobsStats"></div>
+          <div id="liveJobChips" aria-label="Top locations, profiles and industries"></div>
+          <div style="margin:10px 0 2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="small" id="liveJobsShareBtn">Share Jobs Summary</button>
+            <button type="button" class="small ghost" id="liveJobsCopyBtn">Copy Jobs Summary</button>
+            <span class="sub" id="liveJobsShareMsg"></span>
+          </div>
           <div class="filters">
             <input id="liveJobSearch" placeholder="Search job title, company, city or Job ID…" aria-label="Search live jobs">
             <select id="liveJobProfile" aria-label="Filter by profile"><option value="">All Profiles</option></select>
@@ -5452,6 +5467,29 @@ const LIVE_JOB_FILTERS = [
   ["liveJobCategory","category","All Categories"],
   ["liveJobType","type","All Job Types"]];
 function liveJobCleanLoc(v){ return String(v||"").replace(/pan\s*india/gi,"Across India"); }
+/* jobs-display-chips-24dec: top locations/profiles/industries count chips,
+   click = wahi filter select set hota hai (dropdown filters bhi waisi hi) */
+const LIVE_JOB_CHIP_GROUPS = [
+  ["location","liveJobLocation","Locations",8],
+  ["profile","liveJobProfile","Profiles",8],
+  ["industry","liveJobIndustry","Industries",6]];
+function renderLiveJobChips(facets){
+  const box=$("liveJobChips"); if(!box||!facets) return;
+  box.innerHTML = LIVE_JOB_CHIP_GROUPS.map(function(g){
+    const vals=(facets[g[0]]||[]).slice(0,g[3]);
+    if(!vals.length) return "";
+    const sel=$(g[1]), cur=sel?sel.value:"";
+    return '<div class="chip-row"><span class="chip-label">'+g[2]+'</span>'+
+      vals.map(function(x){
+        const label=liveJobCleanLoc(x.value);
+        const short=label.length>44?label.slice(0,43)+"\u2026":label;
+        return '<button type="button" class="job-chip'+(cur===x.value?" active":"")+
+          '" data-chip-select="'+g[1]+'" data-chip-value="'+pEsc(x.value)+
+          '" title="'+pEsc(label)+'">'+pEsc(short)+' <b>('+
+          Number(x.count).toLocaleString("en-IN")+')</b></button>';
+      }).join("")+'</div>';
+  }).join("");
+}
 function fillLiveJobFacets(facets){
   if(!facets) return;
   LIVE_JOB_FILTERS.forEach(function(cfg){
@@ -5463,6 +5501,7 @@ function fillLiveJobFacets(facets){
     }).join("");
     if(keep && vals.some(function(x){return x.value===keep;})) sel.value=keep;
   });
+  renderLiveJobChips(facets);
 }
 function readLiveJobFilters(){
   const f={};
@@ -5545,11 +5584,48 @@ $("liveJobClearBtn").addEventListener("click", function() {
   LIVE_JOB_FILTERS.forEach(function(cfg){ if($(cfg[0])) $(cfg[0]).value=""; });
   if($("liveJobSort")) $("liveJobSort").value="";
   readLiveJobFilters();
+  if(liveJobsState.facets) renderLiveJobChips(liveJobsState.facets);
   loadLiveJobsTab(false);
 });
 LIVE_JOB_FILTERS.forEach(function(cfg){
   const sel=$(cfg[0]); if(!sel) return;
   sel.addEventListener("change", function(){ readLiveJobFilters(); loadLiveJobsTab(false); });
+});
+/* jobs-display-chips-24dec: promotion/show summary — sirf public counts,
+   koi phone/email/resume/source/package nahi */
+function liveJobsPromoSummary(){
+  const st=liveJobsState, f=st.facets||{};
+  function top(key,n){
+    return (f[key]||[]).slice(0,n).map(function(x){
+      return liveJobCleanLoc(x.value)+" ("+Number(x.count).toLocaleString("en-IN")+")";
+    }).join(", ");
+  }
+  const lines=["HWP AI HUB — Live Jobs: "+Number(st.total||0).toLocaleString("en-IN")];
+  if(top("location",5)) lines.push("Top Locations: "+top("location",5));
+  if(top("profile",5)) lines.push("Top Profiles: "+top("profile",5));
+  if(top("industry",5)) lines.push("Top Industries: "+top("industry",5));
+  lines.push("Explore jobs: https://hrworldprime.github.io/HR-World-Prime-/job-openings.html");
+  lines.push("HR World Prime — One Professional Partner. All Solutions.");
+  return lines.join("\n");
+}
+async function shareLiveJobsSummary(copyOnly){
+  const text=liveJobsPromoSummary(), msg=$("liveJobsShareMsg");
+  try{
+    if(!copyOnly && navigator.share){ await navigator.share({title:"HWP AI HUB — Live Jobs",text:text}); if(msg)msg.textContent="Shared."; return; }
+    await navigator.clipboard.writeText(text);
+    if(msg)msg.textContent="Jobs summary copied — kahin bhi paste karke dikha sakte hain.";
+  }catch(e){ if(msg)msg.textContent="Copy nahi hua, dobara try karein."; }
+}
+$("liveJobsShareBtn").addEventListener("click", function(){ shareLiveJobsSummary(false); });
+$("liveJobsCopyBtn").addEventListener("click", function(){ shareLiveJobsSummary(true); });
+$("liveJobChips").addEventListener("click", function(e){
+  const btn=e.target.closest("[data-chip-select]"); if(!btn) return;
+  const sel=$(btn.getAttribute("data-chip-select")); if(!sel) return;
+  const val=btn.getAttribute("data-chip-value");
+  sel.value = (sel.value===val) ? "" : val;
+  readLiveJobFilters();
+  if(liveJobsState.facets) renderLiveJobChips(liveJobsState.facets);
+  loadLiveJobsTab(false);
 });
 $("liveJobSort").addEventListener("change", function(){
   readLiveJobFilters(); loadLiveJobsTab(false);
