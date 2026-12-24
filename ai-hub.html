@@ -1112,7 +1112,7 @@ body:not(.ref-first) .setup a{color:#9A7B3F}
 #clientAccount .dash-card b,#candidateAccount .dash-card b{color:#173F35}
 #crm .stat{border-top:3px solid #C5A15B}
 #crm [id^="tab-"] .stat{border-top-color:#C5A15B}
-#crm .stat b{color:#173F35;background:none;-webkit-text-fill-color:#173F35;animation:none;font-family:var(--font-serif);font-size:38px}
+#crm .stat b{color:#173F35;background:none;-webkit-text-fill-color:#173F35;animation:none;font-family:var(--font-ds-head);font-size:34px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2}
 #crm .stat span{color:#66716A}
 #crm .stat .pos{color:#26764D}#crm .stat .neg{color:#B83B3B}
 #crm .amt-in{color:#26764D}#crm .amt-out{color:#B83B3B}
@@ -5227,15 +5227,16 @@ document.addEventListener("click",async function(e){
   }catch(err){showMsg($("internalWalletMsg"),err.message,false);}
 });
 function renderStats(d) {
-  let html = `<div class="stat"><b>${d.totalCandidates}</b><span>Total candidates</span></div>
-    <div class="stat"><b>${d.newToday}</b><span>New today</span></div>
-    <div class="stat"><b>${d.byStatus.Interview || 0}</b><span>In interview</span></div>
-    <div class="stat"><b>${d.placedCandidates ?? d.byStatus.Placed ?? 0}</b><span>Placed candidates</span></div>`;
+  const fmt = v => Number(v || 0).toLocaleString("en-IN");
+  let html = `<div class="stat"><b>${fmt(d.totalCandidates)}</b><span>Total candidates</span></div>
+    <div class="stat"><b>${fmt(d.newToday)}</b><span>New today</span></div>
+    <div class="stat"><b>${fmt(d.byStatus.Interview || 0)}</b><span>In interview</span></div>
+    <div class="stat"><b>${fmt(d.placedCandidates ?? d.byStatus.Placed ?? 0)}</b><span>Placed candidates</span></div>`;
   if (session.role === "owner") html +=
-    `<div class="stat"><b>${d.totalClients ?? 0}</b><span>Total clients</span></div>
-     <div class="stat"><b>${d.activeClients ?? 0}</b><span>Active clients</span></div>
-     <div class="stat"><b>${d.totalInstitutes ?? institutes.length}</b><span>Campus institutes</span></div>
-     <div class="stat"><b>${d.instituteTieUps ?? 0}</b><span>Institute tie-ups</span></div>`;
+    `<div class="stat"><b>${fmt(d.totalClients ?? 0)}</b><span>Total clients</span></div>
+     <div class="stat"><b>${fmt(d.activeClients ?? 0)}</b><span>Active clients</span></div>
+     <div class="stat"><b>${fmt(d.totalInstitutes ?? institutes.length)}</b><span>Campus institutes</span></div>
+     <div class="stat"><b>${fmt(d.instituteTieUps ?? 0)}</b><span>Institute tie-ups</span></div>`;
   $("stats").innerHTML = html;
 }
 const OWNER_TABS = ["dashboard","commandcentre","securitycentre","candidates","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
