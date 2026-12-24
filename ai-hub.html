@@ -4790,6 +4790,32 @@ let session = JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.get
 let candidates = [], clients = [], institutes = [], users = [], accounts = [], accountsSummary = null, acctView = "pl";
 let loginId = "";       // Owner: WhatsApp number; Team: Employee Code
 const $ = id => document.getElementById(id);
+/* Time-based greeting (timings ke according): 5am-12 Morning, 12-5pm Afternoon,
+   5-10pm Evening, 10pm-5am Night. User ke local time par chalta hai. */
+function hwpTimeGreeting(d){
+  const h=(d||new Date()).getHours();
+  if(h>=5&&h<12) return "Good Morning";
+  if(h>=12&&h<17) return "Good Afternoon";
+  if(h>=17&&h<22) return "Good Evening";
+  return "Good Night";
+}
+window.hwpTimeGreeting=hwpTimeGreeting;
+function hwpRefreshGreetings(){
+  const g=hwpTimeGreeting();
+  const fd=$("fdGreeting");
+  if(fd&&session&&session.role==="owner"){
+    const first=String(session.name||"Nidhi").trim().split(/\s+/)[0]||"Nidhi";
+    fd.textContent=g+", "+first;
+  }
+  ["crmWho","clientAccountWho","candidateAccountWho","candDashNote"].forEach(function(id){
+    const el=$(id); if(!el||!el.textContent) return;
+    el.textContent=el.textContent.replace(/^(Good Morning|Good Afternoon|Good Evening|Good Night|Welcome)(?=,)/,g);
+  });
+  const bt=$("bookAccountTitle");
+  if(bt&&bt.innerHTML) bt.innerHTML=bt.innerHTML.replace(/^(Good Morning|Good Afternoon|Good Evening|Good Night|Welcome)(?=,)/,g);
+}
+window.hwpRefreshGreetings=hwpRefreshGreetings;
+setInterval(hwpRefreshGreetings,60000);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Added date + time (IST) + kisne add kiya — purani entries me data na ho to — */
 function fmtAddedAt(v) {
@@ -5297,7 +5323,7 @@ async function enterCrm() {
     const panel = session.role === "client" ? $("clientAccount") : $("candidateAccount");
     panel.classList.remove("hidden"); panel.removeAttribute("aria-hidden");
     $(session.role === "client" ? "clientAccountWho" : "candidateAccountWho").textContent =
-      "Welcome, " + (session.name || session.company || (session.role === "client" ? "Client" : "Candidate")) +
+      hwpTimeGreeting() + ", " + (session.name || session.company || (session.role === "client" ? "Client" : "Candidate")) +
       (session.role === "client" && session.company && session.name ? " · " + session.company : "") +
       (session.accessRole ? " · " + session.accessRole : "") +
       " · Logged in as " + session.email + "." + (session.tokenMessage ? " " + session.tokenMessage : "");
@@ -5317,7 +5343,7 @@ async function enterCrm() {
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
-  $("crmWho").textContent = "Welcome, " + (session.name || (isOwner ? "Nidhi" : "Team Member")) + " · " +
+  $("crmWho").textContent = hwpTimeGreeting() + ", " + (session.name || (isOwner ? "Nidhi" : "Team Member")) + " · " +
     (isOwner ? "Owner view — clients + candidates + accounts · "
     : session.role === "freelancer" ? "Freelancer view — candidates only, add only · "
     : "HR view — candidates + campus placement institutes, add only · ") +
@@ -7965,8 +7991,7 @@ function fdBar(key, pct){ const el=document.querySelector('[data-fd-bar="'+key+'
 async function loadFounderDashboard(force){
   const root=$("tab-founderdashboard"); if(!root) return;
   if(!session || session.role!=="owner"){ root.classList.add("hidden"); return; }
-  const h=new Date().getHours();
-  $("fdGreeting").textContent=(h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening")+", Nidhi";
+  hwpRefreshGreetings();
   if(fdData && !force){ renderFounderDashboard(); return; }
   if(fdLoading) return; fdLoading=true;
   $("fdMsg").textContent="Live data load ho raha hai…";
@@ -10672,7 +10697,7 @@ async function loadCandidatePortal(){
  await loadLivePostings();
  if($("candSumProfile"))$("candSumProfile").textContent=profileCompletion(profile)+"%";
  if($("candDashNote"))$("candDashNote").textContent=profile&&profile.name
-  ?"Welcome, "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
+  ?hwpTimeGreeting()+", "+profile.name+". Your profile status with HR World Prime: "+(profile.status||"New")+"."
   :"Complete your profile below so employers can review your locked preview.";
  renderMyAppsTracker(apps,appsErr);
  startCandTrackerLive();
@@ -11848,7 +11873,7 @@ function refreshAccountUI(profile){
   if(loginBtn) loginBtn.classList.add("hidden");
   if(regBtn) regBtn.classList.add("hidden");
   var name=cleanText((profile&&pick(profile,["name","fullName"]))||s.name||"");
-  $("bookAccountTitle").innerHTML=name?("Welcome, <em>"+esc(name)+"</em>"):"Welcome to <em>HWP Books</em>";
+  $("bookAccountTitle").innerHTML=name?(hwpTimeGreeting()+", <em>"+esc(name)+"</em>"):"Welcome to <em>HWP Books</em>";
   var bits=[cleanText((profile&&pick(profile,["email"]))||s.email||""),
     cleanText((profile&&pick(profile,["city","location"]))||""),
     cleanText((profile&&pick(profile,["state"]))||"")].filter(Boolean);
