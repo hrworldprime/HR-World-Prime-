@@ -3494,6 +3494,19 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       <iframe id="atsToolFrame" title="ATS Resume Builder tool" loading="lazy" style="width:100%;height:min(920px,85vh);min-height:640px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
     </div>
 
+<style id="client-contact-columns-24dec">
+/* Clients table contact columns (24 Dec): Phone/WhatsApp + Email visible up front.
+   Column order only; data, layout, 200-row render cap unchanged. */
+#tab-clients .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#tab-clients table{min-width:1560px}
+#tab-clients thead th{white-space:nowrap}
+#tab-clients th:nth-child(1),#tab-clients td:nth-child(1){min-width:190px}
+#tab-clients th:nth-child(4),#tab-clients td:nth-child(4){min-width:150px}
+#tab-clients th:nth-child(5),#tab-clients td:nth-child(5){min-width:220px}
+#tab-clients .client-contact-cell{white-space:nowrap;font-weight:600}
+#tab-clients .client-contact-cell a{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(197,161,91,.8)}
+#tab-clients .client-contact-cell a:hover{text-decoration:underline}
+</style>
     <div id="tab-clients" class="hidden">
       <div class="toolbar"><h3>Clients</h3>
         <span><button class="small ghost" id="exportClientsBtn">Export CSV</button>
@@ -3523,7 +3536,7 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       </div>
       <p class="sub" id="clientFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Phone / WhatsApp</th><th>Email</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
+        <th>Company</th><th>Type</th><th>Person Name</th><th>Phone / WhatsApp</th><th>Email</th><th>Owner Name</th><th>Industry</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -6646,10 +6659,10 @@ function renderClients() {
     <td><b>${esc(c.company)}</b></td>
     <td><span class="pill">${esc(c.companyType || "Company")}</span></td>
     <td>${esc(c.contactPerson || "—")}</td>
+    <td class="client-contact-cell">${phoneCell}</td>
+    <td class="client-contact-cell">${emailCell}</td>
     <td>${esc(c.ownerName || "—")}</td>
     <td>${esc(c.industry || "—")}</td>
-    <td>${phoneCell}</td>
-    <td>${emailCell}</td>
     <td>${esc(c.requirement)}</td><td>${esc(fmtLocation(c.location))}</td>
     <td>${esc(c.mailSentDate || "—")}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
