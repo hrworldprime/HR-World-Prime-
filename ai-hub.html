@@ -12830,6 +12830,307 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 ::selection{background:#C5A15B;color:#102F28}
 @media(max-width:1420px){.header-phone{display:none!important}}
 </style>
+
+<style>/* hwp-guru-24dec live: WhatsApp ke upar, sab screens par global */
+#hwpGuruBtn{position:fixed;right:18px;bottom:146px;z-index:9997;display:flex;align-items:center;gap:9px;border-radius:999px;cursor:pointer;font-weight:700;box-shadow:0 10px 26px rgba(16,59,46,.28);background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;padding:13px 19px;font-size:15px;font-family:Inter,system-ui,sans-serif}
+#hwpGuruBtn .dot{width:9px;height:9px;border-radius:50%;background:#DCC38C;box-shadow:0 0 0 4px rgba(220,195,140,.25)}
+
+#hwpGuruPanel{position:fixed;right:18px;bottom:212px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 232px);overflow-y:auto;background:#F7F3E8;border:1.5px solid #C5A253;border-radius:20px;box-shadow:0 24px 60px rgba(16,59,46,.35);z-index:9998;display:none}
+#hwpGuruPanel.open{display:block}
+.hwp-guru-head{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;padding:18px 20px;display:flex;gap:13px;align-items:center;border-radius:18px 18px 0 0}
+.hwp-guru-ava{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCC38C,#C5A253);color:#173F35;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+.hwp-guru-head b{display:block;font-size:18px}.hwp-guru-head span{display:block;font-size:12.5px;color:#DCC38C;margin-top:2px}
+#hwpGuruClose{margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+.hwp-guru-body{padding:18px}
+.hwp-guru-tabs{display:flex;gap:8px;margin-bottom:16px}
+.hwp-guru-tabs button{flex:1;background:#fff;border:1.5px solid #C5A253;color:#173F35;font-weight:700;font-size:13.5px;border-radius:999px;padding:10px 6px;cursor:pointer}
+.hwp-guru-tabs button.on{background:#173F35;color:#F7F3E8}
+.hwp-guru-body label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#68716B;margin:13px 0 6px}
+.hwp-guru-body input{width:100%;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 14px;font-size:15px;background:#fff;color:#202923;outline:none}
+.hwp-guru-body input:focus{border-color:#C5A253;box-shadow:0 0 0 3px rgba(197,161,91,.3)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+#hwpGuruGo{width:100%;margin-top:18px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15.5px;font-weight:800;cursor:pointer}
+.hwp-guru-privacy{margin-top:13px;font-size:12.5px;line-height:1.55;color:#68716B;background:#fff;border:1px solid #e4d9bd;border-radius:12px;padding:11px 13px}
+#hwpGuruReport{margin-top:16px;display:none}
+.hwp-guru-rep{background:#fff;border:1px solid #e4d9bd;border-top:4px solid #C5A253;border-radius:14px;padding:16px}
+.hwp-guru-rep h3{color:#174D3A;font-size:17px;margin-bottom:4px}
+.hwp-guru-rep .sub{font-size:12.5px;color:#68716B;margin-bottom:12px}
+.hwp-guru-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hwp-guru-cell{background:#FCFAF3;border:1px solid #E4E7E2;border-radius:11px;padding:11px 12px}
+.hwp-guru-cell small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#68716B}
+.hwp-guru-cell b{display:block;font-size:16px;color:#173F35;margin-top:3px}
+.hwp-guru-rep p{font-size:13.5px;line-height:1.65;color:#3c453f;margin-top:12px}
+.hwp-guru-rep p b{color:#174D3A}
+.hwp-guru-disc{margin-top:13px;font-size:12px;line-height:1.55;color:#68716B;border-top:1px dashed #d8c99a;padding-top:11px}
+@media(max-width:560px){#hwpGuruPanel{right:12px;bottom:204px;max-height:calc(100dvh - 220px)}#hwpGuruBtn{right:12px;bottom:138px}}}
+
+.hwp-guru-chat{margin-top:16px;border-top:1px dashed #d8c99a;padding-top:14px}
+.hwp-guru-chat h4{color:#174D3A;font-size:15px;margin-bottom:8px}
+#hwpGuruMsgs{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:10px}
+.hwp-guru-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6;color:#202923;white-space:pre-line}
+.hwp-guru-msg.bot{background:#fff;border:1px solid #e4d9bd;border-bottom-left-radius:5px;align-self:flex-start}
+.hwp-guru-msg.me{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border-bottom-right-radius:5px;align-self:flex-end}
+.hwp-guru-ask{display:flex;gap:8px}
+#hwpGuruQ{flex:1;min-width:0}
+#hwpGuruAsk{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;border-radius:999px;padding:0 18px;font-weight:700;cursor:pointer}
+.hwp-guru-quick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.hwp-guru-quick button{background:#fff;border:1.5px solid #C5A253;color:#173F35;font-weight:600;font-size:12.5px;border-radius:999px;padding:7px 12px;cursor:pointer}
+</style>
+<button type="button" id="hwpGuruBtn" aria-label="Open HWP Guru Astrology and Numerology" aria-expanded="false"><span aria-hidden="true">✦</span> HWP Guru <span class="dot" aria-hidden="true"></span></button>
+<div id="hwpGuruPanel" role="dialog" aria-label="HWP Guru Astrology and Numerology">
+  <div class="hwp-guru-head">
+    <div class="hwp-guru-ava" aria-hidden="true">✦</div>
+    <div><b>HWP Guru</b><span>Astrology · Numerology Reports</span></div>
+    <button type="button" id="hwpGuruClose" aria-label="Band karo">×</button>
+  </div>
+  <div class="hwp-guru-body">
+    <div class="hwp-guru-tabs" role="tablist">
+      <button type="button" data-t="astro" class="on">Astrology</button>
+      <button type="button" data-t="num">Numerology</button>
+      <button type="button" data-t="both">Combined</button>
+    </div>
+    <label for="hwpGuruName">Full Name</label>
+    <input id="hwpGuruName" type="text" placeholder="Apna poora naam" autocomplete="off">
+    <div class="row">
+      <div><label for="hwpGuruDob">Date of Birth</label><input id="hwpGuruDob" type="date"></div>
+      <div><label for="hwpGuruTime">Birth Time</label><input id="hwpGuruTime" type="time"></div>
+    </div>
+    <label for="hwpGuruPlace">Birth Place (City)</label>
+    <input id="hwpGuruPlace" type="text" placeholder="Jaise Delhi" autocomplete="off">
+    <label for="hwpGuruJob">Target Job / Profile (Optional)</label>
+    <input id="hwpGuruJob" type="text" placeholder="Jaise HR Executive, Sales, Developer" autocomplete="off">
+    <label>Client–Candidate Compatibility (Optional)</label>
+    <div class="row">
+      <div><input id="hwpGuruName2" type="text" placeholder="Dusra naam (client/candidate)" autocomplete="off"></div>
+      <div><input id="hwpGuruDob2" type="date" aria-label="Dusri date of birth"></div>
+    </div>
+    <button type="button" id="hwpGuruGo">✦ Meri Report Banao</button>
+    <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> Aapki birth details sirf isi browser me calculate hoti hain — kahin save, send ya share nahi hoti. Page band karte hi sab clear.</div>
+    <div id="hwpGuruReport"></div>
+    <div class="hwp-guru-chat">
+      <h4>✦ HWP Guru se sawal poochho</h4>
+      <div class="hwp-guru-quick">
+        <button type="button" data-q="Mere liye kaunsi job suit karegi?">Job suit?</button>
+        <button type="button" data-q="Mera career kab growth karega?">Career growth?</button>
+        <button type="button" data-q="Paisa aur business ke liye kya guidance hai?">Paisa / Business?</button>
+        <button type="button" data-q="Relationship ke liye kya guidance hai?">Relationship?</button>
+        <button type="button" data-q="Meri strengths aur kamzori kya hain?">Strengths?</button>
+      </div>
+      <div id="hwpGuruMsgs" aria-live="polite"></div>
+      <div class="hwp-guru-ask">
+        <input id="hwpGuruQ" type="text" placeholder="Apna sawal likho…" autocomplete="off" aria-label="HWP Guru se sawal">
+        <button type="button" id="hwpGuruAsk">Poochho</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>(function(){
+
+"use strict";
+var panel=document.getElementById("hwpGuruPanel"),btn=document.getElementById("hwpGuruBtn"),mode="astro";
+btn.onclick=function(){panel.classList.toggle("open");btn.setAttribute("aria-expanded",panel.classList.contains("open"));};
+document.getElementById("hwpGuruClose").onclick=function(){panel.classList.remove("open");};
+document.querySelectorAll(".hwp-guru-tabs button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll(".hwp-guru-tabs button").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");mode=b.dataset.t;};});
+
+
+var RASHI=["Mesh (Aries)","Vrishabh (Taurus)","Mithun (Gemini)","Kark (Cancer)","Singh (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchik (Scorpio)","Dhanu (Sagittarius)","Makar (Capricorn)","Kumbh (Aquarius)","Meen (Pisces)"];
+var NAK=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+var NUM={1:"Leader energy — nayi shuruaat, confidence aur apni pehchan banane ki taakat.",2:"Diplomat energy — samajhdari, patience aur rishton me balance.",3:"Creator energy — expression, khushi aur logon ko inspire karna.",4:"Builder energy — mehnat, system aur stable foundation.",5:"Explorer energy — change, freedom aur naye experiences.",6:"Caretaker energy — zimmedari, ghar-parivar aur seva bhav.",7:"Seeker energy — gehri soch, research aur inner growth.",8:"Achiever energy — ambition, paisa aur bade goals.",9:"Humanitarian energy — daya, completion aur sabke liye sochna.",11:"Master intuitive energy — inspiration aur spiritual insight (2 ka higher roop).",22:"Master builder energy — bade sapne ko asal roop dena (4 ka higher roop).",33:"Master teacher energy — pyaar aur guidance se uthana (6 ka higher roop)."};
+function norm(x){x=x%360;return x<0?x+360:x;}
+function julian(d){return d.getTime()/86400000+2440587.5;}
+function sunLon(jd){var T=(jd-2451545)/36525,L0=280.46646+T*(36000.76983+0.0003032*T),
+  M=357.52911+T*(35999.05029-0.0001537*T),Mr=M*Math.PI/180,
+  C=(1.914602-T*(0.004817+0.000014*T))*Math.sin(Mr)+(0.019993-0.000101*T)*Math.sin(2*Mr)+0.000289*Math.sin(3*Mr);
+  return norm(L0+C);}
+function moonLon(jd){var T=(jd-2451545)/36525,
+  L=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,
+  M=357.5291092+35900.0502909*T,Mm=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,
+  r=Math.PI/180;
+  return norm(L+6.289*Math.sin(Mm*r)+1.274*Math.sin((2*D-Mm)*r)+0.658*Math.sin(2*D*r)
+    +0.214*Math.sin(2*Mm*r)-0.186*Math.sin(M*r)-0.114*Math.sin(2*F*r));}
+function ayanamsa(jd){return 23.85+((jd-2451545)/365.25)*0.01397;} /* Lahiri approx */
+function reduceNum(n,keepMaster){while(n>9){if(keepMaster&&(n===11||n===22||n===33))break;
+  n=String(n).split("").reduce(function(a,c){return a+ +c;},0);}return n;}
+function nameNum(name,part){var map={a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,j:1,k:2,l:3,m:4,n:5,o:6,p:7,q:8,r:9,s:1,t:2,u:3,v:4,w:5,x:6,y:7,z:8},
+  vow="aeiou",sum=0,letters=name.toLowerCase().replace(/[^a-z]/g,"");
+  for(var i=0;i<letters.length;i++){var ch=letters[i],isV=vow.indexOf(ch)>-1;
+    if(part==="vowel"&&!isV)continue; if(part==="cons"&&isV)continue; sum+=map[ch];}
+  return sum?reduceNum(sum,true):0;}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+document.getElementById("hwpGuruGo").onclick=function(){
+  var name=document.getElementById("hwpGuruName").value.trim(),
+      dob=document.getElementById("hwpGuruDob").value,
+      time=document.getElementById("hwpGuruTime").value||"12:00",
+      place=document.getElementById("hwpGuruPlace").value.trim(),
+      out=document.getElementById("hwpGuruReport");
+  if(!name||!dob){out.style.display="block";
+    out.innerHTML='<div class="hwp-guru-rep"><p><b>Naam aur Date of Birth</b> bharna zaroori hai, tabhi report banegi.</p></div>';return;}
+  var parts=dob.split("-").map(Number),tp=time.split(":").map(Number);
+  /* IST (UTC+5:30) maan kar UTC me badla — place ke hisaab se live version me timezone confirm hoga */
+  var utc=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],tp[0]-5,tp[1]-30));
+  var jd=julian(utc),ay=ayanamsa(jd);
+  var moonSid=norm(moonLon(jd)-ay),sunSid=norm(sunLon(jd)-ay),sunTrop=sunLon(jd);
+  var rashi=RASHI[Math.floor(moonSid/30)],surya=RASHI[Math.floor(sunSid/30)],
+      nakIdx=Math.floor(moonSid/(360/27)),pada=Math.floor((moonSid%(360/27))/(360/108))+1;
+  var digits=dob.replace(/-/g,"").split("").map(Number);
+  var life=reduceNum(digits.reduce(function(a,c){return a+c;},0),true);
+  var destiny=nameNum(name,"all"),soul=nameNum(name,"vowel"),pers=nameNum(name,"cons");
+  var birthDay=reduceNum(parts[2],true);
+  var now=new Date(),py=reduceNum(reduceNum(parts[2],false)+reduceNum(parts[1],false)+reduceNum(now.getFullYear(),false),false);
+  var cells="",body=""; window.__hwpGuruCtx={name:name,rashi:rashi,nak:NAK[nakIdx],pada:pada,surya:surya,life:life,destiny:destiny,soul:soul,birthDay:birthDay,py:py,job:document.getElementById("hwpGuruJob").value.trim()};
+  if(mode!=="num"){
+    cells+='<div class="hwp-guru-cell"><small>Chandra Rashi (Moon Sign)</small><b>'+rashi+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Janma Nakshatra</small><b>'+NAK[nakIdx]+' · Pada '+pada+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Surya Rashi (Vedic Sun)</small><b>'+surya+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Sun Sign (Western)</small><b>'+RASHI[Math.floor(sunTrop/30)].split(" (")[1].replace(")","")+'</b></div>';
+    body+='<p><b>Astrology:</b> Aapki Chandra Rashi <b>'+rashi+'</b> aur Janma Nakshatra <b>'+NAK[nakIdx]+'</b> hai — Vedic astrology me mann, swabhav aur jeevan ki disha inhi se padhi jati hai. Surya Rashi <b>'+surya+'</b> aapki pehchan aur aatm-vishwas ko dikhati hai.</p>';
+  }
+  if(mode!=="astro"){
+    cells+='<div class="hwp-guru-cell"><small>Life Path Number</small><b>'+life+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Destiny Number (Name)</small><b>'+destiny+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Soul Urge Number</small><b>'+soul+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Birth Day Number</small><b>'+birthDay+'</b></div>';
+    body+='<p><b>Numerology:</b> Life Path <b>'+life+'</b> — '+NUM[life]+'</p>'
+      +'<p>Destiny Number <b>'+destiny+'</b> — '+NUM[destiny]+' Personal Year <b>'+py+'</b> chal raha hai: '+(py===1?"nayi shuruaat ka saal.":py===9?"purana band karke aage badhne ka saal.":"mehnat aur growth ka saal, apne goals par focus rakhein.")+'</p>';
+  }
+  /* Career suitability — belief-based guidance only */
+  var job=document.getElementById("hwpGuruJob").value.trim();
+  var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
+  body+='<p><b>Career Suitability (belief-based):</b> Life Path '+life+' ke hisaab se aam taur par in fields me natural flow mana jata hai — '+CAREER[life]+'.'
+    +(job?' Aapke target profile <b>'+esc(job)+'</b> ke liye ye sirf ek belief-based sanket hai; asal suitability aapki skill, experience aur interview performance se hi tay hogi.':'')
+    +' <b>Final hiring decision hamesha skill, experience aur merit par hoga — astrology/numerology se kisi ko reject nahi kiya jayega.</b></p>';
+  /* Client–candidate compatibility — belief-based harmony only */
+  var name2=document.getElementById("hwpGuruName2").value.trim(),dob2=document.getElementById("hwpGuruDob2").value;
+  if(name2&&dob2){
+    var d2=dob2.replace(/-/g,"").split("").map(Number);
+    var life2=reduceNum(d2.reduce(function(a,c){return a+c;},0),true);
+    var a=reduceNum(life,false),b=reduceNum(life2,false);
+    var friendly={1:[1,2,3,9],2:[1,2,4,7],3:[1,3,5,9],4:[2,4,7,8],5:[1,3,5,6],6:[3,6,9,5],7:[2,4,7],8:[4,8,6],9:[1,3,6,9]};
+    var score=(friendly[a]&&friendly[a].indexOf(b)>-1)?"Achhi harmony mani jati hai":"Alag working style mana jata hai — clear communication se balance banega";
+    body+='<p><b>Compatibility — '+esc(name)+' × '+esc(name2)+' (belief-based):</b> Life Path '+life+' aur '+life2+' — '+score+'. Ye sirf kaam ke mahaul ki ek belief-based jhalak hai. <b>Candidate client ko suit karega ya nahi, ye final decision skill, experience, JD match aur interview se hoga — astrology se reject kabhi nahi.</b></p>';
+  }
+  out.style.display="block";
+  out.innerHTML='<div class="hwp-guru-rep"><h3>✦ '+esc(name)+' — HWP Guru Report</h3>'
+    +'<div class="sub">'+dob+' · '+time+(place?' · '+esc(place):'')+' · Real astronomical calculation (Lahiri ayanamsa)</div>'
+    +'<div class="hwp-guru-grid">'+cells+'</div>'+body
+    +'<div class="hwp-guru-disc"><b>Note:</b> Ye report belief-based hai, sirf personal guidance aur manoranjan ke liye. Ye koi scientific guarantee nahi hai aur <b>hiring, selection ya kisi bhi professional decision me iska use bilkul nahi hoga</b>. Aapki birth details kahin save nahi hui.</div></div>';
+  out.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+
+/* HWP Guru chat: report ke chart par actual jawab, browser me hi,
+   belief-based guidance, guarantee nahi, hiring decision skill par */
+(function(){
+var msgs=document.getElementById("hwpGuruMsgs"),q=document.getElementById("hwpGuruQ");
+function add(text,who){var d=document.createElement("div");d.className="hwp-guru-msg "+who;
+  d.appendChild(document.createTextNode(text));msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+add("Namaste! Main HWP Guru hoon. Pehle upar apni details se report banao, phir yahan sawal poochho — jawab aapki Rashi, Nakshatra aur numbers ke hisaab se dunga.","bot");
+var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
+function answer(text){
+  var c=window.__hwpGuruCtx,t=text.toLowerCase();
+  if(!c)return "Pehle upar naam aur date of birth bhar kar 'Meri Report Banao' dabao. Report bante hi main aapke chart ke hisaab se asal jawab dunga — bina details ke guess nahi karunga.";
+  var head=c.name.split(" ")[0]+", aapki Chandra Rashi "+c.rashi+", Nakshatra "+c.nak+" (Pada "+c.pada+") aur Life Path "+c.life+" hai. ";
+  var tail="\n\nYe belief-based guidance hai, guarantee nahi. Asal result aapke kaam, skill aur faislon se banta hai.";
+  if(/job|career|naukri|kaam|suit|profile|interview|promotion|growth/.test(t)){
+    return head+"Career ke liye aapke numbers in fields me natural flow dikhate hain: "+(CAREER[c.life]||CAREER[reduceNum(c.life,false)])+"."
+    +(c.job?" Aapka target profile '"+c.job+"' hai — uske liye skill aur experience hi asal suitability tay karenge, ye sirf ek sanket hai.":"")
+    +" Personal Year "+c.py+" chal raha hai: "+(c.py===1?"nayi shuruaat aur naye role ke liye achha samay mana jata hai.":c.py===8?"mehnat ka phal aur authority badhne ka saal mana jata hai.":c.py===9?"purani cheezein band karke nayi disha lene ka saal mana jata hai.":"steady mehnat aur skill badhane se growth ka saal mana jata hai.")
+    +"\n\nPractical kadam: apni profile ki 2-3 core skills mazboot karo, roz apply/network karo, aur interview ki taiyaari rakho. Hiring ka final decision hamesha skill aur merit par hoga — astrology se koi reject nahi hoga."+tail;}
+  if(/paisa|money|business|dhan|income|salary|wealth/.test(t)){
+    return head+"Paisa/business me Life Path "+c.life+" aur Destiny "+c.destiny+" ke hisaab se "+(c.life===8||c.life===4?"system, hisaab-kitaab aur lambe samay ki planning aapki taakat mani jati hai.":"logon se judkar aur apni pehchan banakar aamdani badhane ka yog mana jata hai.")
+    +" Personal Year "+c.py+" me bade kharche se pehle budget zaroor banao."
+    +"\n\nPractical kadam: kharcha likho, emergency saving shuru karo, aur koi bhi investment bina samjhe mat karo. Ye financial advice nahi hai."+tail;}
+  if(/love|relationship|shaadi|shadi|partner|rishta|marriage/.test(t)){
+    return head+"Rishton me Soul Urge "+c.soul+" aapki andar ki chahat dikhata hai — "+(NUM[c.soul]||"")
+    +" Chandra Rashi "+c.rashi+" ke hisaab se saaf baat-cheet aur bharosa aapke liye sabse zaroori mana jata hai."
+    +"\n\nPractical kadam: jo baat mann me hai wo shaanti se saamne rakho, dusre ki baat bhi poori suno. Kisi ke faisle ki guarantee astrology nahi de sakti."+tail;}
+  if(/health|sehat|bimari|tension|stress/.test(t)){
+    return head+"Sehat ke liye main sirf itna kahunga: neend, khana aur roz thoda chalna — ye teen cheezein aapke chart se zyada asar karti hain. Koi takleef ho to doctor ko zaroor dikhao, astrology ilaaj nahi hai."+tail;}
+  if(/strength|kamzori|weak|taakat|swabhav|personality/.test(t)){
+    return head+"Aapki taakat: "+(NUM[c.life]||"")+" Destiny "+c.destiny+" aapki bahari pehchan hai: "+(NUM[c.destiny]||"")
+    +"\n\nDhyaan dene wali baat: Personal Year "+c.py+" me jaldbazi ke faisle taalna aur ek kaam par focus rakhna faydemand mana jata hai."+tail;}
+  if(/candidate|client|compatib|match/.test(t)){
+    return head+"Client–candidate compatibility ke liye upar dusra naam aur uski date of birth bhar kar report banao, wahan harmony ka sanket milega. Final decision hamesha skill, JD match aur interview se hoga — astrology se reject kabhi nahi."+tail;}
+  return head+"Aapke sawal par mera sanket ye hai: "+(NUM[c.life]||"")
+    +" Personal Year "+c.py+" me jo kaam aap lagatar aur imaandari se karoge, wahi aage badhega."
+    +"\n\nAur saaf jawab ke liye sawal thoda khol kar poochho — jaise career, paisa, relationship ya strengths."+tail;
+}
+function ask(text){text=(text||"").trim();if(!text)return;add(text,"me");q.value="";
+  setTimeout(function(){add(answer(text),"bot");},350);}
+document.getElementById("hwpGuruAsk").onclick=function(){ask(q.value);};
+q.addEventListener("keydown",function(e){if(e.key==="Enter")ask(q.value);});
+document.querySelectorAll(".hwp-guru-quick button").forEach(function(b){
+  b.onclick=function(){ask(b.getAttribute("data-q"));};});
+})();
+
+})();</script>
+
+<style>
+/* hwp-assistant-advance-24dec */
+#hwpAsstPanel{width:min(460px,calc(100vw - 24px))}
+#hwpAsstAdvance{display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px 2px;background:#F7F3E8}
+#hwpAsstAdvance button{background:#173F35;color:#F7F3E8;border:1.5px solid #C5A15B;font:600 12.5px Inter,system-ui,sans-serif;border-radius:999px;padding:7px 12px;cursor:pointer}
+#hwpAsstAdvance button:hover{background:#285647}
+.hwp-asst-copy{display:block;margin-top:8px;background:transparent;border:1px solid #d8c99a;color:#68716B;font:600 11.5px Inter,system-ui,sans-serif;border-radius:999px;padding:4px 10px;cursor:pointer}
+#hwpAsstVoice{background:#fff;border:1.5px solid #C5A15B;color:#173F35;border-radius:999px;padding:0 14px;font-size:16px;cursor:pointer}
+</style>
+<script>
+/* HWP Assistant advance: quick actions, copy answer, clear chat,
+   voice input (browser support ho to), Guru shortcut. CRM change nahi. */
+(function(){
+"use strict";
+var panel=document.getElementById("hwpAsstPanel"),msgs=document.getElementById("hwpAsstMsgs"),
+    form=document.getElementById("hwpAsstForm"),input=document.getElementById("hwpAsstInput");
+if(!panel||!msgs||!form||!input)return;
+var sub=panel.querySelector(".hwp-asst-head span");
+if(sub)sub.textContent="Advance AI · Jobs · Career · Company";
+var bar=document.createElement("div");bar.id="hwpAsstAdvance";
+[["💼 Jobs","Mujhe job chahiye"],["🧭 Career Guidance","Career guidance chahiye"],
+ ["🏢 Hire Staff","Mujhe staff hire karna hai"],["✦ HWP Guru",null],
+ ["↺ Clear Chat",null]].forEach(function(x){
+  var b=document.createElement("button");b.type="button";b.textContent=x[0];
+  b.onclick=function(){
+    if(x[0].indexOf("Guru")>-1){var g=document.getElementById("hwpGuruBtn");if(g)g.click();return;}
+    if(x[0].indexOf("Clear")>-1){msgs.innerHTML="";return;}
+    input.value=x[1];
+    if(form.requestSubmit)form.requestSubmit();
+    else form.dispatchEvent(new Event("submit",{cancelable:true}));
+  };
+  bar.appendChild(b);
+});
+form.parentNode.insertBefore(bar,form);
+/* har bot jawab par Copy button */
+function addCopy(node){
+  if(!node.classList||!node.classList.contains("bot")||node.classList.contains("hwp-asst-typing"))return;
+  if(node.querySelector(".hwp-asst-copy"))return;
+  var c=document.createElement("button");c.type="button";c.className="hwp-asst-copy";c.textContent="Copy";
+  c.onclick=function(){
+    var t=node.cloneNode(true),cp=t.querySelector(".hwp-asst-copy");if(cp)cp.remove();
+    if(navigator.clipboard)navigator.clipboard.writeText(t.textContent.trim());
+    c.textContent="Copied ✓";setTimeout(function(){c.textContent="Copy";},1500);
+  };
+  node.appendChild(c);
+}
+new MutationObserver(function(ms){ms.forEach(function(m){
+  m.addedNodes.forEach(function(n){if(n.nodeType===1)addCopy(n);});});})
+  .observe(msgs,{childList:true});
+/* voice input, sirf jahan browser support kare */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  var v=document.createElement("button");v.type="button";v.id="hwpAsstVoice";
+  v.textContent="🎤";v.setAttribute("aria-label","Bol kar sawal poochho");
+  v.onclick=function(){
+    var r=new SR();r.lang="hi-IN";r.interimResults=false;
+    r.onresult=function(e){input.value=e.results[0][0].transcript;input.focus();};
+    r.start();
+  };
+  form.insertBefore(v,document.getElementById("hwpAsstSend"));
+}
+})();
+</script>
 </body>
 
 </html>
