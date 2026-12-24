@@ -3534,7 +3534,8 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
              list/count/search bhi, form ke saath. Auto-sync fresh har baar
              tab khulne par; data wahi backend live vacancies jo AI
              Matching use karta hai (held jobs bahar). -->
-        <div id="liveJobsPanel">
+        <!-- jobs-tab-live-restore-24dec: Live Jobs panel form se pehle, hamesha visible -->
+        <div id="liveJobsPanel" style="display:block">
           <div class="toolbar"><h4 style="margin:8px 0">Live Jobs</h4>
             <span><button class="small ghost" type="button" id="liveJobsRefreshBtn">Refresh</button></span></div>
           <p class="sub">All live vacancies on HWP AI HUB. Fresh data syncs every time this tab opens.</p>
