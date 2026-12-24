@@ -3674,9 +3674,13 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
       <div class="stats" id="msgboxStats" style="margin-bottom:16px"></div>
       <!-- message-box-sections-24dec: Client/Candidate/Institute alag tabs,
            Bounce alag section (main cards/list me nahi). Sirf Active/Discussion
-           chats main sections me; closed/inactive CRM me rahenge, delete nahi. -->
+           chats main sections me; closed/inactive CRM me rahenge, delete nahi.
+           message-box-allmix-24dec (Nidhi): chat tab me sab kuch ka mix —
+           All Chats view me client+candidate+institute sab ek saath latest
+           first (default), saath me alag sections bhi rahenge. -->
       <div class="filters" id="msgboxSections" role="tablist" aria-label="Message Box sections" style="margin-bottom:14px">
-        <button type="button" class="small" data-mb-section="company">Client Chats</button>
+        <button type="button" class="small" data-mb-section="all">All Chats</button>
+        <button type="button" class="small ghost" data-mb-section="company">Client Chats</button>
         <button type="button" class="small ghost" data-mb-section="candidate">Candidate Chats</button>
         <button type="button" class="small ghost" data-mb-section="institute">Institute Chats</button>
         <button type="button" class="small ghost" data-mb-section="bounce">Bounce</button>
@@ -6803,7 +6807,7 @@ function renderMsgbox() {
     const loading = mbLoading.length > 0;
     $("msgboxStats").innerHTML = ["Total Responses (All Till Today, Bounce Included)",
       "Responses Today (All)", "Active Responses", "Discussion",
-      "Client Chats", "Candidate Chats", "Institute Chats"].map(l =>
+      "Client Chats", "Candidate Chats", "Institute Chats", "All Chats (Mix)"].map(l =>
       `<div class="stat"><b>${loading ? "…" : "—"}</b><span>${l}</span></div>`).join("");
     $("msgboxCount").textContent = loading
       ? "Responses load ho rahe hain… (" + mbLoading.join(", ") + ")"
@@ -6829,7 +6833,8 @@ function renderMsgbox() {
   };
   const mbIsActive = c => (MB_ACTIVE[c.type] || []).includes(c.status);
   const activeAll = all.filter(mbIsActive);
-  const section = window.__mbSection || "company";
+  /* message-box-allmix-24dec: default All Chats (sab ka mix, latest first) */
+  const section = window.__mbSection || "all";
   document.querySelectorAll("[data-mb-section]").forEach(b => {
     const on = b.dataset.mbSection === section;
     b.classList.toggle("ghost", !on);
@@ -6850,6 +6855,7 @@ function renderMsgbox() {
   const clientChats = activeAll.filter(c => c.type === "company").length;
   const candChats = activeAll.filter(c => c.type === "candidate").length;
   const instChats = activeAll.filter(c => c.type === "institute").length;
+  const allChats = activeAll.length; /* message-box-allmix-24dec: mix total */
   $("msgboxStats").innerHTML =
     `<div class="stat"><b>${totalReplies.toLocaleString("en-IN")}</b><span>Total Responses (All Till Today, Bounce Included)</span></div>
      <div class="stat"><b>${todayReplies.toLocaleString("en-IN")}</b><span>Responses Today (All)</span></div>
@@ -6857,11 +6863,15 @@ function renderMsgbox() {
      <div class="stat"><b>${discussion.toLocaleString("en-IN")}</b><span>Discussion</span></div>
      <div class="stat"><b>${clientChats.toLocaleString("en-IN")}</b><span>Client Chats</span></div>
      <div class="stat"><b>${candChats.toLocaleString("en-IN")}</b><span>Candidate Chats</span></div>
-     <div class="stat"><b>${instChats.toLocaleString("en-IN")}</b><span>Institute Chats</span></div>`;
+     <div class="stat"><b>${instChats.toLocaleString("en-IN")}</b><span>Institute Chats</span></div>
+     <div class="stat"><b>${allChats.toLocaleString("en-IN")}</b><span>All Chats (Mix)</span></div>`;
+  const mbNotBounceOnly = c =>
+    !(c.segs.length && c.segs.every(sg => sg.kind === "Bounce"));
   const sectionAll = section === "bounce"
     ? all.filter(c => c.bounces > 0)
-    : activeAll.filter(c => c.type === section &&
-        !(c.segs.length && c.segs.every(sg => sg.kind === "Bounce")));
+    : section === "all"
+      ? activeAll.filter(mbNotBounceOnly) /* sab ka mix */
+      : activeAll.filter(c => c.type === section && mbNotBounceOnly(c));
   const statusMap = new Map();
   sectionAll.forEach(c => statusMap.set(c.status, (statusMap.get(c.status) || 0) + 1));
   fillCountSelect("msgboxStatus", "All statuses",
@@ -6886,7 +6896,9 @@ function renderMsgbox() {
   $("msgboxCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
     sectionAll.length.toLocaleString("en-IN") +
     (section === "bounce" ? " bounce chats shown (alag section)"
-      : " active chats shown") +
+      : section === "all"
+        ? " active chats shown (All Chats — Client + Candidate + Institute mix, latest first)"
+        : " active chats shown") +
     (rows.length > MB_CAP ? " (list me pehli " + MB_CAP + " — filter/search se chhanto)" : "") +
     mbErrNote;
   if (!rows.some(c => c.key === msgboxSelected))
