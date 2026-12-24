@@ -2,7 +2,7 @@
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self'; img-src 'self' data: https:; media-src 'self' data: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https:; media-src 'self' data: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ATS Resume Builder | HR World Prime</title>
@@ -71,6 +71,19 @@ body.ats-unlocked .hero{display:none}
 <div class="wrap">
 <div class="section-head"><h2>Build your ATS resume</h2>
 <p>Fill your details, choose a template, check your ATS score and download. Your details stay in your browser — nothing is uploaded.</p></div>
+<!-- ats-access-fix-24dec: step-by-step instructions -->
+<div style="background:#FFFDF6;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:16px;padding:16px 20px;margin:0 0 20px">
+<h3 style="margin:0 0 10px;color:#173F35;font:700 16px Arial">How to Build Your ATS Resume — Step by Step</h3>
+<ol style="margin:0;padding-left:22px;line-height:1.85;color:#33473C;font:14.5px Arial">
+<li><b>Choose a template</b> — Classic, Modern or Fresher.</li>
+<li><b>Fill in your details</b> — full name, job title, city, phone, email, professional summary, skills, experience and education. Fields marked * are required.</li>
+<li><b>Add at least 5 skills</b>, separated by commas, and write one achievement per line under Experience.</li>
+<li><b>Paste the target job description</b> (optional) to check your keyword match for that role.</li>
+<li><b>Check your ATS score</b> and the live preview. Follow the improvement tips below the score until your resume looks complete.</li>
+<li><b>Download or print</b> — tap <b>Download / Print PDF</b> and choose <b>Save as PDF</b>. You can also copy the resume text or share it.</li>
+</ol>
+<p style="margin:10px 0 0;color:#5B6B60;font:13.5px Arial">Your details stay in your browser and are not uploaded.</p>
+</div>
 <style>
 #atsTool .atsGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 @media(max-width:820px){#atsTool .atsGrid{grid-template-columns:1fr}}
@@ -133,7 +146,7 @@ var BACKEND_URL="https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5
 function msg(s){var e=document.getElementById('atsGateMsg');if(e)e.textContent=s;}
 function notify(state,text){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'hwp-ats-status',state:state,text:text||''},'*');}catch(e){}}
 function unlock(){document.body.classList.add('ats-unlocked');var t=document.getElementById('atsTool');if(t)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'});},50);notify('unlocked','ATS Resume Builder ready — templates, score, keyword match, download, print, copy and share are available below.');}
-function api(body){return fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
+function api(body){var c=('AbortController' in window)?new AbortController():null;var t=c?setTimeout(function(){c.abort();},10000):null;return fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c?c.signal:undefined}).then(function(r){if(t)clearTimeout(t);return r.json();},function(e){if(t)clearTimeout(t);throw e;});}
 function serverError(){msg('Server se connect nahi ho raha. Please check your internet and tap Retry.');var b=document.getElementById('atsRetryBtn');if(b)b.style.display='inline-block';notify('server-error','Server se connect nahi ho raha. Please tap Retry.');}
 function locked(){notify('locked','ATS Resume Builder opens after registration and payment activation.');msg('This tool opens inside your candidate account after registration and payment. If you have already paid, open your candidate account and use the ATS Resume Builder from there. Owner and HR Team can sign in through Team Login.');}
 var applyToken='';try{applyToken=sessionStorage.getItem('hwp_apply_token')||'';}catch(e){}
@@ -155,7 +168,7 @@ function checkCandidate(){
     return false;
   }).catch(function(){return 'error';});
 }
-function runGate(){var b=document.getElementById('atsRetryBtn');if(b)b.style.display='none';msg('Checking your account access…');checkCandidate().then(function(ok){if(ok===true)return true;if(ok==='error')return checkTeam().then(function(t){return t===true?true:'error';});return checkTeam();}).then(function(ok){if(document.body.classList.contains('ats-unlocked'))return;if(ok==='error')serverError();else locked();}).catch(serverError);}
+function runGate(){var b=document.getElementById('atsRetryBtn');if(b)b.style.display='none';if(team&&team.token&&(team.role==='owner'||team.role==='hr')){unlock();return;}msg('Checking your account access…');checkCandidate().then(function(ok){if(ok===true)return true;if(ok==='error')return checkTeam().then(function(t){return t===true?true:'error';});return checkTeam();}).then(function(ok){if(document.body.classList.contains('ats-unlocked'))return;if(ok==='error')serverError();else locked();}).catch(serverError);}
 var rb=document.getElementById('atsRetryBtn');if(rb)rb.addEventListener('click',runGate);
 runGate();
 if(false)checkCandidate().then(function(ok){if(!ok)return checkTeam();}).then(function(ok){
