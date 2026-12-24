@@ -12132,7 +12132,7 @@ var PUBLIC={
   text:"Resume aur interview ki taiyaari me main guide kar sakta hoon.\n1. Resume me role se matching skills aur experience saaf likho\n2. ATS ke liye simple format, sahi headings aur keywords rakho\n3. Interview se pehle company aur role ke baare me padh lo.\nDetail ke liye chat me 'resume tips' ya 'interview prep' likho, ya 'aur batao' bolo.",
   act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
  astro:{label:"Astrology / Numerology",topic:"astrology",
-  text:"Astrology aur numerology par general, belief-based jaankari de sakta hoon. Numerology me main sirf simple digit-sum calculation karke dikha sakta hoon — jaise apni janm-tithi (DD/MM/YYYY) sirf apni marzi (consent) se bhejo to ank jod kar bata dunga.\nMain kundli ya grah (planetary) position calculate nahi kar sakta aur bana kar bhi nahi bataunga.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Main astrologer nahi hoon. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
+  text:"Iske liye ✦ HWP Guru hai — neeche Guru button dabao, date of birth bharo, turant best career/job suggestion aur Astrology + Numerology report milegi. Guru chat me advance command bhi hai: /career 19-06-1996. Birth details sirf browser me calculate hoti hain, kahin save nahi hoti.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
   act:null},
  talk:{label:"Baat karni hai",
   text:"Bilkul! Hamari team se seedha WhatsApp par baat karo — 8700722831.\nTiming: Monday–Friday, subah 9 se shaam 5 baje tak.",
@@ -12230,7 +12230,7 @@ function numerologyAnswer(q){
   return {text:label+" ka digit-sum calculation:\n"+r.steps.join("\n")+"\nAnk: "+r.value+"\nYe sirf ank (digit-sum) calculation hai, kundli ya grah-sthiti nahi.\nBelief-based maanyata me ank "+r.value+" ko "+NUM_MEANING[r.value]+" — ye sirf maanyata hai, pakka bhavishya nahi."+ASTRO_NOTE,actions:null};
 }
 function astrologyAnswer(q){
-  return {text:"Astrology par main sirf general, belief-based jaankari de sakta hoon.\nKundli, rashifal ki pakki bhavishyavani ya grah-sthiti (planetary placement) main calculate nahi kar sakta — aur bana kar bhi nahi bataunga. Personal kundli ke liye janm-tithi, samay aur sthan ke saath kisi yogya astrologer se salah lo.\nJanm ki koi detail yaha bhejni ho to sirf apni marzi (consent) se bhejo; bina marzi ke mat bhejo. Bheji gayi detail is chat ke bahar save ya share nahi hoti.\nNaukri ya career ka faisla sirf is par mat rakho — profile, skills aur mehnat hi asal aadhaar hain. Job me help chahiye to 'job chahiye' likho."+ASTRO_NOTE,
+  return {text:"Iske liye ✦ HWP Guru kholo — neeche Guru button hai. Date of birth bharte hi best career/job suggestion (rank-wise) aur Astrology + Numerology report turant milegi. Guru chat me advance command: /career 19-06-1996. Birth details sirf browser me rehti hain, save/share nahi hoti.\nNaukri ka asal faisla profile, skills aur mehnat par hota hai."+ASTRO_NOTE,
           actions:[{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}]};
 }
 function isFollowUp(s){
@@ -12880,16 +12880,16 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 <div id="hwpGuruPanel" role="dialog" aria-label="HWP Guru Astrology and Numerology">
   <div class="hwp-guru-head">
     <div class="hwp-guru-ava" aria-hidden="true">✦</div>
-    <div><b>HWP Guru</b><span>Astrology · Numerology Reports</span></div>
+    <div><b>HWP Guru</b><span>Career Suggestion · Astrology · Numerology</span></div>
     <button type="button" id="hwpGuruClose" aria-label="Band karo">×</button>
   </div>
   <div class="hwp-guru-body">
     <div class="hwp-guru-tabs" role="tablist">
-      <button type="button" data-t="astro" class="on">Astrology</button>
+      <button type="button" data-t="astro">Astrology</button>
       <button type="button" data-t="num">Numerology</button>
-      <button type="button" data-t="both">Combined</button>
+      <button type="button" data-t="both" class="on">Combined</button>
     </div>
-    <label for="hwpGuruName">Full Name</label>
+    <label for="hwpGuruName">Full Name (Optional)</label>
     <input id="hwpGuruName" type="text" placeholder="Apna poora naam" autocomplete="off">
     <div class="row">
       <div><label for="hwpGuruDob">Date of Birth</label><input id="hwpGuruDob" type="date"></div>
@@ -12899,12 +12899,18 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
     <input id="hwpGuruPlace" type="text" placeholder="Jaise Delhi" autocomplete="off">
     <label for="hwpGuruJob">Target Job / Profile (Optional)</label>
     <input id="hwpGuruJob" type="text" placeholder="Jaise HR Executive, Sales, Developer" autocomplete="off">
+    <div class="row">
+      <div><label for="hwpGuruQual">Qualification (Optional)</label><input id="hwpGuruQual" type="text" placeholder="Jaise BCom, BTech, 12th" autocomplete="off"></div>
+      <div><label for="hwpGuruExp">Experience (Optional)</label><input id="hwpGuruExp" type="text" placeholder="Jaise Fresher, 2 saal HR" autocomplete="off"></div>
+    </div>
+    <label for="hwpGuruSkills">Skills / Interest (Optional)</label>
+    <input id="hwpGuruSkills" type="text" placeholder="Jaise Excel, calling, coding, teaching" autocomplete="off">
     <label>Client–Candidate Compatibility (Optional)</label>
     <div class="row">
       <div><input id="hwpGuruName2" type="text" placeholder="Dusra naam (client/candidate)" autocomplete="off"></div>
       <div><input id="hwpGuruDob2" type="date" aria-label="Dusri date of birth"></div>
     </div>
-    <button type="button" id="hwpGuruGo">✦ Meri Report Banao</button>
+    <button type="button" id="hwpGuruGo">✦ Career Suggestion + Report Banao</button>
     <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> Aapki birth details sirf isi browser me calculate hoti hain — kahin save, send ya share nahi hoti. Page band karte hi sab clear.</div>
     <div id="hwpGuruReport"></div>
     <div class="hwp-guru-chat">
@@ -12928,7 +12934,7 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 <script>(function(){
 
 "use strict";
-var panel=document.getElementById("hwpGuruPanel"),btn=document.getElementById("hwpGuruBtn"),mode="astro";
+var panel=document.getElementById("hwpGuruPanel"),btn=document.getElementById("hwpGuruBtn"),mode="both";
 btn.onclick=function(){panel.classList.toggle("open");btn.setAttribute("aria-expanded",panel.classList.contains("open"));};
 document.getElementById("hwpGuruClose").onclick=function(){panel.classList.remove("open");};
 document.querySelectorAll(".hwp-guru-tabs button").forEach(function(b){b.onclick=function(){
@@ -12967,8 +12973,9 @@ document.getElementById("hwpGuruGo").onclick=function(){
       time=document.getElementById("hwpGuruTime").value||"12:00",
       place=document.getElementById("hwpGuruPlace").value.trim(),
       out=document.getElementById("hwpGuruReport");
-  if(!name||!dob){out.style.display="block";
-    out.innerHTML='<div class="hwp-guru-rep"><p><b>Naam aur Date of Birth</b> bharna zaroori hai, tabhi report banegi.</p></div>';return;}
+  if(!dob){out.style.display="block";
+    out.innerHTML='<div class="hwp-guru-rep"><p><b>Date of Birth</b> bharna zaroori hai, tabhi career suggestion aur report banegi. Naam optional hai.</p></div>';return;}
+  if(!name)name="Aap";
   var parts=dob.split("-").map(Number),tp=time.split(":").map(Number);
   /* IST (UTC+5:30) maan kar UTC me badla — place ke hisaab se live version me timezone confirm hoga */
   var utc=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],tp[0]-5,tp[1]-30));
@@ -12981,7 +12988,7 @@ document.getElementById("hwpGuruGo").onclick=function(){
   var destiny=nameNum(name,"all"),soul=nameNum(name,"vowel"),pers=nameNum(name,"cons");
   var birthDay=reduceNum(parts[2],true);
   var now=new Date(),py=reduceNum(reduceNum(parts[2],false)+reduceNum(parts[1],false)+reduceNum(now.getFullYear(),false),false);
-  var cells="",body=""; window.__hwpGuruCtx={name:name,rashi:rashi,nak:NAK[nakIdx],pada:pada,surya:surya,life:life,destiny:destiny,soul:soul,birthDay:birthDay,py:py,job:document.getElementById("hwpGuruJob").value.trim()};
+  var cells="",body=""; window.__hwpGuruCtx={name:name,rashi:rashi,nak:NAK[nakIdx],pada:pada,surya:surya,life:life,destiny:destiny,soul:soul,birthDay:birthDay,py:py,job:document.getElementById("hwpGuruJob").value.trim(),qual:document.getElementById("hwpGuruQual").value.trim(),exp:document.getElementById("hwpGuruExp").value.trim(),skills:document.getElementById("hwpGuruSkills").value.trim()};
   if(mode!=="num"){
     cells+='<div class="hwp-guru-cell"><small>Chandra Rashi (Moon Sign)</small><b>'+rashi+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Janma Nakshatra</small><b>'+NAK[nakIdx]+' · Pada '+pada+'</b></div>'
@@ -13000,9 +13007,36 @@ document.getElementById("hwpGuruGo").onclick=function(){
   /* Career suitability — belief-based guidance only */
   var job=document.getElementById("hwpGuruJob").value.trim();
   var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
-  body+='<p><b>Career Suitability (belief-based):</b> Life Path '+life+' ke hisaab se aam taur par in fields me natural flow mana jata hai — '+CAREER[life]+'.'
-    +(job?' Aapke target profile <b>'+esc(job)+'</b> ke liye ye sirf ek belief-based sanket hai; asal suitability aapki skill, experience aur interview performance se hi tay hogi.':'')
-    +' <b>Final hiring decision hamesha skill, experience aur merit par hoga — astrology/numerology se kisi ko reject nahi kiya jayega.</b></p>';
+  var RANK={1:[["Team Lead / Manager","leadership aur decision lene ki taakat"],["Business Development Manager","apni pehchan aur target ownership"],["Entrepreneur / Apna Business","nayi shuruaat ki energy"],["Senior Sales Executive","confidence ke saath client jeetna"],["Operations Head","poori team ko disha dena"]],
+  2:[["HR Executive / Recruiter","logon ko samajhna aur jodna"],["Client Relationship Manager","bharosa aur patience"],["Counsellor / Student Advisor","sunna aur sahi salah dena"],["Customer Support Lead","shaanti se problem suljhana"],["Admin / Coordinator","balance ke saath kaam sambhalna"]],
+  3:[["Sales / Marketing Executive","expression aur logon ko convince karna"],["Trainer / Teacher","samjhana aur inspire karna"],["Content Creator / Writer","creative expression"],["Public Relations Executive","public-facing confidence"],["Business Development Executive","baat-cheet se mauke banana"]],
+  4:[["Operations Executive","system aur process ki taakat"],["Accounts Executive","hisaab-kitaab me safai"],["MIS / Data Entry Specialist","discipline aur accuracy"],["Engineer / Technician","practical building skill"],["Quality / Process Analyst","stable foundation banana"]],
+  5:[["Business Development Executive","change aur naye mauke pakadna"],["Field Sales / Travel Roles","ghumna aur logon se milna"],["Media / Marketing Roles","variety aur freedom"],["Customer Success Executive","har din naya challenge"],["Multi-tasking Operations Roles","ek saath kai kaam sambhalna"]],
+  6:[["Hospitality / Front Desk","seva aur zimmedari"],["Healthcare Support Roles","care aur bharosa"],["Teacher / Education Counsellor","guidance dena"],["HR / Admin Executive","parivar jaisa mahaul banana"],["Customer Care Lead","logon ki madad karna"]],
+  7:[["Data Analyst / MIS Analyst","gehri soch aur research"],["IT / Software Roles","specialist banna"],["Research / Content Analyst","sach tak pahunchna"],["Quality Analyst","detail par nazar"],["Finance Analyst","numbers ke peeche ka sach"]],
+  8:[["Finance / Accounts Manager","paisa aur bade goals"],["Real Estate Sales Manager","bade deal ki ambition"],["Business Manager","authority aur growth"],["Banking / Loan Executive","hisaab aur target"],["Operations Manager","bade scale par kaam"]],
+  9:[["Teacher / Mentor","dusron ko uthana"],["Healthcare / Social Sector Roles","seva bhav"],["Creative Lead","dil se kaam karna"],["HR / People Roles","sabke liye sochna"],["NGO / Community Roles","samaj ke liye kaam"]],
+  11:[["Counsellor / Coach","intuition aur guidance"],["Trainer / Motivational Speaker","inspire karna"],["HR / People Development","logon ki growth"],["Content Creator","gehra message dena"],["Team Lead","vision ke saath lead karna"]],
+  22:[["Project Manager","bade sapne ko asal roop dena"],["Operations Head","enterprise banana"],["Construction / Infra Roles","mazboot foundation"],["Business Head","bade scale ki planning"],["Senior Manager","lambe samay ka impact"]],
+  33:[["Teacher / Mentor","pyaar se guidance"],["Healthcare Roles","seva aur care"],["Education Counsellor","sahi raasta dikhana"],["Community / NGO Lead","sabko saath lena"],["HR / Training Roles","logon ko uthana"]]};
+  var filled=(job+" "+document.getElementById("hwpGuruQual").value+" "+document.getElementById("hwpGuruExp").value+" "+document.getElementById("hwpGuruSkills").value).toLowerCase();
+  var ranked=(RANK[life]||RANK[reduceNum(life,false)]).map(function(r,i){
+    var score=100-i*8,why=r[1];
+    var words=r[0].toLowerCase().split(/[^a-z]+/);
+    for(var w=0;w<words.length;w++){if(words[w].length>3&&filled.indexOf(words[w])>-1){score+=25;why+=" · aapki bhari detail se bhi match";break;}}
+    if(/excel|data|mis|computer/.test(filled)&&/data|mis|analyst|accounts/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    if(/calling|sales|communication|bolna/.test(filled)&&/sales|business development|customer/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    if(/coding|software|developer|it\b/.test(filled)&&/it |software|data/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    if(/teach|padhana|training/.test(filled)&&/teacher|trainer|mentor/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    if(/hr|recruit|hiring/.test(filled)&&/hr |recruiter|people/.test(r[0].toLowerCase())){score+=18;why+=" · aapki skill se practical fit";}
+    return {role:r[0],why:why,score:score};}).sort(function(a,b){return b.score-a.score;});
+  window.__hwpGuruCtx.ranked=ranked;
+  body+='<p><b>✦ Best Career / Job Suggestion (rank-wise):</b></p><p>'
+    +ranked.map(function(r,i){return "<b>"+(i+1)+". "+esc(r.role)+"</b> — "+esc(r.why);}).join("<br>")
+    +'</p><p>Ye suggestion Life Path <b>'+life+'</b> (belief-based) aur aapki bhari details (qualification / experience / skills) ke practical fit ko mila kar hai.'
+    +(job?' Aapka target profile <b>'+esc(job)+'</b> hai — upar ki list se compare karke dekho, asal suitability skill, experience aur interview se tay hogi.':'')
+    +' <b>Final hiring decision hamesha skill, experience aur merit par hoga — astrology/numerology se kisi ko reject nahi kiya jayega.</b></p>'
+    +'<p><b>Agla kadam:</b> Upar ke pehle 2 role All Jobs me search karke apply karo, resume me wahi skills upar rakho jo role se match karti hain.</p>';
   /* Client–candidate compatibility — belief-based harmony only */
   var name2=document.getElementById("hwpGuruName2").value.trim(),dob2=document.getElementById("hwpGuruDob2").value;
   if(name2&&dob2){
@@ -13027,15 +13061,15 @@ document.getElementById("hwpGuruGo").onclick=function(){
 var msgs=document.getElementById("hwpGuruMsgs"),q=document.getElementById("hwpGuruQ");
 function add(text,who){var d=document.createElement("div");d.className="hwp-guru-msg "+who;
   d.appendChild(document.createTextNode(text));msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
-add("Namaste! Main HWP Guru hoon. Pehle upar apni details se report banao, phir yahan sawal poochho — jawab aapki Rashi, Nakshatra aur numbers ke hisaab se dunga.","bot");
+add("Namaste! Main HWP Guru hoon. Mera main kaam hai DOB aur bhari details se best career/job suggest karna. Upar details bharo, ya yahan advance command likho: /career 19-06-1996 — turant output dunga. Saare commands ke liye /help likho.","bot");
 var CAREER={1:"leadership, management, apna business, senior roles",2:"HR, counselling, client relations, support roles",3:"sales, marketing, training, content, public-facing roles",4:"operations, accounts, engineering, process/system roles",5:"business development, travel, media, multi-tasking roles",6:"hospitality, healthcare, education, service roles",7:"research, IT, data, analysis, specialist roles",8:"finance, real estate, large-scale business, authority roles",9:"social sector, healthcare, teaching, creative leadership",11:"counselling, training, inspirational leadership",22:"large projects, construction, enterprise building",33:"education, healthcare, mentoring, community roles"};
 function answer(text){
   var c=window.__hwpGuruCtx,t=text.toLowerCase();
-  if(!c)return "Pehle upar naam aur date of birth bhar kar 'Meri Report Banao' dabao. Report bante hi main aapke chart ke hisaab se asal jawab dunga — bina details ke guess nahi karunga.";
+  if(!c)return "Pehle upar date of birth bhar kar report banao, ya yahan advance command likho: /career 19-06-1996 — turant best career/job suggestion dunga. Bina DOB ke guess nahi karunga.";
   var head=c.name.split(" ")[0]+", aapki Chandra Rashi "+c.rashi+", Nakshatra "+c.nak+" (Pada "+c.pada+") aur Life Path "+c.life+" hai. ";
   var tail="\n\nYe belief-based guidance hai, guarantee nahi. Asal result aapke kaam, skill aur faislon se banta hai.";
   if(/job|career|naukri|kaam|suit|profile|interview|promotion|growth/.test(t)){
-    return head+"Career ke liye aapke numbers in fields me natural flow dikhate hain: "+(CAREER[c.life]||CAREER[reduceNum(c.life,false)])+"."
+    return head+"Best career/job suggestion rank-wise:\n"+((c.ranked||[]).map(function(r,i){return (i+1)+". "+r.role+" — "+r.why;}).join("\n")||(CAREER[c.life]||CAREER[reduceNum(c.life,false)]))+"."
     +(c.job?" Aapka target profile '"+c.job+"' hai — uske liye skill aur experience hi asal suitability tay karenge, ye sirf ek sanket hai.":"")
     +" Personal Year "+c.py+" chal raha hai: "+(c.py===1?"nayi shuruaat aur naye role ke liye achha samay mana jata hai.":c.py===8?"mehnat ka phal aur authority badhne ka saal mana jata hai.":c.py===9?"purani cheezein band karke nayi disha lene ka saal mana jata hai.":"steady mehnat aur skill badhane se growth ka saal mana jata hai.")
     +"\n\nPractical kadam: apni profile ki 2-3 core skills mazboot karo, roz apply/network karo, aur interview ki taiyaari rakho. Hiring ka final decision hamesha skill aur merit par hoga — astrology se koi reject nahi hoga."+tail;}
@@ -13059,6 +13093,13 @@ function answer(text){
     +"\n\nAur saaf jawab ke liye sawal thoda khol kar poochho — jaise career, paisa, relationship ya strengths."+tail;
 }
 function ask(text){text=(text||"").trim();if(!text)return;add(text,"me");q.value="";
+  var dm=text.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+  if(/^\/(help|commands)\b/i.test(text)){setTimeout(function(){add("Advance commands:\n/career DD-MM-YYYY — DOB se best career/job suggestion + report\n/report DD-MM-YYYY — poori report\nSirf date likho (jaise 19-06-1996) to bhi output milega.\nReport ke baad poochho: job suit, career growth, paisa, relationship, strengths.","bot");},350);return;}
+  if(dm&&(/(career|job|report|suggest|best)/i.test(text)||text.replace(/[\d\-\/.\s]/g,"")==="")){
+    var dd=("0"+dm[1]).slice(-2),mm=("0"+dm[2]).slice(-2);
+    document.getElementById("hwpGuruDob").value=dm[3]+"-"+mm+"-"+dd;
+    document.getElementById("hwpGuruGo").click();
+    setTimeout(function(){add(answer("mere liye best career job suit"),"bot");},450);return;}
   setTimeout(function(){add(answer(text),"bot");},350);}
 document.getElementById("hwpGuruAsk").onclick=function(){ask(q.value);};
 q.addEventListener("keydown",function(e){if(e.key==="Enter")ask(q.value);});
