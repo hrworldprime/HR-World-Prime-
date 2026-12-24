@@ -592,7 +592,9 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 </footer>
 <a class="hwp-wa-float" href="https://wa.me/918700722831" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="#25D366" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.4 7L4.6 29l7.3-1.9c1.2.7 2.6 1 4.1 1 6.6 0 12-5.3 12-11.9S22.6 3 16 3z"/><path fill="#fff" d="M23.2 19.6c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-2.9-1.4-4.8-3.2-6-5.6-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 4.1 1.1 2.3 2.8 4.4 5 6 1.9 1.4 3.2 1.9 4.4 2.1.7.1 1.4.1 1.9-.2.6-.3 1.5-1.2 1.7-1.8.2-.5.2-1 .1-1.1 0-.1-.2-.2-.4-.3z"/></svg></a>
 <div class="modal" id="modal"><div class="box" style="max-width:520px;text-align:left">
+<button type="button" aria-label="Close registration" title="Close" onclick="closeRegister()" style="position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;border:1px solid #B9C9BF;border-radius:999px;background:#FFFDF6;color:#173F35;font:700 22px/1 Arial;cursor:pointer">&times;</button>
 <h2 style="text-align:center">Candidate Registration</h2>
+<p class="jobLine" id="registerJobLine" style="display:none"></p>
 <p style="text-align:center">Register to apply. Your application will be sent to the company through the available route, without showing company contact details.</p>
 <label style="font:14px Arial">Full name</label><input id="rname" placeholder="Your full name">
 <label style="font:14px Arial">Mobile number</label><input id="rmobile" placeholder="Mobile number" inputmode="numeric">
@@ -611,6 +613,7 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <button class="skipBtn" onclick="closeJD()">Close</button></div>
 </div></div>
 <div class="modal" id="applyModal"><div class="box applyBox">
+<button type="button" aria-label="Close apply" title="Close" onclick="closeApply()" style="position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;border:1px solid #B9C9BF;border-radius:999px;background:#FFFDF6;color:#173F35;font:700 22px/1 Arial;cursor:pointer">&times;</button>
 <div id="applySuccess" style="display:none;text-align:center">
 <div class="successTick">✓</div>
 <h2 id="successTitle">Application submitted!</h2>
@@ -2070,7 +2073,12 @@ function buildFilterPanel(mountId,prefix){
   const el=document.getElementById(prefix+id);
   const onChange=e=>{
    if(key==='budget'&&!budgetFilterReady()){e.target.value='All';F.budget='All';budgetFieldTap();return;}
-   F[key]=lower?e.target.value.trim().toLowerCase():e.target.value;
+   const nv=lower?e.target.value.trim().toLowerCase():e.target.value;
+   /* Browser-fix 25 Dec: input ke baad blur par 'change' dobara fire hota tha,
+      grid re-render se View JD/Apply button mousedown-mouseup ke beech replace
+      ho jata tha aur pehla click swallow ho jata tha. Same value = no re-render. */
+   if(F[key]===nv)return;
+   F[key]=nv;
    if(key==='q'){const pq=document.getElementById('portalQ');if(pq&&pq.value!==e.target.value)pq.value=e.target.value;}
    syncFilterPanels(prefix);render();renderJobs();
    if(window.HWP_MARK_CHIPS)window.HWP_MARK_CHIPS();
@@ -2117,10 +2125,24 @@ function render(){
  document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
  <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span>${JOB_CODES[x.i]?`<span class="badge jobIdTag">${JOB_CODES[x.i]}</span>`:``}${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${esc(cleanSrc(x.r[3]))}${packageHtml(x.i)}${eligibilityHtml(x.i)}${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
- <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister()">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
+ <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister(${x.i})">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
  :(window.HWP_SAVED_ONLY?'<p style="font:16px Arial"><b>No saved jobs yet.</b> Tap \u2661 Save on any job and it will appear here.</p>':'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>');
 }
-function openRegister(){document.getElementById('modal').style.display='flex'}
+function openRegister(jobIndex){
+ const line=document.getElementById('registerJobLine');
+ if(line){
+  if(typeof jobIndex==='number'&&DATA[jobIndex]){
+   const r=DATA[jobIndex],company=(COMPANIES[jobIndex]||[])[0]||'Company not stated';
+   line.innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+esc(JOB_CODES[jobIndex]||'')+'</span><br><b>'+esc(r[0]||'Job opening')+'</b><br>'+esc(company)+' \u00B7 \u{1F4CD} '+esc(r[1]||'Location not stated');
+   line.style.display='block';
+  }else if(window.__pendingJD&&typeof window.__pendingJD.i==='number'&&DATA[window.__pendingJD.i]){
+   const i=window.__pendingJD.i,r=DATA[i],company=(COMPANIES[i]||[])[0]||'Company not stated';
+   line.innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+esc(JOB_CODES[i]||'')+'</span><br><b>'+esc(r[0]||'Job opening')+'</b><br>'+esc(company)+' \u00B7 \u{1F4CD} '+esc(r[1]||'Location not stated');
+   line.style.display='block';
+  }else{line.innerHTML='';line.style.display='none';}
+ }
+ document.getElementById('modal').style.display='flex';
+}
 function closeRegister(){document.getElementById('modal').style.display='none'}
 function markField(id,bad){const e=document.getElementById(id);if(e)e.classList.toggle('fieldError',!!bad);return e;}
 function submitRegister(){
@@ -2406,7 +2428,8 @@ document.getElementById('proModal').addEventListener('click',e=>{if(e.target.id=
 document.getElementById('benefitModal').addEventListener('click',e=>{if(e.target.id==='benefitModal')e.target.style.display='none';});
 document.getElementById('shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')closeShare();});
 document.getElementById('jdModal').addEventListener('click',e=>{if(e.target.id==='jdModal')closeJD();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeRegister();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Esc')return;
  const open=id=>{const el=document.getElementById(id);return el&&el.style.display==='flex';};
  if(open('shareModal')){closeShare();return;}
  if(open('jdModal')){closeJD();return;}
