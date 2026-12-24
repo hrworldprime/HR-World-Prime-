@@ -3425,10 +3425,31 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
     </div>
 
 
+<style>
+#tab-aimatching .ai-hero{background:linear-gradient(150deg,#285647,#102F28);color:#F7F3E8;border:1.5px solid #C5A15B;border-radius:18px;padding:16px 18px;margin:12px 0}
+#tab-aimatching .ai-hero b{font-size:17px}#tab-aimatching .ai-hero span{display:block;color:#DCC38C;font-size:13px;margin-top:4px;line-height:1.5}
+#tab-aimatching .ai-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:12px 0}
+#tab-aimatching .ai-bar{font-size:12.5px;color:#4a554e}#tab-aimatching .ai-bar b{color:#173F35}
+#tab-aimatching .ai-track{height:8px;background:#ece2c8;border-radius:99px;overflow:hidden;margin-top:5px}
+#tab-aimatching .ai-fill{height:100%;background:linear-gradient(90deg,#C5A15B,#285647);border-radius:99px;transition:width .7s ease}
+#tab-aimatching .ai-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+#tab-aimatching .ai-box{background:#fbf8ef;border:1px solid #e4d9bd;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+#tab-aimatching .ai-box h4{margin:0 0 6px;color:#173F35;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+#tab-aimatching .ai-rank{display:inline-block;background:#173F35;color:#DCC38C;border:1px solid #C5A15B;border-radius:999px;padding:3px 11px;font-weight:700;font-size:12.5px;margin-right:8px}
+#tab-aimatching .ai-insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+#tab-aimatching .ai-insight{background:#fff;border:1px solid #e4d9bd;border-left:4px solid #C5A15B;border-radius:14px;padding:12px 14px}
+#tab-aimatching .ai-insight b{font-size:22px;color:#173F35;font-variant-numeric:tabular-nums}
+#tab-aimatching .ai-insight span{display:block;font-size:12.5px;color:#6b756e;margin-top:2px;line-height:1.45}
+#tab-aimatching .ai-explain{white-space:pre-line;background:linear-gradient(160deg,#102F28,#285647);color:#F7F3E8;border:1.5px solid #C5A15B;border-radius:16px;padding:14px 16px;margin-top:12px;line-height:1.65;font-size:14px}
+#tab-aimatching .ai-explain .ai-src{color:#DCC38C;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+#tab-aimatching .ai-skel{border:1px solid #e4d9bd;border-radius:16px;padding:18px;margin:12px 0;background:linear-gradient(100deg,#fbf8ef 40%,#f1e7cd 50%,#fbf8ef 60%);background-size:200% 100%;animation:aiShimmer 1.3s infinite;color:#173F35;font-weight:600}
+@keyframes aiShimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){#tab-aimatching .ai-skel{animation:none}#tab-aimatching .ai-fill{transition:none}}
+</style>
     <div id="tab-aimatching" class="hidden">
       <div class="toolbar"><h3>AI Matching</h3>
         <span><button class="small ghost" type="button" onclick="loadMatchDashboard()">Refresh</button></span></div>
-      <p class="sub">Ranked candidate matches for every live vacancy, and best jobs for every candidate. Score is a screening aid with reasons — not a suitability guarantee.</p>
+      <p class="sub">AI-ranked candidates for every live vacancy, and best jobs for every candidate. Score breakdown, skill gaps and AI explanation included. Score is a screening aid — not a suitability guarantee.</p>
       <div class="msg" id="matchMsg" role="status"></div>
       <div class="stats" id="matchStats"></div>
       <div id="matchNotifications"></div>
@@ -5307,6 +5328,67 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab
 
 /* ===== AI Matching recruiter dashboard (21 Dec) ===== */
 let matchVacanciesCache = [];
+
+let matchWeightsCache = {};
+let matchAiPayloads = {};
+const MATCH_LABELS = { skills:"Skills fit", experience:"Experience fit", location:"Location fit",
+  role:"Role fit", qualification:"Qualification", salary:"Salary fit", notice:"Availability",
+  modeType:"Mode / Type", communication:"Communication" };
+function matchBars(breakdown) {
+  if (!breakdown) return "";
+  const keys = Object.keys(MATCH_LABELS).filter(k => breakdown[k] !== null && breakdown[k] !== undefined);
+  if (!keys.length) return "";
+  return `<div class="ai-bars">` + keys.map(k => {
+    const w = Number(matchWeightsCache[k] || 0);
+    const pct = w > 0 ? Math.max(0, Math.min(100, Math.round(Number(breakdown[k]) / w * 100))) : 0;
+    return `<div class="ai-bar"><b>${MATCH_LABELS[k]}</b> · ${pct}%<div class="ai-track"><div class="ai-fill" style="width:${pct}%"></div></div></div>`;
+  }).join("") + `</div>`;
+}
+function matchSkillGap(missing) {
+  const gaps = (missing || []).filter(x => /missing skills|skill/i.test(x));
+  return gaps.length ? gaps.join(" · ") : "No major skill gap found in the profile data available.";
+}
+function matchShortlistReason(m, rank) {
+  const top = (m.matched || []).slice(0, 3).join(" · ");
+  return `Rank #${rank} at ${m.score}% (${esc(m.band || "")}).` +
+    (top ? ` Strongest signals: ${esc(top)}.` : "") +
+    (m.confidence ? ` Confidence: ${esc(m.confidence)}${m.coverage != null ? " (" + m.coverage + "% criteria available)" : ""}.` : "") +
+    ` Next: ${esc(m.nextAction || "Review profile")}.`;
+}
+function matchInsights(list, job) {
+  if (!list.length) return "";
+  const avg = Math.round(list.reduce((a,m)=>a+Number(m.score||0),0)/list.length);
+  const strong = list.filter(m=>m.score>=70).length;
+  const gapCount = {};
+  list.forEach(m=>(m.missing||[]).forEach(x=>{ if(/missing skills/i.test(x)) x.replace(/missing skills:?/i,"").split(",").forEach(g=>{g=g.trim(); if(g) gapCount[g]=(gapCount[g]||0)+1;}); }));
+  const topGaps = Object.keys(gapCount).sort((a,b)=>gapCount[b]-gapCount[a]).slice(0,3);
+  const locFit = list.filter(m=>(m.matched||[]).some(x=>/location/i.test(x))).length;
+  return `<div class="ai-hero"><b>Vacancy insights — ${esc(job.title || "")}</b>
+    <span>AI-ranked shortlist with score breakdown, skill gaps and interview focus. Use “AI Explain” on any card for a real AI explanation (anonymized profile only — no phone, email or resume is sent).</span></div>
+    <div class="ai-insights">
+    <div class="ai-insight"><b>${list.length}</b><span>Ranked candidates</span></div>
+    <div class="ai-insight"><b>${avg}%</b><span>Average match score</span></div>
+    <div class="ai-insight"><b>${strong}</b><span>Strong matches (70%+)</span></div>
+    <div class="ai-insight"><b>${locFit}</b><span>Location fit confirmed</span></div>
+    <div class="ai-insight"><b>${topGaps.length ? esc(topGaps.join(", ")) : "—"}</b><span>Most common skill gaps in this shortlist</span></div>
+    </div>`;
+}
+function matchSkeleton(text) {
+  return `<div class="ai-skel" role="status">${esc(text)}<div class="sub" style="margin-top:6px">Sirf matching section load ho raha hai — baaki screen normal chalegi.</div></div>`;
+}
+async function matchAiExplain(key) {
+  const box = $("matchAi_" + key);
+  const payload = matchAiPayloads[key];
+  if (!box || !payload) return;
+  box.innerHTML = matchSkeleton("AI explanation taiyaar ho raha hai…");
+  try {
+    const d = await api("matchAiExplain", { timeoutMs: 30000, data: payload });
+    box.innerHTML = `<div class="ai-explain"><span class="ai-src">${esc(d.source || "AI explanation")}</span>\n${esc(d.explanation || "")}</div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="ai-explain"><span class="ai-src">Rule-based summary (AI unavailable)</span>\n${esc(payload.fallback || "Profile review karke shortlist decision lo.")}</div>`;
+  }
+}
+
 let matchVacancyState = { query: "", offset: 0, hasMore: false, total: 0, matching: 0, timer: null };
 function matchVacancyOptions(list) {
   return list.map(j =>
@@ -5331,7 +5413,7 @@ function matchVacancySearchInput() {
 async function searchMatchVacancies(query) {
   try {
     const d = await api("matchVacancySearch", { data: { query, offset: 0, limit: 200 } });
-    matchVacanciesCache = d.vacancies || [];
+    matchVacanciesCache = d.vacancies || []; matchWeightsCache = d.weights || {};
     matchVacancyState = { ...matchVacancyState, query, offset: matchVacanciesCache.length,
       hasMore: !!d.hasMore, total: d.totalVacancies || 0, matching: d.totalMatching || 0 };
     renderMatchVacancies(false);
@@ -5359,7 +5441,7 @@ function matchScoreBadge(score, band) {
 async function loadMatchDashboard() {
   const msg = $("matchMsg");
   try {
-    showMsg(msg, "Loading AI Matching…", true);
+    showMsg(msg, "Loading AI Matching…", true); $("matchStats").innerHTML = matchSkeleton("Live vacancies aur matching insights load ho rahe hain…");
     const d = await api("matchDashboard");
     matchVacanciesCache = d.vacancies || [];
     matchVacancyState = { ...matchVacancyState, query: "", offset: matchVacanciesCache.length,
@@ -5411,7 +5493,7 @@ async function runMatchForJob() {
   if (!jobKey) { showMsg($("matchMsg"), "No live vacancy selected.", false); return; }
   const msg = $("matchMsg");
   try {
-    showMsg(msg, "Scoring candidates for this vacancy…", true);
+    showMsg(msg, "Scoring candidates for this vacancy…", true); $("matchResults").innerHTML = matchSkeleton("Candidates score ho rahe hain — skills, experience, location aur role fit check ho raha hai…");
     const d = await api("matchForJob", { data: { jobKey,
       location: $("matchFilterLocation").value.trim(),
       skill: $("matchFilterSkill").value.trim(),
@@ -5419,9 +5501,16 @@ async function runMatchForJob() {
       maxSalaryLpa: $("matchFilterSalary").value,
       availability: $("matchFilterAvail").value } });
     const list = d.matches || [];
+    matchAiPayloads = {};
     $("matchResults").innerHTML =
       `<p class="sub"><b>${esc(d.job.title)}</b> at ${esc(d.job.company)} · ${esc(d.job.location || "")} · ${list.length} ranked candidate(s), best match first.</p>` +
-      (list.length ? list.map(m => `
+      matchInsights(list, d.job) +
+      (list.length ? list.map((m, idx) => { matchAiPayloads["c" + idx] = {
+        jobTitle: d.job.title, company: d.job.company, jobLocation: d.job.location || "",
+        profile: m.profile || "", candidateLocation: m.location || "", experience: m.experience || "",
+        skills: m.skills || [], qualification: m.qualification || "", score: m.score, band: m.band,
+        matched: m.matched || [], missing: m.missing || [], breakdown: m.breakdown || {},
+        rank: idx + 1, fallback: matchShortlistReason(m, idx + 1) }; return `
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
           <div><b style="font-size:17px">${esc(m.name)}</b>
@@ -5429,8 +5518,14 @@ async function runMatchForJob() {
             <div class="sub">Skills: ${esc((m.skills || []).join(", ") || "Not in profile")} · Expected: ${esc(m.expectedSalary || "Not stated")} · Notice: ${esc(m.notice || "Not stated")} · Status: <b>${esc(m.actionStatus || "New")}</b></div></div>
           ${matchScoreBadge(m.score, m.band)}
         </div>
-        ${m.matched.length ? `<div style="margin-top:8px">✓ ${esc(m.matched.join(" · "))}</div>` : ""}
-        ${m.missing.length ? `<div style="margin-top:4px;color:#8a4b2b">Missing: ${esc(m.missing.join(" · "))}</div>` : ""}
+        <div style="margin-top:8px"><span class="ai-rank">Rank #${idx + 1}</span><span class="sub">${matchShortlistReason(m, idx + 1)}</span></div>
+        ${matchBars(m.breakdown)}
+        <div class="ai-cols">
+          <div class="ai-box"><h4>Strengths</h4>${m.matched.length ? esc(m.matched.join(" · ")) : "Profile data se strong signal confirm nahi hua."}</div>
+          <div class="ai-box"><h4>Weak points / verify</h4>${m.missing.length ? esc(m.missing.join(" · ")) : "Koi major weak point nahi mila."}</div>
+          <div class="ai-box"><h4>Skill gap</h4>${esc(matchSkillGap(m.missing))}</div>
+          <div class="ai-box"><h4>Interview focus</h4>${esc((m.missing && m.missing.length ? "Pehle ye verify karo: " + m.missing.slice(0,2).join("; ") + ". " : "") + "Role ke real kaam, recent experience aur availability par sawal poochho. AI Explain se candidate-wise questions milenge.")}</div>
+        </div>
         <div class="sub" style="margin-top:4px">Next action: ${esc(m.nextAction)}</div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="small" type="button" onclick="matchAct('${esc(m.jobKey)}','${esc(m.candidateId)}','Shortlisted')">Shortlist</button>
@@ -5440,9 +5535,11 @@ async function runMatchForJob() {
           <button class="small ghost" type="button" onclick="matchViewProfile('${esc(m.candidateId)}')">Profile</button>
           ${m.resumeUploaded ? `<button class="small ghost" type="button" onclick="matchViewResume('${esc(m.candidateId)}')">CV</button>` : ""}
           <button class="small ghost" type="button" onclick="matchBestJobs('${esc(m.candidateId)}')">Best Jobs</button>
+          <button class="small" type="button" onclick="matchAiExplain('c${idx}')">✦ AI Explain</button>
         </div>
         <div class="msg" id="matchCardMsg_${esc(m.candidateId)}" role="status"></div>
-      </div>`).join("") : `<p class="sub">No candidate scored 25% or above for this vacancy with these filters. Clear filters or add candidate skills in CRM.</p>`);
+        <div id="matchAi_c${idx}"></div>
+      </div>`; }).join("") : `<p class="sub">No candidate scored 25% or above for this vacancy with these filters. Clear filters or add candidate skills in CRM.</p>`);
     showMsg(msg, "Ranked shortlist ready — " + list.length + " candidate(s).", true);
   } catch (e) { showMsg(msg, e.message, false); }
 }
@@ -5487,12 +5584,12 @@ async function runMatchForCandidate() {
   const candidateId = $("matchCandidateId").value.trim();
   if (!candidateId) { showMsg($("matchMsg"), "Enter a Candidate ID first.", false); return; }
   try {
-    showMsg($("matchMsg"), "Finding best jobs for this candidate…", true);
+    showMsg($("matchMsg"), "Finding best jobs for this candidate…", true); $("matchCandidateResults").innerHTML = matchSkeleton("Best jobs rank ho rahe hain…");
     const d = await api("matchForCandidate", { data: { candidateId } });
     const list = d.jobs || [];
     $("matchCandidateResults").innerHTML =
       `<p class="sub">Best jobs for <b>${esc(d.candidate.name)}</b> (${esc(d.candidate.profile || "")}) — ${list.length} ranked opening(s).</p>` +
-      (list.length ? list.map(j => `
+      (list.length ? list.map((j, idx) => { matchAiPayloads["j" + idx] = { jobTitle: j.title, company: j.company, jobLocation: j.location || "", profile: d.candidate.profile || "", candidateLocation: d.candidate.location || "", experience: d.candidate.experience || "", skills: d.candidate.skills || [], score: j.score, band: j.band, matched: j.matched || [], missing: j.missing || [], breakdown: j.breakdown || {}, rank: idx + 1, fallback: matchShortlistReason(j, idx + 1) }; return `
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
           <div><b style="font-size:17px">${esc(j.title)}</b>
@@ -5501,8 +5598,14 @@ async function runMatchForCandidate() {
         </div>
         ${j.matched.length ? `<div style="margin-top:8px">✓ ${esc(j.matched.join(" · "))}</div>` : ""}
         ${j.missing.length ? `<div style="margin-top:4px;color:#8a4b2b">Missing: ${esc(j.missing.join(" · "))}</div>` : ""}
+        <div style="margin-top:8px"><span class="ai-rank">Rank #${idx + 1}</span><span class="sub">${matchShortlistReason(j, idx + 1)}</span></div>
+        ${matchBars(j.breakdown)}
+        <div class="ai-cols"><div class="ai-box"><h4>Strengths</h4>${j.matched.length ? esc(j.matched.join(" · ")) : "—"}</div>
+        <div class="ai-box"><h4>Skill gap / verify</h4>${esc(matchSkillGap(j.missing))}</div></div>
         <div class="sub" style="margin-top:4px">Next action: ${esc(j.nextAction)}</div>
-      </div>`).join("") : `<p class="sub">No opening scored 35% or above for this candidate yet. Add skills, location and experience to the CRM profile.</p>`);
+        <div style="margin-top:10px"><button class="small" type="button" onclick="matchAiExplain('j${idx}')">✦ AI Explain</button></div>
+        <div id="matchAi_j${idx}"></div>
+      </div>`; }).join("") : `<p class="sub">No opening scored 35% or above for this candidate yet. Add skills, location and experience to the CRM profile.</p>`);
     showMsg($("matchMsg"), "Best jobs ready — " + list.length + " opening(s).", true);
   } catch (e) { showMsg($("matchMsg"), e.message, false); }
 }
