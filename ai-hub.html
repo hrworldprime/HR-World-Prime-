@@ -3269,7 +3269,30 @@ header .header-phone:hover,header .header-phone:focus-visible{color:var(--pm-gol
     </div>
 
   <!-- ===== CRM (after OTP login) ===== -->
-  <section id="crm" class="hidden" aria-hidden="true">
+  <style id="crm-tabs-view-24dec">
+/* CRM tab bar professional view (24 Dec): contained grid, no tab outside.
+   Tab order/names/access unchanged; container/alignment only. */
+#crm .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;
+  width:100%;max-width:100%;box-sizing:border-box;margin:22px 0 20px;padding:10px;
+  background:#FBF8F0;border:1px solid rgba(197,161,91,.5);border-radius:18px;
+  box-shadow:0 14px 34px rgba(16,47,40,.08);overflow:visible}
+#crm .tabs button{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;
+  border:1px solid transparent;background:transparent;color:#4C5A51;
+  font-family:var(--font-ds-head);font-size:14px;font-weight:600;line-height:1.25;
+  text-align:center;white-space:normal;overflow-wrap:break-word;justify-content:center;
+  box-sizing:border-box}
+#crm .tabs button:hover:not(:disabled){background:rgba(197,161,91,.16);color:#173F35;transform:none;box-shadow:none}
+#crm .tabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;
+  border-color:#C5A15B;box-shadow:0 6px 18px rgba(197,161,91,.35)}
+#crm .tabs button:focus-visible{outline:2px solid #C5A15B;outline-offset:2px}
+@media(max-width:920px){
+  #crm .tabs{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));overflow:visible}
+  #crm .tabs button{flex:none;white-space:normal}}
+@media(max-width:640px){
+  #crm .tabs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding:8px;border-radius:16px}
+  #crm .tabs button{flex:none;font-size:13px;min-height:44px;padding:9px 8px}}
+</style>
+<section id="crm" class="hidden" aria-hidden="true">
     <div class="crm-head">
       <div>
         <div class="kicker">Internal workspace</div>
@@ -4464,10 +4487,19 @@ async function apiOnce_(action, payload = {}) {
     if (e && e.name === "AbortError") throw new Error("Server is taking longer than usual. Please try again.");
     throw new Error("The server did not respond properly. Please try again, or WhatsApp us on 8700722831.");
   } finally { if (timer) clearTimeout(timer); }
-  if (!data.ok) throw new Error(data.error || "Something went wrong");
+  if (!data.ok) throw new Error(friendlyError_(data.error));
   return data;
 }
-function showMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
+/* lock-timeout-fix-24dec: raw technical error screen par kabhi nahi.
+   Backend busy/lock/internal errors friendly retry message me badalte hain;
+   normal business messages (session, validation) waise hi rehte hain. */
+function friendlyError_(msg) {
+  const m = String(msg || "");
+  if (/lock timeout|another process|exception|stack|quota|service invoked too many|timed out|deadline|internal error|server error|\bTypeError\b|\bReferenceError\b|undefined is not|null is not|failed to fetch|networkerror/i.test(m))
+    return "The server is busy right now. Please wait a few seconds and tap Retry — your data is safe.";
+  return m || "Something went wrong. Please try again.";
+}
+function showMsg(el, text, ok) { el.textContent = ok ? text : friendlyError_(text); el.className = "msg " + (ok ? "ok" : "bad"); }
 
 /* ---------- public screens: choice / candidate / company ---------- */
 const PUBLIC_SCREENS = ["choice", "candidate", "company", "books", "author", "about"];
