@@ -2440,11 +2440,14 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <div class="jobs-tools">
         <div><label>Search live jobs</label><input id="jobSearch" placeholder="e.g. Sales, HR, Accounts"></div>
-        <div><label>Live job location</label><input id="liveJobLocation" placeholder="City"></div>
-        <div><label>Work mode</label><select id="liveJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
-        <div><label>Employment type</label><select id="liveJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select></div>
-        <div><label>Experience</label><select id="liveJobExperience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
+        <div><label>Live job location</label><input id="pubJobLocation" placeholder="City"></div>
+        <div><label>Work mode</label><select id="pubJobMode"><option value="">All modes</option><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
+        <div><label>Employment type</label><select id="pubJobType"><option value="">All types</option><option>Full-time</option><option>Part-time</option><option>Internship</option><option>Contract</option><option>Freelance</option><option>Gig</option></select></div>
+        <div><label>Experience</label><select id="pubJobExperience"><option value="">All experience</option><option value="fresher">Fresher (0 years)</option><option value="0-1">0–1 years</option><option value="1-3">1–3 years</option><option value="3-5">3–5 years</option><option value="5+">5+ years</option></select></div>
         <div id="liveJobSalaryWrap"><label>Salary range (monthly)</label><select id="liveJobSalary" disabled aria-label="Salary range (candidate login ke baad)"><option value="">All salary ranges</option><option value="0-15000">Up to ₹15,000</option><option value="15000-25000">₹15,000–₹25,000</option><option value="25000-40000">₹25,000–₹40,000</option><option value="40000-70000">₹40,000–₹70,000</option><option value="70000+">₹70,000+</option></select><small id="liveJobSalaryNote" style="display:block">🔒 Login as candidate to filter by package</small></div>
+        <div><label>Company</label><input id="pubJobCompany" placeholder="Search company name"></div>
+        <div><label>Category</label><select id="pubJobCategory"><option value="">All Categories</option></select></div>
+        <div><label>Sort By</label><select id="pubJobSort"><option value="">Default order</option><option value="title">Title A-Z</option><option value="company">Company A-Z</option></select></div>
         <div><label>Work type</label><select id="liveJobWorkType"><option value="">All work types</option><option value="remote">Remote / Work from Home</option><option value="freelance">Freelance</option><option value="gig">Gig / Project-based</option><option value="women">Women-Friendly</option><option value="walkin">Walk-in Drive</option><option value="fresher">Fresher</option><option value="campus">Campus Placement</option></select></div>
       </div>
       <div class="usp-quick" aria-label="Quick job filters">
@@ -2460,6 +2463,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <p class="sub" style="font-size:14px;margin:8px 0 0"><span class="verified-badge">✓ Verified Employer</span>
         This badge appears only on postings by HR World Prime or employers verified by our team.
         Tap <b>Direct Chat</b> on any job to talk to the HWP hiring team on WhatsApp instantly.</p>
+      <div style="margin-top:10px"><button type="button" class="small ghost" id="pubJobClearBtn">Clear All Filters</button></div>
       <p class="jobs-count" id="liveJobsCount"></p>
       <div id="livePostings"></div>
     </section>
@@ -9942,7 +9946,11 @@ function filterLiveJobs(q,loc,mode,type,extra){
  if(onlyJob&&liveJobsCache.some(function(j){return j.id===onlyJob;}))return liveJobsCache.filter(function(j){return j.id===onlyJob;});
  return liveJobsCache.filter(function(j){
   var hay=jobHayText(j)+" "+jobTags(j).map(function(x){return x.label;}).join(" ").toLowerCase();
+  var comp=(extra&&extra.company)||"",cat=(extra&&extra.category)||"";
+  var jcat=String(j.department||j.category||j.industry||"");
   return(!q||hay.indexOf(q)>=0)&&(!loc||String(j.location||"").toLowerCase().indexOf(loc)>=0)
+  &&(!comp||String(j.company||"").toLowerCase().indexOf(comp)>=0)
+  &&(!cat||jcat===cat)
   &&(!mode||j.workMode===mode)&&(!type||j.employmentType===type)&&jobMatchesUsp(j,extra);});}
 function renderLivePostings(){var box=$("livePostings");if(!box)return;
  var salEl=$("liveJobSalary"),salNote=$("liveJobSalaryNote"),salWrap=$("liveJobSalaryWrap"),candIn=hwpCandidateLoggedIn();
@@ -9950,11 +9958,29 @@ function renderLivePostings(){var box=$("livePostings");if(!box)return;
  if(salNote){salNote.textContent=candIn?"":"🔒 Login as candidate to filter by package";salNote.style.display=candIn?"none":"block";}
  if(salWrap&&!salWrap.dataset.lockBound){salWrap.dataset.lockBound="1";
   salWrap.addEventListener("click",function(){if(!hwpCandidateLoggedIn()&&typeof showPublicScreen==="function")showPublicScreen("candidate","apply");});}
- var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("liveJobLocation")||{}).value||"").toLowerCase(),
- mode=(($("liveJobMode")||{}).value||""),type=(($("liveJobType")||{}).value||"");
- var extra={experience:(($("liveJobExperience")||{}).value||""),
+ var q=(($("jobSearch")||{}).value||"").toLowerCase(),loc=(($("pubJobLocation")||{}).value||"").toLowerCase(),
+ mode=(($("pubJobMode")||{}).value||""),type=(($("pubJobType")||{}).value||"");
+ var extra={experience:(($("pubJobExperience")||{}).value||""),
+  company:(($("pubJobCompany")||{}).value||"").toLowerCase(),
+  category:(($("pubJobCategory")||{}).value||""),
   salary:(hwpCandidateLoggedIn()?(($("liveJobSalary")||{}).value||""):""),workType:(($("liveJobWorkType")||{}).value||"")};
+ var catSel=$("pubJobCategory");
+ if(catSel){var cats=[];liveJobsCache.forEach(function(j){var c=String(j.department||j.category||j.industry||"").trim();if(c&&cats.indexOf(c)<0)cats.push(c);});
+  cats.sort();var keepCat=catSel.value;
+  catSel.innerHTML='<option value="">All Categories</option>'+cats.map(function(c){return '<option value="'+pEsc(c)+'">'+pEsc(c)+'</option>';}).join("");
+  if(cats.indexOf(keepCat)>=0)catSel.value=keepCat;}
+ ["pubJobLocation","pubJobMode","pubJobType","pubJobExperience","pubJobCompany","pubJobCategory","pubJobSort"].forEach(function(id){
+  var el=$(id);if(el&&!el.dataset.liveBound){el.dataset.liveBound="1";el.addEventListener("input",renderLivePostings);el.addEventListener("change",renderLivePostings);}});
+ var clrBtn=$("pubJobClearBtn");
+ if(clrBtn&&!clrBtn.dataset.liveBound){clrBtn.dataset.liveBound="1";clrBtn.addEventListener("click",function(){
+  ["jobSearch","pubJobLocation","pubJobCompany"].forEach(function(id){if($(id))$(id).value="";});
+  ["pubJobMode","pubJobType","pubJobExperience","pubJobCategory","pubJobSort","liveJobSalary","liveJobWorkType"].forEach(function(id){if($(id))$(id).value="";});
+  document.querySelectorAll("[data-usp-filter]").forEach(function(b){b.classList.toggle("is-active",(b.getAttribute("data-usp-filter")||"")==="");});
+  renderLivePostings();});}
  var jobs=filterLiveJobs(q,loc,mode,type,extra),applied=appliedJobMap();
+ var sortBy=(($("pubJobSort")||{}).value||"");
+ if(sortBy==="title")jobs=jobs.slice().sort(function(a,b){return String(a.title||"").localeCompare(String(b.title||""));});
+ else if(sortBy==="company")jobs=jobs.slice().sort(function(a,b){return String(a.company||"").localeCompare(String(b.company||""));});
  if(window.hwpUspRefresh)window.hwpUspRefresh();
  if($("liveJobsCount"))$("liveJobsCount").textContent=liveJobsCache.length
   ?jobs.length+" live job opening(s) — posted by HR World Prime and approved employers. Apply directly after candidate login."
@@ -9978,7 +10004,7 @@ function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
  if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;}
 async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=withFirstJob(d.jobs||[]);
  renderLivePostings();renderCandLiveJobs();
- ["liveJobLocation","liveJobMode","liveJobType","liveJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){var el=$(id);
+ ["pubJobLocation","pubJobMode","pubJobType","pubJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){var el=$(id);
   if(el&&!el.dataset.liveBound){el.dataset.liveBound="1";el.addEventListener("input",renderLivePostings);}});
  var js2=$("jobSearch");if(js2&&!js2.dataset.liveBound){js2.dataset.liveBound="1";js2.addEventListener("input",renderLivePostings);}
  }catch(e){liveJobsCache=withFirstJob(liveJobsCache);renderLivePostings();renderCandLiveJobs();}}
@@ -12699,7 +12725,7 @@ function hwpDrawUpiQr(canvas, text) {
   if(scroll){var jobs=el("jobs"); if(jobs)jobs.scrollIntoView({behavior:"smooth",block:"start"});}}
  document.querySelectorAll("[data-usp-filter]").forEach(function(b){
   b.addEventListener("click",function(){setWorkType(b.getAttribute("data-usp-filter"),true);});});
- ["liveJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){
+ ["pubJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){
   var s=el(id); if(!s||s.dataset.liveBound)return; s.dataset.liveBound="1";
   s.addEventListener("change",function(){
    if(id==="liveJobWorkType")setWorkType(s.value,false);
