@@ -3561,6 +3561,37 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <p class="sub" id="liveJobCount"></p>
           <div class="dash-grid" id="liveJobsGrid"><p class="sub">Syncing live jobs…</p></div>
           <button type="button" class="small ghost" id="liveJobsMoreBtn" style="display:none;margin-top:12px">Load more live jobs</button>
+          <div id="liveJobEditPanel" class="hidden" style="margin-top:16px">
+            <h4 style="margin:8px 0" id="liveJobEditTitle">Edit Job</h4>
+            <div class="row">
+              <div><label>Profile Name</label><input id="editJobTitle"></div>
+              <div><label>Company</label><input id="editJobCompany"></div>
+            </div>
+            <div class="row">
+              <div><label>Location</label><input id="editJobLocation"></div>
+              <div><label>Work Mode</label><input id="editJobMode" placeholder="On-site / Hybrid / Remote"></div>
+            </div>
+            <div class="row">
+              <div><label>Experience</label><input id="editJobExperience"></div>
+              <div><label>Industry</label><input id="editJobIndustry"></div>
+            </div>
+            <div class="row">
+              <div><label>Category</label><input id="editJobCategory"></div>
+              <div><label>Job Type</label><input id="editJobType" placeholder="Full-time / Part-time / Internship"></div>
+            </div>
+            <div id="liveJobTransferRow" class="hidden">
+              <label>Transfer to Team Member</label>
+              <select id="liveJobTransferMember" aria-label="Select team member"></select>
+            </div>
+            <p style="margin-top:10px">
+              <button type="button" class="small" id="liveJobEditSaveBtn">Save Changes</button>
+              <button type="button" class="small hidden" id="liveJobTransferConfirmBtn">Confirm Transfer</button>
+              <button type="button" class="small ghost" id="liveJobEditCancelBtn">Cancel</button>
+            </p>
+          </div>
+          <h4 style="margin:20px 0 8px" id="transferredJobsTitle">Transferred Jobs</h4>
+          <p class="sub" id="transferredJobsNote"></p>
+          <div class="dash-grid" id="transferredJobsGrid"><p class="sub">Loading transferred jobs…</p></div>
         </div>
         <h4 style="margin:24px 0 8px">Post a New Job</h4>
         <form id="ownerPostJobForm">
@@ -5458,10 +5489,19 @@ function renderLiveJobs() {
   $("liveJobsGrid").innerHTML = st.list.length ? st.list.map(function(j) {
     var meta = [j.company, liveJobCleanLoc(j.location), j.mode, j.experience,
       j.industry, j.category, j.type].filter(Boolean).join(" \u00B7 ");
+    var isOwn = session && session.role === "owner";
+    var acts = isOwn
+      ? '<br><button type="button" class="small ghost" data-live-job-edit="' + pEsc(j.jobKey||"") + '">Edit</button> ' +
+        '<button type="button" class="small ghost" data-live-job-inactive="' + pEsc(j.jobKey||"") + '">Make Inactive</button> ' +
+        '<button type="button" class="small" data-live-job-transfer="' + pEsc(j.jobKey||"") + '">Transfer to Team</button>'
+      : '<br><span class="cand-job-meta">View only</span>';
     return '<div class="dash-card"><b>' + pEsc(j.title) + '</b>' +
       '<br>' + pEsc(meta) +
       '<br><span class="cand-job-meta">' + pEsc(j.jobId || "") +
-      ' \u00B7 <span class="status-pill ok">Live</span></span></div>';
+      ' \u00B7 <span class="status-pill ok">Live</span>' +
+      (j.assignedName ? ' \u00B7 Assigned to ' + pEsc(j.assignedName) +
+        (j.assignedEmpCode ? ' (' + pEsc(j.assignedEmpCode) + ')' : '') : '') +
+      '</span>' + acts + '</div>';
   }).join("") : '<p class="sub">No live job matches this search.</p>';
   $("liveJobsMoreBtn").style.display = st.hasMore ? "" : "none";
 }
@@ -5515,7 +5555,103 @@ $("liveJobSort").addEventListener("change", function(){
   readLiveJobFilters(); loadLiveJobsTab(false);
 });
 $("liveJobsMoreBtn").addEventListener("click", function() { loadLiveJobsTab(true); });
-$("liveJobsRefreshBtn").addEventListener("click", function() { loadLiveJobsTab(false); });
+$("liveJobsRefreshBtn").addEventListener("click", function() { loadLiveJobsTab(false); loadTransferredJobs(); });
+let liveJobEditKey = "", liveJobTransferMode = false, teamMembersCache = null;
+function findLiveJob(key){ return liveJobsState.list.filter(function(j){return j.jobKey===key;})[0]; }
+async function openLiveJobPanel(key, transfer){
+  const j = findLiveJob(key); if(!j) return;
+  liveJobEditKey = key; liveJobTransferMode = !!transfer;
+  $("liveJobEditTitle").textContent = transfer
+    ? "Transfer Job — " + j.title : "Edit Job — " + j.title;
+  $("editJobTitle").value = j.title||""; $("editJobCompany").value = j.company||"";
+  $("editJobLocation").value = liveJobCleanLoc(j.location||"");
+  $("editJobMode").value = j.mode||""; $("editJobExperience").value = j.experience||"";
+  $("editJobIndustry").value = j.industry||""; $("editJobCategory").value = j.category||"";
+  $("editJobType").value = j.type||"";
+  $("liveJobTransferRow").classList.toggle("hidden", !transfer);
+  $("liveJobTransferConfirmBtn").classList.toggle("hidden", !transfer);
+  $("liveJobEditSaveBtn").classList.toggle("hidden", !!transfer);
+  if (transfer) {
+    if (!teamMembersCache) {
+      try { teamMembersCache = (await api("listTeamMembersForJobs")).members || []; }
+      catch(e){ teamMembersCache = []; showMsg($("ownerJobMsg"), e.message, false); }
+    }
+    $("liveJobTransferMember").innerHTML = teamMembersCache.length
+      ? teamMembersCache.map(function(m){
+          return '<option value="'+pEsc(m.empCode)+'">'+pEsc(m.name)+' ('+pEsc(m.empCode)+')</option>';
+        }).join("")
+      : '<option value="">No active team member found</option>';
+  }
+  $("liveJobEditPanel").classList.remove("hidden");
+  $("liveJobEditPanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+document.addEventListener("click", async function(ev){
+  const eb = ev.target.closest("[data-live-job-edit]");
+  const tb = ev.target.closest("[data-live-job-transfer]");
+  const ib = ev.target.closest("[data-live-job-inactive]");
+  if (eb) return openLiveJobPanel(eb.dataset.liveJobEdit, false);
+  if (tb) return openLiveJobPanel(tb.dataset.liveJobTransfer, true);
+  if (ib) {
+    if (!confirm("Make this job Inactive? It will be removed from the live list. The CRM record will be retained.")) return;
+    try {
+      const r = await api("ownerInactiveLiveJob", { data: { jobKey: ib.dataset.liveJobInactive } });
+      showMsg($("ownerJobMsg"), r.message || "Job is now Inactive.", true);
+      loadLiveJobsTab(false); loadTransferredJobs();
+    } catch(e){ showMsg($("ownerJobMsg"), e.message, false); }
+  }
+});
+$("liveJobEditCancelBtn").addEventListener("click", function(){
+  $("liveJobEditPanel").classList.add("hidden"); liveJobEditKey="";
+});
+$("liveJobEditSaveBtn").addEventListener("click", async function(){
+  if(!liveJobEditKey) return;
+  try {
+    const r = await api("ownerEditLiveJob", { data: { jobKey: liveJobEditKey,
+      title: $("editJobTitle").value.trim(), company: $("editJobCompany").value.trim(),
+      location: $("editJobLocation").value.trim(), mode: $("editJobMode").value.trim(),
+      experience: $("editJobExperience").value.trim(), industry: $("editJobIndustry").value.trim(),
+      category: $("editJobCategory").value.trim(), type: $("editJobType").value.trim() } });
+    showMsg($("ownerJobMsg"), r.message || "Job updated.", true);
+    $("liveJobEditPanel").classList.add("hidden");
+    loadLiveJobsTab(false); loadTransferredJobs();
+  } catch(e){ showMsg($("ownerJobMsg"), e.message, false); }
+});
+$("liveJobTransferConfirmBtn").addEventListener("click", async function(){
+  const j = findLiveJob(liveJobEditKey); if(!j) return;
+  const empCode = $("liveJobTransferMember").value;
+  if(!empCode){ showMsg($("ownerJobMsg"), "Select a team member first.", false); return; }
+  try {
+    const r = await api("transferLiveJob", { data: { jobKey: j.jobKey, jobId: j.jobId,
+      empCode: empCode, title: j.title, company: j.company,
+      location: liveJobCleanLoc(j.location), mode: j.mode, experience: j.experience,
+      industry: j.industry, category: j.category, type: j.type } });
+    showMsg($("ownerJobMsg"), r.message || "Job transferred.", true);
+    $("liveJobEditPanel").classList.add("hidden");
+    loadLiveJobsTab(false); loadTransferredJobs();
+  } catch(e){ showMsg($("ownerJobMsg"), e.message, false); }
+});
+async function loadTransferredJobs(){
+  const grid = $("transferredJobsGrid"); if(!grid) return;
+  if(!session || ["owner","hr","freelancer"].indexOf(session.role)<0) return;
+  const isOwn = session.role === "owner";
+  $("transferredJobsTitle").textContent = isOwn ? "Transferred Jobs" : "Jobs Transferred to You";
+  $("transferredJobsNote").textContent = isOwn
+    ? "Jobs assigned to team members. Team members can view these jobs on their screen; only you can edit, make inactive or transfer them."
+    : "These jobs are assigned to you by the owner. View only — edit, inactive and transfer are owner-only.";
+  try {
+    const d = await api("listTransferredJobs");
+    const jobs = d.jobs || [];
+    grid.innerHTML = jobs.length ? jobs.map(function(j){
+      var meta=[j.company, liveJobCleanLoc(j.location), j.mode, j.experience,
+        j.industry, j.category, j.type].filter(Boolean).join(" \u00B7 ");
+      return '<div class="dash-card"><b>'+pEsc(j.title)+'</b><br>'+pEsc(meta)+
+        '<br><span class="cand-job-meta">'+pEsc(j.jobId||"")+
+        ' \u00B7 Assigned to '+pEsc(j.assignedName||"")+
+        (j.assignedEmpCode?' ('+pEsc(j.assignedEmpCode)+')':'')+
+        ' \u00B7 View only</span></div>';
+    }).join("") : '<p class="sub">No transferred jobs yet.</p>';
+  } catch(e){ grid.innerHTML = '<p class="sub">Transferred jobs load nahi hue.</p>'; }
+}
 function ownerJobMatch(j) {
   const q = ($("myJobSearch").value || "").toLowerCase(), st = $("myJobStatus").value;
   return (!q || [j.title,j.company,j.location,j.salary,j.experience,j.status,j.clientEmail].join(" ").toLowerCase().includes(q)) &&
@@ -5639,7 +5775,7 @@ async function loadOwnerJobs(){
  var panel=$("ownerJobsPanel"); if(!panel) return;
  if(!session||["owner","hr","freelancer"].indexOf(session.role)<0){panel.classList.add("hidden");return;}
  panel.classList.remove("hidden");
- loadLiveJobsTab(false); /* jobs-tab-list-24dec: fresh auto-sync */
+ loadLiveJobsTab(false); loadTransferredJobs(); /* jobs-tab-list-24dec: fresh auto-sync */
  var isOwn=session.role==="owner";
  if($("ownerPostJobBtn"))$("ownerPostJobBtn").textContent=isOwn?"Publish Job — Live for Candidates":"Submit Job for Owner Review";
  if($("ownerMyJobsTitle"))$("ownerMyJobsTitle").textContent=isOwn?"Jobs Posted by HR World Prime (Owner)":"My Posted Jobs";
