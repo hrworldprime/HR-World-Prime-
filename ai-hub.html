@@ -12132,7 +12132,7 @@ var PUBLIC={
   text:"Resume aur interview ki taiyaari me main guide kar sakta hoon.\n1. Resume me role se matching skills aur experience saaf likho\n2. ATS ke liye simple format, sahi headings aur keywords rakho\n3. Interview se pehle company aur role ke baare me padh lo.\nDetail ke liye chat me 'resume tips' ya 'interview prep' likho, ya 'aur batao' bolo.",
   act:{label:"Career tips dekho →",screen:"candidate",anchor:"careerTips"}},
  astro:{label:"Astrology / Numerology",topic:"astrology",
-  text:"Iske liye ✦ HWP Guru hai — neeche Guru button dabao, date of birth bharo, turant best career/job suggestion aur Astrology + Numerology report milegi. Guru chat me advance command bhi hai: /career 19-06-1996. Birth details sirf browser me calculate hoti hain, kahin save nahi hoti.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
+  text:"Iske liye ✦ HWP Guru hai — neeche Guru button dabao, date of birth bharo, turant best career/job suggestion aur Astrology + Numerology report milegi. Guru chat me advance command bhi hai: /career 19-06-1996. Guru details internal backend sheet me save hongi; public/AI me share nahi hongi.\nNote: Ye belief-based jaankari hai, scientific guarantee nahi. Astrology/numerology hiring, shortlisting ya job matching me kabhi use nahi hoti — selection sirf profile, skills aur experience par hota hai.",
   act:null},
  talk:{label:"Baat karni hai",
   text:"Bilkul! Hamari team se seedha WhatsApp par baat karo — 8700722831.\nTiming: Monday–Friday, subah 9 se shaam 5 baje tak.",
@@ -12230,7 +12230,7 @@ function numerologyAnswer(q){
   return {text:label+" ka digit-sum calculation:\n"+r.steps.join("\n")+"\nAnk: "+r.value+"\nYe sirf ank (digit-sum) calculation hai, kundli ya grah-sthiti nahi.\nBelief-based maanyata me ank "+r.value+" ko "+NUM_MEANING[r.value]+" — ye sirf maanyata hai, pakka bhavishya nahi."+ASTRO_NOTE,actions:null};
 }
 function astrologyAnswer(q){
-  return {text:"Iske liye ✦ HWP Guru kholo — neeche Guru button hai. Date of birth bharte hi best career/job suggestion (rank-wise) aur Astrology + Numerology report turant milegi. Guru chat me advance command: /career 19-06-1996. Birth details sirf browser me rehti hain, save/share nahi hoti.\nNaukri ka asal faisla profile, skills aur mehnat par hota hai."+ASTRO_NOTE,
+  return {text:"Iske liye ✦ HWP Guru kholo — neeche Guru button hai. Date of birth bharte hi best career/job suggestion (rank-wise) aur Astrology + Numerology report turant milegi. Guru chat me advance command: /career 19-06-1996. Guru details internal backend sheet me save hongi; public/AI me share nahi hongi.\nNaukri ka asal faisla profile, skills aur mehnat par hota hai."+ASTRO_NOTE,
           actions:[{label:"Jobs dekho →",screen:"candidate",anchor:"jobs"}]};
 }
 function isFollowUp(s){
@@ -12911,7 +12911,7 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
       <div><input id="hwpGuruDob2" type="date" aria-label="Dusri date of birth"></div>
     </div>
     <button type="button" id="hwpGuruGo">✦ Career Suggestion + Report Banao</button>
-    <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> Aapki birth details sirf isi browser me calculate hoti hain — kahin save, send ya share nahi hoti. Page band karte hi sab clear.</div>
+    <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> Report banane par aapki bhari hui Guru details aur output HR World Prime ki internal backend sheet me save honge, taaki team aapko sahi career guidance de sake. Ye details public screen par nahi dikhengi aur AI ko nahi bheji jayengi.</div>
     <div id="hwpGuruReport"></div>
     <div class="hwp-guru-chat">
       <h4>✦ HWP Guru se sawal poochho</h4>
@@ -12975,7 +12975,7 @@ document.getElementById("hwpGuruGo").onclick=function(){
       out=document.getElementById("hwpGuruReport");
   if(!dob){out.style.display="block";
     out.innerHTML='<div class="hwp-guru-rep"><p><b>Date of Birth</b> bharna zaroori hai, tabhi career suggestion aur report banegi. Naam optional hai.</p></div>';return;}
-  if(!name)name="Aap";
+  var rawName=name; if(!name)name="Aap";
   var parts=dob.split("-").map(Number),tp=time.split(":").map(Number);
   /* IST (UTC+5:30) maan kar UTC me badla — place ke hisaab se live version me timezone confirm hoga */
   var utc=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],tp[0]-5,tp[1]-30));
@@ -13051,8 +13051,39 @@ document.getElementById("hwpGuruGo").onclick=function(){
   out.innerHTML='<div class="hwp-guru-rep"><h3>✦ '+esc(name)+' — HWP Guru Report</h3>'
     +'<div class="sub">'+dob+' · '+time+(place?' · '+esc(place):'')+' · Real astronomical calculation (Lahiri ayanamsa)</div>'
     +'<div class="hwp-guru-grid">'+cells+'</div>'+body
-    +'<div class="hwp-guru-disc"><b>Note:</b> Ye report belief-based hai, sirf personal guidance aur manoranjan ke liye. Ye koi scientific guarantee nahi hai aur <b>hiring, selection ya kisi bhi professional decision me iska use bilkul nahi hoga</b>. Aapki birth details kahin save nahi hui.</div></div>';
+    +'<div class="hwp-guru-disc"><b>Note:</b> Ye report belief-based hai, sirf personal guidance aur manoranjan ke liye. Ye koi scientific guarantee nahi hai aur <b>hiring, selection ya kisi bhi professional decision me iska use bilkul nahi hoga</b>.</div>'
+    +'<p id="hwpGuruSaveStatus" role="status">Details internal backend sheet me save ho rahi hain…</p></div>';
   out.scrollIntoView({behavior:"smooth",block:"nearest"});
+  /* Nidhi rule: Guru filled details + output backend sheet me save.
+     Save background me hota hai, report screen stuck nahi hoti. */
+  (function(){
+    var statusEl=document.getElementById("hwpGuruSaveStatus");
+    var guestId=""; try{guestId=localStorage.getItem("hwpAsstGuestId")||"";}catch(e){}
+    var applyTok=""; try{applyTok=localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){}
+    var payload={source:"Guru Form",consent:true,guestId:guestId,page:"ai-hub",
+      fullName:rawName,dateOfBirth:dob,birthTime:time,birthPlace:place,
+      targetJob:document.getElementById("hwpGuruJob").value.trim(),
+      qualification:document.getElementById("hwpGuruQual").value.trim(),
+      experience:document.getElementById("hwpGuruExp").value.trim(),
+      skills:document.getElementById("hwpGuruSkills").value.trim(),
+      compatibilityName:document.getElementById("hwpGuruName2").value.trim(),
+      compatibilityDob:document.getElementById("hwpGuruDob2").value,
+      mode:mode,lifePath:life,birthDay:birthDay,personalYear:py,
+      rashi:rashi,nakshatra:NAK[nakIdx],pada:pada,suryaRashi:surya,
+      sunSign:RASHI[Math.floor(sunTrop/30)].split(" (")[1].replace(")",""),
+      destinyNumber:destiny,soulUrgeNumber:soul,
+      rankedSuggestions:(window.__hwpGuruCtx&&window.__hwpGuruCtx.ranked)||[],
+      reportText:(out.innerText||"").slice(0,6000)};
+    if(typeof api!=="function"){
+      if(statusEl)statusEl.textContent="Details save nahi ho payi — backend connection check karke report dobara banao.";
+      return;
+    }
+    api("saveGuruReport",{applyToken:applyTok,timeoutMs:25000,data:payload}).then(function(r){
+      if(statusEl)statusEl.textContent=r&&r.saved?"✓ Details internal backend sheet me save ho gayi hain.":"Details save nahi ho payi — report dobara banao.";
+    }).catch(function(){
+      if(statusEl)statusEl.textContent="Details save nahi ho payi — internet check karke report dobara banao.";
+    });
+  })();
 };
 
 /* HWP Guru chat: report ke chart par actual jawab, browser me hi,
