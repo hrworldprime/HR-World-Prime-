@@ -1614,6 +1614,73 @@ dialog.hwp-dialog.wide{width:min(860px,calc(100vw - 28px))}
 .salary-result .salary-figure{font-family:var(--font-head);font-size:24px;font-weight:700;color:#173F35}
 .usp-list{margin:8px 0 0;padding-left:20px}
 .usp-list li{margin:5px 0;line-height:1.7}
+
+/* message-box-design-match-24dec (Nidhi): preview.png wala design/colour
+   exactly live Message Box par — cream panel, gold-top stat cards,
+   content-width segmented pill, Outlook inbox. Sirf CSS, data/count same. */
+#crm #tab-msgbox{background:#FFFFFF;border:1px solid #DCD3B8;border-radius:24px;padding:26px 28px;box-shadow:0 18px 44px rgba(23,63,53,.07)}
+#crm #tab-msgbox .toolbar h3{font-family:'Manrope',sans-serif;font-size:29px;font-weight:800;color:#103B2E;letter-spacing:-.01em;margin:0}
+#crm #tab-msgbox #msgboxStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px!important}
+#crm #tab-msgbox #msgboxStats .stat{background:#FCFAF3;border:1px solid #E7DFC9;border-radius:16px;padding:16px 18px 13px;box-shadow:none;overflow:hidden;position:relative}
+#crm #tab-msgbox #msgboxStats .stat::before{content:"";position:absolute;top:0;left:18px;right:18px;height:5px;background:#C5A253;animation:none;border-radius:0}
+#crm #tab-msgbox #msgboxStats .stat:hover{transform:none;box-shadow:none;border-color:#DCD3B8}
+#crm #tab-msgbox #msgboxStats .stat b{font-size:28px;line-height:1.15;color:#103B2E}
+#crm #tab-msgbox #msgboxStats .stat span{font-size:11px;font-weight:700;letter-spacing:.07em;color:#66716A;margin-top:3px}
+#crm #tab-msgbox #msgboxSections{display:inline-flex;width:auto;max-width:100%;gap:2px;background:#F3EEDF;border:1px solid #E7DFC9;border-radius:999px;padding:4px;margin-bottom:16px!important}
+#crm #tab-msgbox #msgboxSections button{border-radius:999px;padding:9px 20px;font-size:13.5px;font-weight:700;background:transparent!important;color:#33463B!important;border:1px solid transparent;box-shadow:none;transform:none}
+#crm #tab-msgbox #msgboxSections button:hover{background:rgba(197,162,83,.16)!important;transform:none;box-shadow:none}
+#crm #tab-msgbox #msgboxSections button:not(.ghost){background:#0E3B2C!important;color:#F7EBC8!important;border-color:#0E3B2C;box-shadow:none}
+#crm #tab-msgbox .filters:not(#msgboxSections){background:#FCFAF3;border:1px solid #E7DFC9;border-radius:16px;padding:10px;box-shadow:none;backdrop-filter:none}
+#crm #tab-msgbox .mb-wrap{grid-template-columns:400px 1fr;gap:0;border:1px solid #E7DFC9;border-radius:18px;overflow:hidden;background:#FFFFFF;box-shadow:none}
+#crm #tab-msgbox .mb-list{border:none;border-right:1px solid #EDE6D2;border-radius:0;box-shadow:none;background:#FFFFFF}
+#crm #tab-msgbox .mb-item{border-radius:0;padding:14px 18px 13px 20px;border-bottom:1px solid #F0EAD8;background:#FFFFFF;transition:background .2s}
+#crm #tab-msgbox .mb-item:hover{background:#FBF7EA;transform:none;box-shadow:none}
+#crm #tab-msgbox .mb-item.active{background:#F3EEDF;box-shadow:inset 4px 0 0 #C5A253}
+#crm #tab-msgbox .mb-item-name{font-size:15px;font-weight:800;color:#173F35}
+#crm #tab-msgbox .mb-item-time{font-size:11.5px;font-weight:700;color:#9A7F3F}
+#crm #tab-msgbox .mb-item-sub{font-size:12.5px;color:#66716A}
+#crm #tab-msgbox .mb-item-meta .pill{background:transparent;border:none;padding:0;font-size:11.5px;font-weight:800;color:#9A7F3F;border-radius:0}
+#crm #tab-msgbox .mb-thread{border:none;border-radius:0;box-shadow:none;background:#FFFFFF}
+#crm #tab-msgbox .mb-thread-head{padding:18px 24px;background:#FFFFFF;border-bottom:1px solid #EDE6D2}
+#crm #tab-msgbox .mb-thread-head h4{font-size:19px;font-weight:800;color:#173F35}
+#crm #tab-msgbox .mb-msgs{padding:22px 24px;background:#FFFFFF}
+#crm #tab-msgbox .mb-row.in .mb-bubble{background:#F7F3E8;border:1px solid #E7DFC9;color:#26332B;border-radius:16px;box-shadow:none}
+#crm #tab-msgbox .mb-row.in .mb-who{color:#9A7F3F}
+
+/* message-box-design-match-24dec (Nidhi): yahi design/colours/boxes CRM ke
+   SAB tabs par — team, owner, all completely. Layout/data/access same. */
+#crm .toolbar h3{font-family:'Manrope',sans-serif;font-weight:800;color:#103B2E}
+#crm .stats{gap:12px}
+#crm .stat{background:#FCFAF3;border:1px solid #E7DFC9;border-radius:16px;padding:16px 18px 13px;box-shadow:none;overflow:hidden;position:relative;min-height:0}
+#crm .stat::before{content:"";position:absolute;top:0;left:18px;right:18px;height:5px;background:#C5A253;animation:none}
+#crm .stat:hover{transform:none;box-shadow:none;border-color:#DCD3B8}
+#crm .stat b{font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;line-height:1.15;color:#103B2E;font-variant-numeric:tabular-nums}
+#crm .stat span{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#66716A}
+#crm .panel,#crm .tablewrap,#crm .job-card{background:#FFFFFF;border:1px solid #E7DFC9;border-radius:18px;box-shadow:0 10px 30px rgba(23,63,53,.06)}
+#crm .panel:hover,#crm .job-card:hover{transform:none;box-shadow:0 10px 30px rgba(23,63,53,.06);border-color:#DCD3B8}
+#crm .filters{background:#FCFAF3;border:1px solid #E7DFC9;border-radius:16px;box-shadow:none;backdrop-filter:none}
+#crm .tabs{background:#F3EEDF;border:1px solid #E7DFC9;border-radius:20px;box-shadow:none;backdrop-filter:none}
+#crm .tabs button{background:transparent;color:#33463B;border:1px solid transparent;border-radius:14px;box-shadow:none}
+#crm .tabs button:hover{background:rgba(197,162,83,.16);transform:none;box-shadow:none}
+#crm .tabs button.active{background:#0E3B2C;color:#F7EBC8;border-color:#0E3B2C;box-shadow:none}
+#crm .subtabs{background:#F3EEDF;border:1px solid #E7DFC9;border-radius:999px;padding:4px;display:inline-flex;max-width:100%}
+#crm .subtabs button{background:transparent!important;color:#33463B!important;border:1px solid transparent;border-radius:999px;box-shadow:none}
+#crm .subtabs button.active{background:#0E3B2C!important;color:#F7EBC8!important;border-color:#0E3B2C}
+#crm input,#crm select,#crm textarea{background:#FFFFFF;border:1px solid #DCD3B8;border-radius:12px;color:#26332B}
+#crm input:focus,#crm select:focus,#crm textarea:focus{border-color:#C5A253;box-shadow:0 0 0 3px rgba(197,162,83,.2);outline:none}
+#crm button:not(.ghost):not(.tabs button):not(.subtabs button){background:#0E3B2C;color:#F7EBC8;border:1px solid #0E3B2C;box-shadow:none}
+#crm button.ghost{background:#FFFFFF;color:#103B2E;border:1px solid #DCD3B8;box-shadow:none}
+#crm button:hover:not(:disabled){transform:none}
+#crm thead th{background:#0E3B2C;color:#F0DFAE;border-bottom:2px solid #C5A253}
+#crm tbody tr:nth-child(even){background:#FCFAF3}
+#crm tbody tr:hover{background:#F3EEDF}
+#crm tbody td{border-bottom:1px solid #F0EAD8;color:#26332B}
+#crm .pill{background:#F3EEDF;border:1px solid #E7DFC9;color:#6E5622}
+@media(max-width:900px){#crm #tab-msgbox #msgboxStats{grid-template-columns:repeat(2,1fr)}}
+
+#crm #tab-aimatching .ai-hero,#crm #tab-ats .panel{background:linear-gradient(150deg,#123F30,#0E3B2C 55%,#081F17);color:#F3EAD2;border:1px solid #C5A253}
+#crm #tab-aimatching .ai-box,#crm #tab-aimatching .ai-insight{background:#FCFAF3;border:1px solid #E7DFC9;border-radius:16px;box-shadow:none}
+@media(max-width:900px){#crm #tab-msgbox{padding:18px}#crm #tab-msgbox .mb-wrap{grid-template-columns:1fr}#crm #tab-msgbox #msgboxSections{display:flex}}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [{"@type": "EmploymentAgency", "@id": "https://hrworldprime.github.io/HR-World-Prime-/#organization", "name": "HR World Prime", "url": "https://hrworldprime.github.io/HR-World-Prime-/", "founder": {"@type": "Person", "@id": "https://hrworldprime.github.io/HR-World-Prime-/nidhi-tanwar.html#person", "name": "Nidhi Tanwar", "jobTitle": "Founder & CEO", "url": "https://hrworldprime.github.io/HR-World-Prime-/nidhi-tanwar.html", "worksFor": {"@type": "Organization", "name": "HR World Prime"}}, "makesOffer": {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "HWP AI Hub CRM cum Job Portal", "url": "https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html"}}}, {"@type": "FAQPage", "@id": "https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html#faq", "mainEntity": [{"@type": "Question", "name": "What is HR World Prime and the HWP AI Hub?", "acceptedAnswer": {"@type": "Answer", "text": "HR World Prime is a recruitment consultancy, staffing and placement company in India. Its platform, the HWP AI Hub, is a CRM cum job portal where candidates register free to find jobs and companies post jobs and hire staff across India. Founder & CEO is Nidhi Tanwar."}}, {"@type": "Question", "name": "How can freshers find jobs in India through HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Freshers and students register free on the HWP AI Hub by HR World Prime, build one profile and apply for fresher, sales, telecaller, BDE, HR and operations jobs across India."}}, {"@type": "Question", "name": "How can a company hire staff through HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Companies register on the HWP AI Hub, post jobs with unlimited free job posting, or contact HR World Prime on WhatsApp 8700722831, Monday to Friday 9 AM to 5 PM IST."}}, {"@type": "Question", "name": "Who is the founder of HR World Prime?", "acceptedAnswer": {"@type": "Answer", "text": "Nidhi Tanwar is the Founder & CEO of HR World Prime, creator of the HWP AI Hub CRM cum job portal, and author of The Real Side of HR - My HR Journey."}}]}]}
