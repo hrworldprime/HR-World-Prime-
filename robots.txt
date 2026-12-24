@@ -76,3 +76,5 @@ Allow: /
 
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap-jobs.xml
+Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap-index.xml
+Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap-pages.xml
