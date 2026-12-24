@@ -1835,6 +1835,39 @@ body{font-family:'Manrope',Inter,system-ui,sans-serif}
 #crm .stat:hover,#crm .panel:hover,#clientAccount .pd-panel:hover,#candidateAccount .pd-panel:hover,#crm .job-card:hover{transform:translateY(-4px);box-shadow:var(--adv-shadow-h);border-color:var(--adv-gold)}
 #crm .stat b,#clientAccount .dash-card b,#candidateAccount .dash-card b{font-family:'Manrope',sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--adv-forest)}
 #crm .stat span{font-weight:600;color:var(--adv-muted);letter-spacing:.02em}
+/* message-box-label-24dec: compact professional stat strip, khali dabbe nahi */
+#msgboxStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px!important}
+#msgboxStats .stat{padding:12px 16px 10px;border-radius:14px;min-height:0}
+#msgboxStats .stat b{font-size:26px;line-height:1.1}
+#msgboxStats .stat span{display:block;margin-top:2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgboxStats .stat:hover{transform:translateY(-2px)}
+@media(max-width:900px){#msgboxStats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){#msgboxStats .stat{padding:10px 12px 8px}#msgboxStats .stat b{font-size:22px}}
+/* Outlook-style clean premium inbox, brand cream/forest/gold */
+#tab-msgbox{background:linear-gradient(180deg,#FFFFFF,#FCFAF3);border:1px solid var(--adv-line);border-radius:20px;padding:20px 22px;box-shadow:var(--adv-shadow)}
+#tab-msgbox .toolbar{margin-bottom:14px}
+#msgboxSections{display:flex;gap:4px;flex-wrap:wrap;background:#F3EEDF;border:1px solid var(--adv-line);border-radius:999px;padding:4px;box-shadow:none;backdrop-filter:none}
+#msgboxSections button{border-radius:999px;padding:8px 18px;font-size:13.5px;background:transparent!important;color:#33463B!important;border:1px solid transparent;box-shadow:none}
+#msgboxSections button:hover{background:rgba(197,161,91,.16)!important;transform:none}
+#msgboxSections button:not(.ghost){background:linear-gradient(135deg,#1B5A43,#0E3B2C)!important;color:#F7EBC8!important;border-color:var(--adv-gold);box-shadow:0 6px 16px rgba(14,59,44,.28)}
+#tab-msgbox .filters:not(#msgboxSections){background:#FFFFFF;border:1px solid #E7DFC9;border-radius:14px;padding:10px;box-shadow:none;backdrop-filter:none}
+#tab-msgbox #msgboxCount{font-size:12.5px;font-weight:600;color:var(--adv-muted);margin:10px 2px}
+#tab-msgbox .mb-wrap{grid-template-columns:360px 1fr;gap:0;border:1px solid #E7DFC9;border-radius:16px;overflow:hidden;background:#FFFFFF;box-shadow:0 10px 30px rgba(23,63,53,.08)}
+#tab-msgbox .mb-list{border:none;border-right:1px solid #EDE6D2;border-radius:0;box-shadow:none;background:#FFFFFF;max-height:640px}
+#tab-msgbox .mb-item{padding:12px 16px 11px 19px;border-bottom:1px solid #F0EAD8;position:relative;transition:background .2s}
+#tab-msgbox .mb-item:hover{background:#FBF7EA}
+#tab-msgbox .mb-item.active{background:linear-gradient(90deg,#F3EEDF,#FCFAF3);box-shadow:inset 3px 0 0 var(--adv-gold)}
+#tab-msgbox .mb-item-name{font-size:14.5px;font-weight:800;color:#173F35}
+#tab-msgbox .mb-item-time{font-size:11.5px;color:#9A7F3F;font-weight:700}
+#tab-msgbox .mb-item-sub{display:block;font-size:12.5px;color:#66716A;margin-top:2px}
+#tab-msgbox .mb-item-meta{margin-top:6px}
+#tab-msgbox .mb-item-meta .pill{font-size:10.5px;padding:2px 9px}
+#tab-msgbox .mb-thread{border:none;border-radius:0;box-shadow:none;background:#FFFFFF}
+#tab-msgbox .mb-thread-head{padding:16px 22px;background:linear-gradient(180deg,#FCFAF3,#FFFFFF);border-bottom:1px solid #EDE6D2}
+#tab-msgbox .mb-thread-head h4{font-size:18px;color:#173F35;margin:0}
+#tab-msgbox .mb-msgs{padding:20px 22px;background:#FFFFFF;gap:12px}
+#tab-msgbox .mb-bubble{border-radius:14px;font-size:14.5px;line-height:1.55;padding:11px 15px;box-shadow:0 4px 14px rgba(23,63,53,.06)}
+@media(max-width:900px){#tab-msgbox{padding:16px}#tab-msgbox .mb-wrap{grid-template-columns:1fr}#tab-msgbox .mb-list{border-right:none;border-bottom:1px solid #EDE6D2;max-height:320px}}
 #crm .filters{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(248,246,239,.85));border:1px solid var(--adv-line);border-radius:18px;padding:14px;box-shadow:var(--adv-shadow);backdrop-filter:blur(8px)}
 #crm input,#crm select,#crm textarea,#clientAccount input,#clientAccount select,#candidateAccount input,#candidateAccount select{border-radius:13px;border:1px solid #DCD3B8;background:#FFFDF7;font-family:'Manrope',sans-serif;font-weight:600;transition:border-color .25s,box-shadow .25s}
 #crm input:focus,#crm select:focus,#crm textarea:focus,#clientAccount input:focus,#candidateAccount input:focus{border-color:var(--adv-gold);box-shadow:0 0 0 4px rgba(197,161,91,.22);outline:none}
