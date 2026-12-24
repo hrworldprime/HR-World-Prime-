@@ -5433,16 +5433,35 @@ function showTab(tab) {
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
   /* Tab turant paint ho, backend/heavy load uske baad background me chale. */
   setTimeout(() => {
+    /* attendance-sync-fix-24dec: har tab open par fresh auto-sync —
+       usi time/us din ka result, stale cache nahi. Tab pehle paint hota
+       hai, fresh data background me aakar sirf usi tab ko update karta hai. */
     if (tab === "ats") loadAtsTool();
     if (tab === "aimatching") loadMatchDashboard();
-    if (tab === "statewise") renderStatewise();
-    if (tab === "msgbox") renderMsgbox();
     if (tab === "payroll") loadPayroll();
     if (tab === "commandcentre") loadCommandCentre();
     if (tab === "reports") loadOwnerReports();
     if (tab === "securitycentre") loadSecurityCentre();
     if (tab === "bookauthors") loadBookAuthors();
     if (tab === "managebooks" && window.loadManageBooks) window.loadManageBooks();
+    if (tab === "attendance") loadAttendance();
+    if (tab === "report") loadReport();
+    if (tab === "incentives") loadIncentives();
+    if (tab === "teamdash") loadTeamDashboard();
+    if (tab === "teams") loadTeams();
+    /* List/dashboard tabs ka data refreshAll se aata hai (candidates,
+       clients, institutes, jobs, accounts, users, statewise, msgbox).
+       Ek hi sync chal raha ho to dobara nahi; 10 second ke andar ka
+       sync fresh mana jata hai taaki screen slow na ho. */
+    if (["dashboard","candidates","clients","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
+      if (tab === "statewise") renderStatewise();
+      if (tab === "msgbox") renderMsgbox();
+      const now = Date.now();
+      if (!window.__hwpSyncing && now - (window.__hwpLastSync || 0) > 10000) {
+        window.__hwpSyncing = true; window.__hwpLastSync = now;
+        Promise.resolve(refreshAll()).catch(() => {}).finally(() => { window.__hwpSyncing = false; });
+      }
+    }
   }, 0);
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -8048,17 +8067,34 @@ function fmtTimeIst(v) {
     { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
 }
 let attendanceCache = null;
-async function loadAttendance() {
+let attendanceSyncAt = "";
+async function loadAttendance(isRetry) {
   if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
   const month = $("attendanceMonth").value || todayIst().slice(0, 7);
+  /* Cache ho to purana result dikhta rahe, upar syncing note; cache na ho
+     to saaf loading — blank kabhi nahi. */
+  if (!attendanceCache)
+    $("attendanceBody").innerHTML = '<div class="panel"><h3>Syncing today\'s attendance…</h3><p class="sub">Fresh data is loading. Please wait a few seconds.</p></div>';
+  else
+    $("attendanceFilterCount").textContent = "Syncing fresh attendance…";
   try {
     const data = await api("attendanceList", { month });
     attendanceCache = data;
+    attendanceSyncAt = new Date().toLocaleTimeString("en-IN",
+      { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
     renderAttendance(data);
   } catch (err) {
-    $("attendanceBody").innerHTML = `<p class="sub">Could not load attendance: ${esc(err.message)}</p>`;
+    if (!isRetry) { setTimeout(() => loadAttendance(true), 2000); return; }
+    $("attendanceBody").innerHTML = `<div class="panel"><h3>Attendance could not sync</h3>
+      <p class="sub">${esc(err.message)}</p>
+      <p><button type="button" class="small" onclick="loadAttendance()">Retry</button></p></div>`;
   }
 }
+/* Attendance tab khula rahe to har 60 second fresh sync (screen block nahi). */
+setInterval(() => {
+  const t = $("tab-attendance");
+  if (t && !t.classList.contains("hidden") && session) loadAttendance();
+}, 60000);
 function memberAttendanceHtml(m, today) {
   const stF = $("attendanceStatus") ? $("attendanceStatus").value : "";
   const rows = m.days.filter(d => (d.date <= today || d.status === "Weekly Off") &&
@@ -8084,7 +8120,8 @@ function renderAttendance(data) {
   const allMembers = data.members || [];
   const q = ($("attendanceSearch").value || "").toLowerCase(), team = $("attendanceTeam").value;
   const members = allMembers.filter(m => memberFilterMatch(m, q, team));
-  $("attendanceFilterCount").textContent = members.length + " / " + allMembers.length + " members shown";
+  $("attendanceFilterCount").textContent = members.length + " / " + allMembers.length + " members shown" +
+    (attendanceSyncAt ? " · Last synced " + attendanceSyncAt : "");
   if (!isOwner()) {
     const me = members[0];
     const meAll = allMembers[0];
@@ -8102,8 +8139,18 @@ function renderAttendance(data) {
   const fr = members.filter(m => m.role === "freelancer");
   const todayStatus = s => members.filter(m =>
     (m.days.find(d => d.date === data.today) || {}).status === s).length;
+  const todayRows = members.map(m => {
+    const d = m.days.find(x => x.date === data.today) || {};
+    return `<tr><td>${esc(m.name)}${m.empCode ? " (" + esc(m.empCode) + ")" : ""}</td>
+      <td>${m.role === "hr" ? "HR Team" : "Freelancer Team"}</td>
+      <td><span class="pill">${esc(d.status || "—")}</span>${d.lateMinutes ? ` <span class="pill">Late ${d.lateMinutes} min</span>` : ""}</td>
+      <td>${fmtTimeIst(d.checkIn)}</td><td>${fmtTimeIst(d.checkOut)}</td></tr>`;
+  }).join("");
   $("attendanceBody").innerHTML =
-    `<p class="sub">Today (${esc(data.today)}): <b>${todayStatus("Present")}</b> Present · <b>${todayStatus("Short Day")}</b> Short Day · <b>${todayStatus("Half Day")}</b> Half Day / ${members.length} team members</p>` +
+    `<div class="panel" style="margin-bottom:18px"><h3>Today's Result — ${esc(data.today)}</h3>
+     <p class="sub"><b>${todayStatus("Present")}</b> Present · <b>${todayStatus("Short Day")}</b> Short Day · <b>${todayStatus("Half Day")}</b> Half Day · <b>${todayStatus("Not checked in")}</b> Not checked in / ${members.length} team members${attendanceSyncAt ? " · Last synced " + esc(attendanceSyncAt) : ""}</p>
+     <div class="tablewrap"><table><thead><tr><th>Name</th><th>Team</th><th>Status</th><th>Check-in</th><th>Check-out</th></tr></thead>
+     <tbody>${todayRows || '<tr><td colspan="5">No team members found.</td></tr>'}</tbody></table></div></div>` +
     `<h4 style="margin:6px 0 12px">HR Team</h4>` +
     (hr.length ? hr.map(m => memberAttendanceHtml(m, data.today)).join("") : '<p class="sub">No members in the HR Team yet.</p>') +
     `<h4 style="margin:22px 0 12px">Freelancer Team</h4>` +
