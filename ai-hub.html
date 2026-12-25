@@ -3035,11 +3035,6 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/918700722831?text=Hi%20HR%20World%20Prime%2C%20I%20need%20staff.%20Please%20guide%20me.">Get help on WhatsApp</a>
       </div>
       </div>
-    <div class="pd-panel" id="clientRecommendPanel"><h3>✦ Recommended Candidates for Your Openings</h3>
-      <p class="sub">Candidates matched to your live job profiles and locations. Contact details stay protected until you unlock a profile.</p>
-      <div class="form-foot"><button type="button" class="small" id="clientRecommendBtn">Show Recommended Candidates</button></div>
-      <div class="msg" id="clientRecommendMsg"></div>
-      <div id="clientRecommendGrid"></div></div>
     <div class="pd-panel" id="companyProfilePanel"><h3>Company Profile &amp; Requirements</h3>
       <div class="dash-grid" id="companyProfileGrid"><p class="sub">Loading…</p></div>
       <form id="clientProfileForm"><h4>Update company profile</h4>
@@ -3242,7 +3237,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
   <section id="candidateAccount" class="hidden portal-dash" aria-hidden="true">
     <div class="kicker">Candidate Portal</div><h2>My Dashboard</h2><p class="sub" id="candidateAccountWho"></p>
     <nav class="portal-tabs" aria-label="Candidate dashboard">
-      <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candRecommendPanel">Recommended for You</a><a href="#candAppsPanel">Application Tracker</a>
+      <a href="#candLiveJobsPanel">Live Jobs</a><a href="#candAppsPanel">Application Tracker</a>
       <a href="#candAlertPanel">Job Alerts</a><a href="#candReceiptsPanel">My Receipts</a><a href="#candProfilePanel">My Profile</a><a href="#salaryInsights">Salary Insights</a><a href="#careerTips">Career Tips</a><a href="#candPrivacyPanel">Privacy</a>
     </nav>
     <div class="pd-panel"><h3>Overview</h3><div class="dash-grid">
@@ -3251,10 +3246,6 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="dash-card"><b id="candSumStage">–</b><br>Shortlisted / interview stage</div>
       <div class="dash-card"><b id="candSumProfile">–</b><br>Profile completion</div>
     </div><p class="sub" id="candDashNote"></p></div>
-    <div class="pd-panel" id="candRecommendPanel"><h3>✦ Recommended Companies &amp; Jobs for You</h3>
-      <p class="sub">Matched to your job profile, skills, location and experience. Complete your profile for sharper recommendations.</p>
-      <div id="candRecommendCompanies"></div>
-      <div class="jobs-grid" id="candRecommendGrid"><p class="sub">Loading your recommendations…</p></div></div>
     <div class="pd-panel" id="candLiveJobsPanel"><h3>Live Job Openings</h3>
       <form class="filter-bar" id="candJobFilterForm">
         <input name="q" placeholder="Job title / company / skill" aria-label="Job keyword">
@@ -7698,10 +7689,6 @@ async function runMatchForCandidate() {
     const list = d.jobs || [];
     $("matchCandidateResults").innerHTML =
       `<p class="sub">Best jobs for <b>${esc(d.candidate.name)}</b> (${esc(d.candidate.profile || "")}) — ${list.length} ranked opening(s).</p>` +
-      (list.length ? `<div class="ai-box" style="margin-bottom:12px"><h4>✦ Recommended Companies for this Candidate</h4>` +
-        [...new Map(list.map(j => [String(j.company || "HR World Prime"), j])).values()].slice(0, 8)
-          .map(j => `<span class="pill" style="margin:2px">${esc(j.company || "HR World Prime")} · ${esc(j.title)} · ${esc(j.score)}% match</span>`).join(" ") +
-        `</div>` : "") +
       (list.length ? list.map((j, idx) => { matchAiPayloads["j" + idx] = { jobTitle: j.title, company: j.company, jobLocation: j.location || "", profile: d.candidate.profile || "", candidateLocation: d.candidate.location || "", experience: d.candidate.experience || "", skills: d.candidate.skills || [], score: j.score, band: j.band, matched: j.matched || [], missing: j.missing || [], breakdown: j.breakdown || {}, rank: idx + 1, fallback: matchShortlistReason(j, idx + 1) }; return `
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
@@ -7858,19 +7845,10 @@ function actionButtons(phone, waMsg, email, subject, body, cc, logDetail) {
   return `<span class="row-actions">${waBtn}${mailBtn}${callBtn}</span>`;
 }
 function candidateActions(c) {
-  // WhatsApp + Call buttons number ke paas hain (candidatePhoneCell); yahan Mail + Recommend.
-  var rec = `<span class="row-actions"><button type="button" class="act-btn" style="margin-top:6px" title="Recommended companies and jobs for this candidate" onclick="hwpRecommendForCandidate('${c.id}')">✦ Recommend</button></span>`;
-  return rec + (c.email
+  // WhatsApp + Call buttons number ke paas hain (candidatePhoneCell); yahan sirf Mail.
+  return c.email
     ? `<span class="row-actions"><a class="act-btn act-mail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Regarding job opportunities - HR World Prime")}&body=${encodeURIComponent(candidateMailBody(c))}" title="Send mail">${ICON_MAIL}Mail</a></span>`
-    : `<span class="row-actions"><span class="act-btn act-off" title="Email not available">${ICON_MAIL}Mail</span></span>`);
-}
-function hwpRecommendForCandidate(candidateId) {
-  showTab("aimatching");
-  setTimeout(function () {
-    matchBestJobs(candidateId);
-    var el = document.getElementById("matchCandidateResults");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 350);
+    : `<span class="row-actions"><span class="act-btn act-off" title="Email not available">${ICON_MAIL}Mail</span></span>`;
 }
 /* Candidate number + uske paas WhatsApp / Call button (team + owner dono ke liye) */
 function candidatePhoneCell(c) {
@@ -11543,101 +11521,7 @@ function renderCandLiveJobs(){var box=$("candLiveJobsGrid");if(!box)return;
  box.innerHTML=jobs.length?jobs.map(function(j){return liveJobCard(j,applied[j.id]);}).join("")
   :'<p class="sub">No live job matches your search. Please clear the filters and try again.</p>';
  bindApplyButtons(box,"candApplyMsg");
- if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;
- if(typeof renderCandRecommendations==="function")renderCandRecommendations();}
-
-/* ===== CRM Recommendations (Nidhi Ma'am, 25 Dec) =====
-   Candidate side: uski job profile matching se companies + jobs recommend.
-   Company side: unki openings matching se candidates recommend (locked preview,
-   contact/package leak nahi). Guest ko kuch nahi dikhta — panels login ke andar hain. */
-function hwpRecWords(t){return String(t||"").toLowerCase().split(/[^a-z0-9+#]+/)
- .filter(function(w){return w.length>2&&["the","and","for","with","job","jobs","work","years","year","experience","profile","candidate","required","hiring"].indexOf(w)<0;});}
-function hwpRecScoreJob(j,prof){
- var titleW=hwpRecWords(j.title),skillW=hwpRecWords([j.skills,j.department,j.industry].join(" "));
- var profW=hwpRecWords(prof.profile),noteW=hwpRecWords(prof.notes);
- var score=0,reasons=[];
- profW.forEach(function(w){if(titleW.indexOf(w)>=0){score+=34;if(reasons.indexOf("Role match")<0)reasons.push("Role match");}
-  else if(skillW.indexOf(w)>=0){score+=14;if(reasons.indexOf("Profile match")<0)reasons.push("Profile match");}});
- noteW.forEach(function(w){if(skillW.indexOf(w)>=0||titleW.indexOf(w)>=0){score+=6;if(reasons.indexOf("Skills match")<0)reasons.push("Skills match");}});
- var loc=String(prof.location||"").toLowerCase().trim();
- if(loc&&String(j.location||"").toLowerCase().indexOf(loc.split(",")[0].trim())>=0){score+=18;reasons.push("Location match");}
- if(/remote|work\s*from\s*home|wfh/i.test([j.workMode,j.location].join(" "))&&/remote|wfh/i.test(String(prof.notes||""))){score+=10;reasons.push("Remote match");}
- var expNums=(String(prof.experience||"").match(/\d+(\.\d+)?/g)||[]).map(Number);
- var range=(typeof jobExpRange==="function")?jobExpRange(j):null;
- if(expNums.length&&range&&expNums[0]>=range[0]&&expNums[0]<=range[1]){score+=12;reasons.push("Experience match");}
- if(/fresher/i.test(String(prof.experience||""))&&range&&range[0]===0){score+=12;reasons.push("Fresher friendly");}
- return {score:Math.min(98,score),reasons:reasons};}
-function renderCandRecommendations(){
- var grid=$("candRecommendGrid"),compBox=$("candRecommendCompanies");
- if(!grid||!hwpCandidateLoggedIn())return;
- var prof=portalState.candProfile||{};
- if(!String(prof.profile||"").trim()&&!String(prof.notes||"").trim()){
-  grid.innerHTML='<p class="sub">Add your job profile, skills and location in My Profile below — recommended companies and jobs will appear here automatically.</p>';
-  if(compBox)compBox.innerHTML="";return;}
- var scored=(liveJobsCache||[]).map(function(j){var r=hwpRecScoreJob(j,prof);return {j:j,score:r.score,reasons:r.reasons};})
-  .filter(function(x){return x.score>=20;})
-  .sort(function(a,b){return b.score-a.score;}).slice(0,6);
- if(!scored.length){
-  grid.innerHTML='<p class="sub">No strong match in live openings right now. New matching jobs will appear here automatically — please also browse Live Job Openings below.</p>';
-  if(compBox)compBox.innerHTML="";return;}
- var byCompany={};
- scored.forEach(function(x){var c=String(x.j.company||"HR World Prime");
-  if(!byCompany[c]||byCompany[c].score<x.score)byCompany[c]={score:x.score,title:x.j.title,location:x.j.location||""};});
- if(compBox)compBox.innerHTML='<p class="sub"><b>Recommended companies for your profile:</b></p><div style="margin:0 0 14px">'
-  +Object.keys(byCompany).slice(0,6).map(function(c){var v=byCompany[c];
-    return '<span class="pill" style="margin:2px">✦ '+pEsc(c)+' · '+v.score+'% match'+(v.location?' · '+pEsc(v.location):"")+'</span>';}).join(" ")+'</div>';
- var applied=appliedJobMap();
- grid.innerHTML=scored.map(function(x){
-  return '<div><p class="sub" style="margin:0 0 6px"><b>'+x.score+'% match</b>'+(x.reasons.length?' · '+pEsc(x.reasons.join(" · ")):"")+'</p>'
-   +liveJobCard(x.j,applied[x.j.id])+'</div>';}).join("");
- bindApplyButtons(grid,"candApplyMsg");}
-function renderClientRecommendations(){
- var btn=$("clientRecommendBtn");if(!btn||btn.dataset.recBound)return;btn.dataset.recBound="1";
- btn.onclick=async function(){
-  var grid=$("clientRecommendGrid"),msg=$("clientRecommendMsg");
-  if(typeof clientCan==="function"&&!clientCan("searchCandidates")){
-   if(msg)showMsg(msg,"Candidate recommendations are available with candidate-search access on your account.",false);return;}
-  var open=(portalState.jobs||[]).filter(function(j){return /^(open|published|active|live)$/i.test(String(j.status||"").trim());});
-  var seeds=[],seen={};
-  open.forEach(function(j){var k=String(j.title||"").toLowerCase();if(k&&!seen[k]){seen[k]=1;seeds.push({title:j.title,location:j.location||"",skills:j.skills||""});}});
-  if(!seeds.length){var req=String((portalState.clientProfile||{}).requirement||"").trim();
-   if(req)seeds.push({title:req,location:(portalState.clientProfile||{}).location||"",skills:""});}
-  if(!seeds.length){if(msg)showMsg(msg,"Post a job first — recommended candidates will be matched to your openings automatically.",false);return;}
-  btn.disabled=true;btn.textContent="Finding matching candidates…";
-  if(grid)grid.innerHTML='<p class="sub">Matching candidates to your openings…</p>';
-  try{
-   var html="";
-   for(var i=0;i<Math.min(3,seeds.length);i++){
-    var seed=seeds[i];
-    var d=await api("searchCandidatePreviews",{data:{q:seed.title,profile:seed.title,skills:seed.skills||"",skillMode:"OR",location:seed.location||"",page:1,pageSize:6}});
-    var list=(d&&d.candidates)||[];
-    if(!list.length&&seed.location){
-     d=await api("searchCandidatePreviews",{data:{q:seed.title,profile:seed.title,skills:"",skillMode:"OR",location:"",page:1,pageSize:6}});
-     list=(d&&d.candidates)||[];}
-    html+='<h4 style="margin:16px 0 8px">✦ For '+pEsc(seed.title)+(seed.location?' · '+pEsc(seed.location):"")+' — '+list.length+' recommended candidate(s)</h4>'
-     +(list.length?'<div class="locked-grid">'+list.map(function(c){
-       return '<article class="locked-card"><span class="cand-code">'+pEsc(c.code||"")+' · <span class="cand-locked-tag">🔒 LOCKED</span></span>'
-        +'<div class="cand-head"><div><h3>'+pEsc(c.profile||"Candidate")+'</h3>'
-        +(c.location?'<div class="cand-profile">'+pEsc(c.location)+(c.experience?' · '+pEsc(c.experience):"")+'</div>':"")
-        +'</div></div>'
-        +(window.hwpSkillTags?window.hwpSkillTags(c.skills,pEsc):"")
-        +'<div class="locked-rows"><div><span>Phone</span><span class="masked">••••••••••</span></div>'
-        +'<div><span>Email</span><span class="masked">••••••@••••</span></div>'
-        +(c.resumeAvailable?'<div><span>Resume</span><span class="masked">Available · Locked</span></div>':"")+'</div>'
-        +'<button type="button" class="small ghost" data-rec-search="'+pEsc(seed.title)+'">View in Search Candidates</button></article>';}).join("")+'</div>'
-      :'<p class="sub">No matching candidate found for this opening yet. New profiles are added daily.</p>');
-   }
-   if(grid)grid.innerHTML=html;
-   if(msg)showMsg(msg,"Recommended candidates ready. Unlock a profile from Search Candidates to view contact details.",true);
-   document.querySelectorAll("[data-rec-search]").forEach(function(b){b.onclick=function(){
-    var f=$("candSearchForm");
-    if(f){if(f.elements.q)f.elements.q.value=b.dataset.recSearch;
-     if(f.elements.profile)f.elements.profile.value=b.dataset.recSearch;}
-    var panel=$("candSearchPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
-    if(typeof runCandSearch==="function")runCandSearch(1);};});
-  }catch(e){if(grid)grid.innerHTML="";if(msg)showMsg(msg,e.message,false);}
-  btn.disabled=false;btn.textContent="Show Recommended Candidates";};}
-
+ if($("candSumLive"))$("candSumLive").textContent=liveJobsCache.length;}
 async function loadLivePostings(){try{var d=await api("listJobPostings");liveJobsCache=withFirstJob(d.jobs||[]);
  renderLivePostings();renderCandLiveJobs();
  ["pubJobLocation","pubJobMode","pubJobType","pubJobExperience","liveJobSalary","liveJobWorkType"].forEach(function(id){var el=$(id);
@@ -11970,7 +11854,7 @@ function paintDashCache_(){try{var c=JSON.parse(localStorage.getItem(dashCacheKe
 function saveDashCache_(lc2){try{var g=function(id){var el=$(id);return el?el.textContent:null;};
  localStorage.setItem(dashCacheKey_(),JSON.stringify({at:Date.now(),liveCounts:lc2||null,
  sum:{jobs:g("sumJobs"),apps:g("sumApps"),short:g("sumShort"),unlock:g("sumUnlock"),hired:g("sumHired"),wallet:g("sumTokens"),unlockCredits:g("sumUnlockCredits")}}));}catch(e){}}
-function paintProfile_(pr){pr=pr||{};portalState.clientProfile=pr;
+function paintProfile_(pr){pr=pr||{};
  $("companyProfileGrid").innerHTML=["clientId","company","contactPerson","phone","email","location","industry","requirement","website","servicesRequired","status","verificationStatus","syncStatus","lastInvoiceNo","lastPurchase","lastPaymentAt","purchaseHistory"]
   .map(function(k){return '<div class="dash-card"><b>'+pEsc(k)+'</b><br>'+pEsc(pr[k]||"-")+'</div>';}).join("");
  var pf2=$("clientProfileForm");if(pf2)Object.keys(pr).forEach(function(k){if(pf2.elements[k])pf2.elements[k].value=pr[k]||"";});}
@@ -12021,7 +11905,7 @@ async function loadClientPortal(isRetry){
   if(v(6)&&v(6).liveCounts)paintLiveCounts_(v(6).liveCounts);
   boot={liveCounts:v(6)&&v(6).liveCounts};
  }
- renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();if(typeof renderClientRecommendations==="function")renderClientRecommendations();
+ renderSummary();renderMyJobs();renderApps();renderUnlocks();renderPayments();renderWallet();renderSaved();renderSavedSearches();applyClientPermissions();
  saveDashCache_(boot&&boot.liveCounts);
  if(!(boot&&boot.liveCounts))setTimeout(loadLiveCountsIdle_,400);
  /* Candidate search sirf Search/Database tab click par chalega — dashboard
@@ -16169,6 +16053,192 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setTimeout(init,1200);
+})();
+</script>
+
+<script>
+/* ===== CRM Recommendations (Nidhi Ma'am, 25 Dec) =====
+   Candidate ko profile-matching companies/jobs, company ko
+   skills/requirement-matching candidates. Team, owner, client aur
+   candidate — sab screens par. Auto-sync: existing data refresh ke
+   saath panels khud update hote hain.
+   Rules same rahenge: guest ko kuch nahi, contact details locked,
+   unlock sirf existing registration/account rules se. Koi price ya
+   payment line public/guest screen par nahi. */
+(function(){
+"use strict";
+var STOP={the:1,and:1,for:1,with:1,job:1,jobs:1,work:1,india:1,executive:1,manager:1,senior:1,junior:1,required:1,experience:1,years:1,year:1,role:1,profile:1,candidate:1,candidates:1,company:1,hiring:1,opening:1,openings:1,delhi:0};
+function toks(s){var seen={},out=[];String(s||"").toLowerCase().split(/[^a-z0-9+#]+/).forEach(function(w){
+  if(w.length>2&&!STOP[w]&&!seen[w]){seen[w]=1;out.push(w);}});return out;}
+function scoreMatch(wantText,haveText){
+  var want=toks(wantText);if(!want.length)return{score:0,why:[]};
+  var have=" "+toks(haveText).join(" ")+" ",hit=[];
+  want.forEach(function(w){if(have.indexOf(" "+w+" ")>=0)hit.push(w);});
+  return{score:Math.round(hit.length/want.length*100),why:hit.slice(0,4)};}
+function escR(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function role(){try{return (typeof session!=="undefined"&&session&&session.role)||"";}catch(e){return "";}}
+function panel(id,anchorId,title,sub){
+  var old=document.getElementById(id);if(old)return old;
+  var anchor=document.getElementById(anchorId);if(!anchor||!anchor.parentNode)return null;
+  var d=document.createElement("div");d.className="pd-panel";d.id=id;
+  d.innerHTML='<h3>'+escR(title)+'</h3><p class="sub">'+escR(sub)+'</p><div class="jobs-grid" id="'+id+'Grid"></div>';
+  anchor.parentNode.insertBefore(d,anchor);return d;}
+function card(head,meta,score,why,btn){
+  return '<article class="job-card"><h3>'+escR(head)+'</h3>'
+   +(meta?'<p class="job-meta">'+escR(meta)+'</p>':"")
+   +'<p class="job-meta"><b>'+score+'% match</b>'+(why&&why.length?' · '+escR(why.join(", ")):"")+'</p>'
+   +(btn?'<div class="job-actions">'+btn+'</div>':"")+'</article>';}
+function emptyMsg(t){return '<p class="sub">'+escR(t)+'</p>';}
+
+/* --- Candidate: recommended companies / jobs --- */
+function renderCandRecs(){
+  var grid=document.getElementById("hwpCandRecsGrid");
+  if(role()!=="candidate"){var p=document.getElementById("hwpCandRecs");if(p)p.remove();return;}
+  if(!grid){panel("hwpCandRecs","candLiveJobsGrid","Recommended for You",
+    "Companies and jobs matched to your profile, skills and location. This list updates automatically as new openings are added.");
+    grid=document.getElementById("hwpCandRecsGrid");if(!grid)return;}
+  var prof=(typeof portalState!=="undefined"&&portalState.candProfile)||{};
+  var want=[prof.profile,prof.skills,prof.location,prof.preferredLocation,prof.notes].filter(Boolean).join(" ");
+  if(!toks(want).length){grid.innerHTML=emptyMsg("Complete your profile (role, skills and location) to see recommendations matched to you.");return;}
+  var jobs=(typeof liveJobsCache!=="undefined"&&liveJobsCache)||[];
+  var ranked=jobs.map(function(j){
+    var m=scoreMatch(want,[j.title,j.company,j.skills,j.department,j.industry,j.location,j.workMode].join(" "));
+    var locBonus=(prof.location&&j.location&&String(j.location).toLowerCase().indexOf(String(prof.location).toLowerCase().split(",")[0].trim())>=0)?10:0;
+    return{j:j,score:Math.min(100,m.score+locBonus),why:m.why};
+  }).filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,6);
+  if(!ranked.length){grid.innerHTML=emptyMsg("No matching opening right now. New openings are checked automatically and matching ones will appear here.");return;}
+  var applied=(typeof appliedJobMap==="function")?appliedJobMap():{};
+  grid.innerHTML=ranked.map(function(x){
+    var btn=applied[x.j.id]?'<button type="button" class="small ghost" disabled>Applied ✓</button>'
+      :'<button type="button" class="small" data-apply-posting="'+escR(x.j.id)+'">Apply Now</button>';
+    return card(x.j.title,[x.j.company,x.j.location,x.j.workMode,x.j.experience].filter(Boolean).join(" · "),x.score,x.why,btn);
+  }).join("");
+  if(typeof bindApplyButtons==="function")bindApplyButtons(grid,"candApplyMsg");
+}
+
+/* --- Client / company: recommended candidates (locked previews) --- */
+var clientRecsBusy=false,clientRecsSig="";
+function renderClientRecs(){
+  if(role()!=="client"){var p=document.getElementById("hwpClientRecs");if(p)p.remove();return;}
+  var grid=document.getElementById("hwpClientRecsGrid");
+  if(!grid){panel("hwpClientRecs","myJobsGrid","Recommended Candidates",
+    "Candidates matched to your open job requirements and skills. Contact details stay locked and unlock only under your account rules.");
+    grid=document.getElementById("hwpClientRecsGrid");if(!grid)return;}
+  var jobs=((typeof portalState!=="undefined"&&portalState.jobs)||[])
+    .filter(function(j){return /^(open|published|active|live)$/i.test(String(j.status||"").trim());}).slice(0,3);
+  if(!jobs.length){grid.innerHTML=emptyMsg("Post a job and matching candidates will be recommended here automatically.");return;}
+  var sig=jobs.map(function(j){return j.id+j.title;}).join("|");
+  if(sig===clientRecsSig||clientRecsBusy)return;
+  clientRecsBusy=true;clientRecsSig=sig;
+  grid.innerHTML=emptyMsg("Finding candidates matched to your requirements…");
+  var calls=jobs.map(function(j){
+    return api("searchCandidatePreviews",{data:{q:j.title||"",skills:j.skills||"",skillMode:"OR",
+      location:String(j.location||"").split(",")[0].trim(),page:1,pageSize:6}})
+      .then(function(d){return{job:j,list:(d&&d.candidates)||[]};})
+      .catch(function(){return{job:j,list:[]};});
+  });
+  Promise.all(calls).then(function(res){
+    clientRecsBusy=false;
+    var seen={},out=[];
+    res.forEach(function(r){r.list.forEach(function(c){
+      var key=c.candidateId||c.code;if(seen[key])return;seen[key]=1;
+      var m=scoreMatch([r.job.title,r.job.skills,r.job.location].join(" "),
+        [c.profile,c.skills,c.location,c.experience].join(" "));
+      out.push({c:c,job:r.job,score:Math.max(m.score,1),why:m.why});});});
+    out.sort(function(a,b){return b.score-a.score;});out=out.slice(0,6);
+    if(!out.length){grid.innerHTML=emptyMsg("No matching candidate found yet. This list refreshes automatically as new candidates are added.");return;}
+    grid.innerHTML=out.map(function(x){
+      var btn='<button type="button" class="small ghost" data-hwp-rec-search="'+escR(x.job.title||"")+'">View in Candidate Database</button>';
+      return card(x.c.profile||"Candidate",
+        [x.c.code,x.c.location,x.c.experience,"For: "+(x.job.title||"")].filter(Boolean).join(" · "),
+        x.score,x.why,btn);
+    }).join("");
+    grid.querySelectorAll("[data-hwp-rec-search]").forEach(function(b){b.onclick=function(){
+      var f=document.getElementById("candSearchForm");
+      if(f&&f.elements.q)f.elements.q.value=b.dataset.hwpRecSearch;
+      if(typeof runCandSearch==="function")runCandSearch(1);
+      var t=document.getElementById("candPreviewGrid");
+      if(t)t.scrollIntoView({behavior:"smooth",block:"start"});};});
+  });
+}
+
+/* --- Team / owner CRM: candidate <-> company recommendations --- */
+function internalRecs(){
+  var hasC=(typeof candidates!=="undefined"&&candidates&&candidates.length);
+  var hasCl=(typeof clients!=="undefined"&&clients&&clients.length);
+  if(!hasC&&!hasCl)return;
+  /* Candidates tab: har candidate ke liye matching companies (top pairs) */
+  var t1=document.getElementById("candRows");
+  if(t1&&hasC&&hasCl){
+    var grid=document.getElementById("hwpTeamCandRecsGrid");
+    if(!grid){var wrap=t1.closest(".tablewrap")||t1.parentNode;
+      if(wrap&&wrap.parentNode){var d=document.createElement("div");d.className="pd-panel";d.id="hwpTeamCandRecs";
+        d.innerHTML='<h3>Recommended Companies for Candidates</h3><p class="sub">Auto-matched from candidate profile and company requirement. Updates with every CRM sync.</p><div class="jobs-grid" id="hwpTeamCandRecsGrid"></div>';
+        wrap.parentNode.insertBefore(d,wrap);grid=document.getElementById("hwpTeamCandRecsGrid");}}
+    if(grid){
+      var pairs=[];
+      candidates.slice(0,400).forEach(function(c){
+        if(/placed|joined|hired/i.test(String(c.status||"")))return;
+        var best=null;
+        clients.slice(0,400).forEach(function(cl){
+          if(/closed|not interested|hold/i.test(String(cl.status||"")))return;
+          var m=scoreMatch([c.profile,c.location].join(" "),[cl.requirement,cl.industry,cl.location].join(" "));
+          if(m.score>0&&(!best||m.score>best.score))best={cl:cl,score:m.score,why:m.why};});
+        if(best)pairs.push({c:c,cl:best.cl,score:best.score,why:best.why});});
+      pairs.sort(function(a,b){return b.score-a.score;});
+      grid.innerHTML=pairs.length?pairs.slice(0,6).map(function(x){
+        return card(x.c.name||x.c.profile,
+          [x.c.profile,x.c.location,"→ "+(x.cl.company||""),x.cl.requirement,x.cl.location].filter(Boolean).join(" · "),
+          x.score,x.why,"");}).join("")
+        :emptyMsg("No candidate-company match in the synced data yet.");
+    }
+  }
+  /* Clients tab: har company ke liye matching candidates */
+  var t2=document.getElementById("clientRows");
+  if(t2&&hasC&&hasCl){
+    var grid2=document.getElementById("hwpTeamClientRecsGrid");
+    if(!grid2){var wrap2=t2.closest(".tablewrap")||t2.parentNode;
+      if(wrap2&&wrap2.parentNode){var d2=document.createElement("div");d2.className="pd-panel";d2.id="hwpTeamClientRecs";
+        d2.innerHTML='<h3>Recommended Candidates for Companies</h3><p class="sub">Auto-matched from company requirement, skills and location. Updates with every CRM sync.</p><div class="jobs-grid" id="hwpTeamClientRecsGrid"></div>';
+        wrap2.parentNode.insertBefore(d2,wrap2);grid2=document.getElementById("hwpTeamClientRecsGrid");}}
+    if(grid2){
+      var pairs2=[];
+      clients.slice(0,400).forEach(function(cl){
+        if(/closed|not interested|hold/i.test(String(cl.status||"")))return;
+        if(!toks(cl.requirement).length)return;
+        var best=null;
+        candidates.slice(0,400).forEach(function(c){
+          if(/placed|joined|hired/i.test(String(c.status||"")))return;
+          var m=scoreMatch([cl.requirement,cl.location].join(" "),[c.profile,c.location,c.notes].join(" "));
+          if(m.score>0&&(!best||m.score>best.score))best={c:c,score:m.score,why:m.why};});
+        if(best)pairs2.push({cl:cl,c:best.c,score:best.score,why:best.why});});
+      pairs2.sort(function(a,b){return b.score-a.score;});
+      grid2.innerHTML=pairs2.length?pairs2.slice(0,6).map(function(x){
+        return card(x.cl.company||"Company",
+          [x.cl.requirement,x.cl.location,"→ "+(x.c.name||x.c.profile),x.c.profile,x.c.location,x.c.experience].filter(Boolean).join(" · "),
+          x.score,x.why,"");}).join("")
+        :emptyMsg("No company-candidate match in the synced data yet.");
+    }
+  }
+}
+
+function refreshRecs(){try{renderCandRecs();}catch(e){}try{renderClientRecs();}catch(e){}try{internalRecs();}catch(e){}}
+/* Auto-sync: existing render/load functions ke baad recommendations refresh */
+["renderCandLiveJobs","renderMyJobs","renderCandidates","renderClients","loadCandidatePortal","loadClientPortal","loadLivePostings","refreshAll"]
+.forEach(function(name){
+  var orig=window[name];if(typeof orig!=="function"||orig.__hwpRecs)return;
+  var wrapped=function(){var r=orig.apply(this,arguments);
+    if(r&&typeof r.then==="function")r.then(function(){setTimeout(refreshRecs,50);},function(){});
+    else setTimeout(refreshRecs,50);
+    return r;};
+  wrapped.__hwpRecs=1;window[name]=wrapped;});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshRecs();});
+setInterval(refreshRecs,30000);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refreshRecs);
+else setTimeout(refreshRecs,300);
+window.hwpRefreshRecommendations=refreshRecs;
+window.hwpRecScore=scoreMatch;
 })();
 </script>
 
