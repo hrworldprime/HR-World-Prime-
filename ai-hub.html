@@ -4570,6 +4570,170 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <div><div class="ait-num" style="color:#f3d98b">CO-FOUNDER &amp; HOD<span class="ait-code">HWP-HOD</span></div><div class="ait-name">Baby</div><div class="ait-role">Head of Department · Audit &amp; Reporting</div></div>
     <div class="ait-flowline"><b>Scout · Rishi · Shasha · Nishu · Param</b> report to <b>Baby</b> first.<br>Baby audits every report, then submits to <b>Owner Nidhi</b> for final approval.</div>
     <div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak('baby')">▶ Listen</button><span class="ait-vlabel">Male voice</span></div></article>
+
+    <style>
+    #tab-aiteam .ait-office{position:relative;background:linear-gradient(165deg,#fdf8e7,#f6ecd2);border:1px solid #d8c690;border-radius:26px;padding:18px;margin:0 0 18px;box-shadow:0 18px 40px rgba(15,61,46,.14);overflow:hidden}
+    #tab-aiteam .ait-office::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(154,123,45,.07) 46px 47px),repeating-linear-gradient(0deg,transparent 0 46px,rgba(154,123,45,.07) 46px 47px);pointer-events:none}
+    #tab-aiteam .ait-off-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-off-title{font-family:Georgia,serif;font-size:24px;color:#0f3d2e}
+    #tab-aiteam .ait-live{display:inline-flex;align-items:center;gap:8px;background:#0f3d2e;color:#f3d98b;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:bold}
+    #tab-aiteam .ait-dot{width:10px;height:10px;border-radius:50%;background:#37d67a;box-shadow:0 0 0 0 rgba(55,214,122,.7);animation:aitPulse 1.6s infinite}
+    @keyframes aitPulse{0%{box-shadow:0 0 0 0 rgba(55,214,122,.7)}70%{box-shadow:0 0 0 9px rgba(55,214,122,0)}100%{box-shadow:0 0 0 0 rgba(55,214,122,0)}}
+    #tab-aiteam .ait-floor{position:relative}
+    #tab-aiteam .ait-row-top{display:grid;grid-template-columns:1.25fr 1.15fr 1fr .62fr;gap:12px;margin-bottom:12px}
+    #tab-aiteam .ait-row-agents{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    #tab-aiteam .ait-cabin{position:relative;background:rgba(255,253,244,.92);border:1.5px solid #d8c690;border-radius:18px;padding:12px 12px 46px;min-height:148px;font-family:Arial,sans-serif;box-shadow:inset 0 -14px 0 rgba(201,162,39,.13)}
+    #tab-aiteam .ait-cabin.ait-cab-owner{background:linear-gradient(160deg,#0f3d2e,#14503c);color:#fff8df;border-color:#c9a227}
+    #tab-aiteam .ait-cabin.ait-cab-meet{background:linear-gradient(160deg,#fff8df,#f1e5bd)}
+    #tab-aiteam .ait-cabin.ait-cab-break{background:linear-gradient(160deg,#eef6ec,#e2efdc)}
+    #tab-aiteam .ait-cab-name{font-family:Georgia,serif;font-size:18px;line-height:1.15;color:#0f3d2e}
+    #tab-aiteam .ait-cab-owner .ait-cab-name{color:#fff8df}
+    #tab-aiteam .ait-cab-code{font-size:10px;font-weight:bold;letter-spacing:.14em;color:#9a7b2d}
+    #tab-aiteam .ait-cab-owner .ait-cab-code{color:#f3d98b}
+    #tab-aiteam .ait-cab-work{font-size:12px;line-height:1.45;opacity:.85;margin-top:5px}
+    #tab-aiteam .ait-cab-nums{font-size:11.5px;font-weight:bold;margin-top:6px;color:#14503c}
+    #tab-aiteam .ait-cab-owner .ait-cab-nums{color:#f3d98b}
+    #tab-aiteam .ait-cab-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:bold;padding:4px 10px;border-radius:999px;margin-top:8px;background:#dff2e2;color:#14532d}
+    #tab-aiteam .ait-cab-status.ait-st-meeting{background:#f7e8bd;color:#7a5c14}
+    #tab-aiteam .ait-cab-status.ait-st-break{background:#e3ecf7;color:#274b73}
+    #tab-aiteam .ait-desk{position:absolute;left:14px;right:14px;bottom:12px;height:16px;border-radius:6px;background:linear-gradient(180deg,#b98a3e,#8a6526);box-shadow:0 4px 8px rgba(15,61,46,.25)}
+    #tab-aiteam .ait-desk::after{content:"";position:absolute;left:50%;top:-13px;width:26px;height:14px;margin-left:-13px;border-radius:3px;background:#17352a;border:2px solid #c9a227}
+    #tab-aiteam .ait-table{position:absolute;left:18%;right:18%;bottom:16px;height:26px;border-radius:50%;background:linear-gradient(180deg,#c9a227,#9a7b2d);box-shadow:0 6px 12px rgba(15,61,46,.25)}
+    #tab-aiteam .ait-sofa{position:absolute;left:14px;right:14px;bottom:14px;height:20px;border-radius:10px;background:#7fae8d;box-shadow:inset 0 -7px 0 rgba(15,61,46,.25)}
+    #tab-aiteam .ait-avatar{position:absolute;z-index:5;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ffe9a8,#c9a227 48%,#0f3d2e 105%);color:#fff8df;font-family:Georgia,serif;font-size:19px;font-weight:bold;border:2px solid #fff8df;box-shadow:0 10px 20px rgba(15,61,46,.35);cursor:pointer;transition:left 2.6s ease-in-out,top 2.6s ease-in-out}
+    #tab-aiteam .ait-avatar.ait-typing{animation:aitType .55s ease-in-out infinite alternate}
+    @keyframes aitType{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+    #tab-aiteam .ait-avatar .ait-av-tag{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0f3d2e;color:#f3d98b;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:999px}
+    #tab-aiteam .ait-bubble{position:absolute;bottom:52px;left:50%;transform:translateX(-50%) scale(.9);width:168px;background:#fffdf4;color:#17352a;border:1.5px solid #c9a227;border-radius:14px;padding:8px 10px;font-family:Arial,sans-serif;font-size:11.5px;line-height:1.4;font-weight:normal;text-align:left;box-shadow:0 12px 24px rgba(15,61,46,.28);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:9}
+    #tab-aiteam .ait-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;margin-left:-7px;background:#fffdf4;border-right:1.5px solid #c9a227;border-bottom:1.5px solid #c9a227;transform:rotate(45deg)}
+    #tab-aiteam .ait-avatar.ait-talking .ait-bubble{opacity:1;transform:translateX(-50%) scale(1)}
+    #tab-aiteam .ait-avatar.ait-talking{z-index:12}
+    #tab-aiteam .ait-feed{position:relative;margin-top:14px;background:#0f3d2e;color:#fff8df;border-radius:14px;padding:11px 16px;font-family:Arial,sans-serif;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    #tab-aiteam .ait-feed b{color:#f3d98b}
+    @media(max-width:980px){#tab-aiteam .ait-row-top{grid-template-columns:1fr 1fr}#tab-aiteam .ait-row-agents{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){#tab-aiteam .ait-row-agents{grid-template-columns:1fr 1fr}#tab-aiteam .ait-cabin{min-height:158px;padding-bottom:50px}}
+    @media(prefers-reduced-motion:reduce){#tab-aiteam .ait-avatar{transition:none;animation:none}#tab-aiteam .ait-dot{animation:none}}
+    </style>
+    <section class="ait-office" aria-label="AI Team office">
+    <div class="ait-off-head"><div class="ait-off-title">AI Team Office — Live Floor</div>
+    <span class="ait-live"><span class="ait-dot"></span>LIVE · <span id="aitClock">--:--</span> IST</span></div>
+    <div class="ait-floor" id="aitFloor">
+    <div class="ait-row-top">
+      <div class="ait-cabin ait-cab-owner" data-cabin="owner"><div class="ait-cab-code">OWNER CABIN · OWNER-06</div><div class="ait-cab-name">Nidhi</div>
+      <div class="ait-cab-work">Founder · Final approvals and earning decisions</div><div class="ait-cab-nums">Target 5,000 each · Final decision</div>
+      <span class="ait-cab-status" data-status="owner">● In cabin</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin" data-cabin="baby"><div class="ait-cab-code">HOD CABIN · HWP-HOD</div><div class="ait-cab-name">Baby</div>
+      <div class="ait-cab-work">Co-Founder &amp; HOD · Audit, reporting to Owner</div><div class="ait-cab-nums">5 agents reporting · Audit first</div>
+      <span class="ait-cab-status" data-status="baby">● Working</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin ait-cab-meet" data-cabin="meeting"><div class="ait-cab-code">MEETING ROOM</div><div class="ait-cab-name">Team Meeting</div>
+      <div class="ait-cab-work">Daily stand-up 09:00 · 12:00 · 18:00</div><div class="ait-table"></div></div>
+      <div class="ait-cabin ait-cab-break" data-cabin="break"><div class="ait-cab-code">BREAK LOUNGE</div><div class="ait-cab-name">Break</div>
+      <div class="ait-cab-work">Short recharge, then back to desk</div><div class="ait-sofa"></div></div>
+    </div>
+    <div class="ait-row-agents">
+      <div class="ait-cabin" data-cabin="scout"><div class="ait-cab-code">HWP-AI-01 · MALE VOICE</div><div class="ait-cab-name">Scout</div>
+      <div class="ait-cab-work">Client Acquisition + Outreach — tech mail batch + companies research</div>
+      <div class="ait-cab-nums">Target 5,000 · Done 688 · Pending 4,312</div>
+      <span class="ait-cab-status" data-status="scout">● Working</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin" data-cabin="rishi"><div class="ait-cab-code">HWP-AI-02 · MALE VOICE</div><div class="ait-cab-name">Rishi</div>
+      <div class="ait-cab-work">Verified Job Openings — verify, recheck, retest, live</div>
+      <div class="ait-cab-nums">Target 5,000 · Done 1,919 · Pending 3,081</div>
+      <span class="ait-cab-status" data-status="rishi">● Working</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin" data-cabin="shasha"><div class="ait-cab-code">HWP-AI-03 · FEMALE VOICE</div><div class="ait-cab-name">Shasha</div>
+      <div class="ait-cab-work">Candidates + Shortlist — same-profile search for live openings</div>
+      <div class="ait-cab-nums">Target 5,000 · Done 6,608 · Pending 0</div>
+      <span class="ait-cab-status" data-status="shasha">● Working</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin" data-cabin="nishu"><div class="ait-cab-code">HWP-AI-04 · FEMALE VOICE</div><div class="ait-cab-name">Nishu</div>
+      <div class="ait-cab-work">Content + Social — drafts, screen, visibility check</div>
+      <div class="ait-cab-nums">Target 5,000 · Done 5 · Pending 4,995</div>
+      <span class="ait-cab-status" data-status="nishu">● Working</span><div class="ait-desk"></div></div>
+      <div class="ait-cabin" data-cabin="param"><div class="ait-cab-code">HWP-AI-05 · MALE VOICE</div><div class="ait-cab-name">Param</div>
+      <div class="ait-cab-work">Hub / CRM + Monitoring + Accounts — count and mail checks</div>
+      <div class="ait-cab-nums">Target 5,000 · Done 64 · Pending 4,936</div>
+      <span class="ait-cab-status" data-status="param">● Working</span><div class="ait-desk"></div></div>
+    </div>
+    </div>
+    <div class="ait-feed"><span class="ait-dot"></span><span id="aitFeed">Office live — team is working.</span></div>
+    </section>
+    <script>
+    (function(){
+    var floor=document.getElementById('aitFloor');if(!floor)return;
+    var people=[
+     {id:'owner',name:'Nidhi',home:'owner',fixed:true},
+     {id:'baby',name:'Baby',home:'baby'},
+     {id:'scout',name:'Scout',home:'scout'},
+     {id:'rishi',name:'Rishi',home:'rishi'},
+     {id:'shasha',name:'Shasha',home:'shasha'},
+     {id:'nishu',name:'Nishu',home:'nishu'},
+     {id:'param',name:'Param',home:'param'}];
+    var feedMsgs={
+     scout:'<b>Scout</b> is sending the approved tech mail batch and adding verified companies.',
+     rishi:'<b>Rishi</b> is verifying new jobs — recheck, reverify, retest before live.',
+     shasha:'<b>Shasha</b> is searching same-profile candidates for live openings.',
+     nishu:'<b>Nishu</b> is preparing content drafts and checking visibility.',
+     param:'<b>Param</b> is monitoring CRM counts, mail replies and the Hub.',
+     baby:'<b>Baby</b> is auditing team reports before Owner approval.',
+     owner:'<b>Owner Nidhi</b> — final approval cabin. Everything waits for your decision.'};
+    function cabinEl(id){return floor.querySelector('[data-cabin="'+id+'"]')}
+    function spot(id,dx,dy){var c=cabinEl(id),f=floor.getBoundingClientRect(),r=c.getBoundingClientRect();
+     return {x:r.left-f.left+r.width/2+(dx||0),y:r.top-f.top+r.height-34+(dy||0)}}
+    people.forEach(function(p){
+     var av=document.createElement('div');av.className='ait-avatar ait-typing';av.dataset.avatar=p.id;
+     av.title=p.name+' — tap to listen';av.innerHTML=p.name[0]+'<span class="ait-av-tag">'+p.name+'</span><span class="ait-bubble"></span>';
+     av.addEventListener('click',function(){if(window.aitSpeak)window.aitSpeak(p.id);setFeed(p.id)});
+     floor.appendChild(av);p.el=av;p.state=p.fixed?'In cabin':'Working';p.at=p.home;p.dx=0;p.dy=0;});
+    function place(p,id,dx,dy){p.dx=dx||0;p.dy=dy||0;var s=spot(id,p.dx,p.dy);p.el.style.left=s.x+'px';p.el.style.top=s.y+'px';p.at=id}
+    function setStatus(p,label,cls){p.state=label;
+     var pill=floor.querySelector('[data-status="'+p.id+'"]');
+     if(pill){pill.textContent='● '+label;pill.className='ait-cab-status'+(cls?' '+cls:'')}
+     p.el.classList.toggle('ait-typing',label==='Working'||label==='In cabin')}
+    function setFeed(id){var f=document.getElementById('aitFeed');if(f&&feedMsgs[id])f.innerHTML=feedMsgs[id]}
+    function showBubble(p,text,delay){setTimeout(function(){var b=p.el.querySelector('.ait-bubble');
+     if(!b)return;b.textContent=text;p.el.classList.add('ait-talking');
+     clearTimeout(p._bt);p._bt=setTimeout(function(){p.el.classList.remove('ait-talking')},4200)},delay||0)}
+    function layout(){if(!floor.offsetWidth)return;people.forEach(function(p){place(p,p.at,p.dx,p.dy)})}
+    layout();window.addEventListener('resize',layout);setInterval(layout,2500);
+    function clock(){try{var t=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(new Date());
+     var el=document.getElementById('aitClock');if(el)el.textContent=t}catch(e){}}
+    clock();setInterval(clock,30000);
+    var routes={
+     baby:[['owner','Meeting','ait-st-meeting','Baby is in the Owner cabin with the audit report.','Nidhi, the audit report is ready. Approval points are marked.','owner','Good. Show the earning points first.'],
+           ['meeting','Meeting','ait-st-meeting','Baby called a quick team huddle in the meeting room.','Team, quick huddle. Target 5,000 each — update with numbers.','scout','Scout is ready, updating the numbers.'],
+           ['baby','Working','','Baby is back in the HOD cabin, auditing reports.','Back to audit. Every report is checked before it reaches the Owner.','','']],
+     scout:[['rishi','Discussion','ait-st-meeting','Scout walked to Rishi cabin — doubt discussion.','Rishi, one doubt. Is this company a direct employer or staffing?','rishi','Direct employer verified. The source is noted in CRM.'],
+            ['break','Break','ait-st-break','Scout is on a short break in the lounge.','Tea break. Company additions are moving well today, duplicates are high though.','shasha','Same here. Rotating sources is bringing fresh candidates.'],
+            ['scout','Working','','Scout is back at desk — mail batch and research continue.','Break over. Continuing the mail batch and research.','','']],
+     rishi:[['shasha','Discussion','ait-st-meeting','Rishi walked to Shasha cabin — doubt discussion.','Shasha, how many same-profile candidates are ready for this opening?','shasha','The shortlist is ready. I will share only after consent verification.'],
+            ['meeting','Meeting','ait-st-meeting','Rishi is in the meeting room with the live-ready jobs list.','Live-ready jobs list is ready. Recheck, reverify, retest — all three passed.','baby','Good. Keep the held-jobs reason clear as well.'],
+            ['rishi','Working','','Rishi is back at desk — job verification continues.','Back at my desk. Verifying the next jobs.','','']],
+     shasha:[['scout','Discussion','ait-st-meeting','Shasha walked to Scout cabin — doubt discussion.','Scout, how much experience does this client requirement ask for?','scout','Only what the original post states. Nothing guessed.'],
+             ['break','Break','ait-st-break','Shasha is on a short break in the lounge.','Break time. The candidate target crossed today, feels good.','nishu','Congratulations. We need this energy in content too.'],
+             ['shasha','Working','','Shasha is back at desk — candidate search continues.','Back to search. Finding candidates for live openings.','','']],
+     nishu:[['param','Discussion','ait-st-meeting','Nishu walked to Param cabin — doubt discussion.','Param, this section feels slow on screen. Will you check it?','param','Checking it now. Layout will not move, only the speed fix.'],
+            ['meeting','Meeting','ait-st-meeting','Nishu is in the meeting room with content drafts.','Content draft is ready. Screen first, post only after approval.','baby','Move ahead only after checking against the reference.'],
+            ['nishu','Working','','Nishu is back at desk — content work continues.','Back at my desk. Preparing the next draft.','','']],
+     param:[['baby','Discussion','ait-st-meeting','Param walked to Baby cabin — doubt discussion.','Baby, the CRM count update is ready. One tab is slow, I have a doubt.','baby','Check first, then report. No data will be deleted.'],
+            ['break','Break','ait-st-break','Param is on a short break in the lounge.','Short break. Monitoring is on, everything is stable.','scout','Good. Tell us as soon as mail replies arrive.'],
+            ['param','Working','','Param is back at desk — monitoring continues.','Back to monitoring. Count and mail checks continue.','','']]};
+    var feed=document.getElementById('aitFeed');
+    people.filter(function(p){return !p.fixed}).forEach(function(p,idx){
+     var step=0;
+     function next(){
+      var route=routes[p.id][step%routes[p.id].length];step++;
+      place(p,route[0],(idx%3-1)*26,route[0]==='meeting'||route[0]==='break'?-6:0);
+      setStatus(p,route[1],route[2]);
+      if(feed)feed.innerHTML=route[3];
+      if(route[4])showBubble(p,route[4],2700);
+      if(route[5]&&route[6]){var host=people.find(function(x){return x.id===route[5]});if(host)showBubble(host,route[6],5600)}
+      setTimeout(next,route[1]==='Working'?9000+idx*1400:6500+idx*900);
+     }
+     setTimeout(next,5000+idx*2600);
+    });
+    var feedOrder=['scout','rishi','shasha','nishu','param','baby'],fi=0;
+    setInterval(function(){setFeed(feedOrder[fi%feedOrder.length]);fi++},14000);
+    window.aitOfficeState=function(){return people.map(function(p){return{id:p.id,state:p.state,at:p.at,left:p.el.style.left,top:p.el.style.top}})};
+    })();
+    </script>
     <div class="ait-tabs" id="aitTabs"></div>
     <div class="ait-summary" id="aitSummary"></div>
     <div class="ait-detail" id="aitDetail"></div>
@@ -4582,27 +4746,27 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <script>
     (function(){
     var agents=[
-    {id:"scout",gender:"male",pitch:0.82,num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Working — research slot",target:5000,doneToday:677,unit:"companies added to CRM today (25 Dec, morning record)",
+    {id:"scout",gender:"male",pitch:0.82,num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Live — tech mail batch + companies research",target:5000,doneToday:688,unit:"companies added to CRM today (25 Dec, 10:09 IST record)",
      work:["Verified companies added to CRM","Outreach and reply drafts prepared","Repeat mail check: zero repeats"],
      time:"09:15 Research · 11:30 Draft approval · 12:00 Approved mail batch",
      line:"I am Scout, team code H W P A I 01. I find verified companies and prepare outreach drafts for your approval.",
      tasks:[{t:"Tech-company mail batch of 150 prepared (send after Owner approval)",s:"done"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"ongoing"},{t:"New verified companies research and CRM add",s:"ongoing"},{t:"Approved mail batch send — cap and 1-minute gap",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Working — verification slot",target:5000,doneToday:1861,unit:"jobs live today (25 Dec, morning record)",
+    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Live — jobs verify, recheck and live",target:5000,doneToday:1919,unit:"jobs live today (25 Dec, 10:09 IST record)",
      work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Recheck, reverify and retest before live"],
      time:"09:15 Verify · 12:30 Live-ready list · 15:00 Held jobs",
      line:"I am Rishi, team code H W P A I 02. I verify every job opening completely before anything goes live.",
      tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
-    {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Working — search slot",target:5000,doneToday:6409,unit:"candidates added to CRM today (25 Dec, morning record) — minimum target crossed",
+    {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Live — same-profile candidates search",target:5000,doneToday:6608,unit:"candidates added to CRM today (25 Dec, 10:09 IST record) — minimum target crossed",
      work:["Candidates matched to live openings","Resume saved with every candidate","Opening-wise shortlist prepared"],
      time:"09:30 Search · 12:30 Shortlist · 15:00 Client requirements",
      line:"I am Shasha, team code H W P A I 03. I match the right candidates to live openings and prepare shortlists.",
      tasks:[{t:"Candidates search for live openings",s:"ongoing"},{t:"Resume and complete-detail check for new candidates",s:"ongoing"},{t:"Opening-wise shortlist — 12:30",s:"incomplete"},{t:"Discussion client requirement preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"nishu",gender:"female",pitch:1.12,num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Working — content desk",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, morning record)",
+    {id:"nishu",gender:"female",pitch:1.12,num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Live — content drafts + visibility check",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, 10:09 IST record)",
      work:["Reference understood before creating","Script, screen and caption prepared","Audit against the reference before sharing"],
      time:"09:48 Daily draft · 18:30 Approved publish window",
      line:"I am Nishu, team code H W P A I 04. I prepare content, scripts and captions, and audit every design before sharing.",
      tasks:[{t:"Christmas reel posted on the company page — live and verified",s:"done"},{t:"Cinematic pre-launch films ready for Owner approval",s:"done"},{t:"Film caption final — waiting for Owner approval",s:"ongoing"},{t:"Today's content draft and screen",s:"incomplete"},{t:"Approved content publish window — 18:30 to 20:30",s:"incomplete"}]},
-    {id:"param",gender:"male",pitch:0.74,num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Working — systems desk",target:5000,doneToday:61,unit:"monitoring checks completed today (25 Dec, morning record)",
+    {id:"param",gender:"male",pitch:0.74,num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Live — CRM count + mail monitoring",target:5000,doneToday:64,unit:"monitoring checks completed today (25 Dec, 10:09 IST record)",
      work:["Screen first, approval, then live","Mail, indexing and CRM monitoring","Payment records with verified revenue only"],
      time:"08:30 Overnight check · Every 2 hours mail check · 18:30 Report",
      line:"I am Param, team code H W P A I 05. I look after the Hub, CRM, monitoring and accounts. Screen first, approval before live.",
