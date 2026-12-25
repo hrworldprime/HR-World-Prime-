@@ -4636,11 +4636,11 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="ait-cab-nums">Target 5,000 · Done 688 · Pending 4,312</div>
       <span class="ait-cab-status" data-status="scout">● Working</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="rishi"><div class="ait-cab-code">HWP-AI-02 · MALE VOICE</div><div class="ait-cab-name">Rishi</div>
-      <div class="ait-cab-work">Verified Job Openings — verify, recheck, retest, live</div>
+      <div class="ait-cab-work">Verified Job Openings + Candidates — jobs live, same-profile candidates search</div>
       <div class="ait-cab-nums">Target 5,000 · Done 1,919 · Pending 3,081</div>
       <span class="ait-cab-status" data-status="rishi">● Working</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="shasha"><div class="ait-cab-code">HWP-AI-03 · FEMALE VOICE</div><div class="ait-cab-name">Shasha</div>
-      <div class="ait-cab-work">Candidates + Shortlist — same-profile search for live openings</div>
+      <div class="ait-cab-work">Shortlist + Interview Coordination — shortlist, interview scheduling, follow-up</div>
       <div class="ait-cab-nums">Target 5,000 · Done 6,608 · Pending 0</div>
       <span class="ait-cab-status" data-status="shasha">● Working</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="nishu"><div class="ait-cab-code">HWP-AI-04 · FEMALE VOICE</div><div class="ait-cab-name">Nishu</div>
@@ -4668,8 +4668,8 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      {id:'param',name:'Param',home:'param'}];
     var feedMsgs={
      scout:'<b>Scout</b> is sending the approved tech mail batch and adding verified companies.',
-     rishi:'<b>Rishi</b> is verifying new jobs — recheck, reverify, retest before live.',
-     shasha:'<b>Shasha</b> is searching same-profile candidates for live openings.',
+     rishi:'<b>Rishi</b> is verifying jobs and searching same-profile candidates for live openings.',
+     shasha:'<b>Shasha</b> is preparing shortlists and coordinating interviews and follow-ups.',
      nishu:'<b>Nishu</b> is preparing content drafts and checking visibility.',
      param:'<b>Param</b> is monitoring CRM counts, mail replies and the Hub.',
      baby:'<b>Baby</b> is auditing team reports before Owner approval.',
@@ -4701,14 +4701,14 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
            ['meeting','Meeting','ait-st-meeting','Baby called a quick team huddle in the meeting room.','Team, quick huddle. Target 5,000 each — update with numbers.','scout','Scout is ready, updating the numbers.'],
            ['baby','Working','','Baby is back in the HOD cabin, auditing reports.','Back to audit. Every report is checked before it reaches the Owner.','','']],
      scout:[['rishi','Discussion','ait-st-meeting','Scout walked to Rishi cabin — doubt discussion.','Rishi, one doubt. Is this company a direct employer or staffing?','rishi','Direct employer verified. The source is noted in CRM.'],
-            ['break','Break','ait-st-break','Scout is on a short break in the lounge.','Tea break. Company additions are moving well today, duplicates are high though.','shasha','Same here. Rotating sources is bringing fresh candidates.'],
+            ['break','Break','ait-st-break','Scout is on a short break in the lounge.','Tea break. Company additions are moving well today, duplicates are high though.','shasha','Same here. Shortlist and interview follow-ups are moving well.'],
             ['scout','Working','','Scout is back at desk — mail batch and research continue.','Break over. Continuing the mail batch and research.','','']],
-     rishi:[['shasha','Discussion','ait-st-meeting','Rishi walked to Shasha cabin — doubt discussion.','Shasha, how many same-profile candidates are ready for this opening?','shasha','The shortlist is ready. I will share only after consent verification.'],
+     rishi:[['shasha','Discussion','ait-st-meeting','Rishi walked to Shasha cabin — doubt discussion.','Shasha, the same-profile candidates for this opening are ready. Please shortlist them.','shasha','Shortlist is in progress. I will share only after consent verification and schedule interviews.'],
             ['meeting','Meeting','ait-st-meeting','Rishi is in the meeting room with the live-ready jobs list.','Live-ready jobs list is ready. Recheck, reverify, retest — all three passed.','baby','Good. Keep the held-jobs reason clear as well.'],
-            ['rishi','Working','','Rishi is back at desk — job verification continues.','Back at my desk. Verifying the next jobs.','','']],
-     shasha:[['scout','Discussion','ait-st-meeting','Shasha walked to Scout cabin — doubt discussion.','Scout, how much experience does this client requirement ask for?','scout','Only what the original post states. Nothing guessed.'],
-             ['break','Break','ait-st-break','Shasha is on a short break in the lounge.','Break time. The candidate target crossed today, feels good.','nishu','Congratulations. We need this energy in content too.'],
-             ['shasha','Working','','Shasha is back at desk — candidate search continues.','Back to search. Finding candidates for live openings.','','']],
+            ['rishi','Working','','Rishi is back at desk — jobs and candidate search continue.','Back at my desk. Verifying jobs and searching same-profile candidates.','','']],
+     shasha:[['scout','Discussion','ait-st-meeting','Shasha walked to Scout cabin — doubt discussion.','Scout, please confirm the interview panel and time for this shortlist.','scout','Confirmed from the client requirement. Nothing guessed.'],
+             ['break','Break','ait-st-break','Shasha is on a short break in the lounge.','Break time. Shortlists and interview follow-ups are on track today.','nishu','Congratulations. We need this energy in content too.'],
+             ['shasha','Working','','Shasha is back at desk — shortlist and interview coordination continue.','Back to shortlists. Coordinating interviews and follow-ups.','','']],
      nishu:[['param','Discussion','ait-st-meeting','Nishu walked to Param cabin — doubt discussion.','Param, this section feels slow on screen. Will you check it?','param','Checking it now. Layout will not move, only the speed fix.'],
             ['meeting','Meeting','ait-st-meeting','Nishu is in the meeting room with content drafts.','Content draft is ready. Screen first, post only after approval.','baby','Move ahead only after checking against the reference.'],
             ['nishu','Working','','Nishu is back at desk — content work continues.','Back at my desk. Preparing the next draft.','','']],
@@ -4751,16 +4751,16 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      time:"09:15 Research · 11:30 Draft approval · 12:00 Approved mail batch",
      line:"I am Scout, team code H W P A I 01. I find verified companies and prepare outreach drafts for your approval.",
      tasks:[{t:"Tech-company mail batch of 150 prepared (send after Owner approval)",s:"done"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"ongoing"},{t:"New verified companies research and CRM add",s:"ongoing"},{t:"Approved mail batch send — cap and 1-minute gap",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Live — jobs verify, recheck and live",target:5000,doneToday:1919,unit:"jobs live today (25 Dec, 10:09 IST record)",
-     work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Recheck, reverify and retest before live"],
-     time:"09:15 Verify · 12:30 Live-ready list · 15:00 Held jobs",
-     line:"I am Rishi, team code H W P A I 02. I verify every job opening completely before anything goes live.",
-     tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
-    {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Live — same-profile candidates search",target:5000,doneToday:6608,unit:"candidates added to CRM today (25 Dec, 10:09 IST record) — minimum target crossed",
-     work:["Candidates matched to live openings","Resume saved with every candidate","Opening-wise shortlist prepared"],
-     time:"09:30 Search · 12:30 Shortlist · 15:00 Client requirements",
-     line:"I am Shasha, team code H W P A I 03. I match the right candidates to live openings and prepare shortlists.",
-     tasks:[{t:"Candidates search for live openings",s:"ongoing"},{t:"Resume and complete-detail check for new candidates",s:"ongoing"},{t:"Opening-wise shortlist — 12:30",s:"incomplete"},{t:"Discussion client requirement preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings + Candidates",status:"Live — jobs verify and live, same-profile candidates search",target:5000,doneToday:1919,unit:"jobs live today (25 Dec, 10:09 IST record)",
+     work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Same-profile candidates searched with every live opening"],
+     time:"09:15 Verify · 12:30 Live-ready list + candidates · 15:00 Held jobs",
+     line:"I am Rishi, team code H W P A I 02. I verify every job opening before it goes live, and I search same-profile candidates for live openings.",
+     tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Same-profile candidates search for live openings",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
+    {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Shortlist + Interview Coordination",status:"Live — shortlist, interview scheduling and follow-up",target:5000,doneToday:6608,unit:"candidates added to CRM today before handover (25 Dec, 10:09 IST record) — minimum target crossed; new work: shortlist + interview coordination",
+     work:["Opening-wise shortlist prepared from Rishi candidates","Interview scheduling support","Follow-up tracker updated with every status"],
+     time:"09:30 Shortlist · 12:30 Interview coordination · 15:00 Follow-ups",
+     line:"I am Shasha, team code H W P A I 03. I prepare shortlists, coordinate interviews and track every follow-up.",
+     tasks:[{t:"Opening-wise shortlist from Rishi candidates",s:"ongoing"},{t:"Interview scheduling support and confirmations",s:"ongoing"},{t:"Follow-up tracker — every candidate status updated",s:"ongoing"},{t:"Discussion client shortlist preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
     {id:"nishu",gender:"female",pitch:1.12,num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Live — content drafts + visibility check",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, 10:09 IST record)",
      work:["Reference understood before creating","Script, screen and caption prepared","Audit against the reference before sharing"],
      time:"09:48 Daily draft · 18:30 Approved publish window",
