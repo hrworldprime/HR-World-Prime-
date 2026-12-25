@@ -6176,7 +6176,26 @@ function api(action, payload = {}) {
   let key = "";
   try { const kp={...payload}; delete kp.timeoutMs; key = action + "|" + JSON.stringify(kp); } catch (e) { key = ""; }
   if (key && _apiInFlight.has(key)) return _apiInFlight.get(key);
-  const run = apiOnce_(action, payload);
+  const run = (async () => {
+    /* offline-mode-26dec: internet na ho to data write device par save,
+       internet aate hi auto sync; read last saved copy se smooth chale. */
+    if (typeof HWP_QUEUEABLE_ACTIONS !== "undefined" && HWP_QUEUEABLE_ACTIONS.has(action) &&
+        typeof navigator !== "undefined" && navigator.onLine === false) {
+      return hwpOfflineEnqueue_(action, payload);
+    }
+    try {
+      const data = await apiOnce_(action, payload);
+      if (typeof hwpOfflineCacheRead_ === "function") hwpOfflineCacheRead_(action, data);
+      return data;
+    } catch (err) {
+      if (typeof hwpOfflineIsNetworkError_ === "function" && hwpOfflineIsNetworkError_(err)) {
+        if (HWP_QUEUEABLE_ACTIONS.has(action)) return hwpOfflineEnqueue_(action, payload);
+        const cached = hwpOfflineCachedRead_(action);
+        if (cached) return cached;
+      }
+      throw err;
+    }
+  })();
   if (key) {
     _apiInFlight.set(key, run);
     const clear = () => { if (_apiInFlight.get(key) === run) _apiInFlight.delete(key); };
@@ -6222,6 +6241,192 @@ function friendlyError_(msg) {
   return m || "Something went wrong. Please try again.";
 }
 function showMsg(el, text, ok) { el.textContent = ok ? text : friendlyError_(text); el.className = "msg " + (ok ? "ok" : "bad"); }
+
+/* ===== offline-mode-26dec (Nidhi Ma'am order 26 Dec 02:43 IST) =====
+   Internet na ho / slow ho to CRM smooth chale:
+   - Data wale writes pehle is device par offline queue me save hote hain
+   - Internet wapas aate hi queue apne aap backend sheets me sync hoti hai
+   - Duplicate protection: same record dobara queue nahi, latest update hi jata hai
+   - Login/OTP/payment kabhi queue nahi hote (wo server par hi honge)
+   Layout move nahi; sirf chhota status pill jab offline/pending ho. */
+const HWP_OFFLINE_Q_KEY = "hwpOfflineQueueV1";
+const HWP_OFFLINE_FAILED_KEY = "hwpOfflineFailedV1";
+const HWP_OFFLINE_CACHE_KEY = "hwpOfflineReadCacheV1";
+const HWP_QUEUEABLE_ACTIONS = new Set([
+  "saveCandidate","saveClient","addInstitute","updateInstitute",
+  "addAccount","updateAccount","deleteCandidate","deleteClient",
+  "deleteInstitute","deleteAccount","submitCandidate",
+  "submitCompanyRegistration","applyJob","postJob","updateMyJobPosting",
+  "updateJobPostingStatus","updateMyCandidateProfile","updateMyClientProfile",
+  "saveFollowUp","updateFollowUp","saveTeamTask","updateTeamTask",
+  "deleteTeamTask","saveMarketingContent","jobAlertSubscribe","supportSubmit",
+  "submitBookAuthor","submitAuthorInquiry","saveIncentive","deleteIncentive",
+  "setJoiningDate","updateApplicationStatus","ownerUpdateApplicationStatus",
+  "withdrawApplication","addInternalWalletEntry","saveStoreBook",
+  "saveBookCategory","updateStoreOrderStatus","matchAction","wishlistToggle"
+]);
+const HWP_CACHEABLE_READS = new Set([
+  "dashboard","liveCounts","me","listCandidates","listClients","listInstitutes",
+  "listJobs","myCandidateProfile","myClientProfile","listMyApplications",
+  "listMyJobPostings","accountsSummary"
+]);
+function hwpOfflineLoad_(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function hwpOfflineSave_(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+}
+function hwpOfflineQueue_() { const q = hwpOfflineLoad_(HWP_OFFLINE_Q_KEY, []); return Array.isArray(q) ? q : []; }
+function hwpOfflineIdentity_(action, payload) {
+  const d = (payload && payload.data) || {};
+  const id = d.id || payload.id || payload.jobId || "";
+  if (id) return action + "|id|" + id;
+  const contact = String(d.phone || d.mobile || d.email || payload.phone || payload.email || "").trim().toLowerCase();
+  if (contact) return action + "|contact|" + contact;
+  return "";
+}
+function hwpOfflineEnqueue_(action, payload) {
+  const clean = { ...(payload || {}) }; delete clean.timeoutMs;
+  const queue = hwpOfflineQueue_();
+  const identity = hwpOfflineIdentity_(action, clean);
+  const exact = JSON.stringify(clean);
+  let replaced = false;
+  for (let i = 0; i < queue.length; i++) {
+    if (queue[i].action !== action) continue;
+    if (JSON.stringify(queue[i].payload) === exact) { replaced = true; break; }
+    if (identity && hwpOfflineIdentity_(action, queue[i].payload) === identity) {
+      queue[i] = { ...queue[i], payload: clean, queuedAt: new Date().toISOString() };
+      replaced = true; break;
+    }
+  }
+  if (!replaced) {
+    queue.push({
+      qid: "off-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+      action, payload: clean, queuedAt: new Date().toISOString(), tries: 0
+    });
+  }
+  hwpOfflineSave_(HWP_OFFLINE_Q_KEY, queue);
+  hwpOfflineOptimistic_(action, clean);
+  hwpOfflinePill_();
+  return { ok: true, offlineQueued: true, queued: true, pending: queue.length,
+    message: "Saved on this device. It will sync automatically when internet is back." };
+}
+function hwpOfflineOptimistic_(action, payload) {
+  /* Offline save turant screen par dikhe — CRM list local update, server sync baad me. */
+  try {
+    const d = payload && payload.data; if (!d) return;
+    const map = { saveCandidate: [typeof candidates !== "undefined" ? candidates : null, "renderCandidates"],
+                  saveClient: [typeof clients !== "undefined" ? clients : null, "renderClients"],
+                  addInstitute: [typeof institutes !== "undefined" ? institutes : null, "renderInstitutes"],
+                  updateInstitute: [typeof institutes !== "undefined" ? institutes : null, "renderInstitutes"] };
+    const m = map[action]; if (!m) return;
+    const list = m[0]; if (!Array.isArray(list)) return;
+    const rec = { ...d, id: d.id || ("offline-" + Date.now().toString(36)),
+      addedAt: d.addedAt || new Date().toISOString(), _offlinePending: true };
+    const idx = list.findIndex(r => r && (r.id === rec.id ||
+      (d.phone && r.phone === d.phone) || (d.email && r.email === d.email)));
+    if (idx >= 0) list[idx] = { ...list[idx], ...rec, id: list[idx].id };
+    else list.unshift(rec);
+    if (typeof window[m[1]] === "function") window[m[1]]();
+  } catch (e) {}
+}
+function hwpOfflineIsNetworkError_(err) {
+  return /could not reach|taking longer|server is busy|failed to fetch|network|load failed|internet/i
+    .test(String((err && err.message) || err || ""));
+}
+function hwpOfflineCacheRead_(action, data) {
+  if (!HWP_CACHEABLE_READS.has(action)) return;
+  try {
+    const cache = hwpOfflineLoad_(HWP_OFFLINE_CACHE_KEY, {});
+    const text = JSON.stringify(data);
+    if (text.length > 1400000) return; /* badi list local storage me nahi, screen memory me rehti hai */
+    cache[action] = { at: Date.now(), data };
+    hwpOfflineSave_(HWP_OFFLINE_CACHE_KEY, cache);
+  } catch (e) {}
+}
+function hwpOfflineCachedRead_(action) {
+  if (!HWP_CACHEABLE_READS.has(action)) return null;
+  const cache = hwpOfflineLoad_(HWP_OFFLINE_CACHE_KEY, {});
+  return cache[action] ? cache[action].data : null;
+}
+let hwpOfflineSyncing_ = false;
+async function hwpOfflineSync_(sendFn) {
+  if (hwpOfflineSyncing_) return { synced: 0, pending: hwpOfflineQueue_().length };
+  const send = sendFn || ((action, payload) => apiOnce_(action, payload));
+  let queue = hwpOfflineQueue_();
+  if (!queue.length) { hwpOfflinePill_(); return { synced: 0, pending: 0 }; }
+  hwpOfflineSyncing_ = true; hwpOfflinePill_("syncing");
+  let synced = 0;
+  try {
+    while (queue.length) {
+      const item = queue[0];
+      try {
+        await send(item.action, item.payload);
+        queue.shift(); synced++;
+      } catch (err) {
+        const msg = String((err && err.message) || err || "");
+        if (/already exists|duplicate|already registered|already applied/i.test(msg)) {
+          queue.shift(); synced++; /* server par pehle se hai — duplicate nahi banega */
+        } else if (hwpOfflineIsNetworkError_(err) || /session|login again|expired/i.test(msg)) {
+          item.tries = (item.tries || 0) + 1; break; /* data safe, baad me phir try */
+        } else {
+          const failed = hwpOfflineLoad_(HWP_OFFLINE_FAILED_KEY, []);
+          failed.push({ ...item, error: msg, failedAt: new Date().toISOString() });
+          hwpOfflineSave_(HWP_OFFLINE_FAILED_KEY, failed.slice(-100));
+          queue.shift();
+        }
+      }
+      hwpOfflineSave_(HWP_OFFLINE_Q_KEY, queue);
+    }
+  } finally {
+    hwpOfflineSave_(HWP_OFFLINE_Q_KEY, queue);
+    hwpOfflineSyncing_ = false; hwpOfflinePill_();
+  }
+  if (synced && typeof refreshAll === "function" && typeof session !== "undefined" &&
+      session && ["owner","hr","freelancer"].includes(session.role)) {
+    try { refreshAll(); } catch (e) {}
+  }
+  return { synced, pending: queue.length };
+}
+window.hwpOfflineSync = hwpOfflineSync_;
+window.hwpOfflinePendingCount = () => hwpOfflineQueue_().length;
+function hwpOfflinePill_(state) {
+  if (typeof document === "undefined" || !document.body) return;
+  let pill = document.getElementById("hwpOfflinePill");
+  const pending = hwpOfflineQueue_().length;
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (!offline && !pending && state !== "syncing") { if (pill) pill.remove(); return; }
+  if (!pill) {
+    pill = document.createElement("button");
+    pill.id = "hwpOfflinePill"; pill.type = "button";
+    pill.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9999;border:0;" +
+      "border-radius:999px;padding:9px 14px;font:600 12.5px Inter,system-ui,sans-serif;" +
+      "background:#123524;color:#f7ead2;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer";
+    pill.title = "Tap to sync now";
+    pill.addEventListener("click", () => hwpOfflineSync_());
+    document.body.appendChild(pill);
+  }
+  pill.textContent = state === "syncing" ? "Syncing saved data…"
+    : offline ? ("Offline mode" + (pending ? " · " + pending + " saved on this device" : " · CRM is ready"))
+    : (pending + " saved · syncing automatically");
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("online", () => { hwpOfflinePill_(); hwpOfflineSync_(); });
+  window.addEventListener("offline", () => hwpOfflinePill_());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && navigator.onLine) hwpOfflineSync_();
+  });
+  setInterval(() => { if (navigator.onLine && hwpOfflineQueue_().length) hwpOfflineSync_(); }, 30000);
+  setTimeout(() => { hwpOfflinePill_(); if (navigator.onLine) hwpOfflineSync_(); }, 3000);
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+}
+/* ===== /offline-mode-26dec ===== */
+
 
 /* ---------- public screens: choice / candidate / company ---------- */
 const PUBLIC_SCREENS = ["choice", "candidate", "company", "books", "author", "about"];
