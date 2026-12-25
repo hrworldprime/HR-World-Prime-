@@ -3548,7 +3548,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 
     <div id="tab-founderdashboard" class="hidden">
       <div class="fd-head"><div><div class="fd-kicker">Founder Command Centre · Owner Only</div>
-      <h3 id="fdGreeting">Good Morning, Nidhi</h3><p>Live CRM data — one screen. Cards can be arranged your way.</p></div>
+      <h3 id="fdGreeting">Good Morning, Nidhi Ma’am</h3><p>Live CRM data — one screen. Cards can be arranged your way.</p></div>
       <button type="button" class="small ghost" id="fdRefreshBtn">Refresh Live Data</button></div>
       <div class="fd-tools"><input id="fdSearch" placeholder="Search cards — revenue, jobs, team…" aria-label="Search dashboard cards">
       <button type="button" class="small" id="fdArrangeBtn" aria-pressed="false">Arrange Cards</button>
@@ -4568,7 +4568,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <article class="ait-hod" data-ait-id="baby">
     <div class="ait-orb">B</div>
     <div><div class="ait-num" style="color:#f3d98b">CO-FOUNDER &amp; HOD<span class="ait-code">HWP-HOD</span></div><div class="ait-name">Baby</div><div class="ait-role">Head of Department · Audit &amp; Reporting</div></div>
-    <div class="ait-flowline"><b>Scout · Rishi · Damon · Nishu · Param · Aarav · Meera · Kabir · Sana · Dev</b> report to <b>Baby</b> first.<br>Baby audits every report, then submits to <b>Owner Nidhi</b> for final approval.</div>
+    <div class="ait-flowline"><b>Scout · Rishi · Damon · Nishu · Param · Aarav · Meera · Kabir · Sana · Dev</b> report to <b>Baby</b> first.<br>Baby audits every report, then submits to <b>Nidhi Ma’am</b> for final approval.</div>
     <div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak('baby')">▶ Listen</button><span class="ait-vlabel">Natural human voice</span></div></article>
 
     <style>
@@ -4632,7 +4632,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <span class="ait-live"><span class="ait-dot"></span>LIVE · <span id="aitClock">--:--</span> IST</span></div>
     <div class="ait-floor" id="aitFloor">
     <div class="ait-row-top">
-      <div class="ait-cabin ait-cab-owner" data-cabin="owner"><div class="ait-cab-code">OWNER CABIN · OWNER-06</div><div class="ait-cab-name">Nidhi</div>
+      <div class="ait-cabin ait-cab-owner" data-cabin="owner"><div class="ait-cab-code">OWNER CABIN · OWNER-06</div><div class="ait-cab-name">Nidhi Ma’am</div>
       <div class="ait-cab-work">Founder · Final approvals and earning decisions</div><div class="ait-cab-nums">Target 5,000 each · Final decision</div>
       <span class="ait-cab-status" data-status="owner">● In cabin</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="baby"><div class="ait-cab-code">HOD CABIN · HWP-HOD</div><div class="ait-cab-name">Baby</div>
@@ -4741,7 +4741,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     (function(){
     var floor=document.getElementById('aitFloor');if(!floor)return;
     var people=[
-     {id:'owner',name:'Nidhi',home:'owner',fixed:true},
+     {id:'owner',name:'Nidhi Ma’am',home:'owner',fixed:true},
      {id:'baby',name:'Baby',home:'baby'},
      {id:'scout',name:'Scout',home:'scout'},
      {id:'rishi',name:'Rishi',home:'rishi'},
@@ -4785,7 +4785,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      aditya:'<b>Aditya</b> — SEO content and visibility writing.',
      kiara:'<b>Kiara</b> — accounts support and records.',
      baby:'<b>Baby</b> is auditing team reports before Owner approval.',
-     owner:'<b>Owner Nidhi</b> — final approval cabin. Everything waits for your decision.'};
+     owner:'<b>Nidhi Ma’am</b> — final approval cabin. Everything waits for your decision.'};
     function cabinEl(id){return floor.querySelector('[data-cabin="'+id+'"]')}
     function spot(id,dx,dy){var c=cabinEl(id),f=floor.getBoundingClientRect(),r=c.getBoundingClientRect();
      return {x:r.left-f.left+r.width/2+(dx||0),y:r.top-f.top+r.height-34+(dy||0)}}
@@ -4809,7 +4809,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      var el=document.getElementById('aitClock');if(el)el.textContent=t}catch(e){}}
     clock();setInterval(clock,30000);
     var routes={
-     baby:[['owner','Meeting','ait-st-meeting','Baby is in the Owner cabin with the audit report.','Nidhi, the audit report is ready. Approval points are marked.','owner','Good. Show the earning points first.'],
+     baby:[['owner','Meeting','ait-st-meeting','Baby is in the Owner cabin with the audit report.','Nidhi Ma’am, the audit report is ready. Approval points are marked.','owner','Good. Show the earning points first.'],
            ['meeting','Meeting','ait-st-meeting','Baby called a quick team huddle in the meeting room.','Team, quick huddle. Target 5,000 each — update with numbers.','scout','Scout is ready, updating the numbers.'],
            ['baby','Working','','Baby is back in the HOD cabin, auditing reports.','Back to audit. Every report is checked before it reaches the Owner.','','']],
      scout:[['rishi','Discussion','ait-st-meeting','Scout walked to Rishi cabin — doubt discussion.','Rishi, one doubt. Is this company a direct employer or staffing?','rishi','Direct employer verified. The source is noted in CRM.'],
@@ -4974,10 +4974,10 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      time:"09:30 Work start · 13:00 Progress · 17:00 Report",
      line:"I am Kiara, team code H W P A I 20. I support accounts and keep every record verified.",
      tasks:[{t:"Invoice and receipt record support",s:"ongoing"},{t:"Payment verification support",s:"ongoing"},{t:"Accounts report for Baby",s:"ongoing"}]},
-    {id:"owner",gender:"female",pitch:1,num:"OWNER",code:"OWNER-06",name:"Owner — Nidhi",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
+    {id:"owner",gender:"female",pitch:1,num:"OWNER",code:"OWNER-06",name:"Owner — Nidhi Ma’am",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
      work:["Client conversations and earning decisions","Approve, change or hold every outside step","Daily priority and final direction"],
      time:"09:00 Stand-up · 11:30 Approvals · 19:00 Day report",
-     line:"Owner Nidhi, Founder. Every final decision stays with her.",
+     line:"Nidhi Ma’am, Founder. Every final decision stays with her.",
      tasks:[{t:"Christmas post approval given — posted live",s:"done"},{t:"AI Team names and structure decided",s:"done"},{t:"AI Team tab live approval given",s:"done"},{t:"Cinematic films approval — decision pending",s:"ongoing"},{t:"Mail batch approval — 12:00",s:"incomplete"}]}];
     var grid=document.getElementById('aitGrid'),playing=false;
     function fmt(n){return n.toLocaleString('en-IN')}
@@ -5018,11 +5018,11 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      +'<span class="ait-status">● '+a.status+'</span>'+targetHTML(a)+countsHTML(a)
      +'<div class="ait-time">'+a.time+'</div><h4 style="font-family:Georgia,serif;margin:16px 0 2px;font-size:20px">Assigned Work — Today, 25 December</h4>'
      +'<ul class="ait-tasklist">'+a.tasks.map(function(x){return '<li><span class="ait-chip ait-'+x.s+'">'+chipLabel[x.s]+'</span><span>'+x.t+'</span></li>'}).join('')+'</ul>'
-     +'<div class="ait-reports">'+(a.owner?'All ten agents report to Baby (HOD), and Baby reports to you for final approval.':'Reports to Baby — Co-Founder &amp; HOD (HWP-HOD). Baby audits, then reports to Owner Nidhi.')+'</div>'
+     +'<div class="ait-reports">'+(a.owner?'All ten agents report to Baby (HOD), and Baby reports to you for final approval.':'Reports to Baby — Co-Founder &amp; HOD (HWP-HOD). Baby audits, then reports to Nidhi Ma’am.')+'</div>'
      +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'+'<span class="ait-vlabel">'+'Natural human voice'+'</span>'
      +'<button type="button" class="ait-btn ait-light" onclick="aitOpenTab(\'overview\')">← All Team</button></div>';
      detail.scrollIntoView({behavior:'smooth',block:'start'});};
-    var babyLine='I am Baby, Co-Founder and Head of Department. Every agent reports to me first. I audit everything, then report to Nidhi for final approval.';
+    var babyLine='I am Baby, Co-Founder and Head of Department. Every agent reports to me first. I audit everything, then report to Nidhi Ma’am for final approval.';
     function stopVoice(){if(window.hwpHumanVoice)hwpHumanVoice.stop();else if(window.speechSynthesis)speechSynthesis.cancel();playing=false;
      document.querySelectorAll('#tab-aiteam .ait-speaking').forEach(function(c){c.classList.remove('ait-speaking')});
      var b=document.getElementById('aitPlayAll');if(b)b.textContent='▶ Play Team Voiceover';}
@@ -5116,7 +5116,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     window.aitReset=function(){stopVoice();render(orderedAgents());renderSummary();window.aitOpenTab('overview');document.getElementById('aitQ').value=''};
     try{var h=parseInt(new Intl.DateTimeFormat('en-IN',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date()));
      var g=h>=5&&h<12?'Good Morning':h>=12&&h<17?'Good Afternoon':h>=17&&h<22?'Good Evening':'Good Night';
-     document.getElementById('aitGreet').textContent=g+', Nidhi — all ten agents — Scout, Rishi, Damon, Nishu, Param, Aarav, Meera, Kabir, Sana and Dev — report to Baby, and Baby reports to you. Minimum target 5,000 each.';}catch(e){}
+     document.getElementById('aitGreet').textContent=g+', Nidhi Ma’am — all ten agents — Scout, Rishi, Damon, Nishu, Param, Aarav, Meera, Kabir, Sana and Dev — report to Baby, and Baby reports to you. Minimum target 5,000 each.';}catch(e){}
     render(orderedAgents());renderSummary();renderTabs();
     window.aitOpenSide=function(id){
      var side=document.getElementById('aitSide');if(!side)return;
@@ -5249,7 +5249,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 <aside id="aioPanel" style="display:none"><button id="aioPanelClose" type="button">Close ✕</button><h2 id="aioPName"></h2><div class="aio-role" id="aioPRole"></div>
 <p id="aioPText"></p>
 <div id="aioTasks"></div>
-<div class="aio-report-line" id="aioReportLine">Reports to Baby (Co-Founder &amp; HOD) first, then Owner Nidhi.</div>
+<div class="aio-report-line" id="aioReportLine">Reports to Baby (Co-Founder &amp; HOD) first, then Nidhi Ma’am.</div>
 <div class="aio-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="aioTalk"></div></aside>
 
@@ -5268,7 +5268,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 const root=document.getElementById('aio3d');let suppressRoomClick=0;function rootWidth(){return root?root.clientWidth:innerWidth}
 
 const members=[
-{id:'owner',name:'Owner — Nidhi',code:'OWNER-06',role:'Founder · Final Decision',x:590,y:112,s:.92,c:'#0e5c3f',c2:'#e8c66a',desc:'Final approval: client terms, mail, job live, candidate share, post, Hub live, logo and payment. No agent sends anything outside without Owner approval.'},
+{id:'owner',name:'Owner — Nidhi Ma’am',code:'OWNER-06',role:'Founder · Final Decision',x:590,y:112,s:.92,c:'#0e5c3f',c2:'#e8c66a',desc:'Final approval: client terms, mail, job live, candidate share, post, Hub live, logo and payment. No agent sends anything outside without Owner approval.'},
 {id:'scout',name:'Scout',code:'HWP-AI-01',role:'Companies / Clients — All-India Research',x:370,y:215,s:.8,c:'#0f766e',c2:'#5eead4',desc:'All-India companies and clients research with complete data: website, mail, WhatsApp, opening and source. Verified companies go to Kabir for data verification.'},
 {id:'rishi',name:'Rishi',code:'HWP-AI-02',role:'Candidates — Research + Jobs',x:810,y:215,s:.8,c:'#1d4ed8',c2:'#93c5fd',desc:'Candidates research with complete data for every profile, plus direct-employer jobs. Candidate data goes to Kabir for verification.'},
 {id:'shasha',name:'Damon',code:'HWP-AI-03',role:'Shortlist + Interview Coordination',x:370,y:445,s:.8,c:'#9d2c4a',c2:'#fda4af',desc:'Opening-wise shortlist from Rishi candidates, interview scheduling and follow-up. Consent and availability checked before any candidate is shared.'},
@@ -5290,7 +5290,7 @@ const members=[
 {id:'aditya',name:'Aditya',code:'HWP-AI-19',role:'SEO Content',x:350,y:545,s:.8,c:'#365314',c2:'#bef264',desc:'SEO content and visibility writing for jobs and career pages.'},
 {id:'kiara',name:'Kiara',code:'HWP-AI-20',role:'Accounts Support',x:830,y:545,s:.8,c:'#713f12',c2:'#fde68a',desc:'Accounts support and records: invoice and receipt drafts, payment record.'}];
 const talkLines=[
-['baby','Baby (HOD)','Good morning team. Owner Nidhi is listening. Scout, client side first — who is working, and who is the HR contact?'],
+['baby','Baby (HOD)','Good morning team. Nidhi Ma’am is listening. Scout, client side first — who is working, and who is the HR contact?'],
 ['scout','Scout','Discussion clients are active. Redjinni with Parag Shah needs gig deployment. Elite Hire with Isha Kushwaha needs two telecallers in Thane West. No new reply this hour, so reply drafts stay in approval.'],
 ['rishi','Rishi','Scout, if client demand is clear, I will keep only verified direct-employer jobs live. Incomplete jobs stay held, never public.'],
 ['shasha','Damon','Rishi, send me live openings first. I will match candidates with resume and source. No candidate goes to a client before consent and availability check.'],
@@ -5298,7 +5298,7 @@ const talkLines=[
 ['param','Param','Nishu, Hub and CRM stay protected. Screen first, test, verify, retest, then live. Internal data never goes public.'],
 ['kabir','Kabir','Scout and Rishi, every company and candidate record comes to me first. Duplicates and wrong entries stop here.'],
 ['dev','Dev','Kabir, after your verification I retest and reverify everything. Only then Param publishes it live.'],
-['baby','Baby (HOD)','Good. All twenty agents are in the office now. I audit every report, then submit to Owner Nidhi. Next update in one hour. Meeting at twelve and six.']];
+['baby','Baby (HOD)','Good. All twenty agents are in the office now. I audit every report, then submit to Nidhi Ma’am. Next update in one hour. Meeting at twelve and six.']];
 const techAgents=[
 ['TECH-01','Project Management','Delivery plan, milestones and blockers','Project',[['Delivery plan and milestone tracker update','ongoing'],['Blocker list for Baby review','incomplete']]],
 ['TECH-02','Product Management','Roadmap, features and priorities','Product',[['Feature priority list for Hub','ongoing'],['Roadmap note for Owner approval','incomplete']]],
@@ -5460,14 +5460,14 @@ function showPanel(name,role,text,tasks,report){
  document.getElementById('aioPName').textContent=name;
  document.getElementById('aioPRole').textContent=role;
  document.getElementById('aioPText').textContent=text;
- document.getElementById('aioReportLine').textContent=report||'Reports to Baby (Co-Founder & HOD) first, then Owner Nidhi.';
+ document.getElementById('aioReportLine').textContent=report||'Reports to Baby (Co-Founder & HOD) first, then Nidhi Ma’am.';
  renderTasks(tasks||[]);var tk=document.getElementById('aioTalk');if(tk)tk.style.display='none';
  var _pn=document.getElementById('aioPanel');_pn.style.display='block';_pn.classList.add('aio-open');
 }
 function showTechSeat(t){
  highlight('param');
- showPanel(t[1]+' · '+t[0],'Tech & Developers · Seated in Param Cabin',t[2]+'. Sitting space: Param cabin. Nothing goes live without screen, test, verify, retest and Owner approval.',t[4],'Reporting: '+t[0]+' → Param (Tech Lead) → Baby (Co-Founder & HOD) → Owner Nidhi');
- speakText('param',t[1]+' sub-agent, seated in Param cabin. '+t[2]+'. Reporting to Param, then Baby H O D, then Owner Nidhi.');
+ showPanel(t[1]+' · '+t[0],'Tech & Developers · Seated in Param Cabin',t[2]+'. Sitting space: Param cabin. Nothing goes live without screen, test, verify, retest and Owner approval.',t[4],'Reporting: '+t[0]+' → Param (Tech Lead) → Baby (Co-Founder & HOD) → Nidhi Ma’am');
+ speakText('param',t[1]+' sub-agent, seated in Param cabin. '+t[2]+'. Reporting to Param, then Baby H O D, then Nidhi Ma’am.');
 }
 function select(m,play){showPanel(m.name+' · '+m.code,m.role,m.desc+' Reports to Baby (HOD) first.',agentTasks[m.id]||[]);
  highlight(m.id);focusMember(m.id);if(play){speakText(m.id,m.name+'. '+m.role+'. '+m.desc)}}
@@ -5478,17 +5478,17 @@ let playing=false;
 document.getElementById('aioDiscuss').onclick=()=>{
  if(playing){stopSpeech();playing=false;document.getElementById('aioDiscuss').textContent='▶ Start Team Discussion';highlight('');focusWhole();return}
  playing=true;document.getElementById('aioDiscuss').textContent='⏸ Stop Discussion';
- showPanel('Team Discussion — Live','Agents talking · Owner listening','Discussion started. Owner Nidhi is listening.',[]);document.getElementById('aioTalk').style.display='block';
+ showPanel('Team Discussion — Live','Agents talking · Owner listening','Discussion started. Nidhi Ma’am is listening.',[]);document.getElementById('aioTalk').style.display='block';
  let i=0;const next=()=>{if(!playing)return;if(i>=talkLines.length){playing=false;highlight('');focusWhole();
    document.getElementById('aioDiscuss').textContent='▶ Start Team Discussion';
-   document.getElementById('aioPText').textContent='Discussion complete. Baby will audit and submit the summary to Owner Nidhi.';return}
+   document.getElementById('aioPText').textContent='Discussion complete. Baby will audit and submit the summary to Nidhi Ma’am.';return}
   const l=talkLines[i];highlight(l[0]);focusMember(l[0]);
   document.querySelectorAll('#aio3d #aioTalk div').forEach((d,j)=>d.classList.toggle('aio-on',j===i));
   document.getElementById('line'+i).scrollIntoView({block:'nearest'});
   document.getElementById('aioPText').textContent=l[1]+': '+l[2];
   speakText(l[0],l[2],()=>{i++;next()})};
  next()};
-document.getElementById('aioMeeting').onclick=()=>{focusWhole();showPanel('Team Meeting','Daily 12:00 PM & 6:00 PM IST','All 20 agents and Owner Nidhi — all available. Reports go to Baby (HOD) first, then audited summary to Owner.',[])};
+document.getElementById('aioMeeting').onclick=()=>{focusWhole();showPanel('Team Meeting','Daily 12:00 PM & 6:00 PM IST','All 20 agents and Nidhi Ma’am — all available. Reports go to Baby (HOD) first, then audited summary to Owner.',[])};
 // movable office + reference-style cinematic camera: slow tour, room focus, drag pan and zoom
 const fit=()=>{var rw=rootWidth();if(rw<50)return .3;return Math.min(.88,Math.max(.26,(rw-18)/1180))};const defaultTx=()=>0;const defaultTy=()=>rootWidth()<900?-150:-52;
 let tx=defaultTx(),ty=defaultTy(),scale=fit(),drag=null,lastRootWidth=rootWidth(),userMoved=false;
@@ -5510,7 +5510,7 @@ apply();
 suppressRoomClick=0;
 document.getElementById('aioReset').onclick=()=>{members.forEach(m=>{m._dx=0;m._dy=0;moveAgent(m)});highlight('');var _pn=document.getElementById('aioPanel');_pn.classList.remove('aio-open');_pn.style.display='none'};
 // live activity pill + minimap, matching the reference dashboard movement pattern
-const activityLines=members.filter(m=>m.id!=='owner').map(m=>[m.name,m.role]).concat([['Baby · HOD','Auditing reports for Owner Nidhi']]);
+const activityLines=members.filter(m=>m.id!=='owner').map(m=>[m.name,m.role]).concat([['Baby · HOD','Auditing reports for Nidhi Ma’am']]);
 let activityIndex=0;
 setInterval(()=>{
  const box=document.getElementById('aioActivity');if(!box)return;
@@ -5562,7 +5562,7 @@ window.aioOfficeState=function(){return {rooms:root.querySelectorAll('.aio-room'
 <script>(function(){
 var root=document.getElementById('aio3d');if(!root||root.dataset.micReady)return;root.dataset.micReady='1';
 var AGENTS=[
- ['owner','Owner Nidhi','female','Founder and final decision'],
+ ['owner','Nidhi Ma’am','female','Founder and final decision'],
  ['scout','Scout','male','companies and clients research'],
  ['rishi','Rishi','male','candidates and verified jobs research'],
  ['shasha','Damon','male','shortlist and interview coordination'],
@@ -5606,7 +5606,7 @@ function openPanel(agent){
   ensureBox();
   if(agent.id==='baby'){
     $('aioPName').textContent='Baby · HWP-HOD';$('aioPRole').textContent='Co-Founder & HOD · Audit & Reporting';
-    $('aioPText').textContent='Owner Nidhi, mic ready hai. Aap bolo, main sun raha hoon. Baaki sab agents ke paas bhi apna mic hai.';
+    $('aioPText').textContent='Nidhi Ma’am, mic ready hai. Aap bolo, main sun raha hoon. Baaki sab agents ke paas bhi apna mic hai.';
   }
   updateBox();
 }
@@ -5638,29 +5638,29 @@ function replyFor(agent,said){
   var s=(' '+said.toLowerCase()+' ');
   var name=agent.name;
   if(/\b(hello|hi|namaste|hey|suno|sun rahe|sun rhe)\b/.test(s))
-    return 'Ji Owner Nidhi, '+name+' sun raha hai. Mera kaam hai '+agent.work+'. Aap order do, main Baby H O D ko report karke aapko update dunga.';
+    return 'Ji, Nidhi Ma’am, '+name+' sun raha hai. Mera kaam hai '+agent.work+'. Aap order do, main Baby H O D ko report karke aapko update dunga.';
   if(/status|update|report|kya ho raha|kia ho|kaam kaisa|progress/.test(s))
-    return 'Ji Owner Nidhi, '+name+' ka status: mera kaam '+agent.work+' chal raha hai. Target, done aur pending numbers ke saath report Baby H O D audit karke aapko dega. Kuch bhi bina aapki approval bahar nahi jayega.';
+    return 'Ji, Nidhi Ma’am, '+name+' ka status: mera kaam '+agent.work+' chal raha hai. Target, done aur pending numbers ke saath report Baby H O D audit karke aapko dega. Kuch bhi bina aapki approval bahar nahi jayega.';
   if(/meeting|discuss|baat karo|sab ko|sabko|team ko/.test(s))
-    return 'Ji Owner Nidhi, '+name+' meeting ke liye ready hai. Meeting dopahar baarah baje aur shaam chhah baje hai. Sab agents available rahenge, aap mic se bol sakti ho.';
+    return 'Ji, Nidhi Ma’am, '+name+' meeting ke liye ready hai. Meeting dopahar baarah baje aur shaam chhah baje hai. Sab agents available rahenge, aap mic se bol sakti ho.';
   if(/approval|approve|live karo|bhej do|send|post karo|mail karo/.test(s))
-    return 'Ji Owner Nidhi, '+name+' ne note kar liya. Pehle screen aur draft aapko dikhega, test, verify aur retest hoga, phir aapki approval ke baad hi live, mail ya post hoga.';
+    return 'Ji, Nidhi Ma’am, '+name+' ne note kar liya. Pehle screen aur draft aapko dikhega, test, verify aur retest hoga, phir aapki approval ke baad hi live, mail ya post hoga.';
   if(/job|candidate|client|company|mail|content|video|design|account|data|research/.test(s))
-    return 'Ji Owner Nidhi, '+name+' samajh gaya. Ye kaam mere area, '+agent.work+', se juda hai. Main correct, verified aur complete information ke saath kaam karke Baby H O D ko dunga. Guess ya fake data nahi hoga.';
+    return 'Ji, Nidhi Ma’am, '+name+' samajh gaya. Ye kaam mere area, '+agent.work+', se juda hai. Main correct, verified aur complete information ke saath kaam karke Baby H O D ko dunga. Guess ya fake data nahi hoga.';
   if(/dhanyavad|thank|shukriya|good|badhiya|accha/.test(s))
-    return 'Thank you Owner Nidhi. '+name+' apna kaam poori zimmedari se karega aur har ghante update dega.';
-  return 'Ji Owner Nidhi, '+name+' ne sun liya: '+said+'. Main is par kaam karke Baby H O D ko report dunga, aur final approval aapke paas rahega.';
+    return 'Thank you, Nidhi Ma’am. '+name+' apna kaam poori zimmedari se karega aur har ghante update dega.';
+  return 'Ji, Nidhi Ma’am, '+name+' ne sun liya: '+said+'. Main is par kaam karke Baby H O D ko report dunga, aur final approval aapke paas rahega.';
 }
 function handleSpeech(agent,said){
   current=agent;openPanel(agent);
-  showTranscript('Owner Nidhi',said);
+  showTranscript('Nidhi Ma’am',said);
   var reply=replyFor(agent,said);
   setStatus(agent.name+' jawab de raha hai…');
   var el=$('aioMicTranscript');
   el.innerHTML+='<br><b>'+esc(agent.name)+':</b> '+esc(reply);
   speak(agent,reply);
   var act=$('aioActivityName'),actT=$('aioActivityText');
-  if(act)act.textContent=agent.name;if(actT)actT.textContent='Owner Nidhi se voice me baat ho rahi hai';
+  if(act)act.textContent=agent.name;if(actT)actT.textContent='Nidhi Ma’am se voice me baat ho rahi hai';
 }
 function stopMic(){
   listening=false;
@@ -5676,14 +5676,14 @@ function startMic(agent,btn){
   if(!SR){
     setStatus('Is browser me mic voice typing support nahi hai. Chrome ya Edge me mic chalega. Abhi neeche type karke bhejo, '+agent.name+' voice me jawab dega.');
     var inp=$('aioMicType');if(inp)inp.focus();
-    speak(agent,'Owner Nidhi, is browser me mic support nahi hai. Chrome ya Edge me mic chalega. Abhi type karke bhejo, main voice me jawab dunga.');
+    speak(agent,'Nidhi Ma’am, is browser me mic support nahi hai. Chrome ya Edge me mic chalega. Abhi type karke bhejo, main voice me jawab dunga.');
     return;
   }
   rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   listening=true;activeBtn=btn||null;
   if(activeBtn)activeBtn.classList.add('aio-listening');
   updateBox();
-  setStatus('🔴 Listening… Owner Nidhi, ab bolo. '+agent.name+' sun raha hai.');
+  setStatus('🔴 Listening… Nidhi Ma’am, ab bolo. '+agent.name+' sun raha hai.');
   var finalText='';
   rec.onresult=function(e){
     var interim='';
@@ -5691,7 +5691,7 @@ function startMic(agent,btn){
       if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
       else interim+=e.results[i][0].transcript;
     }
-    showTranscript('Owner Nidhi',(finalText+interim).trim()||'…');
+    showTranscript('Nidhi Ma’am',(finalText+interim).trim()||'…');
   };
   rec.onerror=function(e){
     var msg='Mic start nahi hua.';
@@ -5712,8 +5712,8 @@ function startMic(agent,btn){
 var bar=root.querySelector('.aio-bar');
 if(bar&&!$('aioOwnerMic')){
   var ob=document.createElement('button');ob.type='button';ob.id='aioOwnerMic';ob.className='aio-mic-btn';
-  ob.textContent='🎙 Owner Mic — Bolo Nidhi';
-  ob.title='Owner Nidhi mic: bolo, Baby aur team sunegi';
+  ob.textContent='🎙 Owner Mic — Bolo, Nidhi Ma’am';
+  ob.title='Nidhi Ma’am mic: bolo, Baby aur team sunegi';
   ob.addEventListener('click',function(){startMic(byId.baby,this)});
   bar.insertBefore(ob,bar.firstChild);
   var ab=document.createElement('button');ab.type='button';ab.id='aioAllMic';ab.className='aio-mic-btn';
@@ -5722,7 +5722,7 @@ if(bar&&!$('aioOwnerMic')){
   ab.addEventListener('click',function(){
     current=byId.baby;openPanel(byId.baby);
     setStatus('Sabke mic ready hain: Owner, Baby aur 20 agents. Kisi agent ke naam ke paas wala 🎙 dabao, ya yahan se Baby se baat karo.');
-    speak(byId.baby,'Owner Nidhi, sabke mic ready hain. Aapka mic, mera mic, aur bees agents ke mic. Kisi ka bhi mic dabao aur bolo.');
+    speak(byId.baby,'Nidhi Ma’am, sabke mic ready hain. Aapka mic, mera mic, aur bees agents ke mic. Kisi ka bhi mic dabao aur bolo.');
   });
   bar.appendChild(ab);
 }
@@ -6093,7 +6093,7 @@ function hwpRefreshGreetings(){
   const fd=$("fdGreeting");
   if(fd&&session&&session.role==="owner"){
     const first=String(session.name||"Nidhi").trim().split(/\s+/)[0]||"Nidhi";
-    fd.textContent=g+", "+first;
+    fd.textContent=g+", "+first+" Ma\u2019am"; /* nidhi-maam-25dec: sab agents/system owner ko Nidhi Maam bolenge */
   }
   ["crmWho","clientAccountWho","candidateAccountWho","candDashNote"].forEach(function(id){
     const el=$(id); if(!el||!el.textContent) return;
@@ -6631,7 +6631,7 @@ async function enterCrm() {
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   const isOwner = session.role === "owner";
-  $("crmWho").textContent = hwpTimeGreeting() + ", " + (session.name || (isOwner ? "Nidhi" : "Team Member")) + " · " +
+  $("crmWho").textContent = hwpTimeGreeting() + ", " + (isOwner ? "Nidhi Ma\u2019am" : (session.name || "Team Member")) + " · " +
     (isOwner ? "Owner view — clients + candidates + accounts · "
     : session.role === "freelancer" ? "Freelancer view — candidates only, add only · "
     : "HR view — candidates + campus placement institutes, add only · ") +
@@ -13762,7 +13762,7 @@ var FAQ=[
  {k:["book","kitab","hwp books"],o:PUBLIC.buyBook},
  {k:["pan india","pure india","all india","kis sheher","location","kahan"],text:"We work across India — we hire and HWP Books reach Delhi NCR, Mumbai, Bengaluru, Hyderabad, Pune, Lucknow, Jaipur and all of India. Work is remote, so you can join from anywhere."},
  {k:["staff","hire","hiring","employee chahiye","team chahiye","recruit"],o:PUBLIC.staff},
- {k:["delete","edit","change karo","badal","hatao","galat ho gaya"],text:"I cannot make any changes in the CRM — I only guide and answer questions. Data can be changed, edited or deleted only with owner Nidhi's permission. The team follows an add-only rule: you can add a new candidate/institute, but cannot edit or delete existing data. If something has gone wrong, please inform the owner.",team:true},
+ {k:["delete","edit","change karo","badal","hatao","galat ho gaya"],text:"I cannot make any changes in the CRM — I only guide and answer questions. Data can be changed, edited or deleted only with Nidhi Ma\u2019am\'s permission. The team follows an add-only rule: you can add a new candidate/institute, but cannot edit or delete existing data. If something has gone wrong, please inform the owner.",team:true},
  {k:["candidate add","add candidate","candidate dalna","candidate jodna"],o:TEAM.addCand,team:true},
  {k:["institute add","add institute","college add","institute dalna"],o:TEAM.addInst,team:true,hrOnly:true},
  {k:["attendance","check-in","check in","check-out","check out","hazri"],o:TEAM.attendance,team:true},
