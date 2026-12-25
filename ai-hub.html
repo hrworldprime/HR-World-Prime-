@@ -13394,10 +13394,10 @@ function advanceReport(o){
   if(guruRole!=="owner" && !guruFull){
     return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
       +'<p>Full Kundli (9 planets, houses, nakshatra, dignity, retrograde), D1/D9/D10/D7/D12 divisional charts with drawing, Vimshottari Dasha timeline, Marriage indication and Guna Milan score, Career house and job-vs-business analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik, Kaal Sarp, Pitra and Sade Sati checks, transits, lucky number/colour/day/direction, gemstone guidance and simple remedies.</p>'
-      +'<p><b>Unlock Price: Rs 99</b> (one-time for this advance report)</p>'
-      +'<p><b>Step 1:</b> Pay Rs 99 on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
+      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>Rs 99 — All Features Unlock (2 Months)</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Rs 49 — Daily 5-Minute Top-Up (2 Months)</b><br>5 minutes every day with all features, valid for 2 months.</span></label>'
+      +'<p><b>Step 1:</b> Pay the selected plan amount on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
       +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
-      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated after owner verification of your payment.</p>'
+      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated for 2 months after owner verification of your payment.</p>'
       +'<label for="hwpGuruUtr">UTR / Transaction Reference</label>'
       +'<input id="hwpGuruUtr" type="text" placeholder="Enter UTR after payment" autocomplete="off">'
       +'<button type="button" id="hwpGuruGo2" onclick="hwpGuruUnlockSubmit()" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Submit UTR for Verification</button>'
@@ -13602,7 +13602,7 @@ window.hwpGuruUnlockSubmit=function(){
   if(st)st.textContent="Submitting for verification…";
   var applyTok="";try{applyTok=localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){}
   if(typeof api!=="function"){if(st)st.textContent="Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";return;}
-  api("submitGuruUnlock",{applyToken:applyTok,timeoutMs:25000,data:{utr:utr}}).then(function(r){
+  api("submitGuruUnlock",{applyToken:applyTok,timeoutMs:25000,data:{utr:utr,plan:(document.querySelector('input[name="hwpGuruPlan"]:checked')||{}).value||"full99"}}).then(function(r){
     if(r&&r.unlocked){window.__hwpGuruUnlocked=true;
       if(st)st.textContent="✓ Your HWP Guru advance report is unlocked. Generate your report again to see all sections.";return;}
     if(st)st.textContent=(r&&r.submitted)?"✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831."
@@ -13822,6 +13822,7 @@ function checkStatus(){
   if(!role()&&!applyTok())return;
   if(typeof api!=="function")return;
   api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
+    if(r&&r.dailyLimitSec)LIMIT=r.dailyLimitSec;
     if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
     else if(r&&r.status==="Pending Verification"){window.__hwpGuruPending=true;}
   }).catch(function(){});
@@ -13849,19 +13850,19 @@ function showGate(){
       +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Tomorrow, you will again get 2 free minutes.</p>'
       +'<button type="button" id="hwpGuruGateRegister" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Register Free</button>';
   }else{
-    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your free 2 minutes for today are complete.</b></p>'
-      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Unlock the complete advance report — full Kundli (9 planets), D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, marriage and Guna Milan, career house analysis, Panchang, horoscopes, dosha checks, lucky day/colour and remedies.</p>'
-      +'<p style="font-size:14px"><b>Unlock Price: Rs 99</b> (one-time)</p>'
+    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your '+(LIMIT>=300?"5":"2")+' minutes for today are complete.</b></p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Unlock the complete advance report — full Kundli (9 planets), D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, marriage and Guna Milan, career house analysis, Panchang, horoscopes, dosha checks, lucky day/colour and remedies. Paid access unlocks every feature.</p>'
+      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>Rs 99 — All Features Unlock (2 Months)</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Rs 49 — Daily 5-Minute Top-Up (2 Months)</b><br>5 minutes every day with all features, valid for 2 months.</span></label>'
       +(window.__hwpGuruPending?'<p style="font-size:13.5px;line-height:1.65;color:#174D3A"><b>Your payment is under verification.</b> Access will activate as soon as HR World Prime verifies it. You can check the status below.</p>':'')
-      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f"><b>Step 1:</b> Pay Rs 99 on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f"><b>Step 1:</b> Pay the selected plan amount on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
       +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
-      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated after owner verification of your payment.</p>'
+      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated for 2 months after owner verification of your payment.</p>'
       +'<label for="hwpGuruGateUtr" style="display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#68716B;margin:12px 0 6px">UTR / Transaction Reference</label>'
       +'<input id="hwpGuruGateUtr" type="text" placeholder="Enter UTR after payment" autocomplete="off" style="width:100%;box-sizing:border-box;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 14px;font-size:15px;background:#fff;color:#202923;outline:none">'
       +'<button type="button" id="hwpGuruGateSubmit" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Submit UTR for Verification</button>'
       +'<button type="button" id="hwpGuruGateCheck" style="width:100%;margin-top:9px;background:#fff;border:1.5px solid #C5A253;color:#173F35;border-radius:999px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Check Unlock Status</button>'
       +'<p id="hwpGuruGateStatus" role="status" style="font-size:13px;line-height:1.6;color:#3c453f"></p>'
-      +'<p style="font-size:12.5px;line-height:1.6;color:#68716B">Tomorrow, you will again get 2 free minutes.</p>';
+      +'<p style="font-size:12.5px;line-height:1.6;color:#68716B">Tomorrow, you will again get '+(LIMIT>=300?"5":"2")+' free minutes.</p>';
   }
   inner+='</div></div>';
   gate.innerHTML=inner;gate.style.display="flex";
@@ -13878,7 +13879,7 @@ function showGate(){
     var st=document.getElementById("hwpGuruGateStatus");
     if(utr.length<6){st.textContent="Please enter the correct UTR / transaction reference.";return;}
     st.textContent="Submitting for verification…";
-    api("submitGuruUnlock",{applyToken:applyTok(),timeoutMs:25000,data:{utr:utr}}).then(function(r){
+    api("submitGuruUnlock",{applyToken:applyTok(),timeoutMs:25000,data:{utr:utr,plan:(document.querySelector('input[name="hwpGuruGatePlan"]:checked')||{}).value||"full99"}}).then(function(r){
       if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();return;}
       window.__hwpGuruPending=true;
       st.textContent="✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831.";
@@ -13889,7 +13890,9 @@ function showGate(){
     var st=document.getElementById("hwpGuruGateStatus");
     st.textContent="Checking…";
     api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
+      if(r&&r.dailyLimitSec)LIMIT=r.dailyLimitSec;
       if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
+      else if(r&&r.plan==="topup49"&&load().s<LIMIT){hideGate();}
       else st.textContent=(r&&r.status==="Pending Verification")
         ?"Your payment is under verification. Access will activate as soon as HR World Prime verifies it."
         :"Not unlocked yet. Please complete the payment and submit your UTR.";
