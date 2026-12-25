@@ -5004,8 +5004,9 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      +'<div class="ait-sum"><div class="ait-big" style="color:#1e7a46">'+d+'</div><div class="ait-lbl">✓ Done</div></div>'
      +'<div class="ait-sum"><div class="ait-big" style="color:#b8860b">'+o+'</div><div class="ait-lbl">◐ Ongoing</div></div>'
      +'<div class="ait-sum"><div class="ait-big" style="color:#9a4a2d">'+i+'</div><div class="ait-lbl">○ Incomplete</div></div>';}
+    function orderedAgents(){var o=agents.find(function(a){return a.owner});var rest=agents.filter(function(a){return !a.owner});rest.splice(10,0,o);return rest}
     function renderTabs(){document.getElementById('aitTabs').innerHTML='<button type="button" data-ait-tab="overview" class="ait-active" onclick="aitOpenTab(\'overview\')">All Team</button>'
-     +agents.map(function(a){return '<button type="button" data-ait-tab="'+a.id+'" onclick="aitOpenTab(\''+a.id+'\')">'+a.name.replace('Owner — ','Owner ')+'<span class="ait-tc">'+a.code+'</span></button>'}).join('');}
+     +orderedAgents().map(function(a){return '<button type="button" data-ait-tab="'+a.id+'" onclick="aitOpenTab(\''+a.id+'\')">'+a.name.replace('Owner — ','Owner ')+'<span class="ait-tc">'+a.code+'</span></button>'}).join('');}
     var chipLabel={done:'✓ DONE',ongoing:'◐ ONGOING',incomplete:'○ INCOMPLETE'};
     window.aitOpenTab=function(id){document.querySelectorAll('#aitTabs button').forEach(function(b){b.classList.toggle('ait-active',b.dataset.aitTab===id)});
      var detail=document.getElementById('aitDetail');
@@ -5056,11 +5057,11 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      playing=true;next();};
     window.aitFilter=function(){var q=document.getElementById('aitQ').value.toLowerCase();
      grid.querySelectorAll('.ait-card').forEach(function(c){c.classList.toggle('ait-dim',!!q&&c.dataset.aitText.indexOf(q)===-1)})};
-    window.aitReset=function(){stopVoice();render(agents);renderSummary();window.aitOpenTab('overview');document.getElementById('aitQ').value=''};
+    window.aitReset=function(){stopVoice();render(orderedAgents());renderSummary();window.aitOpenTab('overview');document.getElementById('aitQ').value=''};
     try{var h=parseInt(new Intl.DateTimeFormat('en-IN',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date()));
      var g=h>=5&&h<12?'Good Morning':h>=12&&h<17?'Good Afternoon':h>=17&&h<22?'Good Evening':'Good Night';
      document.getElementById('aitGreet').textContent=g+', Nidhi — all ten agents — Scout, Rishi, Shasha, Nishu, Param, Aarav, Meera, Kabir, Sana and Dev — report to Baby, and Baby reports to you. Minimum target 5,000 each.';}catch(e){}
-    render(agents);renderSummary();renderTabs();
+    render(orderedAgents());renderSummary();renderTabs();
     window.aitOpenSide=function(id){
      var side=document.getElementById('aitSide');if(!side)return;
      var a=agents.find(function(x){return x.id===id});
@@ -5145,7 +5146,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 <nav><span class="aio-on">Office</span><span id="aioTechNav">Tech · 9</span><span>Meeting 12 · 6</span><span>Brain</span></nav>
 <div class="aio-live">● 20 agents · 1 Owner · Baby HOD</div></header>
 <h1>OUR <em>AI</em> OFFICE</h1>
-<div class="aio-sub"><b>20 AI Agents · 1 Owner · Baby HOD</b> &nbsp;—&nbsp; office stays fixed · drag any agent · tap a room</div>
+<div class="aio-sub"><b>20 AI Agents · 1 Owner · Baby HOD</b> &nbsp;—&nbsp; office stays fixed · drag any agent · click an agent to see tasks</div>
 
 <div id="aioStage"><div id="aioWorld">
 <svg viewBox="0 0 1180 640" id="aioSvg">
@@ -5171,17 +5172,35 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 <div id="aioChips"></div>
 </div></div>
 
-<aside id="aioPanel"><h2 id="aioPName">Tech &amp; Developers</h2><div class="aio-role" id="aioPRole">Department Lead: Param · HWP-AI-05 · 9 Sub-Agents</div>
-<p id="aioPText">Nine specialist sub-agents work under Param. Tap any sub-agent for detail and voice. Nothing goes live without screen, test, verify, retest and Owner approval.</p>
-<div class="aio-tech-grid" id="aioTechGrid"></div>
-<div class="aio-report-line">Reporting: 9 Sub-Agents → Param (Tech Lead) → Baby (Co-Founder &amp; HOD) → Owner Nidhi</div>
+<style>
+#aio3d #aioPanel{display:none}
+#aio3d #aioPanel.aio-open{display:block;width:344px;max-height:660px}
+#aio3d #aioPanelClose{position:absolute;right:12px;top:12px;padding:6px 12px;font-size:12px;z-index:2}
+#aio3d .aio-task-head{display:block;margin:14px 0 8px;color:#ffe9a8;font-size:12px;letter-spacing:.1em;font-weight:800}
+#aio3d .aio-task-counts{display:block;margin-top:3px;color:#b9c9bb;letter-spacing:0;font-weight:600}
+#aio3d .aio-task{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff08;font-size:13px;line-height:1.45;color:#eef5ea}
+#aio3d .aio-task i{flex:none;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;margin-top:1px}
+#aio3d .aio-task .aio-st-done{background:#14532d;color:#86efac}
+#aio3d .aio-task .aio-st-ongoing{background:#713f12;color:#fde68a}
+#aio3d .aio-task .aio-st-incomplete{background:#3f3f46;color:#e4e4e7}
+#aio3d .aio-seat{cursor:pointer;transition:filter .25s}
+#aio3d .aio-seat:hover{filter:brightness(1.35) drop-shadow(0 0 10px #e8c66a)}
+#aio3d .aio-seat text{paint-order:stroke;stroke:#04110d;stroke-width:3px}
+#aio3d .aio-bar{padding-right:16px}
+#aio3d .aio-sub{padding-right:14px}
+@media(max-width:900px){#aio3d #aioPanel.aio-open{left:12px;right:12px;width:auto;max-height:300px}}
+</style>
+<aside id="aioPanel"><button id="aioPanelClose" type="button">Close ✕</button><h2 id="aioPName"></h2><div class="aio-role" id="aioPRole"></div>
+<p id="aioPText"></p>
+<div id="aioTasks"></div>
+<div class="aio-report-line" id="aioReportLine">Reports to Baby (Co-Founder &amp; HOD) first, then Owner Nidhi.</div>
 <div class="aio-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="aioTalk"></div></aside>
 
 <div id="aioActivity"><span class="aio-dot"></span><b id="aioActivityName">Scout</b><span id="aioActivityText">Researching clients and HR contacts</span></div>
 <div id="aioMinimap"><div id="aioMapView"></div></div>
 <div class="aio-system-chip">SHARED MEMORY · OWNER APPROVAL</div>
-<div class="aio-hint">Office stays fixed · Drag any agent to move them · Room tap = detail + voice</div>
+<div class="aio-hint">Office stays fixed · Drag any agent · Click an agent to see tasks</div>
 <div class="aio-bar">
 <button class="aio-gold" id="aioDiscuss">▶ Start Team Discussion</button>
 <button id="aioMeeting">Team Meeting · 12 PM &amp; 6 PM</button>
@@ -5193,12 +5212,12 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 const root=document.getElementById('aio3d');let suppressRoomClick=0;function rootWidth(){return root?root.clientWidth:innerWidth}
 
 const members=[
-{id:'owner',name:'Owner — Nidhi',code:'OWNER-06',role:'Founder · Final Decision',x:590,y:95,s:.92,c:'#0e5c3f',c2:'#e8c66a',desc:'Final approval: client terms, mail, job live, candidate share, post, Hub live, logo and payment. No agent sends anything outside without Owner approval.'},
+{id:'owner',name:'Owner — Nidhi',code:'OWNER-06',role:'Founder · Final Decision',x:590,y:112,s:.92,c:'#0e5c3f',c2:'#e8c66a',desc:'Final approval: client terms, mail, job live, candidate share, post, Hub live, logo and payment. No agent sends anything outside without Owner approval.'},
 {id:'scout',name:'Scout',code:'HWP-AI-01',role:'Companies / Clients — All-India Research',x:370,y:215,s:.8,c:'#0f766e',c2:'#5eead4',desc:'All-India companies and clients research with complete data: website, mail, WhatsApp, opening and source. Verified companies go to Kabir for data verification.'},
 {id:'rishi',name:'Rishi',code:'HWP-AI-02',role:'Candidates — Research + Jobs',x:810,y:215,s:.8,c:'#1d4ed8',c2:'#93c5fd',desc:'Candidates research with complete data for every profile, plus direct-employer jobs. Candidate data goes to Kabir for verification.'},
 {id:'shasha',name:'Shasha',code:'HWP-AI-03',role:'Shortlist + Interview Coordination',x:370,y:445,s:.8,c:'#9d2c4a',c2:'#fda4af',desc:'Opening-wise shortlist from Rishi candidates, interview scheduling and follow-up. Consent and availability checked before any candidate is shared.'},
 {id:'nishu',name:'Nishu',code:'HWP-AI-04',role:'Content + Social',x:810,y:445,s:.8,c:'#a16207',c2:'#fde68a',desc:'Reference-first content, original script and caption, audit before sharing. Post only after Owner approval.'},
-{id:'param',name:'Param',code:'HWP-AI-05',role:'Tech & Developers Lead · Hub / CRM',x:590,y:565,s:.8,c:'#6d28d9',c2:'#c4b5fd',desc:'Leads the Tech and Developers department with nine specialist sub-agents. Hub and CRM protected. Screen first, approval, then live.'},
+{id:'param',name:'Param',code:'HWP-AI-05',role:'Tech Lead · 9 Seated in Cabin',x:590,y:535,s:.92,c:'#6d28d9',c2:'#c4b5fd',desc:'Leads the Tech and Developers department. All nine specialist sub-agents sit inside Param cabin. Hub and CRM protected. Screen first, approval, then live.'},
 {id:'aarav',name:'Aarav',code:'HWP-AI-06',role:'SEO + Visibility',x:150,y:105,s:.8,c:'#0369a1',c2:'#7dd3fc',desc:'Search ranking, sitemap and indexing checks so candidates and companies find HR World Prime first.'},
 {id:'meera',name:'Meera',code:'HWP-AI-07',role:'Client Relations + Follow-ups',x:370,y:105,s:.8,c:'#be185d',c2:'#f9a8d4',desc:'Client replies, follow-ups and relationship tracker. Every reply draft goes for Owner approval first.'},
 {id:'kabir',name:'Kabir',code:'HWP-AI-08',role:'Data Verification',x:810,y:105,s:.8,c:'#166534',c2:'#86efac',desc:'Complete data verification: duplicates, wrong entries and audit checks before anything goes live.'},
@@ -5211,9 +5230,9 @@ const members=[
 {id:'reyansh',name:'Reyansh',code:'HWP-AI-15',role:'Jobs Research Support',x:1030,y:330,s:.8,c:'#065f46',c2:'#6ee7b7',desc:'Jobs research support for Rishi: direct-employer openings, JD and About detail collection.'},
 {id:'anaya',name:'Anaya',code:'HWP-AI-16',role:'Candidate Support',x:150,y:445,s:.8,c:'#9a3412',c2:'#fed7aa',desc:'Candidate support and guidance: apply, registration and status updates.'},
 {id:'vivaan',name:'Vivaan',code:'HWP-AI-17',role:'Mail Outreach',x:1030,y:445,s:.8,c:'#155e75',c2:'#a5f3fc',desc:'Mail outreach drafts with repeat and bounce check. Send only after Owner approval.'},
-{id:'myra',name:'Myra',code:'HWP-AI-18',role:'Design / Creative',x:200,y:560,s:.8,c:'#831843',c2:'#fbcfe8',desc:'Design and creative with premium look. Design options go for Owner approval first.'},
-{id:'aditya',name:'Aditya',code:'HWP-AI-19',role:'SEO Content',x:390,y:560,s:.8,c:'#365314',c2:'#bef264',desc:'SEO content and visibility writing for jobs and career pages.'},
-{id:'kiara',name:'Kiara',code:'HWP-AI-20',role:'Accounts Support',x:790,y:560,s:.8,c:'#713f12',c2:'#fde68a',desc:'Accounts support and records: invoice and receipt drafts, payment record.'}];
+{id:'myra',name:'Myra',code:'HWP-AI-18',role:'Design / Creative',x:180,y:545,s:.8,c:'#831843',c2:'#fbcfe8',desc:'Design and creative with premium look. Design options go for Owner approval first.'},
+{id:'aditya',name:'Aditya',code:'HWP-AI-19',role:'SEO Content',x:350,y:545,s:.8,c:'#365314',c2:'#bef264',desc:'SEO content and visibility writing for jobs and career pages.'},
+{id:'kiara',name:'Kiara',code:'HWP-AI-20',role:'Accounts Support',x:830,y:545,s:.8,c:'#713f12',c2:'#fde68a',desc:'Accounts support and records: invoice and receipt drafts, payment record.'}];
 const talkLines=[
 ['baby','Baby (HOD)','Good morning team. Owner Nidhi is listening. Scout, client side first — who is working, and who is the HR contact?'],
 ['scout','Scout','Discussion clients are active. Redjinni with Parag Shah needs gig deployment. Elite Hire with Isha Kushwaha needs two telecallers in Thane West. No new reply this hour, so reply drafts stay in approval.'],
@@ -5225,34 +5244,17 @@ const talkLines=[
 ['dev','Dev','Kabir, after your verification I retest and reverify everything. Only then Param publishes it live.'],
 ['baby','Baby (HOD)','Good. All twenty agents are in the office now. I audit every report, then submit to Owner Nidhi. Next update in one hour. Meeting at twelve and six.']];
 const techAgents=[
-['TECH-01','Project Management','Delivery plan, milestones and blockers'],
-['TECH-02','Product Management','Roadmap, features and priorities'],
-['TECH-03','Marketing','Product growth and launch support'],
-['TECH-04','Spatial Computing','3D, AR and movable world experiences'],
-['TECH-05','Testing','QA, bug check and retest before live'],
-['TECH-06','Design','Premium UI, UX and screen design'],
-['TECH-07','Specialised Division','AI automation and special projects'],
-['TECH-08','Support','User support and issue resolution'],
-['TECH-09','Engineering','Hub, CRM, code and integrations']];
-const techGrid=document.getElementById('aioTechGrid');
-techAgents.forEach((t,i)=>{
- const b=document.createElement('button');b.className='aio-tech-card'+(i===8?' aio-wide':'');b.style.animationDelay=(i*.28)+'s';
- b.innerHTML=`<span class="aio-code">${t[0]} · AVAILABLE</span><b>${t[1]}</b><small>${t[2]}</small>`;
- b.onclick=()=>{
-  document.getElementById('aioPName').textContent=t[1];
-  document.getElementById('aioPRole').textContent=t[0]+' · Tech & Developers · Lead Param';
-  document.getElementById('aioPText').textContent=t[2]+'. Reports to Param first, then Baby (HOD) audits and submits to Owner Nidhi.';
-  highlight('param');focusMember('param');
-  try{const u=new SpeechSynthesisUtterance(t[1]+' sub-agent available. '+t[2]+'. Reporting to Param, then Baby H O D, then Owner Nidhi.');u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
- };
- techGrid.appendChild(b);
-});
-document.getElementById('aioTechNav').onclick=()=>{
- document.getElementById('aioPName').textContent='Tech & Developers';
- document.getElementById('aioPRole').textContent='Department Lead: Param · HWP-AI-05 · 9 Sub-Agents';
- document.getElementById('aioPText').textContent='Nine specialist sub-agents work under Param. Tap any sub-agent for detail and voice. Nothing goes live without screen, test, verify, retest and Owner approval.';
- highlight('param');focusMember('param');
-};
+['TECH-01','Project Management','Delivery plan, milestones and blockers','Project',[['Delivery plan and milestone tracker update','ongoing'],['Blocker list for Baby review','incomplete']]],
+['TECH-02','Product Management','Roadmap, features and priorities','Product',[['Feature priority list for Hub','ongoing'],['Roadmap note for Owner approval','incomplete']]],
+['TECH-03','Marketing','Product growth and launch support','Marketing',[['Launch support plan draft','ongoing'],['Growth ideas list for Nishu','incomplete']]],
+['TECH-04','Spatial Computing','3D, AR and movable world experiences','Spatial',[['Movable office 3D experience polish','ongoing'],['AR experience concept note','incomplete']]],
+['TECH-05','Testing','QA, bug check and retest before live','Testing',[['Retest office click and drag paths','ongoing'],['Bug report to Param','incomplete']]],
+['TECH-06','Design','Premium UI, UX and screen design','Design',[['Premium screen design review','ongoing'],['Design options for Owner approval','incomplete']]],
+['TECH-07','Specialised Division','AI automation and special projects','Special',[['AI automation opportunity list','ongoing'],['Special project note for Baby','incomplete']]],
+['TECH-08','Support','User support and issue resolution','Support',[['User issue tracker update','ongoing'],['Support reply drafts for approval','incomplete']]],
+['TECH-09','Engineering','Hub, CRM, code and integrations','Engineering',[['Hub and CRM code support','ongoing'],['Integration check before live','incomplete']]]];
+document.getElementById('aioTechNav').onclick=()=>{const m=members.find(v=>v.id==='param');if(m)select(m,true)};
+document.getElementById('aioPanelClose').onclick=()=>{document.getElementById('aioPanel').classList.remove('aio-open');highlight('')};
 // stars
 const st=document.getElementById('aioStars');for(let i=0;i<90;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*2)+'s';st.appendChild(s)}
 // isometric room: floor diamond + back walls + desk + agent
@@ -5261,14 +5263,46 @@ function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAt
 const linksG=document.getElementById('aioLinks');
 members.forEach(m=>{m._dx=0;m._dy=0;const link=el('path',{class:'aio-link',d:`M590 320 L${m.x} ${m.y}`});linksG.appendChild(link);m._link=link});
 function roomTransform(m){return `translate(${m._dx} ${m._dy}) translate(${m.x} ${m.y}) scale(${m.s}) translate(${-m.x} ${-m.y})`}
-function moveAgent(m){m._g.setAttribute('transform',roomTransform(m));m._chip.style.left=(m.x+m._dx)+'px';m._chip.style.top=(m.y+m._dy-72*m.s)+'px';const d=`M590 320 L${m.x+m._dx} ${m.y+m._dy}`;m._link.setAttribute('d',d);if(m._link._motion)m._link._motion.setAttribute('path',d)}
+function moveAgent(m){m._g.setAttribute('transform',roomTransform(m));m._chip.style.left=(m.x+m._dx)+'px';m._chip.style.top=(m.y+m._dy-(m.id==='param'?150:(m.id==='owner'?50:72*m.s)))+'px';const d=`M590 320 L${m.x+m._dx} ${m.y+m._dy}`;m._link.setAttribute('d',d);if(m._link._motion)m._link._motion.setAttribute('path',d)}
 members.forEach((m,i)=>{
  const g=el('g',{class:'aio-room','data-id':m.id});m._g=g;
- const w=m.id==='owner'?240:225,h=96;
+ const w=m.id==='param'?370:(m.id==='owner'?240:225),h=m.id==='param'?184:96;
  const halo=el('ellipse',{class:'aio-room-halo',cx:m.x,cy:m.y+8,rx:w*.58,ry:62,style:`animation-delay:${i*.48}s`});g.appendChild(halo);
- g.appendChild(el('polygon',{points:`${m.x},${m.y-h/2} ${m.x+w/2},${m.y} ${m.x},${m.y+h/2} ${m.x-w/2},${m.y}`,fill:m.c,stroke:m.c2,'stroke-width':2,opacity:.95}));
- g.appendChild(el('polygon',{points:`${m.x-w/2},${m.y} ${m.x},${m.y-h/2} ${m.x},${m.y-h/2-44} ${m.x-w/2},${m.y-44}`,fill:m.c,opacity:.55}));
- g.appendChild(el('polygon',{points:`${m.x+w/2},${m.y} ${m.x},${m.y-h/2} ${m.x},${m.y-h/2-44} ${m.x+w/2},${m.y-44}`,fill:'#000',opacity:.28}));
+ if(m.id==='param'){
+  g.appendChild(el('polygon',{points:`${m.x-150},${m.y-70} ${m.x+150},${m.y-70} ${m.x+185},${m.y+55} ${m.x+120},${m.y+92} ${m.x-120},${m.y+92} ${m.x-185},${m.y+55}`,fill:m.c,stroke:'#e8c66a','stroke-width':2.5,opacity:.97}));
+  g.appendChild(el('polygon',{points:`${m.x-150},${m.y-70} ${m.x+150},${m.y-70} ${m.x+150},${m.y-112} ${m.x-150},${m.y-112}`,fill:'#2a1065',opacity:.92}));
+  g.appendChild(el('rect',{x:m.x-122,y:m.y-108,width:244,height:32,rx:9,fill:'#06150f',stroke:'#e8c66a','stroke-width':1.6,class:'aio-screen-glow'}));
+  const bt=el('text',{x:m.x,y:m.y-87,'text-anchor':'middle',fill:'#ffe9a8','font-size':13,'font-weight':800,'letter-spacing':1.5});bt.textContent='PARAM CABIN · TECH TEAM SEATED';g.appendChild(bt);
+ }else{
+  g.appendChild(el('polygon',{points:`${m.x},${m.y-h/2} ${m.x+w/2},${m.y} ${m.x},${m.y+h/2} ${m.x-w/2},${m.y}`,fill:m.c,stroke:m.c2,'stroke-width':2,opacity:.95}));
+  g.appendChild(el('polygon',{points:`${m.x-w/2},${m.y} ${m.x},${m.y-h/2} ${m.x},${m.y-h/2-44} ${m.x-w/2},${m.y-44}`,fill:m.c,opacity:.55}));
+  g.appendChild(el('polygon',{points:`${m.x+w/2},${m.y} ${m.x},${m.y-h/2} ${m.x},${m.y-h/2-44} ${m.x+w/2},${m.y-44}`,fill:'#000',opacity:.28}));
+ }
+ if(m.id==='param'){
+  const seatCols=['#0ea5e9','#22c55e','#f59e0b','#ec4899','#38bdf8','#a3e635','#fb7185','#facc15','#34d399'];
+  const skins=['#f2c79b','#d99a68','#b97a4e','#f2c79b','#d99a68','#b97a4e','#f2c79b','#d99a68','#b97a4e'];
+  function seat(cx,cy,label,sub,colour,skin,code){
+   const sg=el('g',{class:'aio-seat','data-seat':code||'param-lead'});
+   sg.appendChild(el('ellipse',{cx:cx,cy:cy+24,rx:30,ry:7,fill:'#000',opacity:.35}));
+   sg.appendChild(el('rect',{x:cx-17,y:cy-18,width:34,height:26,rx:8,fill:'#1e1b4b',stroke:colour,'stroke-width':1.6}));
+   sg.appendChild(el('circle',{cx:cx,cy:cy-9,r:8,fill:skin}));
+   sg.appendChild(el('path',{d:`M${cx-10} ${cy+10} q10-14 20 0 l2 8 h-24z`,fill:colour}));
+   sg.appendChild(el('polygon',{points:`${cx},${cy+7} ${cx+36},${cy+19} ${cx},${cy+31} ${cx-36},${cy+19}`,fill:'#f5efe0',stroke:'#e8c66a','stroke-width':1}));
+   sg.appendChild(el('rect',{x:cx-12,y:cy+1,width:24,height:14,rx:2,fill:'#06150f',stroke:colour,class:'aio-screen-glow'}));
+   sg.appendChild(el('rect',{x:cx-8,y:cy+5,width:16,height:2.5,fill:colour}));
+   const t1=el('text',{x:cx,y:cy+43,'text-anchor':'middle',fill:'#fff','font-size':9.5,'font-weight':800});t1.textContent=label;sg.appendChild(t1);
+   if(sub){const t2=el('text',{x:cx,y:cy+54,'text-anchor':'middle',fill:'#ffe9a8','font-size':8});t2.textContent=sub;sg.appendChild(t2)}
+   return sg;
+  }
+  g.appendChild(seat(m.x,m.y-52,'PARAM','LEAD · HWP-AI-05','#e8c66a','#d99a68',''));
+  techAgents.forEach((t,i)=>{
+   const col=i%3,row=Math.floor(i/3);
+   const cx=m.x+(col-1)*108, cy=m.y-8+row*38;
+   const sg=seat(cx,cy,t[0].replace('TECH-','')+' · '+t[3],'',seatCols[i],skins[i],t[0]);
+   sg.addEventListener('click',e=>{e.stopPropagation();if(Date.now()<suppressRoomClick)return;showTechSeat(t)});
+   g.appendChild(sg);
+  });
+ }else{
  // reference-style room detail: rug, wall screen, shelves, window and lamp
  g.appendChild(el('polygon',{points:`${m.x},${m.y-28} ${m.x+66},${m.y+5} ${m.x},${m.y+38} ${m.x-66},${m.y+5}`,fill:'#ffffff',opacity:.13}));
  g.appendChild(el('polygon',{points:`${m.x-74},${m.y-34} ${m.x-28},${m.y-57} ${m.x-28},${m.y-35} ${m.x-74},${m.y-12}`,fill:'#06150f',stroke:m.c2,opacity:.88,class:'aio-screen-glow'}));
@@ -5303,6 +5337,7 @@ members.forEach((m,i)=>{
  walker.appendChild(el('path',{d:'M-7 12 q7-12 14 0 l2 7 h-18z',fill:'#f5efe0'}));
  const walkMotion=el('animateMotion',{dur:(6.5+i*.55)+'s',begin:(-i*1.1)+'s',repeatCount:'indefinite',path:`M ${m.x-72} ${m.y+28} L ${m.x+18} ${m.y+38} L ${m.x+72} ${m.y+24} L ${m.x-8} ${m.y+14} L ${m.x-72} ${m.y+28}`});
  walker.appendChild(walkMotion);g.appendChild(walker);
+ }
  // three light particles orbit each agent for a live 3D depth effect
  for(let k=0;k<3;k++){
   const dot=el('circle',{class:'aio-orbit-dot',r:k===0?3.4:2.4,fill:m.c2,color:m.c2});
@@ -5317,7 +5352,7 @@ members.forEach((m,i)=>{
  g.addEventListener('pointercancel',()=>agentDrag=null);
  g.addEventListener('click',e=>{if(Date.now()<suppressRoomClick)return;e.stopPropagation();select(m,true)});
  rooms.appendChild(g);
- const chip=document.createElement('div');chip.className='aio-chip';chip.style.left=m.x+'px';chip.style.top=(m.y-72*m.s)+'px';chip.style.animationDelay=(i*.42)+'s';m._chip=chip;
+ const chip=document.createElement('div');chip.className='aio-chip';chip.style.left=m.x+'px';chip.style.top=(m.y-(m.id==='param'?150:(m.id==='owner'?50:72*m.s)))+'px';chip.style.animationDelay=(i*.42)+'s';m._chip=chip;
  chip.innerHTML=`<span class="aio-dot"></span><b>${m.name}</b> · ${m.code}<span class="aio-work-dots"><i></i><i></i><i></i></span><small>${m.role}</small>`;chips.appendChild(chip);
 });
 // golden data packets continuously travel from every room to Baby (HOD)
@@ -5336,8 +5371,49 @@ function stopSpeech(){if(window.speechSynthesis)speechSynthesis.cancel()}
 function highlight(id){document.querySelectorAll('#aio3d .aio-room').forEach(r=>r.classList.toggle('aio-speaking',r.dataset.id===id));
  document.body.classList.toggle('aio-speaking',!!id);
  document.getElementById('aioCentre').style.filter=id==='baby'?'drop-shadow(0 0 26px #e8c66a)':''}
-function select(m,play){document.getElementById('aioPName').textContent=m.name+' · '+m.code;
- document.getElementById('aioPRole').textContent=m.role;document.getElementById('aioPText').textContent=m.desc+' Reports to Baby (HOD) first.';
+
+const agentTasks={
+owner:[['Approve mail, post and live changes','ongoing'],['Logo choice from options','incomplete'],['Client call and earning decisions','ongoing']],
+scout:[['Tech company outreach batch with repeat check','ongoing'],['Discussion client reply drafts for approval','incomplete'],['New verified companies to CRM','ongoing']],
+rishi:[['Verified direct-employer jobs live or held','ongoing'],['Candidate research for live openings','ongoing'],['Held jobs detail complete karna','incomplete']],
+shasha:[['Opening-wise candidate shortlist','incomplete'],['Interview scheduling and follow-up','ongoing'],['Consent and availability check','incomplete']],
+nishu:[['Christmas company reel posted','done'],['Cinematic film approval follow-up','incomplete'],['Today content draft for approval','ongoing']],
+param:[['AI Office live with full team','done'],['Tech team sitting space in Param cabin','ongoing'],['Hub and CRM monitoring report','incomplete']],
+aarav:[['Google indexing and sitemap check','ongoing'],['Search ranking improvement list','incomplete']],
+meera:[['Client follow-up tracker update','ongoing'],['Reply drafts for Owner approval','incomplete']],
+kabir:[['Duplicate and wrong data verification','ongoing'],['Verified data to Dev for retest','incomplete']],
+sana:[['Institutes search with complete data','ongoing'],['Campus placement pipeline list','incomplete']],
+dev:[['Retest and reverify before live','ongoing'],['Passed data to Param for publishing','incomplete']],
+vihaan:[['Video production reference audit','ongoing'],['Next video draft for approval','incomplete']],
+ira:[['Complete start-to-end script writing','ongoing'],['Script options for Nishu','incomplete']],
+tara:[['Social media draft schedule','ongoing'],['Post only after Owner approval','incomplete']],
+arjun:[['Website and Hub tech support','ongoing'],['Fix retest before live','incomplete']],
+reyansh:[['Jobs research support for Rishi','ongoing'],['JD and About detail collection','incomplete']],
+anaya:[['Candidate support and guidance','ongoing'],['Registration status updates','incomplete']],
+vivaan:[['Mail outreach drafts with bounce check','ongoing'],['Send only after Owner approval','incomplete']],
+myra:[['Premium design options','ongoing'],['Creative approval follow-up','incomplete']],
+aditya:[['SEO content for jobs pages','ongoing'],['Visibility writing draft','incomplete']],
+kiara:[['Accounts record update','ongoing'],['Invoice and receipt drafts','incomplete']]};
+function renderTasks(tasks){
+ const box=document.getElementById('aioTasks');if(!box)return;
+ const c={done:0,ongoing:0,incomplete:0};tasks.forEach(t=>c[t[1]]=(c[t[1]]||0)+1);
+ box.innerHTML='<div class="aio-task-head"><span>ASSIGNED TASKS</span><span class="aio-task-counts">Done '+c.done+' · Ongoing '+c.ongoing+' · Incomplete '+c.incomplete+'</span></div>'+
+  tasks.map(t=>'<div class="aio-task"><i class="aio-st-'+t[1]+'">'+t[1].toUpperCase()+'</i><span>'+t[0]+'</span></div>').join('');
+}
+function showPanel(name,role,text,tasks,report){
+ document.getElementById('aioPName').textContent=name;
+ document.getElementById('aioPRole').textContent=role;
+ document.getElementById('aioPText').textContent=text;
+ document.getElementById('aioReportLine').textContent=report||'Reports to Baby (Co-Founder & HOD) first, then Owner Nidhi.';
+ renderTasks(tasks||[]);var tk=document.getElementById('aioTalk');if(tk)tk.style.display='none';
+ document.getElementById('aioPanel').classList.add('aio-open');
+}
+function showTechSeat(t){
+ highlight('param');
+ showPanel(t[1]+' · '+t[0],'Tech & Developers · Seated in Param Cabin',t[2]+'. Sitting space: Param cabin. Nothing goes live without screen, test, verify, retest and Owner approval.',t[4],'Reporting: '+t[0]+' → Param (Tech Lead) → Baby (Co-Founder & HOD) → Owner Nidhi');
+ speakText('param',t[1]+' sub-agent, seated in Param cabin. '+t[2]+'. Reporting to Param, then Baby H O D, then Owner Nidhi.');
+}
+function select(m,play){showPanel(m.name+' · '+m.code,m.role,m.desc+' Reports to Baby (HOD) first.',agentTasks[m.id]||[]);
  highlight(m.id);focusMember(m.id);if(play){speakText(m.id,m.name+'. '+m.role+'. '+m.desc)}}
 // discussion transcript + sequential voice
 const talk=document.getElementById('aioTalk');
@@ -5346,7 +5422,7 @@ let playing=false;
 document.getElementById('aioDiscuss').onclick=()=>{
  if(playing){stopSpeech();playing=false;document.getElementById('aioDiscuss').textContent='▶ Start Team Discussion';highlight('');focusWhole();return}
  playing=true;document.getElementById('aioDiscuss').textContent='⏸ Stop Discussion';
- document.getElementById('aioPName').textContent='Team Discussion — Live';document.getElementById('aioPRole').textContent='Agents talking · Owner listening';
+ showPanel('Team Discussion — Live','Agents talking · Owner listening','Discussion started. Owner Nidhi is listening.',[]);document.getElementById('aioTalk').style.display='block';
  let i=0;const next=()=>{if(!playing)return;if(i>=talkLines.length){playing=false;highlight('');focusWhole();
    document.getElementById('aioDiscuss').textContent='▶ Start Team Discussion';
    document.getElementById('aioPText').textContent='Discussion complete. Baby will audit and submit the summary to Owner Nidhi.';return}
@@ -5356,11 +5432,9 @@ document.getElementById('aioDiscuss').onclick=()=>{
   document.getElementById('aioPText').textContent=l[1]+': '+l[2];
   speakText(l[0],l[2],()=>{i++;next()})};
  next()};
-document.getElementById('aioMeeting').onclick=()=>{focusWhole();document.getElementById('aioPName').textContent='Team Meeting';
- document.getElementById('aioPRole').textContent='Daily 12:00 PM & 6:00 PM IST';
- document.getElementById('aioPText').textContent='All 20 agents and Owner Nidhi — all available. Reports go to Baby (HOD) first, then audited summary to Owner.'};
+document.getElementById('aioMeeting').onclick=()=>{focusWhole();showPanel('Team Meeting','Daily 12:00 PM & 6:00 PM IST','All 20 agents and Owner Nidhi — all available. Reports go to Baby (HOD) first, then audited summary to Owner.',[])};
 // movable office + reference-style cinematic camera: slow tour, room focus, drag pan and zoom
-const fit=()=>Math.min(1.05,Math.max(.3,(rootWidth()-(rootWidth()<900?24:400))/1180));const defaultTx=()=>rootWidth()<900?0:-190;const defaultTy=()=>rootWidth()<900?-150:0;
+const fit=()=>Math.min(.86,Math.max(.3,(rootWidth()-24)/1180));const defaultTx=()=>0;const defaultTy=()=>rootWidth()<900?-150:-55;
 let tx=defaultTx(),ty=defaultTy(),scale=fit(),drag=null,lastRootWidth=rootWidth(),userMoved=false;
 let cam={x:0,y:0,s:1},camTarget={x:0,y:0,s:1},lastInteraction=Date.now(),tourIndex=0;
 const world=document.getElementById('aioWorld'),stage=document.getElementById('aioStage'),mapView=document.getElementById('aioMapView');
@@ -5378,7 +5452,7 @@ function focusMember(id){}
 })();
 apply();
 suppressRoomClick=0;
-document.getElementById('aioReset').onclick=()=>{members.forEach(m=>{m._dx=0;m._dy=0;moveAgent(m)});highlight('')};
+document.getElementById('aioReset').onclick=()=>{members.forEach(m=>{m._dx=0;m._dy=0;moveAgent(m)});highlight('');document.getElementById('aioPanel').classList.remove('aio-open')};
 // live activity pill + minimap, matching the reference dashboard movement pattern
 const activityLines=members.filter(m=>m.id!=='owner').map(m=>[m.name,m.role]).concat([['Baby · HOD','Auditing reports for Owner Nidhi']]);
 let activityIndex=0;
@@ -5402,7 +5476,7 @@ members.forEach(m=>{
 const centreDot=document.createElement('i');centreDot.className='aio-centre-dot';centreDot.title='Baby · HOD';
 centreDot.style.left='50%';centreDot.style.top='54%';centreDot.onclick=()=>focusMember('baby');minimap.appendChild(centreDot);
 
-window.aioOfficeState=function(){return {rooms:root.querySelectorAll('.aio-room').length,techCards:root.querySelectorAll('.aio-tech-card').length,chips:root.querySelectorAll('.aio-chip').length,transform:document.getElementById('aioWorld').style.transform,panel:document.getElementById('aioPName').textContent,names:members.map(m=>m.name),pos:Object.fromEntries(members.map(m=>[m.id,[m.x+m._dx,m.y+m._dy]]))}};
+window.aioOfficeState=function(){return {rooms:root.querySelectorAll('.aio-room').length,techCards:root.querySelectorAll('.aio-tech-card').length,seats:root.querySelectorAll('.aio-seat[data-seat^="TECH-"]').length,chips:root.querySelectorAll('.aio-chip').length,transform:document.getElementById('aioWorld').style.transform,panel:document.getElementById('aioPName').textContent,panelOpen:document.getElementById('aioPanel').classList.contains('aio-open'),taskCount:document.querySelectorAll('#aioTasks .aio-task').length,names:members.map(m=>m.name),pos:Object.fromEntries(members.map(m=>[m.id,[m.x+m._dx,m.y+m._dy]]))}};
 
 })();</script>
     </section>
