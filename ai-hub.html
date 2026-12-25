@@ -15663,6 +15663,237 @@ window.aioAskTeam=askTeam;window.aioGoalsBoard=goalsBoard;window.aioPromotionsBo
 })();
 </script>
 
+
+<!-- team-listen-command-25dec: Nidhi Ma'am - team ko command di jaye ki jab main bolu sab sunein.
+     + behave like employees, humans ke saath meeting wala feel.
+     Sab Suno button: saari agent awaazein/discussion turant band, banner, sab employees
+     chup chaap sunte + note karte hain, Nidhi Ma'am bolti hain (mic ya type), khatam hone par
+     Baby + leads ek-ek karke human meeting style me jawab dete hain. Beech me koi nahi bolega. -->
+<style>
+#aio3d #aioSabSuno{cursor:pointer;border:1.5px solid #ffe9a8;background:linear-gradient(165deg,#7c2d12,#451a03);color:#ffe9a8;font-weight:900;border-radius:999px;padding:11px 18px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 2px rgba(232,198,106,.35);transition:transform .2s,box-shadow .2s}
+#aio3d #aioSabSuno:hover{transform:translateY(-2px)}
+#aio3d #aioSabSuno.aio-suno-on{background:linear-gradient(165deg,#b91c1c,#7f1d1d);color:#fff;animation:aioSunoPulse 1.1s ease-in-out infinite}
+@keyframes aioSunoPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+#aio3d #aioSunoBanner{position:absolute;left:50%;top:64px;transform:translate(-50%,-16px);z-index:9;text-align:center;padding:12px 26px;border-radius:18px;border:1.5px solid #e8c66a;background:linear-gradient(165deg,rgba(69,26,3,.96),rgba(6,21,15,.96));color:#ffe9a8;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;box-shadow:0 22px 50px rgba(0,0,0,.55);max-width:min(92vw,680px)}
+#aio3d.aio-owner-speaking #aioSunoBanner{opacity:1;transform:translate(-50%,0)}
+#aio3d #aioSunoBanner .aio-suno-big{font-size:clamp(17px,2.6vw,26px);font-weight:900;letter-spacing:.04em}
+#aio3d #aioSunoBanner .aio-suno-sub{color:#cfe0d2;font-size:12.5px;margin-top:4px}
+#aio3d.aio-owner-speaking .aio-room{filter:saturate(.72) brightness(.92)}
+#aio3d.aio-owner-speaking .aio-room[data-id="owner"]{filter:none;drop-shadow:0 0 22px rgba(232,198,106,.9)}
+#aio3d.aio-owner-speaking .aio-chip{opacity:.92}
+#aio3d #aioMeetBox{margin:12px 0 4px;border:1.5px solid rgba(232,198,106,.7);background:rgba(6,21,15,.85);border-radius:14px;padding:12px}
+#aio3d #aioMeetBox .aio-meet-title{color:#ffe9a8;font-size:11px;font-weight:900;letter-spacing:.12em}
+#aio3d #aioMeetStatus{color:#cfe0d2;font-size:12.5px;line-height:1.55;margin:7px 0}
+#aio3d #aioMeetTranscript{color:#fff;font-size:14px;line-height:1.6;background:#ffffff12;border-radius:10px;padding:10px 12px;min-height:24px}
+#aio3d #aioMeetTranscript b{color:#ffe9a8}
+#aio3d #aioMeetPresence{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+#aio3d #aioMeetPresence span{font-size:11px;color:#d9ecdd;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:999px;padding:4px 9px}
+#aio3d.aio-owner-speaking #aioMeetPresence span{animation:aioNod 1.6s ease-in-out infinite}
+#aio3d #aioMeetPresence span:nth-child(3n){animation-delay:.35s}
+#aio3d #aioMeetPresence span:nth-child(3n+1){animation-delay:.7s}
+@keyframes aioNod{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#aio3d #aioMeetReplies{margin-top:9px}
+#aio3d #aioMeetReplies .aio-meet-line{background:#ffffff0d;border-radius:10px;padding:8px 10px;margin:7px 0;color:#e7f2e9;font-size:13px;line-height:1.55}
+#aio3d #aioMeetReplies b{color:#ffe9a8}
+#aio3d .aio-meet-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#aio3d #aioMeetType{flex:1;min-width:150px;border-radius:999px;border:1px solid #ffffff33;background:#04110d;color:#fff;padding:10px 14px;font-size:13px;outline:none}
+#aio3d #aioMeetType:focus{border-color:#e8c66a}
+#aio3d .aio-meet-send{cursor:pointer;border:1px solid #2ee59d;background:#06231a;color:#9fe8c6;font-weight:800;border-radius:999px;padding:10px 15px;font-size:13px}
+@media(max-width:900px){#aio3d #aioSunoBanner{top:118px;padding:10px 16px}#aio3d #aioSabSuno{padding:9px 13px;font-size:12.5px}}
+</style>
+<script>(function(){
+var root=document.getElementById('aio3d');if(!root||root.dataset.sunoReady)return;root.dataset.sunoReady='1';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TEAM=[['scout','Scout','male'],['rishi','Rishi','male'],['shasha','Damon','male'],['nishu','Nishu','female'],['param','Param','male'],['aarav','Aarav','male'],['meera','Meera','female'],['kabir','Kabir','male'],['sana','Sana','female'],['dev','Dev','male'],['vihaan','Vihaan','male'],['ira','Ira','female'],['tara','Tara','female'],['arjun','Arjun','male'],['reyansh','Reyansh','male'],['anaya','Anaya','female'],['vivaan','Vivaan','male'],['myra','Myra','female'],['aditya','Aditya','male'],['kiara','Kiara','female']];
+var listening=false,rec=null,recDead=false,finalText='',noteTimer=null,noteIdx=0,allowReply=false,lastSaid='';
+/* Beech me koi nahi bolega: Nidhi Ma'am ke bolte time har agent voice band */
+if(window.hwpHumanVoice&&!window.hwpHumanVoice.__sunoWrapped){
+  var origSpeak=window.hwpHumanVoice.speak.bind(window.hwpHumanVoice);
+  window.hwpHumanVoice.speak=function(gender,text,done){
+    if(listening&&!allowReply){if(done)setTimeout(done,250);return}
+    return origSpeak(gender,text,done);
+  };
+  window.hwpHumanVoice.__sunoWrapped=true;
+}
+if(window.speechSynthesis&&!window.speechSynthesis.__sunoWrapped){
+  var origSS=window.speechSynthesis.speak.bind(window.speechSynthesis);
+  window.speechSynthesis.speak=function(u){
+    if(listening&&!allowReply){if(u&&u.onend)setTimeout(function(){try{u.onend()}catch(e){}},250);return}
+    return origSS(u);
+  };
+  try{window.speechSynthesis.__sunoWrapped=true}catch(e){}
+}
+function speak(gender,text,done){
+  allowReply=true;
+  var fin=function(){allowReply=false;if(done)done()};
+  if(window.hwpHumanVoice)hwpHumanVoice.speak(gender,text,fin);
+  else if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=.96;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}
+  else setTimeout(fin,600);
+}
+function silenceTeam(){
+  if(window.hwpHumanVoice)hwpHumanVoice.stop();else if(window.speechSynthesis)speechSynthesis.cancel();
+  var d=$('aioDiscuss');if(d&&/Stop Discussion/.test(d.textContent))d.click();
+  var l=$('aioLifeBtn');if(l&&/Stop Office Life/.test(l.textContent))l.click();
+  document.querySelectorAll('#aio3d .aio-room.aio-speaking').forEach(function(r){r.classList.remove('aio-speaking')});
+}
+function ensureMeetBox(){
+  if($('aioMeetBox'))return $('aioMeetBox');
+  var panel=$('aioPanel');if(!panel)return null;
+  var box=document.createElement('div');box.id='aioMeetBox';
+  box.innerHTML='<div class="aio-meet-title">👂 TEAM MEETING — SAB SUN RAHE HAIN</div>'
+    +'<div id="aioMeetStatus">Command ready hai, Nidhi Ma’am.</div>'
+    +'<div id="aioMeetTranscript"><b>Nidhi Ma’am:</b> …</div>'
+    +'<div id="aioMeetPresence">'+TEAM.map(function(a){return '<span>🟢 👂 '+a[1]+'</span>'}).join('')+'</div>'
+    +'<div id="aioMeetReplies"></div>'
+    +'<div class="aio-meet-row"><input id="aioMeetType" type="text" placeholder="Mic na chale to yahan likho, Nidhi Ma’am…" aria-label="Type your command">'
+    +'<button type="button" class="aio-meet-send" id="aioMeetSend">Bhejo — Team Sunegi</button></div>';
+  var anchor=$('aioLifeBox')||$('aioMicBox')||$('aioReportLine')||$('aioTalk');
+  panel.insertBefore(box,anchor);
+  $('aioMeetSend').addEventListener('click',function(){
+    var v=$('aioMeetType').value.trim();if(!v)return;$('aioMeetType').value='';
+    if(!listening)enterListening(false);
+    finalText=(finalText+' '+v).trim();showTranscript(finalText);
+    finishSpeaking();
+  });
+  $('aioMeetType').addEventListener('keydown',function(e){if(e.key==='Enter')$('aioMeetSend').click()});
+  return box;
+}
+function openMeeting(){
+  ensureMeetBox();
+  var panel=$('aioPanel');panel.style.display='block';panel.classList.add('aio-open');
+  $('aioPName').textContent='Team Meeting · Sab Sun Rahe Hain';
+  $('aioPRole').textContent='Nidhi Ma’am bol rahi hain · 20 employees silent · Baby HOD chair';
+  $('aioPText').textContent='Ji Nidhi Ma’am, poori team sun rahi hai. Beech me koi nahi bolega. Aap aaram se bolo, sab note kar rahe hain.';
+  var rl=$('aioReportLine');if(rl)rl.textContent='Pehle Nidhi Ma’am ko suno, note karo, phir ek-ek karke jawab do.';
+}
+function showTranscript(t){
+  ensureMeetBox();
+  $('aioMeetTranscript').innerHTML='<b>Nidhi Ma’am:</b> '+esc(t||'…');
+}
+function setMeetStatus(t){ensureMeetBox();$('aioMeetStatus').textContent=t}
+function noteCycle(){
+  var a=TEAM[noteIdx%TEAM.length];noteIdx++;
+  var act=$('aioActivityName'),actT=$('aioActivityText');
+  if(act)act.textContent=a[1];if(actT)actT.textContent='👂 Sun raha hai, note kar raha hai — Nidhi Ma’am bol rahi hain';
+}
+function enterListening(autoMic){
+  silenceTeam();
+  listening=true;allowReply=false;finalText='';lastSaid='';
+  root.classList.add('aio-owner-speaking');
+  var b=$('aioSabSuno');if(b){b.textContent='🔴 Sun Rahe Hain… Bolo, Nidhi Ma’am';b.classList.add('aio-suno-on')}
+  openMeeting();showTranscript('…');
+  $('aioMeetReplies').innerHTML='';
+  setMeetStatus('🔴 Team silent hai. Bolo, Nidhi Ma’am — sab sun rahe hain, note kar rahe hain. Khatam ho to yahi button dobara dabao, ya bolo: “bas, ab jawab do”.');
+  noteIdx=0;noteCycle();
+  if(noteTimer)clearInterval(noteTimer);
+  noteTimer=setInterval(function(){if(listening)noteCycle()},2600);
+  if(autoMic)startRec();
+}
+function exitListening(){
+  listening=false;
+  if(noteTimer){clearInterval(noteTimer);noteTimer=null}
+  if(rec){try{rec.stop()}catch(e){}rec=null}
+  root.classList.remove('aio-owner-speaking');
+  var b=$('aioSabSuno');if(b){b.textContent='👂 Sab Suno — Nidhi Ma’am';b.classList.remove('aio-suno-on')}
+}
+function leadFor(s){
+  s=' '+s.toLowerCase()+' ';
+  if(/client|company|mail|outreach|hr contact|follow/.test(s))return['scout','Scout','male','Ji Nidhi Ma’am, samajh gaya. Client side main, Meera aur Vivaan sambhalenge. Verified detail ke saath Baby ko report dunga, mail aapki approval ke baad hi jayega.'];
+  if(/job|candidate|shortlist|interview|joining|placement/.test(s))return['shasha','Damon','male','Ji Nidhi Ma’am, samajh gaya. Rishi verified jobs aur candidates layega, main shortlist aur interview coordinate karunga. Candidate share aapki approval ke baad hoga.'];
+  if(/content|video|social|post|reel|design|script|marketing/.test(s))return['nishu','Nishu','female','Ji Nidhi Ma’am, samajh gayi. Marketing team draft ready karegi, reference audit hoga, post aapki approval ke baad hi hoga.'];
+  if(/hub|website|tech|crm|screen|live|bug|fix/.test(s))return['param','Param','male','Ji Nidhi Ma’am, samajh gaya. Pehle screen, phir test, verify aur retest. Aapki approval ke baad hi live hoga, kuch move ya delete nahi hoga.'];
+  if(/data|verify|galti|check|research|number|target|report/.test(s))return['kabir','Kabir','male','Ji Nidhi Ma’am, samajh gaya. Correct, verified aur complete information hi aage jayegi. Jo verify nahi hoga wo held rahega, guess bilkul nahi.'];
+  return['param','Param','male','Ji Nidhi Ma’am, samajh gaya. Team is par kaam karegi, Baby audit karega, aur report numbers ke saath aapko milegi.'];
+}
+function finishSpeaking(){
+  var said=(finalText||'').trim();lastSaid=said;
+  exitListening();
+  openMeeting();showTranscript(said||'(kuch sunai nahi diya)');
+  var lead=leadFor(said);
+  var babyLine=said
+    ?'Ji Nidhi Ma’am, poori team ne suna aur note kar liya. Aapne kaha: '+said+'. Main kaam baant kar audit karunga, phir report dunga. Final approval aapka hi rahega.'
+    :'Ji Nidhi Ma’am, team chup chaap sun rahi thi. Kuch saaf sunai nahi diya, aap dobara bolo ya neeche likh kar bhejo, sab sunenge.';
+  setMeetStatus('Team ne suna. Ab ek-ek karke jawab de rahe hain — pehle Baby, phir lead.');
+  var box=$('aioMeetReplies');
+  box.innerHTML='<div class="aio-meet-line"><b>Baby:</b> '+esc(babyLine)+'</div>';
+  document.querySelectorAll('#aio3d .aio-room').forEach(function(r){r.classList.toggle('aio-speaking',r.dataset.id==='owner')});
+  speak('male',babyLine,function(){
+    if(!said)return;
+    box.innerHTML+='<div class="aio-meet-line"><b>'+esc(lead[1])+':</b> '+esc(lead[3])+'</div>';
+    $('aioMeetBox').scrollTop=$('aioMeetBox').scrollHeight;
+    document.querySelectorAll('#aio3d .aio-room').forEach(function(r){r.classList.toggle('aio-speaking',r.dataset.id===lead[0])});
+    var act=$('aioActivityName'),actT=$('aioActivityText');
+    if(act)act.textContent=lead[1];if(actT)actT.textContent='Nidhi Ma’am ko jawab de raha hai';
+    speak(lead[2],lead[3],function(){
+      document.querySelectorAll('#aio3d .aio-room.aio-speaking').forEach(function(r){r.classList.remove('aio-speaking')});
+      setMeetStatus('Jawab ho gaya, Nidhi Ma’am. Aur bolna ho to “Sab Suno” dabao, team phir chup hokar sunegi.');
+    });
+  });
+}
+function startRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    setMeetStatus('Is browser me mic voice typing support nahi hai, Nidhi Ma’am. Chrome ya Edge me mic chalega. Abhi neeche likh kar bhejo — team waise hi chup hokar sunegi.');
+    var inp=$('aioMeetType');if(inp)inp.focus();
+    return;
+  }
+  recDead=false;rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onresult=function(e){
+    var interim='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText=(finalText+' '+e.results[i][0].transcript).trim();
+      else interim+=e.results[i][0].transcript;
+    }
+    showTranscript((finalText+' '+interim).trim()||'…');
+    if(/bas,?\s*(ab\s*)?(jawab|jawaab)\s*do|meeting\s*(khatam|over)|thank\s*you\s*team|shukriya\s*team/i.test(finalText)){
+      finalText=finalText.replace(/bas,?\s*(ab\s*)?(jawab|jawaab)\s*do.*$/i,'').trim();
+      finishSpeaking();
+    }
+  };
+  rec.onerror=function(e){
+    if(!listening)return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')recDead=true;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')
+      setMeetStatus('Mic permission band hai, Nidhi Ma’am. Browser me mic Allow karo, ya neeche likh kar bhejo — team sun rahi hai.');
+    else if(e.error==='no-speech')
+      setMeetStatus('Team sun rahi hai, Nidhi Ma’am. Thoda paas se bolo, ya neeche likh kar bhejo.');
+  };
+  rec.onend=function(){
+    if(listening&&rec&&!recDead){try{rec.start()}catch(e){}}
+  };
+  try{rec.start()}catch(e){}
+}
+/* Banner + button */
+if(!$('aioSunoBanner')){
+  var banner=document.createElement('div');banner.id='aioSunoBanner';
+  banner.innerHTML='<div class="aio-suno-big">👂 NIDHI MA’AM BOL RAHI HAIN — SAB SUN RAHE HAIN</div>'
+    +'<div class="aio-suno-sub">Team silent hai · beech me koi nahi bolega · sab note kar rahe hain</div>';
+  root.appendChild(banner);
+}
+var bar=root.querySelector('.aio-bar');
+if(bar&&!$('aioSabSuno')){
+  var b=document.createElement('button');b.type='button';b.id='aioSabSuno';
+  b.textContent='👂 Sab Suno — Nidhi Ma’am';
+  b.title='Team command: jab Nidhi Ma’am bole, sab sunein. Saari awaazein band, mic on.';
+  b.addEventListener('click',function(){
+    if(listening)finishSpeaking();else enterListening(true);
+  });
+  bar.insertBefore(b,bar.firstChild);
+}
+ensureMeetBox();
+window.aioSunoState=function(){return{
+  button:!!$('aioSabSuno'),banner:!!$('aioSunoBanner'),listening:listening,
+  presence:document.querySelectorAll('#aioMeetPresence span').length,
+  transcript:($('aioMeetTranscript')||{}).textContent||'',
+  lastSaid:lastSaid,
+  recognition:!!(window.SpeechRecognition||window.webkitSpeechRecognition)}};
+window.aioSabSuno=function(){if(!listening)enterListening(true)};
+window.aioSunoFinish=finishSpeaking;
+window.aioSunoType=function(text){if(!listening)enterListening(false);finalText=text;showTranscript(text);finishSpeaking()};
+})();
+</script>
+
 </body>
 
 </html>
