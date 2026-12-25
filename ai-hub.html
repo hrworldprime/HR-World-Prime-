@@ -4647,7 +4647,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     </div>
     <div class="ait-row-agents">
       <div class="ait-cabin" data-cabin="scout"><div class="ait-cab-code">HWP-AI-01 · MALE VOICE</div><div class="ait-cab-name">Scout</div>
-      <div class="ait-cab-work">Client Acquisition + Outreach — tech mail batch + companies research</div>
+      <div class="ait-cab-work">Companies / Clients — All-India Research, All Data</div>
       <div class="ait-cab-nums">Target 5,000 · Done 688 · Pending 4,312</div>
       <span class="ait-cab-status" data-status="scout">● Working</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="rishi"><div class="ait-cab-code">HWP-AI-02 · MALE VOICE</div><div class="ait-cab-name">Rishi</div>
@@ -4663,7 +4663,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="ait-cab-nums">Target 5,000 · Done 5 · Pending 4,995</div>
       <span class="ait-cab-status" data-status="nishu">● Working</span><div class="ait-desk"></div></div>
       <div class="ait-cabin" data-cabin="param"><div class="ait-cab-code">HWP-AI-05 · MALE VOICE</div><div class="ait-cab-name">Param</div>
-      <div class="ait-cab-work">Hub / CRM + Monitoring + Accounts — count and mail checks</div>
+      <div class="ait-cab-work">Live Publishing — CRM / Backend / Live</div>
       <div class="ait-cab-nums">Target 5,000 · Done 64 · Pending 4,936</div>
       <span class="ait-cab-status" data-status="param">● Working</span><div class="ait-desk"></div></div>
     </div>
@@ -4810,16 +4810,16 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <script>
     (function(){
     var agents=[
-    {id:"scout",gender:"male",pitch:0.82,num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Live — tech mail batch + companies research",target:5000,doneToday:688,unit:"companies added to CRM today (25 Dec, 10:09 IST record)",
-     work:["Verified companies added to CRM","Outreach and reply drafts prepared","Repeat mail check: zero repeats"],
+    {id:"scout",gender:"male",pitch:0.82,num:"01",code:"HWP-AI-01",name:"Scout",role:"Companies / Clients — All-India Research, All Data",status:"Live — companies and clients research, all India, all data",target:5000,doneToday:688,unit:"companies added to CRM today (25 Dec, 10:09 IST record)",
+     work:["All-India companies and clients research — every state and city","Complete company data: website, mail, WhatsApp, opening, source","Verified companies added to CRM Clients, duplicate check first"],
      time:"09:15 Research · 11:30 Draft approval · 12:00 Approved mail batch",
-     line:"I am Scout, team code H W P A I 01. I find verified companies and prepare outreach drafts for your approval.",
-     tasks:[{t:"Tech-company mail batch of 150 prepared (send after Owner approval)",s:"done"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"ongoing"},{t:"New verified companies research and CRM add",s:"ongoing"},{t:"Approved mail batch send — cap and 1-minute gap",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings + Candidates",status:"Live — jobs verify and live, same-profile candidates search",target:5000,doneToday:1919,unit:"jobs live today (25 Dec, 10:09 IST record)",
-     work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Same-profile candidates searched with every live opening"],
+     line:"I am Scout, team code H W P A I 01. I research companies and clients across all India with complete data.",
+     tasks:[{t:"All-India companies and clients research — all data",s:"ongoing"},{t:"New startups and mid-size companies research",s:"ongoing"},{t:"Complete company data to Kabir for verification",s:"ongoing"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Candidates — Research, All Data + Jobs",status:"Live — candidates research with all data, jobs verified",target:5000,doneToday:1919,unit:"jobs live today (25 Dec, 10:09 IST record)",
+     work:["Candidates research — all data, every profile and city","Same-profile candidates searched with every live opening","Direct-employer corporate jobs, complete JD and About verified"],
      time:"09:15 Verify · 12:30 Live-ready list + candidates · 15:00 Held jobs",
-     line:"I am Rishi, team code H W P A I 02. I verify every job opening before it goes live, and I search same-profile candidates for live openings.",
-     tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Same-profile candidates search for live openings",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
+     line:"I am Rishi, team code H W P A I 02. I research candidates with complete data and verify every job opening.",
+     tasks:[{t:"Candidates research — all data, all profiles",s:"ongoing"},{t:"Same-profile candidates for every live opening",s:"ongoing"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Candidate data to Kabir for verification",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
     {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Shortlist + Interview Coordination",status:"Live — shortlist, interview scheduling and follow-up",target:5000,doneToday:6608,unit:"candidates added to CRM today before handover (25 Dec, 10:09 IST record) — minimum target crossed; new work: shortlist + interview coordination",
      work:["Opening-wise shortlist prepared from Rishi candidates","Interview scheduling support","Follow-up tracker updated with every status"],
      time:"09:30 Shortlist · 12:30 Interview coordination · 15:00 Follow-ups",
@@ -4830,11 +4830,11 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      time:"09:48 Daily draft · 18:30 Approved publish window",
      line:"I am Nishu, team code H W P A I 04. I prepare content, scripts and captions, and audit every design before sharing.",
      tasks:[{t:"Christmas reel posted on the company page — live and verified",s:"done"},{t:"Cinematic pre-launch films ready for Owner approval",s:"done"},{t:"Film caption final — waiting for Owner approval",s:"ongoing"},{t:"Today's content draft and screen",s:"incomplete"},{t:"Approved content publish window — 18:30 to 20:30",s:"incomplete"}]},
-    {id:"param",gender:"male",pitch:0.74,num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Live — CRM count + mail monitoring",target:5000,doneToday:64,unit:"monitoring checks completed today (25 Dec, 10:09 IST record)",
-     work:["Screen first, approval, then live","Mail, indexing and CRM monitoring","Payment records with verified revenue only"],
+    {id:"param",gender:"male",pitch:0.74,num:"05",code:"HWP-AI-05",name:"Param",role:"Live Publishing — CRM / Backend / Live",status:"Live — verified data published to CRM, backend and live",target:5000,doneToday:64,unit:"monitoring checks completed today (25 Dec, 10:09 IST record)",
+     work:["Verified and retested data published live","CRM and backend update with read-back check","Screen first, approval, then live"],
      time:"08:30 Overnight check · Every 2 hours mail check · 18:30 Report",
-     line:"I am Param, team code H W P A I 05. I look after the Hub, CRM, monitoring and accounts. Screen first, approval before live.",
-     tasks:[{t:"Overnight mail, indexing and CRM checks completed",s:"done"},{t:"Guru movable screen preview ready",s:"done"},{t:"AI Team codes, tabs and task board ready",s:"done"},{t:"AI Team tab live after Owner approval",s:"ongoing"},{t:"Day report to Baby — 18:30, EOD input 19:00",s:"incomplete"}]},
+     line:"I am Param, team code H W P A I 05. I publish verified data to CRM, backend and live, after retest and approval.",
+     tasks:[{t:"Dev passed data — CRM and backend publish",s:"ongoing"},{t:"Live publish with Apply match and read-back check",s:"ongoing"},{t:"CRM count and mail monitoring",s:"ongoing"},{t:"Day report to Baby — 18:30, EOD input 19:00",s:"incomplete"}]},
     {id:"aarav",gender:"male",pitch:0.8,num:"06",code:"HWP-AI-06",name:"Aarav",role:"SEO + Visibility",status:"Live — search visibility and indexing checks",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
      work:["Search ranking and visibility checks","Sitemap and indexing monitoring","Page titles and internal links audit"],
      time:"09:30 Visibility check · 13:00 Sitemap check · 17:00 Report",
@@ -4845,21 +4845,21 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      time:"09:30 Follow-ups · 13:00 Client calls support · 17:00 Tracker update",
      line:"I am Meera, team code H W P A I 07. I look after client relations and follow-ups, so no client reply is ever missed.",
      tasks:[{t:"Discussion client follow-up list prepared",s:"ongoing"},{t:"Reply drafts ready for Owner approval",s:"ongoing"},{t:"Relationship tracker update",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"kabir",gender:"male",pitch:0.76,num:"08",code:"HWP-AI-08",name:"Kabir",role:"Data Quality + Verification",status:"Live — duplicates and wrong-entry checks",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
-     work:["Duplicate entries flagged, never deleted","Contact details verified before use","Correct, verified and complete information only"],
+    {id:"kabir",gender:"male",pitch:0.76,num:"08",code:"HWP-AI-08",name:"Kabir",role:"Data Verification — Complete Data Verify",status:"Live — complete data verification before live",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
+     work:["Complete data verified: companies, candidates, institutes, jobs","Correct, verified and all information — nothing guessed","Duplicate and wrong entries flagged, never deleted"],
      time:"09:30 Data check · 13:00 Duplicate review · 17:00 Quality report",
-     line:"I am Kabir, team code H W P A I 08. I check data quality, so every record is correct and verified.",
-     tasks:[{t:"Duplicate and wrong-entry check",s:"ongoing"},{t:"Verified contact detail review",s:"ongoing"},{t:"Data quality report for Baby",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"sana",gender:"female",pitch:1.2,num:"09",code:"HWP-AI-09",name:"Sana",role:"Institutes + Campus",status:"Live — institute data and campus pipeline",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
-     work:["Institute data built and verified in CRM","Campus placement pipeline prepared","Fresher candidates linked to openings"],
+     line:"I am Kabir, team code H W P A I 08. I verify the complete data, so every record is correct and complete.",
+     tasks:[{t:"Scout company data verification",s:"ongoing"},{t:"Rishi candidate data verification",s:"ongoing"},{t:"Sana institute data verification",s:"ongoing"},{t:"Verified data to Dev for retest and reverify",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"sana",gender:"female",pitch:1.2,num:"09",code:"HWP-AI-09",name:"Sana",role:"Institutes — Search, All Data",status:"Live — institutes search, complete data in CRM",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
+     work:["Institutes search — all India, all data","Institute data built in CRM, mail only after Owner approval","Campus placement pipeline prepared"],
      time:"09:30 Institute data · 13:00 Campus pipeline · 17:00 Report",
-     line:"I am Sana, team code H W P A I 09. I look after institutes and campus placements, building the fresher pipeline.",
-     tasks:[{t:"Institute data verification and CRM add",s:"ongoing"},{t:"Campus placement pipeline preparation",s:"ongoing"},{t:"Institute list report for Baby",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"dev",gender:"male",pitch:0.72,num:"10",code:"HWP-AI-10",name:"Dev",role:"Tech Support + Automation",status:"Live — Hub support and workflow automation",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
-     work:["Hub and CRM tech support","Workflow automation with testing first","Every fix checked before live"],
+     line:"I am Sana, team code H W P A I 09. I search institutes across all India and build complete institute data.",
+     tasks:[{t:"Institutes search — all India, all data",s:"ongoing"},{t:"Institute data to Kabir for verification",s:"ongoing"},{t:"Campus placement pipeline preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"dev",gender:"male",pitch:0.72,num:"10",code:"HWP-AI-10",name:"Dev",role:"Retest + Reverify — Complete Check Before Live",status:"Live — complete retest and reverify before live",target:5000,doneToday:0,unit:"new department from today (25 Dec) — counting starts today",
+     work:["Complete retest and reverify of verified data","Recheck original source, Apply match and leak scan","Anything missed or failed stays held, never live"],
      time:"09:30 Support check · 13:00 Automation test · 17:00 Tech report",
-     line:"I am Dev, team code H W P A I 10. I handle tech support and automation, testing every fix before it goes live.",
-     tasks:[{t:"Hub and CRM support check",s:"ongoing"},{t:"Automation test on one section first",s:"ongoing"},{t:"Tech report for Baby",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+     line:"I am Dev, team code H W P A I 10. I retest and reverify the complete data before anything goes live.",
+     tasks:[{t:"Complete retest of Kabir verified data",s:"ongoing"},{t:"Reverify source, Apply match and leak scan",s:"ongoing"},{t:"Passed data to Param for live publishing",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
     {id:"owner",gender:"female",pitch:1.08,num:"OWNER",code:"OWNER-06",name:"Owner — Nidhi",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
      work:["Client conversations and earning decisions","Approve, change or hold every outside step","Daily priority and final direction"],
      time:"09:00 Stand-up · 11:30 Approvals · 19:00 Day report",
@@ -5083,8 +5083,8 @@ const root=document.getElementById('aio3d');let suppressRoomClick=0;function roo
 
 const members=[
 {id:'owner',name:'Owner — Nidhi',code:'OWNER-06',role:'Founder · Final Decision',x:590,y:110,c:'#0e5c3f',c2:'#e8c66a',desc:'Final approval: client terms, mail, job live, candidate share, post, Hub live, logo and payment. No agent sends anything outside without Owner approval.'},
-{id:'scout',name:'Scout',code:'HWP-AI-01',role:'Client Acquisition + Outreach',x:300,y:190,c:'#0f766e',c2:'#5eead4',desc:'Research: new companies, verified mail and WhatsApp, CRM add, outreach drafts. Reports who is client side working and who is the HR contact.'},
-{id:'rishi',name:'Rishi',code:'HWP-AI-02',role:'Verified Jobs + Candidates',x:880,y:190,c:'#1d4ed8',c2:'#93c5fd',desc:'Direct-employer corporate jobs and same-opening candidates. Full JD, About Company and eligibility verified. Recheck, reverify, retest before live.'},
+{id:'scout',name:'Scout',code:'HWP-AI-01',role:'Companies / Clients — All-India Research, All Data',x:300,y:190,c:'#0f766e',c2:'#5eead4',desc:'All-India companies and clients research with complete data: website, mail, WhatsApp, opening and source. Verified companies go to Kabir for data verification.'},
+{id:'rishi',name:'Rishi',code:'HWP-AI-02',role:'Candidates — Research, All Data + Jobs',x:880,y:190,c:'#1d4ed8',c2:'#93c5fd',desc:'Candidates research with complete data for every profile, plus direct-employer jobs. Candidate data goes to Kabir for verification.'},
 {id:'shasha',name:'Shasha',code:'HWP-AI-03',role:'Shortlist + Interview Coordination',x:235,y:430,c:'#9d2c4a',c2:'#fda4af',desc:'Opening-wise shortlist from Rishi candidates, interview scheduling and follow-up. Consent and availability checked before any candidate is shared.'},
 {id:'nishu',name:'Nishu',code:'HWP-AI-04',role:'Content + Social',x:945,y:430,c:'#a16207',c2:'#fde68a',desc:'Reference-first content, original script and caption, audit before sharing. Post only after Owner approval.'},
 {id:'param',name:'Param',code:'HWP-AI-05',role:'Tech & Developers Lead · Hub / CRM',x:590,y:540,c:'#6d28d9',c2:'#c4b5fd',desc:'Leads the Tech and Developers department with nine specialist sub-agents. Hub and CRM protected. Screen first, approval, then live. Hourly update, meeting reports and payment records.'}];
