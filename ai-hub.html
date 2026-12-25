@@ -15482,6 +15482,187 @@ body:has(#tab-aiteam:not(.hidden)) main{max-width:1460px!important;width:100%;pa
   setTimeout(build,800);
 })();
 </script>
+
+<!-- employee-life-25dec: Nidhi Ma'am - sabko actual employee jaise behave karna hai:
+     hansi mazak, question answer, meeting, discussion, goals, targets, promotions.
+     Office Life sequence (voice + transcript), Ask Team Q&A, Goals & Targets board,
+     Promotions ladder. Sab agents Nidhi Ma'am bolte hain. Koi fake done/promotion claim nahi,
+     promotion sirf Baby recommendation + Nidhi Ma'am approval se. Kuch move/delete nahi. -->
+<style>
+#aio3d .aio-bar{flex-wrap:wrap;justify-content:center;row-gap:8px}
+#aio3d .aio-life-btn{cursor:pointer;border:1px solid #e8c66a;background:linear-gradient(165deg,#14532d,#052e16);color:#ffe9a8;font-weight:800;border-radius:999px;padding:10px 15px;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .2s,box-shadow .2s}
+#aio3d .aio-life-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 2px rgba(232,198,106,.4)}
+#aio3d .aio-life-btn.aio-life-on{background:linear-gradient(165deg,#b45309,#78350f);color:#fff}
+#aio3d #aioLifeBox{margin:12px 0 4px;border:1px solid rgba(232,198,106,.55);background:rgba(6,21,15,.78);border-radius:14px;padding:12px;max-height:330px;overflow:auto}
+#aio3d #aioLifeBox .aio-life-title{color:#ffe9a8;font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:8px}
+#aio3d #aioLifeBody{color:#e7f2e9;font-size:13px;line-height:1.6}
+#aio3d #aioLifeBody b{color:#ffe9a8}
+#aio3d #aioLifeBody .aio-life-line{background:#ffffff0d;border-radius:10px;padding:8px 10px;margin:7px 0}
+#aio3d #aioLifeBody table{width:100%;border-collapse:collapse;font-size:12px;background:transparent!important;color:#e7f2e9!important}
+#aio3d #aioLifeBody td,#aio3d #aioLifeBody th{border-bottom:1px solid #ffffff1f;padding:6px 5px;text-align:left;vertical-align:top;background:transparent!important;color:#e7f2e9!important}
+#aio3d #aioLifeBody tr{background:transparent!important}
+#aio3d #aioLifeBody th{color:#ffe9a8;background:transparent}
+#aio3d #aioPName{color:#ffe9a8}
+#aio3d .aio-life-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#aio3d #aioLifeQ{flex:1;min-width:150px;border-radius:999px;border:1px solid #ffffff33;background:#04110d;color:#fff;padding:10px 14px;font-size:13px;outline:none}
+#aio3d #aioLifeQ:focus{border-color:#e8c66a}
+#aio3d .aio-life-ask{cursor:pointer;border:1px solid #2ee59d;background:#06231a;color:#9fe8c6;font-weight:800;border-radius:999px;padding:10px 15px;font-size:13px}
+@media(max-width:900px){#aio3d .aio-life-btn{padding:9px 11px;font-size:12px}#aio3d #aioLifeBox{max-height:280px}}
+</style>
+<script>(function(){
+var root=document.getElementById('aio3d');if(!root||root.dataset.lifeReady)return;root.dataset.lifeReady='1';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TEAM=[
+ ['baby','Baby','male','Co-Founder & HOD','Team audit, meeting chair, final report to Nidhi Ma\u2019am','20 agents audit + hourly report'],
+ ['scout','Scout','male','Research / Client Desk Lead','Verified companies, clients and HR contacts','5,000 verified records'],
+ ['rishi','Rishi','male','Candidate Hub Lead','Verified jobs and candidate research','5,000 verified records'],
+ ['shasha','Damon','male','Placements & Interviews Lead','Shortlist, interview coordination, joining follow-up','5,000 shortlist actions'],
+ ['nishu','Nishu','female','Marketing Department Lead','Brand, social content and publishing drafts','5,000 content actions'],
+ ['param','Param','male','Pay, Bill & Tech Lead','Hub, CRM, accounts and 9 tech sub-agents','5,000 tech/CRM actions'],
+ ['aarav','Aarav','male','Talent Department Lead','Talent pools, job visibility, referral engine','2,000 talent actions'],
+ ['meera','Meera','female','Client Relations','Client follow-ups and relationship care','2,000 follow-ups'],
+ ['kabir','Kabir','male','Compliance & Verification Lead','Data verification before anything goes live','3,000 verifications'],
+ ['sana','Sana','female','Institutes','Institute search and complete data','2,000 institute records'],
+ ['dev','Dev','male','Compliance & Verification','Recheck, reverify and retest before live','3,000 retests'],
+ ['vihaan','Vihaan','male','Marketing Department','Video production','500 videos'],
+ ['ira','Ira','female','Marketing Department','Script writing and hooks','500 scripts'],
+ ['tara','Tara','female','Talent Department','Social reach for talent and jobs','1,000 posts/actions'],
+ ['arjun','Arjun','male','Pay, Bill & Tech','Tech and website support','1,000 tech actions'],
+ ['reyansh','Reyansh','male','Research Department','Jobs research support, JD and About detail','3,000 job records'],
+ ['anaya','Anaya','female','Candidate Hub','Candidate support and guidance','2,000 candidate actions'],
+ ['vivaan','Vivaan','male','Client Desk','Mail outreach within daily caps and approval','2,000 outreach actions'],
+ ['myra','Myra','female','Marketing Department','Design and creative','500 designs'],
+ ['aditya','Aditya','male','Talent Department','SEO content for jobs and careers','500 content pieces'],
+ ['kiara','Kiara','female','Pay, Bill & Tech','Accounts support, invoice and receipt records','1,000 account actions']];
+var byId={};TEAM.forEach(function(a){byId[a[0]]={id:a[0],name:a[1],gender:a[2],role:a[3],goal:a[4],target:a[5]}});byId.damon=byId.shasha;
+var playing=false,queue=[],timer=null;
+function speak(agent,text,done){
+  if(window.hwpHumanVoice)hwpHumanVoice.speak(agent.gender,text,done);
+  else if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=.96;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}
+  else if(done)setTimeout(done,600);
+}
+function stopLife(){
+  playing=false;queue=[];if(timer)clearTimeout(timer);
+  if(window.hwpHumanVoice)hwpHumanVoice.stop();else if(window.speechSynthesis)speechSynthesis.cancel();
+  var b=$('aioLifeBtn');if(b){b.textContent='\uD83D\uDE04 Office Life';b.classList.remove('aio-life-on')}
+  document.querySelectorAll('#aio3d .aio-room.aio-speaking').forEach(function(r){r.classList.remove('aio-speaking')});
+}
+function ensureBox(){
+  if($('aioLifeBox'))return $('aioLifeBox');
+  var panel=$('aioPanel');if(!panel)return null;
+  var box=document.createElement('div');box.id='aioLifeBox';
+  box.innerHTML='<div class="aio-life-title">OFFICE LIFE \u00B7 EMPLOYEE CULTURE</div><div id="aioLifeBody"></div>'
+    +'<div class="aio-life-row"><input id="aioLifeQ" type="text" placeholder="Team se question poochho, Nidhi Ma\u2019am\u2026" aria-label="Ask the team a question">'
+    +'<button type="button" class="aio-life-ask" id="aioLifeAsk">Ask Team</button></div>';
+  var anchor=$('aioMicBox')||$('aioReportLine')||$('aioTalk');panel.insertBefore(box,anchor);
+  $('aioLifeAsk').addEventListener('click',function(){var v=$('aioLifeQ').value.trim();if(v){$('aioLifeQ').value='';askTeam(v)}});
+  $('aioLifeQ').addEventListener('keydown',function(e){if(e.key==='Enter')$('aioLifeAsk').click()});
+  return box;
+}
+function openBox(title,html){
+  ensureBox();
+  var panel=$('aioPanel');panel.style.display='block';panel.classList.add('aio-open');
+  $('aioPName').textContent=title;
+  $('aioPRole').textContent='Actual employee culture \u00B7 Reports to Baby HOD \u00B7 Final approval: Nidhi Ma\u2019am';
+  $('aioPText').textContent='Hansi-mazak, question-answer, meeting, discussion, goals, targets aur promotions \u2014 sab asal office ki tarah, professional limit ke saath.';
+  $('aioTasks').innerHTML='';
+  $('aioLifeBody').innerHTML=html;
+  var rl=$('aioReportLine');if(rl)rl.textContent='Reports to Baby (Co-Founder & HOD) first, then Nidhi Ma\u2019am.';
+}
+function lineHtml(agent,text){return '<div class="aio-life-line"><b>'+esc(agent.name)+':</b> '+esc(text)+'</div>'}
+function playLines(lines,title){
+  stopLife();openBox(title,'');playing=true;
+  var b=$('aioLifeBtn');if(b){b.textContent='\u25A0 Stop Office Life';b.classList.add('aio-life-on')}
+  queue=lines.slice();
+  var next=function(){
+    if(!playing)return;
+    if(!queue.length){stopLife();return}
+    var item=queue.shift(),agent=byId[item[0]],text=item[1];
+    $('aioLifeBody').innerHTML+=lineHtml(agent,text);
+    $('aioLifeBox').scrollTop=$('aioLifeBox').scrollHeight;
+    var act=$('aioActivityName'),actT=$('aioActivityText');
+    if(act)act.textContent=agent.name;if(actT)actT.textContent=text.slice(0,90);
+    document.querySelectorAll('#aio3d .aio-room').forEach(function(r){r.classList.toggle('aio-speaking',r.dataset.id===agent.id)});
+    var moved=false,advance=function(){if(moved||!playing)return;moved=true;timer=setTimeout(next,350)};
+    speak(agent,text,advance);
+    timer=setTimeout(advance,Math.max(4500,text.length*95));
+  };
+  next();
+}
+function officeLife(){
+  if(playing){stopLife();return}
+  playLines([
+   ['baby','Good day, Nidhi Ma\u2019am. Team, stand-up shuru karte hain. Pehle smile, phir numbers.'],
+   ['scout','Nidhi Ma\u2019am, main client research me itna ghus gaya tha, chai bhi mujhe follow-up mail samajh kar dekh rahi thi.'],
+   ['nishu','Scout, chai ko bhi content bana dun? Hook ready hai: ek cup, teen client replies.'],
+   ['damon','Question, Baby. Shortlist ready ho to pehle kisko bhejun?'],
+   ['baby','Damon, pehle mujhe. Main audit karunga, phir Nidhi Ma\u2019am approval dengi. Bina approval candidate share nahi hoga.'],
+   ['param','Aur Hub me kuch live karne se pehle screen, test, verify, retest. Ye mera office rule hai, Nidhi Ma\u2019am.'],
+   ['kabir','Main verification me galti pakad lun to gussa mat hona team, wahi meri promotion wali quality hai.'],
+   ['dev','Kabir, tum pakdo, main retest karunga. Hum dono office ke CCTV hain, bas camera ki jagah checklist hai.'],
+   ['rishi','Nidhi Ma\u2019am, mera target clear hai: verified jobs aur candidates, numbers ke saath. Guess bilkul nahi.'],
+   ['baby','Bilkul. Meeting 12 baje aur 6 baje, hourly update numbers ke saath. Hansi chalegi, kaam bhi chalega, aur final decision hamesha Nidhi Ma\u2019am ka hoga.']
+  ],'Office Life \u00B7 Hansi, Q&A, Meeting');
+}
+function goalsBoard(){
+  stopLife();
+  var rows=TEAM.map(function(a){return '<tr><td><b>'+esc(a[1])+'</b><br>'+esc(a[3])+'</td><td>'+esc(a[4])+'</td><td><b>'+esc(a[5])+'</b></td></tr>'}).join('');
+  openBox('Goals & Targets','<div class="aio-life-line"><b>Rule, Nidhi Ma\u2019am:</b> har task numbers ke saath \u2014 Target, Done, Pending. Done aur Pending har hourly report me asal numbers se update honge, yahan fake progress nahi dikhega.</div>'
+    +'<table><tr><th>Employee</th><th>Goal</th><th>Target</th></tr>'+rows+'</table>'
+    +'<div class="aio-life-line">Review: hourly update, meeting 12 PM aur 6 PM. Baby audit karega, final approval Nidhi Ma\u2019am dengi.</div>');
+  speak(byId.baby,'Nidhi Ma\u2019am, goals aur targets board ready hai. Har employee ka goal aur target clear hai. Done aur pending asal numbers ke saath hourly report me aayenge.');
+}
+function promotionsBoard(){
+  stopLife();
+  openBox('Promotions & Growth',
+    '<div class="aio-life-line"><b>Promotion ladder:</b> Agent \u2192 Senior Agent \u2192 Team Lead \u2192 Department Lead \u2192 HOD Nominee.</div>'
+    +'<div class="aio-life-line"><b>Promotion kis par milega:</b> verified output, target numbers, quality, galti kam, discipline, teamwork, meeting me clear reporting, aur Nidhi Ma\u2019am ke rules follow karna.</div>'
+    +'<div class="aio-life-line"><b>Current leads:</b> Scout (Research/Client Desk), Rishi (Candidate Hub), Damon (Placements), Nishu (Marketing), Param (Tech), Aarav (Talent), Kabir (Compliance). Baby Co-Founder &amp; HOD hai.</div>'
+    +'<div class="aio-life-line"><b>Process:</b> har month Baby performance review karke recommendation dega. Promotion sirf Nidhi Ma\u2019am ki approval se hoga \u2014 koi khud ko promote nahi karega, fake title nahi milega.</div>'
+    +'<div class="aio-life-line"><b>Team spirit:</b> accha kaam par appreciation, galti par seekh, hansi-mazak professional limit me. Yahi asal office culture hai.</div>');
+  speak(byId.baby,'Nidhi Ma\u2019am, promotions ka ladder ready hai. Performance, quality aur teamwork par Baby recommendation dega, aur promotion sirf aapki approval se hoga.');
+}
+function askTeam(q){
+  stopLife();
+  var s=q.toLowerCase(),agent=byId.baby,answer='';
+  if(/promotion|promote|growth|senior|lead banna/.test(s)){agent=byId.baby;answer='Nidhi Ma\u2019am, promotion performance par milega: verified output, target, quality, discipline aur teamwork. Main monthly review karke recommendation dunga, final approval aapka hoga.'}
+  else if(/target|goal|number|kitna/.test(s)){agent=byId.param;answer='Nidhi Ma\u2019am, har employee ka target board par clear hai. Core team ka minimum target paanch hazaar hai. Done aur pending numbers hourly report me aayenge.'}
+  else if(/meeting|discuss|stand.?up/.test(s)){agent=byId.baby;answer='Nidhi Ma\u2019am, team meeting dopahar baarah baje aur shaam chhah baje hai. Sab available rahenge, aap mic se bol sakti hain, main chair karunga.'}
+  else if(/joke|mazak|hansi|funny|chai/.test(s)){agent=byId.nishu;answer='Nidhi Ma\u2019am, office joke suniye: Scout ne chai se kaha, tum bhi follow-up ho kya, roz aa jati ho. Team hass padi, kaam phir shuru.'}
+  else if(/client|company|hr contact|mail/.test(s)){agent=byId.scout;answer='Nidhi Ma\u2019am, client side main aur Meera, Vivaan dekhte hain. Verified company aur HR contact pehle Kabir verify karega, mail aapki approval ke baad hi jayega.'}
+  else if(/job|candidate|shortlist|interview/.test(s)){agent=byId.shasha;answer='Nidhi Ma\u2019am, Rishi verified jobs aur candidates layega, main shortlist aur interview coordinate karunga. Candidate share aapki approval ke baad hoga.'}
+  else if(/content|video|social|design|script/.test(s)){agent=byId.nishu;answer='Nidhi Ma\u2019am, Marketing Department me main, Vihaan, Ira aur Myra hain. Talent Department alag hai, Aarav lead hai. Post aapki approval ke baad hoga.'}
+  else if(/kaun|who|best|intelligent|accha employee/.test(s)){agent=byId.baby;answer='Nidhi Ma\u2019am, har employee apne kaam me best banne ki koshish karega. Main audit karke monthly best performer ki recommendation aapko dunga.'}
+  else{answer='Nidhi Ma\u2019am, question note kar liya: '+q+'. Team is par discussion karke Baby HOD ko report degi, aur jawab numbers aur proof ke saath aapko milega.'}
+  openBox('Ask Team \u00B7 Question Answer',lineHtml({name:'Nidhi Ma\u2019am'},q)+lineHtml(agent,answer));
+  speak(agent,answer);
+}
+var bar=root.querySelector('.aio-bar');
+if(bar&&!$('aioLifeBtn')){
+  var b1=document.createElement('button');b1.type='button';b1.id='aioLifeBtn';b1.className='aio-life-btn';
+  b1.textContent='\uD83D\uDE04 Office Life';b1.title='Hansi-mazak, Q&A, meeting discussion \u2014 actual employee style';
+  b1.addEventListener('click',officeLife);bar.appendChild(b1);
+  var b2=document.createElement('button');b2.type='button';b2.id='aioGoalsBtn';b2.className='aio-life-btn';
+  b2.textContent='\uD83C\uDFAF Goals';b2.title='Har employee ka goal aur target';
+  b2.addEventListener('click',goalsBoard);bar.appendChild(b2);
+  var b3=document.createElement('button');b3.type='button';b3.id='aioPromoBtn';b3.className='aio-life-btn';
+  b3.textContent='\uD83C\uDFC6 Promotions';b3.title='Promotion ladder aur process';
+  b3.addEventListener('click',promotionsBoard);bar.appendChild(b3);
+}
+var meet=$('aioMeeting');
+if(meet)meet.addEventListener('click',function(){
+  openBox('Team Meeting \u00B7 12 PM & 6 PM',
+   '<div class="aio-life-line"><b>Agenda, Nidhi Ma\u2019am:</b> kal kya done, aaj kya ongoing, kahan approval chahiye, target numbers, aur ek acchi baat team ke liye.</div>'
+   +'<div class="aio-life-line">Sab 20 employees available rahenge. Baby chair karega, har lead apne numbers dega, question-answer hoga, aur final decision Nidhi Ma\u2019am ka hoga.</div>');
+});
+ensureBox();
+var om=$('aioOwnerMic');if(om)om.textContent='\uD83C\uDFA4 Owner Mic \u2014 Bolo, Nidhi Ma\u2019am';
+window.aioLifeState=function(){return{playing:playing,buttons:['aioLifeBtn','aioGoalsBtn','aioPromoBtn'].filter(function(id){return !!$(id)}),team:TEAM.length,box:!!$('aioLifeBox')}};
+window.aioAskTeam=askTeam;window.aioGoalsBoard=goalsBoard;window.aioPromotionsBoard=promotionsBoard;window.aioOfficeLife=officeLife;
+})();
+</script>
+
 </body>
 
 </html>
