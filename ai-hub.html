@@ -5103,7 +5103,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 @keyframes aio-aurora{to{transform:translate(3%,-2%) scale(1.06) rotate(1deg);opacity:.82}}
 @keyframes aio-lightSweep{0%,58%{transform:translateX(-58%)}82%,100%{transform:translateX(58%)}}#aio3d header,#aio3d .aio-bar{animation:aio-riseIn .8s cubic-bezier(.2,.8,.2,1) both}#aio3d .aio-bar{animation-delay:.16s}
 @keyframes aio-riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}#aio3d .aio-logo,#aio3d .aio-live,#aio3d #aio3d nav{box-shadow:0 14px 36px #0008,inset 0 1px #ffffff14;backdrop-filter:blur(12px)}#aio3d nav span{transition:.25s}#aio3d nav span:hover{color:#fff;background:#ffffff12;transform:translateY(-1px)}#aio3d nav span.aio-on{box-shadow:0 0 22px #2ee59d33}#aio3d h1{color:#fff;font-weight:900;letter-spacing:.015em}#aio3d h1 em{background:linear-gradient(100deg,#b98a2e,#ffe9a8,#e8c66a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:aio-titleShine 5.5s ease-in-out infinite;filter:drop-shadow(0 0 18px #e8c66a44)}
-@keyframes aio-titleShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}#aio3d .aio-room{transform-box:fill-box;transform-origin:center;transition:filter .3s ease,transform .35s cubic-bezier(.2,.8,.2,1)}#aio3d .aio-room:hover{transform:translateY(-5px) scale(1.018);filter:brightness(1.22) drop-shadow(0 18px 24px #0009)}#aio3d .aio-room.aio-speaking{animation:aio-speakingRoom 1.15s ease-in-out infinite}
+@keyframes aio-titleShine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}#aio3d .aio-room{transform-box:view-box;transform-origin:0 0;transition:filter .3s ease}#aio3d .aio-room:hover{filter:brightness(1.22) drop-shadow(0 18px 24px #0009)}#aio3d .aio-room.aio-speaking{animation:aio-speakingRoom 1.15s ease-in-out infinite}
 @keyframes aio-speakingRoom{0%,100%{filter:brightness(1.28) drop-shadow(0 0 14px #e8c66a99)}50%{filter:brightness(1.48) drop-shadow(0 0 34px #e8c66a)}}#aio3d .aio-room-halo{fill:none;stroke:#e8c66a;stroke-width:1.1;opacity:.16;transform-box:fill-box;transform-origin:center;animation:aio-haloPulse 3.2s ease-out infinite}
 @keyframes aio-haloPulse{0%{transform:scale(.88);opacity:.3}72%,100%{transform:scale(1.08);opacity:0}}#aio3d .aio-screen-glow{animation:aio-screenFlicker 2.8s ease-in-out infinite}
 @keyframes aio-screenFlicker{0%,100%{opacity:.72}50%{opacity:1}}#aio3d .aio-lamp-glow{filter:drop-shadow(0 0 12px #ffe9a8);animation:aio-lampPulse 2.6s ease-in-out infinite}
@@ -5434,7 +5434,7 @@ document.getElementById('aioDiscuss').onclick=()=>{
  next()};
 document.getElementById('aioMeeting').onclick=()=>{focusWhole();showPanel('Team Meeting','Daily 12:00 PM & 6:00 PM IST','All 20 agents and Owner Nidhi — all available. Reports go to Baby (HOD) first, then audited summary to Owner.',[])};
 // movable office + reference-style cinematic camera: slow tour, room focus, drag pan and zoom
-const fit=()=>Math.min(.86,Math.max(.3,(rootWidth()-24)/1180));const defaultTx=()=>0;const defaultTy=()=>rootWidth()<900?-150:-55;
+const fit=()=>{var rw=rootWidth();if(rw<50)return .3;return Math.min(.88,Math.max(.26,(rw-18)/1180))};const defaultTx=()=>0;const defaultTy=()=>rootWidth()<900?-150:-52;
 let tx=defaultTx(),ty=defaultTy(),scale=fit(),drag=null,lastRootWidth=rootWidth(),userMoved=false;
 let cam={x:0,y:0,s:1},camTarget={x:0,y:0,s:1},lastInteraction=Date.now(),tourIndex=0;
 const world=document.getElementById('aioWorld'),stage=document.getElementById('aioStage'),mapView=document.getElementById('aioMapView');
@@ -5447,7 +5447,7 @@ function focusWhole(){}
 function focusMember(id){}
 // office fixed: relayout only when the tab width changes, never pan/zoom/tour
 (function cameraLoop(){
- var rw=rootWidth();if(rw>0&&Math.abs(rw-lastRootWidth)>40){lastRootWidth=rw;scale=fit();tx=defaultTx();ty=defaultTy();apply()}
+ var rw=rootWidth();if(rw>0&&Math.abs(rw-lastRootWidth)>2){lastRootWidth=rw;scale=fit();tx=defaultTx();ty=defaultTy();apply()}
  requestAnimationFrame(cameraLoop);
 })();
 apply();
@@ -15095,6 +15095,55 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){var ids=['hwpGuruBtn','hwpAsstBtn'];function sync(){var tab=document.getElementById('tab-aiteam');var on=tab&&!tab.classList.contains('hidden')&&tab.offsetParent!==null;ids.forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=on?'none':'';});document.querySelectorAll('.hwp-wa-float').forEach(function(e){e.style.display=on?'none':'';});if(on){['hwpGuruPanel','hwpAsstPanel'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}}
 setInterval(sync,400);document.addEventListener('click',function(){setTimeout(sync,80)});sync();})();
 </script>
+
+<style>/* office-fullwidth-floor-25dec: Nidhi - screen cut ho rahi hai, poori dikhao + floor thoda badhiya karo.
+   Kuch move/delete nahi. Office upar, phir Live Floor - order waisa hi. Task screen par nahi, click par hi. */
+html,body{overflow-x:hidden!important;overflow-x:clip!important;max-width:100%}
+/* AI Team screen par poori width - side blank area nahi */
+body:has(#tab-aiteam:not(.hidden)) main{max-width:1460px!important;width:100%;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box}
+#crm,#tab-aiteam{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#tab-aiteam .ait-top,#tab-aiteam .ait-bar{max-width:100%;box-sizing:border-box}
+#tab-aiteam .ait-bar input{flex:1 1 220px;min-width:0}
+#tab-aiteam .ait-bar button{flex:0 1 auto;white-space:normal}
+/* Office poori width, header wrap, stage cut nahi */
+#aio3d{width:100%!important;max-width:100%!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
+#aio3d header{flex-wrap:wrap;row-gap:8px}
+#aio3d nav{flex-wrap:wrap;margin-left:auto}
+#aio3d #aioStage{width:100%;max-width:100%}
+#aio3d .aio-sub{padding-left:14px;padding-right:14px;box-sizing:border-box}
+#aio3d .aio-chip{max-width:min(198px,44vw)}
+/* Band side panel blank white screen nahi banega, overflow bhi nahi */
+#tab-aiteam .ait-side{visibility:hidden;pointer-events:none;transform:translateX(110%);transition:transform .35s ease,visibility 0s linear .35s;box-sizing:border-box}
+#tab-aiteam .ait-side.ait-side-open{visibility:visible;pointer-events:auto;transform:translateX(0);transition:transform .35s ease}
+/* ---- Live Floor badhiya look ---- */
+#tab-aiteam .ait-office{width:100%;max-width:100%;box-sizing:border-box;padding:22px;border-radius:28px;
+ background:radial-gradient(720px 300px at 50% -60px,rgba(232,198,106,.38),transparent 70%),linear-gradient(165deg,#fffaf0,#f6ecd2 55%,#efe0ba);
+ border:1.5px solid #c9a44c;box-shadow:0 26px 54px rgba(15,61,46,.20),inset 0 1px 0 #fffdf4}
+#tab-aiteam .ait-office::before{background:repeating-linear-gradient(90deg,transparent 0 44px,rgba(154,123,45,.08) 44px 45px),repeating-linear-gradient(0deg,transparent 0 44px,rgba(154,123,45,.08) 44px 45px),radial-gradient(600px 220px at 85% 0%,rgba(46,229,157,.12),transparent 70%)}
+#tab-aiteam .ait-off-head{margin-bottom:16px}
+#tab-aiteam .ait-off-title{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:.01em;color:#0c3527;text-shadow:0 1px 0 #fffdf4}
+#tab-aiteam .ait-live{box-shadow:0 8px 20px rgba(15,61,46,.28);border:1px solid rgba(232,198,106,.65)}
+#tab-aiteam .ait-row-top{grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,.95fr) minmax(0,.62fr) minmax(0,.82fr);gap:14px}
+#tab-aiteam .ait-row-agents{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#tab-aiteam .ait-cabin{min-width:0;min-height:136px;border-radius:20px;padding:14px 14px 50px;overflow:hidden;
+ background:linear-gradient(165deg,#fffef8,#fbf3d9);border:1.5px solid #d8c690;
+ box-shadow:0 12px 26px rgba(15,61,46,.13),inset 0 -16px 0 rgba(201,162,39,.14);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+#tab-aiteam .ait-cabin::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#0f3d2e,#c9a227,#e8c66a,#0f3d2e);opacity:.9}
+#tab-aiteam .ait-cabin:hover{transform:translateY(-4px);border-color:#c9a227;box-shadow:0 20px 38px rgba(15,61,46,.22),inset 0 -16px 0 rgba(201,162,39,.16)}
+#tab-aiteam .ait-cabin.ait-cab-owner{background:linear-gradient(160deg,#0c3527,#17614a);border-color:#e8c66a;box-shadow:0 18px 38px rgba(12,53,39,.38),inset 0 0 0 1px rgba(232,198,106,.35)}
+#tab-aiteam .ait-cabin.ait-cab-meet{background:linear-gradient(160deg,#fff8df,#f3e3ae)}
+#tab-aiteam .ait-cabin.ait-cab-break{background:linear-gradient(160deg,#f0f8ee,#dcefd8)}
+#tab-aiteam .ait-cabin.ait-cab-reception{background:linear-gradient(160deg,#fdf3d8,#f0dc9f)}
+#tab-aiteam .ait-cab-name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+#tab-aiteam .ait-cab-status{box-shadow:inset 0 0 0 1px rgba(20,83,45,.16)}
+#tab-aiteam .ait-desk{background:linear-gradient(180deg,#c79a4b,#8a6526);box-shadow:0 5px 10px rgba(15,61,46,.28)}
+#tab-aiteam .ait-desk::after{background:#0c3527;border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.55)}
+#tab-aiteam .ait-avatar{box-shadow:0 12px 24px rgba(15,61,46,.38),0 0 0 3px rgba(232,198,106,.45)}
+#tab-aiteam .ait-feed{background:linear-gradient(120deg,#0c3527,#17614a);border:1px solid rgba(232,198,106,.6);box-shadow:0 14px 30px rgba(12,53,39,.30);border-radius:16px;padding:13px 18px}
+@media(max-width:1100px){#tab-aiteam .ait-row-agents{grid-template-columns:repeat(3,minmax(0,1fr))}#tab-aiteam .ait-row-top{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#tab-aiteam .ait-row-agents{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-aiteam .ait-row-top{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-aiteam .ait-office{padding:14px}#aio3d nav{margin-left:0}}
+</style>
 </body>
 
 </html>
