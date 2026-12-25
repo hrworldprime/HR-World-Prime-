@@ -15947,6 +15947,109 @@ window.aioSunoType=function(text){if(!listening)enterListening(false);finalText=
 @media(max-width:900px){#aio3d{height:1540px}#aio3d .aio-bar{padding:12px 10px 16px}#aio3d #aioPanel{bottom:380px}}
 </style>
 
+<!-- Christmas Party Mode — 25 Dec 2026, 1:30-2:00 PM (Nidhi Ma'am order). Overlay only, layout/cabins unchanged. -->
+<style>
+#aioParty{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden;display:none}
+#aio3d.aio-party-on #aioParty{display:block}
+#aioParty .ap-banner{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#7a1020,#0e5c3f,#7a1020);border:2px solid #e8c66a;color:#fff8e6;border-radius:999px;padding:10px 26px;font-weight:800;font-size:19px;letter-spacing:.4px;text-align:center;box-shadow:0 12px 34px #000c;white-space:nowrap;max-width:94%}
+#aioParty .ap-banner small{display:block;font-size:12.5px;font-weight:600;color:#ffe9a8;margin-top:2px;white-space:normal}
+#aioParty .ap-lights{position:absolute;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-around}
+#aioParty .ap-lights i{width:11px;height:11px;border-radius:50%;margin-top:6px;animation:apBlink 1s infinite alternate}
+@keyframes apBlink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+#aioParty .ap-tree{position:absolute;left:18px;bottom:170px;width:110px;text-align:center;filter:drop-shadow(0 10px 18px #000a)}
+#aioParty .ap-tree .ap-star{font-size:30px;color:#ffd95e;text-shadow:0 0 18px #ffd95e;animation:apBlink .8s infinite alternate}
+#aioParty .ap-tree .ap-tri{margin:-8px auto 0;width:0;height:0;border-left:solid transparent;border-right:solid transparent;border-bottom:solid #0e6b45}
+#aioParty .ap-tree .ap-t1{border-left-width:26px;border-right-width:26px;border-bottom-width:52px}
+#aioParty .ap-tree .ap-t2{border-left-width:40px;border-right-width:40px;border-bottom-width:64px;margin-top:-26px}
+#aioParty .ap-tree .ap-t3{border-left-width:54px;border-right-width:54px;border-bottom-width:76px;margin-top:-30px}
+#aioParty .ap-tree .ap-trunk{width:18px;height:26px;background:#6b3d1e;margin:-4px auto 0;border-radius:3px}
+#aioParty .ap-tree .ap-orn{position:absolute;width:9px;height:9px;border-radius:50%;animation:apBlink .7s infinite alternate}
+#aioParty .ap-snow i{position:absolute;top:-12px;color:#fff;opacity:.9;animation:apFall linear infinite}
+@keyframes apFall{to{transform:translateY(1120px) rotate(320deg)}}
+#aioParty .ap-notes i{position:absolute;bottom:190px;color:#ffe9a8;font-style:normal;font-size:26px;text-shadow:0 0 14px #e8c66a;animation:apNote 3.4s ease-in infinite;opacity:0}
+@keyframes apNote{0%{transform:translateY(0) rotate(-8deg);opacity:0}18%{opacity:1}100%{transform:translateY(-340px) rotate(14deg);opacity:0}}
+#aioParty .ap-floor{position:absolute;left:6%;right:6%;bottom:150px;height:64px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#7a102055 0 24deg,#0e5c3f55 24deg 48deg,#c9a44c44 48deg 72deg);box-shadow:0 0 60px #e8c66a55 inset,0 14px 30px #0009;animation:apFloor 1.2s ease-in-out infinite alternate}
+@keyframes apFloor{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+#aioParty .ap-bubble{position:absolute;top:104px;left:50%;transform:translateX(-50%);background:#fff8e6;color:#173b2a;border-radius:16px;padding:9px 18px;font-weight:700;font-size:15px;box-shadow:0 10px 26px #000a;max-width:92%;text-align:center;transition:opacity .4s}
+#aioParty .ap-controls{position:absolute;top:158px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;pointer-events:auto;background:#04110dd9;border:1px solid #e8c66a88;border-radius:999px;padding:7px 14px}
+#aioParty .ap-controls button{background:#7a1020;color:#fff8e6;border:1px solid #e8c66a;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;font-size:13.5px}
+#aioParty .ap-controls input[type=range]{width:90px;accent-color:#e8c66a}
+#aioParty .ap-controls span{color:#ffe9a8;font-size:12px;font-weight:700}
+#aio3d.aio-party-on .aio-chip{animation:apDance .62s ease-in-out infinite alternate}
+@keyframes apDance{0%{transform:translate(-50%,-100%) rotate(-3.5deg)}100%{transform:translate(-50%,calc(-100% - 10px)) rotate(3.5deg)}}
+#aioPartyBtn{position:absolute;top:14px;right:14px;z-index:7;background:linear-gradient(90deg,#7a1020,#0e5c3f);color:#fff8e6;border:2px solid #e8c66a;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font-size:14px;box-shadow:0 10px 26px #000a}
+@media(max-width:700px){#aioParty .ap-banner{font-size:15px;padding:8px 14px}#aioParty .ap-tree{transform:scale(.72);transform-origin:bottom left;bottom:330px}#aioParty .ap-floor{bottom:320px}#aioPartyBtn{top:auto;bottom:150px}}
+</style>
+<script>
+(function(){
+function init(){
+ var root=document.getElementById('aio3d'); if(!root||document.getElementById('aioParty'))return;
+ var colors=['#ff4d6d','#ffd95e','#4ade80','#60a5fa','#f472b6','#facc15'];
+ var lights='',snow='',notes='',orn='';
+ for(var i=0;i<36;i++)lights+='<i style="background:'+colors[i%6]+';box-shadow:0 0 14px '+colors[i%6]+';animation-delay:'+(i*0.09)+'s"></i>';
+ for(var j=0;j<46;j++)snow+='<i style="left:'+(j*2.2%100)+'%;font-size:'+(10+j%13)+'px;animation-duration:'+(5+j%6)+'s;animation-delay:-'+(j*0.37%7)+'s">❄</i>';
+ for(var k=0;k<14;k++)notes+='<i style="left:'+(8+k*6.4)+'%;animation-delay:'+(k*0.45)+'s">'+(k%2?'♫':'♪')+'</i>';
+ var ornPos=[[48,58],[34,96],[62,104],[26,140],[72,148],[48,132],[40,176],[64,182]];
+ for(var o=0;o<ornPos.length;o++)orn+='<span class="ap-orn" style="left:'+ornPos[o][0]+'px;top:'+ornPos[o][1]+'px;background:'+colors[o%6]+';box-shadow:0 0 10px '+colors[o%6]+';animation-delay:'+(o*0.15)+'s"></span>';
+ var party=document.createElement('div');party.id='aioParty';party.setAttribute('aria-label','Christmas Party');
+ party.innerHTML='<div class="ap-lights">'+lights+'</div>'
+ +'<div class="ap-banner">🎄 Christmas Party · 1:30–2:00 PM 🎅<small>Merry Christmas, Nidhi Ma\'am! Your team is celebrating with you.</small></div>'
+ +'<div class="ap-bubble" id="apBubble">Merry Christmas, Nidhi Ma\'am! 🎉</div>'
+ +'<div class="ap-controls"><button id="apMusic" type="button">▶ Play Party Music</button><span>Volume</span><input id="apVol" type="range" min="0" max="100" value="60"><button id="apMute" type="button">Mute</button></div>'
+ +'<div class="ap-tree"><div class="ap-star">★</div><div class="ap-tri ap-t1"></div><div class="ap-tri ap-t2"></div><div class="ap-tri ap-t3"></div><div class="ap-trunk"></div>'+orn+'</div>'
+ +'<div class="ap-floor"></div><div class="ap-notes">'+notes+'</div><div class="ap-snow">'+snow+'</div>';
+ root.appendChild(party);
+ var btn=document.createElement('button');btn.id='aioPartyBtn';btn.type='button';btn.textContent='🎄 Christmas Party';
+ root.appendChild(btn);
+ var lines=['Merry Christmas, Nidhi Ma\'am! 🎉','Scout: Dance break, team! 💃','Rishi: Full vibes today! 🎶','Damon: Merry Christmas, everyone! 🎄','Nishu: Party mode on! ✨','Param: Music up, smiles up! 🎧','Baby: Happy Christmas, Nidhi Ma\'am! 🤍','Team: Thank you, Nidhi Ma\'am! 🎅'];
+ var li=0,timer=null;
+ function bubble(){var b=document.getElementById('apBubble');if(!b)return;b.style.opacity=0;setTimeout(function(){li=(li+1)%lines.length;b.textContent=lines[li];b.style.opacity=1;},380);}
+ var chips=root.querySelectorAll('.aio-chip');
+ chips.forEach(function(c,idx){c.style.animationDelay=(idx*0.07)+'s';});
+ function setParty(on){
+   root.classList.toggle('aio-party-on',on);
+   btn.textContent=on?'🎄 Party On · Tap to Stop':'🎄 Christmas Party';
+   if(on&&!timer)timer=setInterval(bubble,3400);
+   if(!on&&timer){clearInterval(timer);timer=null;stopMusic();}
+ }
+ btn.addEventListener('click',function(){setParty(!root.classList.contains('aio-party-on'));});
+ // Auto party 1:30-2:00 PM IST on 25 Dec
+ try{var now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+   if(now.getMonth()===11&&now.getDate()===25&&((now.getHours()===13&&now.getMinutes()>=30)||(now.getHours()===14&&now.getMinutes()===0)))setParty(true);
+ }catch(e){}
+ // Jingle Bells (public domain) — browser generated, zero cost, no copyright song
+ var ctx=null,gain=null,playing=false,seqTimer=null,muted=false;
+ var N={E:659.25,G:783.99,C:523.25,D:587.33,F:698.46,A:880,B:987.77,G4:392};
+ var song=[[N.E,1],[N.E,1],[N.E,2],[N.E,1],[N.E,1],[N.E,2],[N.E,1],[N.G,1],[N.C,1.5],[N.D,.5],[N.E,4],
+ [N.F,1],[N.F,1],[N.F,1.5],[N.F,.5],[N.F,1],[N.E,1],[N.E,1],[N.E,.5],[N.E,.5],[N.E,1],[N.D,1],[N.D,1],[N.E,1],[N.D,2],[N.G,2],
+ [N.E,1],[N.E,1],[N.E,2],[N.E,1],[N.E,1],[N.E,2],[N.E,1],[N.G,1],[N.C,1.5],[N.D,.5],[N.E,4],
+ [N.F,1],[N.F,1],[N.F,1.5],[N.F,.5],[N.F,1],[N.E,1],[N.E,1],[N.G,1],[N.G,1],[N.F,1],[N.D,1],[N.C,4]];
+ var beat=0.34,idx=0;
+ function note(freq,dur){
+   var o=ctx.createOscillator(),g=ctx.createGain(),o2=ctx.createOscillator();
+   o.type='triangle';o.frequency.value=freq;o2.type='sine';o2.frequency.value=freq*2;
+   var t=ctx.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.03);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.92);
+   var g2=ctx.createGain();g2.gain.value=0.12;
+   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(gain);o.start(t);o2.start(t);o.stop(t+dur);o2.stop(t+dur);
+ }
+ function step(){if(!playing)return;var s=song[idx%song.length];idx++;note(s[0],s[1]*beat);seqTimer=setTimeout(step,s[1]*beat*1000);}
+ function stopMusic(){playing=false;if(seqTimer)clearTimeout(seqTimer);var b=document.getElementById('apMusic');if(b)b.textContent='▶ Play Party Music';}
+ document.getElementById('apMusic').addEventListener('click',function(){
+   if(playing){stopMusic();return;}
+   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);}
+   if(ctx.state==='suspended')ctx.resume();
+   gain.gain.value=muted?0:document.getElementById('apVol').value/100*0.6;
+   playing=true;this.textContent='⏸ Pause Music';step();
+ });
+ document.getElementById('apVol').addEventListener('input',function(){if(gain&&!muted)gain.gain.value=this.value/100*0.6;});
+ document.getElementById('apMute').addEventListener('click',function(){muted=!muted;this.textContent=muted?'Unmute':'Mute';if(gain)gain.gain.value=muted?0:document.getElementById('apVol').value/100*0.6;});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(init,1200);
+})();
+</script>
+
 </body>
 
 </html>
