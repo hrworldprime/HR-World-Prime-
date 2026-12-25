@@ -11397,6 +11397,12 @@ function jobMatchesUsp(j,extra){
   if(!sr||sr[1]<sb[0]||sr[0]>sb[1])return false;}
  return true;}
 function liveJobCard(j,applied){
+ /* Guest rule (Nidhi Ma'am, 25 Dec): bina candidate login sirf job name + location. */
+ if(!hwpCandidateLoggedIn()){
+  return '<article class="job-card"><h3>'+pEsc(j.title)+'</h3>'
+   +(j.location?'<p class="job-meta">📍 '+pEsc(String(j.location).replace(/pan[-\s]?india/gi,"India"))+'</p>':"")
+   +'<div class="job-actions"><button type="button" class="small" data-apply-posting="'+pEsc(j.id)+'">Register to View &amp; Apply</button></div></article>';
+ }
  j=Object.assign({},j,{location:String(j.location||"").replace(/pan[-\s]?india/gi,"India"),
   description:String(j.description||"").replace(/pan[-\s]?india/gi,"India")});
  var meta=[j.location,j.workMode,j.employmentType].filter(Boolean).join(" · ");

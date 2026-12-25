@@ -886,6 +886,7 @@ function shareText(i,withUrl){
 }
 function showShareToast(msg){const t=document.getElementById('shareToast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
 function openShare(i){
+ if(!applyToken()){openRegister(i);return;}
  shareIndex=i;const r=DATA[i],company=COMPANIES[i][0],url=jobUrl(i);
  document.getElementById('shareJobLine').innerHTML='<span class="badge jobIdTag" style="margin-left:0">'+(JOB_CODES[i]||'')+'</span><br><b>'+esc(r[0])+'</b><br>'+esc(company)+' · 📍 '+esc(r[1])+' · '+esc(r[2])
   +(REVIEW[i]==="Inactive"?'<br><b style="color:#9b2226">Inactive — this opening is closed</b>':'');
@@ -1691,6 +1692,7 @@ async function sendProMessage(){
  finally{btn.disabled=false;}
 }
 function openJD(i,fromJobs){
+ if(!applyToken()){openRegister(i);return;}
  if(!applyToken()){window.__pendingJD={i:i,fromJobs:!!fromJobs};openRegister();var e=document.getElementById('rerr');if(e)e.textContent='Register free first — the complete job description opens inside HWP AI HUB after registration.';return;}
  const r=DATA[i]||[],company=(COMPANIES[i]||[])[0]||'Company not stated',j=JD[i]||[];
  const resp=Array.isArray(j[6])?j[6].filter(Boolean):[];
@@ -2122,10 +2124,15 @@ function updateFilterCounts(n){var ah=document.getElementById('allJobsCount');if
 function render(){
  const counts=applyCounts();
  const rows=filteredRows();updateFilterCounts(rows.length);
- document.getElementById('grid').innerHTML=rows.length?rows.map(x=>`
+ /* Guest rule (Nidhi Ma'am, 25 Dec): bina registration sirf job name + location.
+    Company/mode/category/experience/eligibility/website/JD registration ke baad. */
+ document.getElementById('grid').innerHTML=rows.length?rows.map(x=>applyToken()?`
  <article class="card" data-job="${JOB_CODES[x.i]}"><span class="badge">${x.r[2]}</span>${JOB_CODES[x.i]?`<span class="badge jobIdTag">${JOB_CODES[x.i]}</span>`:``}${REVIEW[x.i]==="Inactive"?' <span class="badge" style="background:#9b2226;color:#fff">Inactive</span>':''}<h2>${x.r[0]}</h2>
  <div class="meta"><b>🏢 ${esc(COMPANIES[x.i][0])}</b><br>📍 ${x.r[1]}<br>💼 ${CATS[x.i]}<br>⭐ ${esc(cleanSrc(x.r[3]))}${packageHtml(x.i)}${eligibilityHtml(x.i)}${websiteHtml(x.i)}</div>${applyCountHtml(counts[x.i])}
- <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister(${x.i})">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`).join("")
+ <div class="cardActions"><button class="skipBtn" onclick="openJD(${x.i},false)">View Full JD</button><button class="shareBtn" onclick="openShare(${x.i})" aria-label="Share this job">↗ Share</button><button class="view" ${REVIEW[x.i]==="Inactive"?"disabled style=\"opacity:.5;cursor:not-allowed\"":""} onclick="openRegister(${x.i})">${REVIEW[x.i]==="Inactive"?"Inactive":"Apply"}</button></div></article>`:`
+ <article class="card"><h2>${esc(x.r[0])}</h2>
+ <div class="meta">📍 ${esc(x.r[1])}</div>
+ <div class="cardActions"><button class="view" onclick="openRegister(${x.i})">Register to View &amp; Apply</button></div></article>`).join("")
  :(window.HWP_SAVED_ONLY?'<p style="font:16px Arial"><b>No saved jobs yet.</b> Tap \u2661 Save on any job and it will appear here.</p>':'<p style="font:16px Arial">No opening matches these filters. Try clearing some filters.</p>');
 }
 function openRegister(jobIndex){
