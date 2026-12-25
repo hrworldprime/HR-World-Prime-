@@ -15144,6 +15144,58 @@ body:has(#tab-aiteam:not(.hidden)) main{max-width:1460px!important;width:100%;pa
 @media(max-width:1100px){#tab-aiteam .ait-row-agents{grid-template-columns:repeat(3,minmax(0,1fr))}#tab-aiteam .ait-row-top{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#tab-aiteam .ait-row-agents{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-aiteam .ait-row-top{grid-template-columns:repeat(2,minmax(0,1fr))}#tab-aiteam .ait-office{padding:14px}#aio3d nav{margin-left:0}}
 </style>
+
+<style>/* recruitment-departments-ddro-25dec: Nidhi - ye wala apply karo, ye hamari industry ka bhi hai.
+   Recruitment agency department structure, hamari asal 20-agent team ke saath. Fake 35 claim nahi.
+   Kuch move/delete nahi. Office upar, phir Live Floor. Task screen par nahi, agent click par hi. */
+#aio3d .aio-depts{position:relative;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:14px 18px 4px;max-width:1400px;margin:0 auto;box-sizing:border-box}
+#aio3d .aio-dept{display:block;width:100%;min-width:0;text-align:left;cursor:pointer;border-radius:16px;padding:12px 13px;color:#f5efe0;background:linear-gradient(165deg,#0a2a1f,#06150f);border:1px solid rgba(232,198,106,.45);box-shadow:0 14px 30px rgba(0,0,0,.35);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;font-family:inherit}
+#aio3d .aio-dept:hover,#aio3d .aio-dept.aio-dept-on{transform:translateY(-3px);border-color:#e8c66a;box-shadow:0 18px 36px rgba(0,0,0,.45),0 0 0 1px rgba(232,198,106,.35)}
+#aio3d .aio-dept small{display:block;color:#9fe8c6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+#aio3d .aio-dept b{display:block;font-size:15px;line-height:1.25;margin:4px 0 5px}
+#aio3d .aio-dept span{display:block;color:#cfe0d2;font-size:11.5px;line-height:1.45}
+#aio3d .aio-dept em{display:block;font-style:normal;color:#e8c66a;font-size:11px;font-weight:700;margin-top:7px}
+#aio3d .aio-dept-note{position:relative;z-index:4;text-align:center;color:#cfe0d2;font-size:12.5px;padding:10px 18px 0}
+#aio3d .aio-dept-note b{color:#e8c66a}
+@media(max-width:1100px){#aio3d .aio-depts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#aio3d .aio-depts{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 2px}}
+</style>
+<script>/* recruitment-departments-ddro-25dec */
+(function(){
+  var DEPTS=[
+    {name:"Talent Marketing",count:"7 Agents",lead:"Lead: Nishu",members:"Nishu \u00b7 Vihaan \u00b7 Ira \u00b7 Tara \u00b7 Myra \u00b7 Aditya \u00b7 Aarav",work:"Job ads, social and brand, talent pools, salary content, reviews and referral engine. Draft first, Owner approval before publish."},
+    {name:"Candidate Hub",count:"4 Agents",lead:"Lead: Rishi",members:"Rishi \u00b7 Anaya \u00b7 Sana \u00b7 Reyansh",work:"Verified jobs, candidate search, institutes and candidate support for live openings."},
+    {name:"Placements & Interviews",count:"1 Agent",lead:"Lead: Damon",members:"Damon",work:"Shortlist, interview coordination and joining follow-up for Discussion clients."},
+    {name:"Client Desk",count:"3 Agents",lead:"Lead: Scout",members:"Scout \u00b7 Meera \u00b7 Vivaan",work:"Client acquisition, HR contacts, outreach and follow-ups. Mail only after Owner approval."},
+    {name:"Compliance & Verification",count:"2 Agents",lead:"Lead: Kabir",members:"Kabir \u00b7 Dev",work:"Data verification, recheck, reverify and retest before anything goes live."},
+    {name:"Pay, Bill & Tech",count:"3 Agents + 9 Tech Seats",lead:"Lead: Param",members:"Param \u00b7 Arjun \u00b7 Kiara + 9 tech sub-agents in Param cabin",work:"Hub, CRM, accounts support, invoice and receipt records. Payment verified before activation."}
+  ];
+  function build(){
+    var root=document.getElementById("aio3d"); if(!root||root.querySelector(".aio-depts"))return;
+    var sub=root.querySelector(".aio-sub"), stage=document.getElementById("aioStage");
+    if(!sub||!stage)return;
+    var wrap=document.createElement("div"); wrap.className="aio-depts"; wrap.setAttribute("aria-label","Recruitment departments");
+    DEPTS.forEach(function(d,i){
+      var b=document.createElement("button"); b.type="button"; b.className="aio-dept"+(i===0?" aio-dept-on":"");
+      b.innerHTML="<small>"+d.count+"</small><b>"+d.name+"</b><span>"+d.members+"</span><em>"+d.lead+"</em>";
+      b.title=d.work;
+      b.addEventListener("click",function(){
+        wrap.querySelectorAll(".aio-dept").forEach(function(x){x.classList.remove("aio-dept-on")});
+        b.classList.add("aio-dept-on");
+        var note=root.querySelector(".aio-dept-note");
+        if(note)note.innerHTML="<b>"+d.name+"</b> \u2014 "+d.work+" Click an agent in the office to see tasks.";
+      });
+      wrap.appendChild(b);
+    });
+    var note=document.createElement("div"); note.className="aio-dept-note";
+    note.innerHTML="<b>Recruitment Departments</b> \u2014 20 agents, 6 departments, 1 Owner, Baby HOD audits every report. Click a department, then click an agent to see tasks.";
+    sub.parentNode.insertBefore(wrap,stage);
+    sub.parentNode.insertBefore(note,stage);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build); else build();
+  setTimeout(build,800);
+})();
+</script>
 </body>
 
 </html>
