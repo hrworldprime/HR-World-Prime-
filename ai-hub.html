@@ -13380,16 +13380,18 @@ function advanceReport(o){
   var guruRole="";
   try{var gs=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
     guruRole=(gs&&gs.role)||"";}catch(e){}
-  if(!guruRole){
+  var guruFull = guruRole==="owner" || window.__hwpGuruUnlocked===true ||
+    (typeof window.__hwpGuruTrialOk==="function" && window.__hwpGuruTrialOk());
+  if(!guruRole && !guruFull){
     return '<div class="hwp-guru-grid" style="margin-top:14px">'
       +'<div class="hwp-guru-cell"><small>Lagna (Ascendant)</small><b>'+SIGN_EN[ch.ascSign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Moon Sign</small><b>'+SIGN_EN[moon.sign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Sun Sign</small><b>'+SIGN_EN[sun.sign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Birth Star</small><b>'+NAK[moon.nak]+' · Pada '+moon.pada+'</b></div></div>'
       +'<p><b>Advance Report Preview:</b> Full Kundli with all 9 planets, D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, Marriage and Guna Milan, Career house analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik/Kaal Sarp/Sade Sati checks, lucky day/colour/direction, gemstone guidance and remedies are available inside your account after registration.</p>'
-      +'<p>Register free and log in to your account to continue with the complete advance report.</p>';
+      +'<p>Your free 2 minutes for today are complete. Register free and log in to your account to continue with the complete advance report. Tomorrow, you will again get 2 free minutes.</p>';
   }
-  if(guruRole!=="owner"){
+  if(guruRole!=="owner" && !guruFull){
     return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
       +'<p>Full Kundli (9 planets, houses, nakshatra, dignity, retrograde), D1/D9/D10/D7/D12 divisional charts with drawing, Vimshottari Dasha timeline, Marriage indication and Guna Milan score, Career house and job-vs-business analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik, Kaal Sarp, Pitra and Sade Sati checks, transits, lucky number/colour/day/direction, gemstone guidance and simple remedies.</p>'
       +'<p><b>Unlock Price: Rs 99</b> (one-time for this advance report)</p>'
@@ -13600,15 +13602,13 @@ window.hwpGuruUnlockSubmit=function(){
   if(st)st.textContent="Submitting for verification…";
   var applyTok="";try{applyTok=localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){}
   if(typeof api!=="function"){if(st)st.textContent="Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";return;}
-  api("saveGuruReport",{applyToken:applyTok,timeoutMs:25000,data:{
-    source:"Guru Unlock Request",consent:true,page:"ai-hub",
-    amount:99,utr:utr,
-    reportText:"HWP Guru Advance Report unlock request. Amount Rs 99. UTR: "+utr+" . Owner verification pending; activate access only after payment verification."
-  }}).then(function(r){
-    if(st)st.textContent=(r&&r.saved)?"✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831."
+  api("submitGuruUnlock",{applyToken:applyTok,timeoutMs:25000,data:{utr:utr}}).then(function(r){
+    if(r&&r.unlocked){window.__hwpGuruUnlocked=true;
+      if(st)st.textContent="✓ Your HWP Guru advance report is unlocked. Generate your report again to see all sections.";return;}
+    if(st)st.textContent=(r&&r.submitted)?"✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831."
       :"Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";
-  }).catch(function(){
-    if(st)st.textContent="Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";
+  }).catch(function(e){
+    if(st)st.textContent=(e&&e.message)?e.message:"Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";
   });
 };
 
@@ -13792,7 +13792,141 @@ document.querySelectorAll(".hwp-guru-quick button").forEach(function(b){
   b.onclick=function(){ask(b.getAttribute("data-q"));};});
 })();
 
+
 })();</script>
+<script>
+/* HWP Guru daily free trial (Nidhi, 25 Dec): har din sirf 2 minute free.
+   2 minute pure hote hi us din ke liye unlock screen; agle din phir
+   2 minute free. Owner full free, Rs 99 paid user ko gate nahi.
+   Guest ko price nahi dikhta — registration ki taraf jata hai.
+   Unlock/price sirf account ke andar, registration ke baad. */
+(function(){
+"use strict";
+var LIMIT=120, KEY="hwpGuruFreeDay";
+var panel=document.getElementById("hwpGuruPanel");
+if(!panel)return;
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(v&&v.d===today()&&typeof v.s==="number")return v;}catch(e){}
+  return {d:today(),s:0};}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+function role(){try{var s=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
+  return (s&&s.role)||"";}catch(e){return "";}}
+function applyTok(){try{return localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){return "";}}
+window.__hwpGuruUnlocked=false;
+window.__hwpGuruTrialOk=function(){
+  if(role()==="owner"||window.__hwpGuruUnlocked)return true;
+  return load().s<LIMIT;};
+function checkStatus(){
+  if(role()==="owner"){window.__hwpGuruUnlocked=true;hideGate();return;}
+  if(!role()&&!applyTok())return;
+  if(typeof api!=="function")return;
+  api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
+    if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
+    else if(r&&r.status==="Pending Verification"){window.__hwpGuruPending=true;}
+  }).catch(function(){});
+}
+var gate=null;
+function hideGate(){if(gate)gate.style.display="none";}
+function showGate(){
+  if(role()==="owner"||window.__hwpGuruUnlocked)return;
+  if(!gate){
+    gate=document.createElement("div");gate.id="hwpGuruGate";
+    gate.setAttribute("role","dialog");gate.setAttribute("aria-label","HWP Guru unlock");
+    gate.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(16,59,46,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    document.body.appendChild(gate);
+  }
+  var logged=!!role()||!!applyTok();
+  var inner='<div style="background:#F7F3E8;border:1.5px solid #C5A253;border-radius:20px;max-width:420px;width:100%;max-height:92dvh;overflow-y:auto;box-shadow:0 24px 60px rgba(16,59,46,.4);font-family:Inter,system-ui,sans-serif">'
+    +'<div style="background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;padding:18px 20px;border-radius:18px 18px 0 0;display:flex;align-items:center;gap:12px">'
+    +'<div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCC38C,#C5A253);color:#173F35;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;flex:none">✦</div>'
+    +'<div><b style="display:block;font-size:17px">HWP Guru</b><span style="display:block;font-size:12.5px;color:#DCC38C;margin-top:2px">Full Kundli · D-Charts · Marriage · Career</span></div>'
+    +'<button type="button" id="hwpGuruGateClose" aria-label="Close" style="margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer">×</button></div>'
+    +'<div style="padding:18px 20px;color:#202923">';
+  if(!logged){
+    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your free 2 minutes for today are complete.</b></p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Register free and log in to your account to continue with the complete advance report — full Kundli, D-charts, Dasha timeline, marriage and Guna Milan, career analysis and horoscopes.</p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Tomorrow, you will again get 2 free minutes.</p>'
+      +'<button type="button" id="hwpGuruGateRegister" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Register Free</button>';
+  }else{
+    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your free 2 minutes for today are complete.</b></p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Unlock the complete advance report — full Kundli (9 planets), D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, marriage and Guna Milan, career house analysis, Panchang, horoscopes, dosha checks, lucky day/colour and remedies.</p>'
+      +'<p style="font-size:14px"><b>Unlock Price: Rs 99</b> (one-time)</p>'
+      +(window.__hwpGuruPending?'<p style="font-size:13.5px;line-height:1.65;color:#174D3A"><b>Your payment is under verification.</b> Access will activate as soon as HR World Prime verifies it. You can check the status below.</p>':'')
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f"><b>Step 1:</b> Pay Rs 99 on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
+      +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
+      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated after owner verification of your payment.</p>'
+      +'<label for="hwpGuruGateUtr" style="display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#68716B;margin:12px 0 6px">UTR / Transaction Reference</label>'
+      +'<input id="hwpGuruGateUtr" type="text" placeholder="Enter UTR after payment" autocomplete="off" style="width:100%;box-sizing:border-box;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 14px;font-size:15px;background:#fff;color:#202923;outline:none">'
+      +'<button type="button" id="hwpGuruGateSubmit" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Submit UTR for Verification</button>'
+      +'<button type="button" id="hwpGuruGateCheck" style="width:100%;margin-top:9px;background:#fff;border:1.5px solid #C5A253;color:#173F35;border-radius:999px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Check Unlock Status</button>'
+      +'<p id="hwpGuruGateStatus" role="status" style="font-size:13px;line-height:1.6;color:#3c453f"></p>'
+      +'<p style="font-size:12.5px;line-height:1.6;color:#68716B">Tomorrow, you will again get 2 free minutes.</p>';
+  }
+  inner+='</div></div>';
+  gate.innerHTML=inner;gate.style.display="flex";
+  document.getElementById("hwpGuruGateClose").onclick=function(){
+    hideGate();panel.classList.remove("open");
+    var b=document.getElementById("hwpGuruBtn");
+    if(b)b.setAttribute("aria-expanded","false");};
+  var reg=document.getElementById("hwpGuruGateRegister");
+  if(reg)reg.onclick=function(){hideGate();panel.classList.remove("open");
+    if(typeof showPublicScreen==="function")showPublicScreen("candidate","apply");};
+  var sub=document.getElementById("hwpGuruGateSubmit");
+  if(sub)sub.onclick=function(){
+    var utr=(document.getElementById("hwpGuruGateUtr").value||"").trim();
+    var st=document.getElementById("hwpGuruGateStatus");
+    if(utr.length<6){st.textContent="Please enter the correct UTR / transaction reference.";return;}
+    st.textContent="Submitting for verification…";
+    api("submitGuruUnlock",{applyToken:applyTok(),timeoutMs:25000,data:{utr:utr}}).then(function(r){
+      if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();return;}
+      window.__hwpGuruPending=true;
+      st.textContent="✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831.";
+    }).catch(function(e){st.textContent=(e&&e.message)?e.message:"Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";});
+  };
+  var chk=document.getElementById("hwpGuruGateCheck");
+  if(chk)chk.onclick=function(){
+    var st=document.getElementById("hwpGuruGateStatus");
+    st.textContent="Checking…";
+    api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
+      if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
+      else st.textContent=(r&&r.status==="Pending Verification")
+        ?"Your payment is under verification. Access will activate as soon as HR World Prime verifies it."
+        :"Not unlocked yet. Please complete the payment and submit your UTR.";
+    }).catch(function(){st.textContent="Could not check right now. Please try again in a few seconds.";});
+  };
+}
+window.__hwpGuruShowGate=showGate;
+/* timer: sirf panel open hone par ginna hai */
+setInterval(function(){
+  if(!panel.classList.contains("open"))return;
+  if(role()==="owner"||window.__hwpGuruUnlocked)return;
+  var v=load();
+  if(v.s>=LIMIT){showGate();return;}
+  v.s+=1;save(v);
+  if(v.s>=LIMIT)showGate();
+},1000);
+/* panel khulte hi: status check + trial khatm ho to gate */
+var wasOpen=false;
+setInterval(function(){
+  var open=panel.classList.contains("open");
+  if(open&&!wasOpen){checkStatus();
+    if(role()!=="owner"&&!window.__hwpGuruUnlocked&&load().s>=LIMIT)showGate();}
+  wasOpen=open;
+},400);
+/* gate ke baad report/chat use band, us din ke liye */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest("#hwpGuruGate"))return;
+  if(t.closest("#hwpGuruGo")||t.closest("#hwpGuruAsk")||t.closest(".hwp-guru-quick button")){
+    if(!window.__hwpGuruTrialOk()){e.preventDefault();e.stopPropagation();showGate();}
+  }
+},true);
+checkStatus();
+})();
+</script>
+
 
 <style>
 /* hwp-assistant-advance-24dec */
