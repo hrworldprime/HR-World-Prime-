@@ -4516,6 +4516,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     #tab-aiteam .ait-time{font-family:Arial,sans-serif;font-size:12.5px;border-top:1px dashed #cbb96f;padding-top:10px;opacity:.92}
     #tab-aiteam .ait-voice{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
     #tab-aiteam .ait-voice button{padding:9px 14px;font-size:13px;border-radius:999px}
+    #tab-aiteam .ait-vlabel{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:.06em;opacity:.8}
     #tab-aiteam .ait-handle{display:none;position:absolute;top:14px;right:16px;cursor:grab;font-family:Arial,sans-serif;color:#9a7b2d;font-size:13px;z-index:2}
     #tab-aiteam.ait-arrange .ait-handle{display:block}
     #tab-aiteam.ait-arrange .ait-card{outline:2px dashed #c9a227}
@@ -4568,7 +4569,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <div class="ait-orb">B</div>
     <div><div class="ait-num" style="color:#f3d98b">CO-FOUNDER &amp; HOD<span class="ait-code">HWP-HOD</span></div><div class="ait-name">Baby</div><div class="ait-role">Head of Department · Audit &amp; Reporting</div></div>
     <div class="ait-flowline"><b>Scout · Rishi · Shasha · Nishu · Param</b> report to <b>Baby</b> first.<br>Baby audits every report, then submits to <b>Owner Nidhi</b> for final approval.</div>
-    <div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak('baby')">▶ Listen</button></div></article>
+    <div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak('baby')">▶ Listen</button><span class="ait-vlabel">Male voice</span></div></article>
     <div class="ait-tabs" id="aitTabs"></div>
     <div class="ait-summary" id="aitSummary"></div>
     <div class="ait-detail" id="aitDetail"></div>
@@ -4581,32 +4582,32 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <script>
     (function(){
     var agents=[
-    {id:"scout",num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Working — research slot",target:5000,doneToday:677,unit:"companies added to CRM today (25 Dec, morning record)",
+    {id:"scout",gender:"male",pitch:0.82,num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Working — research slot",target:5000,doneToday:677,unit:"companies added to CRM today (25 Dec, morning record)",
      work:["Verified companies added to CRM","Outreach and reply drafts prepared","Repeat mail check: zero repeats"],
      time:"09:15 Research · 11:30 Draft approval · 12:00 Approved mail batch",
      line:"I am Scout, team code H W P A I 01. I find verified companies and prepare outreach drafts for your approval.",
      tasks:[{t:"Tech-company mail batch of 150 prepared (send after Owner approval)",s:"done"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"ongoing"},{t:"New verified companies research and CRM add",s:"ongoing"},{t:"Approved mail batch send — cap and 1-minute gap",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"rishi",num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Working — verification slot",target:5000,doneToday:1861,unit:"jobs live today (25 Dec, morning record)",
+    {id:"rishi",gender:"male",pitch:0.78,num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Working — verification slot",target:5000,doneToday:1861,unit:"jobs live today (25 Dec, morning record)",
      work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Recheck, reverify and retest before live"],
      time:"09:15 Verify · 12:30 Live-ready list · 15:00 Held jobs",
      line:"I am Rishi, team code H W P A I 02. I verify every job opening completely before anything goes live.",
      tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
-    {id:"shasha",num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Working — search slot",target:5000,doneToday:6409,unit:"candidates added to CRM today (25 Dec, morning record) — minimum target crossed",
+    {id:"shasha",gender:"female",pitch:1.18,num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Working — search slot",target:5000,doneToday:6409,unit:"candidates added to CRM today (25 Dec, morning record) — minimum target crossed",
      work:["Candidates matched to live openings","Resume saved with every candidate","Opening-wise shortlist prepared"],
      time:"09:30 Search · 12:30 Shortlist · 15:00 Client requirements",
      line:"I am Shasha, team code H W P A I 03. I match the right candidates to live openings and prepare shortlists.",
      tasks:[{t:"Candidates search for live openings",s:"ongoing"},{t:"Resume and complete-detail check for new candidates",s:"ongoing"},{t:"Opening-wise shortlist — 12:30",s:"incomplete"},{t:"Discussion client requirement preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
-    {id:"nishu",num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Working — content desk",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, morning record)",
+    {id:"nishu",gender:"female",pitch:1.12,num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Working — content desk",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, morning record)",
      work:["Reference understood before creating","Script, screen and caption prepared","Audit against the reference before sharing"],
      time:"09:48 Daily draft · 18:30 Approved publish window",
      line:"I am Nishu, team code H W P A I 04. I prepare content, scripts and captions, and audit every design before sharing.",
      tasks:[{t:"Christmas reel posted on the company page — live and verified",s:"done"},{t:"Cinematic pre-launch films ready for Owner approval",s:"done"},{t:"Film caption final — waiting for Owner approval",s:"ongoing"},{t:"Today's content draft and screen",s:"incomplete"},{t:"Approved content publish window — 18:30 to 20:30",s:"incomplete"}]},
-    {id:"param",num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Working — systems desk",target:5000,doneToday:61,unit:"monitoring checks completed today (25 Dec, morning record)",
+    {id:"param",gender:"male",pitch:0.74,num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Working — systems desk",target:5000,doneToday:61,unit:"monitoring checks completed today (25 Dec, morning record)",
      work:["Screen first, approval, then live","Mail, indexing and CRM monitoring","Payment records with verified revenue only"],
      time:"08:30 Overnight check · Every 2 hours mail check · 18:30 Report",
      line:"I am Param, team code H W P A I 05. I look after the Hub, CRM, monitoring and accounts. Screen first, approval before live.",
      tasks:[{t:"Overnight mail, indexing and CRM checks completed",s:"done"},{t:"Guru movable screen preview ready",s:"done"},{t:"AI Team codes, tabs and task board ready",s:"done"},{t:"AI Team tab live after Owner approval",s:"ongoing"},{t:"Day report to Baby — 18:30, EOD input 19:00",s:"incomplete"}]},
-    {id:"owner",num:"06",code:"OWNER-06",name:"Owner — Nidhi",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
+    {id:"owner",gender:"female",pitch:1.08,num:"06",code:"OWNER-06",name:"Owner — Nidhi",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
      work:["Client conversations and earning decisions","Approve, change or hold every outside step","Daily priority and final direction"],
      time:"09:00 Stand-up · 11:30 Approvals · 19:00 Day report",
      line:"Owner Nidhi, Founder. Every final decision stays with her.",
@@ -4625,7 +4626,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      +'<span class="ait-status">● '+a.status+'</span>'+targetHTML(a)+countsHTML(a)
      +'<ul class="ait-work">'+a.work.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'
      +'<div class="ait-time">'+a.time+'</div>'
-     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'
+     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'+'<span class="ait-vlabel">'+(a.gender==='female'?'Female voice':'Male voice')+'</span>'
      +'<button type="button" class="ait-btn ait-light" onclick="aitOpenTab(\''+a.id+'\')">Open Tab</button></div></article>'}).join('');
      var drag=null;grid.querySelectorAll('.ait-card').forEach(function(c){
       c.addEventListener('dragstart',function(){drag=c});
@@ -4650,19 +4651,36 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      +'<div class="ait-time">'+a.time+'</div><h4 style="font-family:Georgia,serif;margin:16px 0 2px;font-size:20px">Assigned Work — Today, 25 December</h4>'
      +'<ul class="ait-tasklist">'+a.tasks.map(function(x){return '<li><span class="ait-chip ait-'+x.s+'">'+chipLabel[x.s]+'</span><span>'+x.t+'</span></li>'}).join('')+'</ul>'
      +'<div class="ait-reports">'+(a.owner?'All five agents report to Baby (HOD), and Baby reports to you for final approval.':'Reports to Baby — Co-Founder &amp; HOD (HWP-HOD). Baby audits, then reports to Owner Nidhi.')+'</div>'
-     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'
+     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'+'<span class="ait-vlabel">'+(a.gender==='female'?'Female voice':'Male voice')+'</span>'
      +'<button type="button" class="ait-btn ait-light" onclick="aitOpenTab(\'overview\')">← All Team</button></div>';
      detail.scrollIntoView({behavior:'smooth',block:'start'});};
     var babyLine='I am Baby, Co-Founder and Head of Department. Every agent reports to me first. I audit everything, then report to Nidhi for final approval.';
     function stopVoice(){if(window.speechSynthesis)speechSynthesis.cancel();playing=false;
      document.querySelectorAll('#tab-aiteam .ait-speaking').forEach(function(c){c.classList.remove('ait-speaking')});
      var b=document.getElementById('aitPlayAll');if(b)b.textContent='▶ Play Team Voiceover';}
-    window.aitSpeak=function(id,done){var a=agents.find(function(x){return x.id===id})||{line:babyLine};
+    var aitFemaleNames=['heera','priya','veena','kalpana','swara','zira','aria','jenny','michelle','sonia','natasha','emma','joanna','salli','kimberly','amy','nicole','karen','moira','fiona','samantha','tessa','catherine','hayley','neerja','ananya'];
+    var aitMaleNames=['ravi','prabhat','hemant','david','guy','christopher','eric','brian','matthew','justin','joey','russell','daniel','alex','fred','george','ryan','roger','steffan','suresh'];
+    function aitPickVoice(gender){try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];if(!vs.length)return null;
+     var names=gender==='female'?aitFemaleNames:aitMaleNames,best=null,bestScore=0;
+     vs.forEach(function(v){var n=(v.name||'').toLowerCase(),s=0;
+      if(gender==='male'&&n.indexOf('female')>-1)s-=30;
+      if(names.some(function(k){return n.indexOf(k)>-1}))s+=10;
+      if(gender==='female'&&n.indexOf('female')>-1)s+=6;
+      if(gender==='male'&&n.indexOf('male')>-1&&n.indexOf('female')===-1)s+=6;
+      if(/^en[-_]in/i.test(v.lang||''))s+=8;else if(/^en/i.test(v.lang||''))s+=2;
+      if(s>bestScore){bestScore=s;best=v}});
+     return bestScore>=10?best:null}catch(e){return null}}
+    if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}catch(e){}}
+    window.aitVoiceInfo=function(){var out={};agents.concat([{id:'baby',gender:'male',pitch:0.86}]).forEach(function(a){
+     var v=aitPickVoice(a.gender);out[a.id]={gender:a.gender,pitch:a.pitch,voice:v?v.name:null,lang:v?v.lang:null}});return out};
+    window.aitSpeak=function(id,done){var a=agents.find(function(x){return x.id===id})||{line:babyLine,gender:'male',pitch:0.86};
      var card=document.querySelector('#tab-aiteam [data-ait-id="'+id+'"]');
      if(window.speechSynthesis)speechSynthesis.cancel();
      if(card)card.classList.add('ait-speaking');
      var finish=function(){if(card)card.classList.remove('ait-speaking');if(done)done()};
-     if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(a.line);u.lang='en-IN';u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)}
+     if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(a.line);u.lang='en-IN';
+      var v=aitPickVoice(a.gender);if(v){try{u.voice=v}catch(e){}u.lang=v.lang||'en-IN'}
+      u.pitch=a.pitch||1;u.rate=0.98;u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)}
      else finish();};
     window.aitPlayTeam=function(){if(playing){stopVoice();return}
      document.getElementById('aitPlayAll').textContent='■ Stop Voiceover';
