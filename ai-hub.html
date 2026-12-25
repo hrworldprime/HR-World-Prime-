@@ -4591,7 +4591,19 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     #tab-aiteam .ait-cab-owner .ait-cab-name{color:#fff8df}
     #tab-aiteam .ait-cab-code{font-size:10px;font-weight:bold;letter-spacing:.14em;color:#9a7b2d}
     #tab-aiteam .ait-cab-owner .ait-cab-code{color:#f3d98b}
-    #tab-aiteam .ait-cab-work{font-size:12px;line-height:1.45;opacity:.85;margin-top:5px}
+    #tab-aiteam .ait-cab-work,#tab-aiteam .ait-cab-nums,#tab-aiteam .ait-cab-code{display:none}
+    #tab-aiteam .ait-cabin{min-height:118px;cursor:pointer}
+    #tab-aiteam .ait-cab-name{font-size:17px}
+    #tab-aiteam .ait-side{position:fixed;top:0;right:0;height:100%;width:min(380px,92vw);background:linear-gradient(170deg,#fffdf4,#fbf3d9);border-left:3px solid #c9a227;box-shadow:-18px 0 44px rgba(15,61,46,.35);z-index:9999;padding:22px;overflow-y:auto;font-family:Arial,sans-serif;transform:translateX(105%);transition:transform .35s ease;color:#17352a}
+    #tab-aiteam .ait-side.ait-side-open{transform:translateX(0)}
+    #tab-aiteam .ait-side-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid #d8c690;background:#0f3d2e;color:#f3d98b;font-size:17px;cursor:pointer}
+    #tab-aiteam .ait-side .ait-name{font-size:30px;color:#0f3d2e}
+    #tab-aiteam .ait-side-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+    #tab-aiteam .ait-side-num{background:#fff;border:1px solid #e0cd8f;border-radius:14px;padding:12px;text-align:center}
+    #tab-aiteam .ait-side-num b{display:block;font-family:Georgia,serif;font-size:26px;color:#0f3d2e}
+    #tab-aiteam .ait-side-num span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a3a}
+    #tab-aiteam .ait-side h5{font-family:Georgia,serif;color:#0f3d2e;font-size:18px;margin:16px 0 6px}
+    @media(max-width:560px){#tab-aiteam .ait-cabin{min-height:128px}}
     #tab-aiteam .ait-cab-nums{font-size:11.5px;font-weight:bold;margin-top:6px;color:#14503c}
     #tab-aiteam .ait-cab-owner .ait-cab-nums{color:#f3d98b}
     #tab-aiteam .ait-cab-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:bold;padding:4px 10px;border-radius:999px;margin-top:8px;background:#dff2e2;color:#14532d}
@@ -4678,8 +4690,9 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <span class="ait-cab-status" data-status="dev">● Working</span><div class="ait-desk"></div></div>
     </div>
     </div>
-    <div class="ait-feed"><span class="ait-dot"></span><span id="aitFeed">Office live — team is working.</span></div>
+    <div class="ait-feed"><span class="ait-dot"></span><span id="aitFeed">Office live — tap any agent to see task, complete and ongoing numbers.</span></div>
     </section>
+    <aside class="ait-side" id="aitSide" aria-label="Agent detail panel"></aside>
     <script>
     (function(){
     var floor=document.getElementById('aitFloor');if(!floor)return;
@@ -4715,7 +4728,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     people.forEach(function(p){
      var av=document.createElement('div');av.className='ait-avatar ait-typing';av.dataset.avatar=p.id;
      av.title=p.name+' — tap to listen';av.innerHTML=p.name[0]+'<span class="ait-av-tag">'+p.name+'</span><span class="ait-bubble"></span>';
-     av.addEventListener('click',function(){if(window.aitSpeak)window.aitSpeak(p.id);setFeed(p.id)});
+     av.addEventListener('click',function(ev){ev.stopPropagation();if(window.aitOpenSide)window.aitOpenSide(p.id);setFeed(p.id)});
      floor.appendChild(av);p.el=av;p.state=p.fixed?'In cabin':'Working';p.at=p.home;p.dx=0;p.dy=0;});
     function place(p,id,dx,dy){p.dx=dx||0;p.dy=dy||0;var s=spot(id,p.dx,p.dy);p.el.style.left=s.x+'px';p.el.style.top=s.y+'px';p.at=id}
     function setStatus(p,label,cls){p.state=label;
@@ -4781,6 +4794,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     });
     var feedOrder=['scout','rishi','shasha','nishu','param','aarav','meera','kabir','sana','dev','baby'],fi=0;
     setInterval(function(){setFeed(feedOrder[fi%feedOrder.length]);fi++},14000);
+    floor.querySelectorAll('.ait-cabin').forEach(function(c){c.addEventListener('click',function(){var id=c.dataset.cabin;if(window.aitOpenSide&&people.some(function(p){return p.id===id}))window.aitOpenSide(id)})});
     window.aitOfficeState=function(){return people.map(function(p){return{id:p.id,state:p.state,at:p.at,left:p.el.style.left,top:p.el.style.top}})};
     })();
     </script>
@@ -4933,6 +4947,32 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
      var g=h>=5&&h<12?'Good Morning':h>=12&&h<17?'Good Afternoon':h>=17&&h<22?'Good Evening':'Good Night';
      document.getElementById('aitGreet').textContent=g+', Nidhi — all ten agents — Scout, Rishi, Shasha, Nishu, Param, Aarav, Meera, Kabir, Sana and Dev — report to Baby, and Baby reports to you. Minimum target 5,000 each.';}catch(e){}
     render(agents);renderSummary();renderTabs();
+    window.aitOpenSide=function(id){
+     var side=document.getElementById('aitSide');if(!side)return;
+     var a=agents.find(function(x){return x.id===id});
+     if(!a&&id==='baby')a={id:'baby',gender:'male',code:'HWP-HOD',name:'Baby',role:'Co-Founder & HOD — Audit & Reporting',status:'Live — auditing team reports',target:5000,doneToday:null,unit:'audit first, then Owner approval',work:['Every agent reports to Baby first','Audit before Owner approval'],time:'Daily stand-up 09:00 · 12:00 · 18:00',tasks:[{t:'Team reports audit',s:'ongoing'},{t:'Owner approval queue preparation',s:'ongoing'},{t:'Day report to Owner',s:'incomplete'}]};
+     if(!a)return;
+     var c=counts(a);
+     var live='';try{var st=(window.aitOfficeState?window.aitOfficeState():[]).find(function(x){return x.id===id});if(st)live=st.state}catch(e){}
+     var done=(a.doneToday==null?'—':a.doneToday.toLocaleString('en-IN'));
+     var pending=(a.doneToday==null?'—':Math.max(0,a.target-a.doneToday).toLocaleString('en-IN'));
+     side.innerHTML='<button type="button" class="ait-side-close" onclick="document.getElementById(\'aitSide\').classList.remove(\'ait-side-open\')" aria-label="Close">×</button>'
+      +'<div class="ait-num">'+a.code+'</div><div class="ait-name">'+a.name+'</div>'
+      +'<div class="ait-role">'+a.role+'</div>'
+      +'<div class="ait-status" style="margin-top:10px">● '+(live||a.status)+'</div>'
+      +'<div class="ait-side-nums">'
+      +'<div class="ait-side-num"><b>'+a.target.toLocaleString('en-IN')+'</b><span>Target</span></div>'
+      +'<div class="ait-side-num"><b>'+done+'</b><span>Complete</span></div>'
+      +'<div class="ait-side-num"><b>'+c.ongoing+'</b><span>Ongoing tasks</span></div>'
+      +'<div class="ait-side-num"><b>'+pending+'</b><span>Pending</span></div></div>'
+      +'<div style="font-size:12.5px;opacity:.8">'+a.unit+'</div>'
+      +'<h5>Tasks</h5><ul class="ait-tasklist">'
+      +a.tasks.map(function(t){return '<li><span class="ait-chip ait-'+t.s+'">'+t.s.toUpperCase()+'</span><span>'+t.t+'</span></li>'}).join('')
+      +'</ul><h5>Department Work</h5><ul class="ait-work">'+a.work.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul>'
+      +'<div class="ait-time">'+a.time+'</div>'
+      +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button><span class="ait-vlabel">'+(a.gender==='female'?'Female voice':'Male voice')+'</span></div>';
+     side.classList.add('ait-side-open');
+    };
     })();
     </script>
     </div>
