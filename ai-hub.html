@@ -5202,7 +5202,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 <nav><span class="aio-on">Office</span><span id="aioTechNav">Tech · 9</span><span>Meeting 12 · 6</span><span>Brain</span></nav>
 <div class="aio-live">● 20 agents · 1 Owner · Baby HOD</div></header>
 <h1>OUR <em>AI</em> OFFICE</h1>
-<div class="aio-sub"><b>20 AI Agents · 1 Owner · Baby HOD</b> &nbsp;—&nbsp; office stays fixed · drag any agent · click an agent to see tasks</div>
+<div class="aio-sub"><b>20 AI Agents · 1 Owner · Baby HOD</b> &nbsp;—&nbsp; office stays fixed · drag any agent · click an agent to see tasks · 🎙 mic on every agent — Owner can talk</div>
 
 <div id="aioStage"><div id="aioWorld">
 <svg viewBox="0 0 1180 640" id="aioSvg">
@@ -5535,6 +5535,234 @@ centreDot.style.left='50%';centreDot.style.top='54%';centreDot.onclick=()=>focus
 window.aioOfficeState=function(){return {rooms:root.querySelectorAll('.aio-room').length,techCards:root.querySelectorAll('.aio-tech-card').length,seats:root.querySelectorAll('.aio-seat[data-seat^="TECH-"]').length,chips:root.querySelectorAll('.aio-chip').length,transform:document.getElementById('aioWorld').style.transform,panel:document.getElementById('aioPName').textContent,panelOpen:document.getElementById('aioPanel').classList.contains('aio-open'),taskCount:document.querySelectorAll('#aioTasks .aio-task').length,names:members.map(m=>m.name),pos:Object.fromEntries(members.map(m=>[m.id,[m.x+m._dx,m.y+m._dy]]))}};
 
 })();</script>
+<!-- owner-mic-25dec: Nidhi - mujhe bhi bolna hai, baakiyon ko bhi mic dena.
+     Owner mic + har agent (20) + Owner cabin + Baby HOD mic. Mic dabao, bolo (Hindi/English),
+     transcript screen par, wahi agent natural human voice me jawab deta hai.
+     SpeechRecognition na ho to type karke bhi baat hoti hai. Kuch move/delete nahi. -->
+<style>
+#aio3d .aio-mic-btn{cursor:pointer;border:1px solid #e8c66a;background:linear-gradient(165deg,#7c2d12,#451a03);color:#ffe9a8;font-weight:800;border-radius:999px;padding:10px 16px;font-size:13.5px;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .2s,box-shadow .2s}
+#aio3d .aio-mic-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 2px rgba(232,198,106,.4)}
+#aio3d .aio-mic-btn.aio-listening{background:linear-gradient(165deg,#b91c1c,#7f1d1d);color:#fff;animation:aioMicPulse 1s ease-in-out infinite}
+@keyframes aioMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+#aio3d .aio-chip-mic{pointer-events:auto;position:absolute;right:-11px;top:-11px;width:26px;height:26px;border-radius:50%;border:1.5px solid #e8c66a;background:#451a03;color:#ffe9a8;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:7;box-shadow:0 5px 14px rgba(0,0,0,.5);padding:0}
+#aio3d .aio-chip-mic:hover{background:#7c2d12;transform:scale(1.15)}
+#aio3d .aio-chip-mic.aio-listening{background:#b91c1c;color:#fff;animation:aioMicPulse 1s ease-in-out infinite}
+#aio3d .aio-chip{overflow:visible}
+#aio3d #aioMicBox{margin:12px 0 4px;border:1px solid rgba(232,198,106,.55);background:rgba(6,21,15,.72);border-radius:14px;padding:12px}
+#aio3d #aioMicBox .aio-mic-title{color:#ffe9a8;font-size:11px;font-weight:800;letter-spacing:.12em}
+#aio3d #aioMicStatus{color:#cfe0d2;font-size:12.5px;line-height:1.5;margin:7px 0}
+#aio3d #aioMicTranscript{color:#fff;font-size:13.5px;line-height:1.55;background:#ffffff10;border-radius:10px;padding:9px 11px;display:none}
+#aio3d #aioMicTranscript b{color:#ffe9a8}
+#aio3d .aio-mic-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#aio3d #aioMicType{flex:1;min-width:150px;border-radius:999px;border:1px solid #ffffff33;background:#04110d;color:#fff;padding:10px 14px;font-size:13px;outline:none}
+#aio3d #aioMicType:focus{border-color:#e8c66a}
+#aio3d .aio-mic-send{cursor:pointer;border:1px solid #2ee59d;background:#06231a;color:#9fe8c6;font-weight:800;border-radius:999px;padding:10px 15px;font-size:13px}
+@media(max-width:900px){#aio3d .aio-bar{flex-wrap:wrap}#aio3d .aio-mic-btn{padding:9px 12px;font-size:12.5px}}
+</style>
+<script>(function(){
+var root=document.getElementById('aio3d');if(!root||root.dataset.micReady)return;root.dataset.micReady='1';
+var AGENTS=[
+ ['owner','Owner Nidhi','female','Founder and final decision'],
+ ['scout','Scout','male','companies and clients research'],
+ ['rishi','Rishi','male','candidates and verified jobs research'],
+ ['shasha','Damon','male','shortlist and interview coordination'],
+ ['nishu','Nishu','female','content and social media'],
+ ['param','Param','male','tech department, Hub and C R M'],
+ ['aarav','Aarav','male','S E O and visibility'],
+ ['meera','Meera','female','client relations and follow ups'],
+ ['kabir','Kabir','male','data verification'],
+ ['sana','Sana','female','institutes search and complete data'],
+ ['dev','Dev','male','retest and reverify before live'],
+ ['vihaan','Vihaan','male','video production'],
+ ['ira','Ira','female','script writing'],
+ ['tara','Tara','female','social media'],
+ ['arjun','Arjun','male','tech and website'],
+ ['reyansh','Reyansh','male','jobs research support'],
+ ['anaya','Anaya','female','candidate support'],
+ ['vivaan','Vivaan','male','mail outreach'],
+ ['myra','Myra','female','design and creative'],
+ ['aditya','Aditya','male','S E O content'],
+ ['kiara','Kiara','female','accounts support'],
+ ['baby','Baby','male','H O D, audit and reporting']];
+var byId={};AGENTS.forEach(function(a){byId[a[0]]={id:a[0],name:a[1],gender:a[2],work:a[3]}});
+var current=byId.baby,rec=null,listening=false,activeBtn=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function speak(agent,text){
+  if(window.hwpHumanVoice)hwpHumanVoice.speak(agent.gender,text);
+  else if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=.96;speechSynthesis.speak(u)}
+}
+function stopAllVoice(){
+  if(window.hwpHumanVoice)hwpHumanVoice.stop();else if(window.speechSynthesis)speechSynthesis.cancel();
+  var d=$('aioDiscuss');if(d&&/Stop Discussion/.test(d.textContent))d.click();
+}
+function openPanel(agent){
+  var panel=$('aioPanel');if(!panel)return;
+  if(agent.id!=='baby'){
+    var rooms=root.querySelectorAll('.aio-room');
+    for(var i=0;i<rooms.length;i++){if(rooms[i].dataset.id===agent.id){rooms[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));break}}
+  }
+  panel.style.display='block';panel.classList.add('aio-open');
+  ensureBox();
+  if(agent.id==='baby'){
+    $('aioPName').textContent='Baby · HWP-HOD';$('aioPRole').textContent='Co-Founder & HOD · Audit & Reporting';
+    $('aioPText').textContent='Owner Nidhi, mic ready hai. Aap bolo, main sun raha hoon. Baaki sab agents ke paas bhi apna mic hai.';
+  }
+  updateBox();
+}
+function ensureBox(){
+  if($('aioMicBox'))return;
+  var box=document.createElement('div');box.id='aioMicBox';
+  box.innerHTML='<div class="aio-mic-title">🎙 VOICE TALK — OWNER + ALL AGENTS HAVE A MIC</div>'
+    +'<div id="aioMicStatus">Mic dabao aur bolo. Hindi ya English, dono chalega.</div>'
+    +'<div id="aioMicTranscript"></div>'
+    +'<div class="aio-mic-row"><button type="button" class="aio-mic-btn" id="aioPanelMic">🎙 Talk</button>'
+    +'<input id="aioMicType" type="text" placeholder="Mic na chale to yahan type karo…" aria-label="Type to talk">'
+    +'<button type="button" class="aio-mic-send" id="aioMicSend">Send</button></div>';
+  var talk=$('aioTalk');talk.parentNode.insertBefore(box,talk);
+  $('aioPanelMic').addEventListener('click',function(){startMic(current,this)});
+  $('aioMicSend').addEventListener('click',function(){var v=$('aioMicType').value.trim();if(v){$('aioMicType').value='';handleSpeech(current,v)}});
+  $('aioMicType').addEventListener('keydown',function(e){if(e.key==='Enter')$('aioMicSend').click()});
+}
+function updateBox(){
+  ensureBox();
+  var b=$('aioPanelMic');if(b)b.textContent=(listening?'🔴 Listening… tap to stop':'🎙 Talk to '+current.name);
+  b&&b.classList.toggle('aio-listening',listening);
+}
+function setStatus(t){ensureBox();$('aioMicStatus').textContent=t}
+function showTranscript(who,text){
+  ensureBox();var el=$('aioMicTranscript');el.style.display='block';
+  el.innerHTML='<b>'+esc(who)+':</b> '+esc(text);
+}
+function replyFor(agent,said){
+  var s=(' '+said.toLowerCase()+' ');
+  var name=agent.name;
+  if(/\b(hello|hi|namaste|hey|suno|sun rahe|sun rhe)\b/.test(s))
+    return 'Ji Owner Nidhi, '+name+' sun raha hai. Mera kaam hai '+agent.work+'. Aap order do, main Baby H O D ko report karke aapko update dunga.';
+  if(/status|update|report|kya ho raha|kia ho|kaam kaisa|progress/.test(s))
+    return 'Ji Owner Nidhi, '+name+' ka status: mera kaam '+agent.work+' chal raha hai. Target, done aur pending numbers ke saath report Baby H O D audit karke aapko dega. Kuch bhi bina aapki approval bahar nahi jayega.';
+  if(/meeting|discuss|baat karo|sab ko|sabko|team ko/.test(s))
+    return 'Ji Owner Nidhi, '+name+' meeting ke liye ready hai. Meeting dopahar baarah baje aur shaam chhah baje hai. Sab agents available rahenge, aap mic se bol sakti ho.';
+  if(/approval|approve|live karo|bhej do|send|post karo|mail karo/.test(s))
+    return 'Ji Owner Nidhi, '+name+' ne note kar liya. Pehle screen aur draft aapko dikhega, test, verify aur retest hoga, phir aapki approval ke baad hi live, mail ya post hoga.';
+  if(/job|candidate|client|company|mail|content|video|design|account|data|research/.test(s))
+    return 'Ji Owner Nidhi, '+name+' samajh gaya. Ye kaam mere area, '+agent.work+', se juda hai. Main correct, verified aur complete information ke saath kaam karke Baby H O D ko dunga. Guess ya fake data nahi hoga.';
+  if(/dhanyavad|thank|shukriya|good|badhiya|accha/.test(s))
+    return 'Thank you Owner Nidhi. '+name+' apna kaam poori zimmedari se karega aur har ghante update dega.';
+  return 'Ji Owner Nidhi, '+name+' ne sun liya: '+said+'. Main is par kaam karke Baby H O D ko report dunga, aur final approval aapke paas rahega.';
+}
+function handleSpeech(agent,said){
+  current=agent;openPanel(agent);
+  showTranscript('Owner Nidhi',said);
+  var reply=replyFor(agent,said);
+  setStatus(agent.name+' jawab de raha hai…');
+  var el=$('aioMicTranscript');
+  el.innerHTML+='<br><b>'+esc(agent.name)+':</b> '+esc(reply);
+  speak(agent,reply);
+  var act=$('aioActivityName'),actT=$('aioActivityText');
+  if(act)act.textContent=agent.name;if(actT)actT.textContent='Owner Nidhi se voice me baat ho rahi hai';
+}
+function stopMic(){
+  listening=false;
+  if(rec){try{rec.stop()}catch(e){}rec=null}
+  document.querySelectorAll('#aio3d .aio-listening').forEach(function(b){b.classList.remove('aio-listening')});
+  updateBox();
+}
+function startMic(agent,btn){
+  current=agent;
+  if(listening){stopMic();setStatus('Mic band. Dobara bolne ke liye mic dabao.');return}
+  stopAllVoice();openPanel(agent);
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    setStatus('Is browser me mic voice typing support nahi hai. Chrome ya Edge me mic chalega. Abhi neeche type karke bhejo, '+agent.name+' voice me jawab dega.');
+    var inp=$('aioMicType');if(inp)inp.focus();
+    speak(agent,'Owner Nidhi, is browser me mic support nahi hai. Chrome ya Edge me mic chalega. Abhi type karke bhejo, main voice me jawab dunga.');
+    return;
+  }
+  rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  listening=true;activeBtn=btn||null;
+  if(activeBtn)activeBtn.classList.add('aio-listening');
+  updateBox();
+  setStatus('🔴 Listening… Owner Nidhi, ab bolo. '+agent.name+' sun raha hai.');
+  var finalText='';
+  rec.onresult=function(e){
+    var interim='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    showTranscript('Owner Nidhi',(finalText+interim).trim()||'…');
+  };
+  rec.onerror=function(e){
+    var msg='Mic start nahi hua.';
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')msg='Mic permission band hai. Browser me mic Allow karo, phir dobara mic dabao.';
+    else if(e.error==='no-speech')msg='Awaaz sunai nahi di. Mic dabakar thoda paas se bolo.';
+    else if(e.error==='audio-capture')msg='Mic mila nahi. Laptop ya phone ka mic check karo.';
+    else if(e.error==='network')msg='Voice typing ke liye internet chahiye. Type karke bhi bhej sakti ho.';
+    stopMic();setStatus(msg);
+  };
+  rec.onend=function(){
+    var said=finalText.trim();stopMic();
+    if(said)handleSpeech(agent,said);
+    else setStatus('Kuch sunai nahi diya. Mic dabakar dobara bolo, ya type karke bhejo.');
+  };
+  try{rec.start()}catch(e){stopMic();setStatus('Mic start nahi hua. Dobara mic dabao.')}
+}
+/* Bar: Owner mic (Baby/team) */
+var bar=root.querySelector('.aio-bar');
+if(bar&&!$('aioOwnerMic')){
+  var ob=document.createElement('button');ob.type='button';ob.id='aioOwnerMic';ob.className='aio-mic-btn';
+  ob.textContent='🎙 Owner Mic — Bolo Nidhi';
+  ob.title='Owner Nidhi mic: bolo, Baby aur team sunegi';
+  ob.addEventListener('click',function(){startMic(byId.baby,this)});
+  bar.insertBefore(ob,bar.firstChild);
+  var ab=document.createElement('button');ab.type='button';ab.id='aioAllMic';ab.className='aio-mic-btn';
+  ab.textContent='🎙 Sabke Mic Ready';
+  ab.title='Har agent ke naam par mic hai — kisi ka bhi mic dabao';
+  ab.addEventListener('click',function(){
+    current=byId.baby;openPanel(byId.baby);
+    setStatus('Sabke mic ready hain: Owner, Baby aur 20 agents. Kisi agent ke naam ke paas wala 🎙 dabao, ya yahan se Baby se baat karo.');
+    speak(byId.baby,'Owner Nidhi, sabke mic ready hain. Aapka mic, mera mic, aur bees agents ke mic. Kisi ka bhi mic dabao aur bolo.');
+  });
+  bar.appendChild(ab);
+}
+/* Har chip par mic: Owner + 20 agents */
+function addChipMics(){
+  var chips=root.querySelectorAll('#aioChips .aio-chip');
+  chips.forEach(function(chip,i){
+    if(chip.querySelector('.aio-chip-mic'))return;
+    var agent=AGENTS[i];if(!agent)return;
+    var b=document.createElement('button');b.type='button';b.className='aio-chip-mic';
+    b.textContent='🎙';b.title=agent[1]+' ka mic — dabao aur bolo';
+    b.setAttribute('aria-label','Talk to '+agent[1]);
+    b.dataset.micAgent=agent[0];
+    b.addEventListener('click',function(e){e.stopPropagation();startMic(byId[agent[0]],this)});
+    b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+    chip.appendChild(b);
+  });
+}
+addChipMics();setTimeout(addChipMics,800);setTimeout(addChipMics,2500);
+/* Panel khulte hi mic box ready */
+ensureBox();
+var panel=$('aioPanel');
+if(panel&&window.MutationObserver){
+  new MutationObserver(function(){
+    var name=($('aioPName')||{}).textContent||'';
+    for(var i=0;i<AGENTS.length;i++){if(name.indexOf(AGENTS[i][1])>-1||(AGENTS[i][0]==='owner'&&name.indexOf('Owner')>-1)){current=byId[AGENTS[i][0]];break}}
+    ensureBox();updateBox();
+  }).observe(panel,{attributes:true,attributeFilter:['class','style']});
+}
+window.aioMicState=function(){return{
+  ownerMic:!!$('aioOwnerMic'),allMic:!!$('aioAllMic'),
+  chipMics:root.querySelectorAll('.aio-chip-mic').length,
+  chipMicAgents:[].map.call(root.querySelectorAll('.aio-chip-mic'),function(b){return b.dataset.micAgent}),
+  panelMic:!!$('aioPanelMic'),typeFallback:!!$('aioMicType'),
+  recognition:!!(window.SpeechRecognition||window.webkitSpeechRecognition),
+  current:current.id,listening:listening}};
+window.aioTalkTo=function(id,text){var a=byId[id]||byId.baby;if(text)handleSpeech(a,text);else startMic(a,null)};
+})();
+</script>
+
     </section>
     </div>
 
