@@ -3534,6 +3534,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <button data-tab="attendance" id="attendanceTab" class="hidden">Attendance</button>
       <button data-tab="incentives" id="incentivesTab" class="hidden">My Incentives</button>
       <button data-tab="teamdash" id="teamdashTab" class="hidden">My Dashboard</button>
+      <button data-tab="aiteam" id="aiTeamTab" class="hidden">AI Team</button>
     </div>
     <div class="msg" id="crmMsg"></div>
 
@@ -4478,6 +4479,207 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div id="teamdashBody"><p class="sub">Loading dashboard…</p></div>
     </div>
 
+    
+    <div id="tab-aiteam" class="hidden">
+    <style>
+    #tab-aiteam{font-family:Georgia,'Times New Roman',serif;color:#17352a}
+    #tab-aiteam .ait-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    #tab-aiteam .ait-brand{letter-spacing:.28em;font-size:12px;color:#9a7b2d;font-weight:bold;font-family:Arial,sans-serif}
+    #tab-aiteam h3.ait-h{font-size:40px;margin:6px 0 4px;color:#0f3d2e}
+    #tab-aiteam .ait-sub{font-family:Arial,sans-serif;color:#5a6b62;font-size:15px}
+    #tab-aiteam .ait-pill{font-family:Arial,sans-serif;background:#0f3d2e;color:#f3d98b;padding:10px 16px;border-radius:999px;font-size:13px}
+    #tab-aiteam .ait-bar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-bar input{flex:1;min-width:200px;padding:13px 16px;border:1px solid #d8c690;border-radius:14px;background:#fffdf4;font-size:15px}
+    #tab-aiteam button.ait-btn{padding:12px 18px;border-radius:14px;border:1px solid #0f3d2e;background:#0f3d2e;color:#fff;cursor:pointer;font-family:Arial,sans-serif;font-size:14px}
+    #tab-aiteam button.ait-light{background:#fffdf4;color:#0f3d2e}
+    #tab-aiteam button.ait-gold{background:linear-gradient(135deg,#c9a227,#e7c65a);border-color:#9a7b2d;color:#17352a;font-weight:bold}
+    #tab-aiteam .ait-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    #tab-aiteam .ait-card{background:linear-gradient(160deg,#fffdf4,#fbf3d9);border:1px solid #e0cd8f;border-top:5px solid #c9a227;border-radius:22px;padding:20px;box-shadow:0 14px 34px rgba(15,61,46,.12);position:relative}
+    #tab-aiteam .ait-card.ait-owner{background:linear-gradient(160deg,#0f3d2e,#14503c);color:#fff8df;border-color:#c9a227}
+    #tab-aiteam .ait-card.ait-speaking{outline:3px solid #c9a227}
+    #tab-aiteam .ait-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+    #tab-aiteam .ait-orb{width:62px;height:62px;flex:0 0 62px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ffe9a8,#c9a227 45%,#0f3d2e 100%);color:#fff8df;font-size:26px;font-weight:bold;box-shadow:0 10px 22px rgba(15,61,46,.3);animation:aitFloat 3.6s ease-in-out infinite}
+    #tab-aiteam .ait-orb::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed #c9a22788;animation:aitSpin 14s linear infinite}
+    @keyframes aitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes aitSpin{to{transform:rotate(360deg)}}
+    #tab-aiteam .ait-num{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;color:#9a7b2d}
+    #tab-aiteam .ait-owner .ait-num{color:#f3d98b}
+    #tab-aiteam .ait-name{margin:2px 0;font-size:29px;line-height:1.05}
+    #tab-aiteam .ait-role{font-family:Arial,sans-serif;font-size:13px;opacity:.78}
+    #tab-aiteam .ait-status{display:inline-block;font-family:Arial,sans-serif;font-size:12px;background:#e7f2e4;color:#14503c;padding:5px 10px;border-radius:999px;margin-bottom:12px}
+    #tab-aiteam .ait-owner .ait-status{background:#f3d98b;color:#0f3d2e}
+    #tab-aiteam .ait-code{display:inline-block;font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:.14em;background:#0f3d2e;color:#f3d98b;padding:4px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+    #tab-aiteam .ait-owner .ait-code{background:#f3d98b;color:#0f3d2e}
+    #tab-aiteam .ait-target{font-family:Arial,sans-serif;font-size:13.5px;line-height:1.6;background:#f7eecb;border:1px solid #e0cd8f;border-radius:14px;padding:10px 14px;margin:0 0 12px;color:#17352a}
+    #tab-aiteam .ait-owner .ait-target{background:#14503c;color:#fff8df;border-color:#c9a22766}
+    #tab-aiteam ul.ait-work{font-family:Arial,sans-serif;font-size:14px;line-height:1.55;padding-left:18px;margin:0 0 12px}
+    #tab-aiteam .ait-time{font-family:Arial,sans-serif;font-size:12.5px;border-top:1px dashed #cbb96f;padding-top:10px;opacity:.92}
+    #tab-aiteam .ait-voice{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+    #tab-aiteam .ait-voice button{padding:9px 14px;font-size:13px;border-radius:999px}
+    #tab-aiteam .ait-handle{display:none;position:absolute;top:14px;right:16px;cursor:grab;font-family:Arial,sans-serif;color:#9a7b2d;font-size:13px;z-index:2}
+    #tab-aiteam.ait-arrange .ait-handle{display:block}
+    #tab-aiteam.ait-arrange .ait-card{outline:2px dashed #c9a227}
+    #tab-aiteam .ait-hod{margin:0 0 18px;background:linear-gradient(120deg,#0f3d2e,#1a5c44);color:#fff8df;border:1px solid #c9a227;border-radius:22px;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 16px 36px rgba(15,61,46,.25)}
+    #tab-aiteam .ait-hod .ait-flowline{font-family:Arial,sans-serif;font-size:13.5px;line-height:1.6;flex:1;min-width:240px}
+    #tab-aiteam .ait-hod .ait-flowline b{color:#f3d98b}
+    #tab-aiteam .ait-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-tabs button{background:#fffdf4;color:#0f3d2e;border:1px solid #d8c690;padding:11px 18px;border-radius:999px;font-size:14px;cursor:pointer}
+    #tab-aiteam .ait-tabs button.ait-active{background:#0f3d2e;color:#f3d98b;border-color:#0f3d2e;font-weight:bold}
+    #tab-aiteam .ait-tabs .ait-tc{font-size:10.5px;letter-spacing:.1em;opacity:.75;margin-left:6px}
+    #tab-aiteam .ait-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 18px}
+    #tab-aiteam .ait-sum{background:#fffdf4;border:1px solid #e0cd8f;border-radius:18px;padding:16px;text-align:center;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-sum .ait-big{font-family:Georgia,serif;font-size:38px;color:#0f3d2e;line-height:1}
+    #tab-aiteam .ait-sum .ait-lbl{font-size:12.5px;letter-spacing:.12em;color:#7a6a3a;margin-top:6px;text-transform:uppercase}
+    #tab-aiteam .ait-counts{display:flex;gap:8px;flex-wrap:wrap;font-family:Arial,sans-serif;font-size:12.5px;margin:2px 0 10px}
+    #tab-aiteam .ait-counts span{padding:5px 11px;border-radius:999px;font-weight:bold}
+    #tab-aiteam .ait-counts .ait-d{background:#dff2e2;color:#14532d}
+    #tab-aiteam .ait-counts .ait-o{background:#f7e8bd;color:#7a5c14}
+    #tab-aiteam .ait-counts .ait-i{background:#f6e0d4;color:#7c3a1e}
+    #tab-aiteam .ait-progress{height:9px;border-radius:99px;background:#e9dcb4;overflow:hidden;margin:0 0 12px}
+    #tab-aiteam .ait-progress i{display:block;height:100%;background:linear-gradient(90deg,#1e7a46,#c9a227);border-radius:99px}
+    #tab-aiteam .ait-detail{background:linear-gradient(160deg,#fffdf4,#fbf3d9);border:1px solid #e0cd8f;border-top:5px solid #c9a227;border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(15,61,46,.12);display:none}
+    #tab-aiteam .ait-detail.ait-open{display:block}
+    #tab-aiteam .ait-detail.ait-owner{background:linear-gradient(160deg,#0f3d2e,#14503c);color:#fff8df}
+    #tab-aiteam .ait-tasklist{font-family:Arial,sans-serif;margin:14px 0 4px;padding:0;list-style:none}
+    #tab-aiteam .ait-tasklist li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed #d8c690;font-size:14.5px;line-height:1.5}
+    #tab-aiteam .ait-chip{flex:0 0 auto;font-size:11px;font-weight:bold;letter-spacing:.06em;padding:4px 10px;border-radius:999px;margin-top:1px;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-chip.ait-done{background:#dff2e2;color:#14532d}
+    #tab-aiteam .ait-chip.ait-ongoing{background:#f7e8bd;color:#7a5c14}
+    #tab-aiteam .ait-chip.ait-incomplete{background:#f6e0d4;color:#7c3a1e}
+    #tab-aiteam .ait-reports{font-family:Arial,sans-serif;font-size:13px;opacity:.85;margin-top:12px}
+    #tab-aiteam .ait-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+    #tab-aiteam .ait-panel{background:#fffdf4;border:1px solid #e0cd8f;border-radius:20px;padding:18px;font-family:Arial,sans-serif}
+    #tab-aiteam .ait-panel h4{font-family:Georgia,serif;color:#0f3d2e;margin:0 0 10px;font-size:20px}
+    #tab-aiteam .ait-panel p,#tab-aiteam .ait-panel li{font-size:14px;line-height:1.55;color:#43564d}
+    #tab-aiteam .ait-flow{display:flex;gap:6px;flex-wrap:wrap}
+    #tab-aiteam .ait-flow span{background:#f1e5bd;padding:6px 10px;border-radius:999px;font-size:12px}
+    #tab-aiteam .ait-dim{opacity:.22}
+    @media(max-width:980px){#tab-aiteam .ait-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:820px){#tab-aiteam .ait-grid,#tab-aiteam .ait-strip{grid-template-columns:1fr}#tab-aiteam .ait-summary{grid-template-columns:repeat(2,1fr)}#tab-aiteam h3.ait-h{font-size:32px}}
+    </style>
+    <div class="ait-top"><div><div class="ait-brand">HWP AI HUB · OWNER ONLY</div><h3 class="ait-h">AI Team</h3>
+    <div class="ait-sub" id="aitGreet">Five AI agents, one Owner. Minimum target 5,000 each — target, done and pending numbers on every card.</div></div>
+    <div class="ait-pill">Baby — Co-Founder &amp; HOD</div></div>
+    <div class="ait-bar"><input id="aitQ" placeholder="Search member, work or approval…" oninput="aitFilter()">
+    <button type="button" class="ait-btn ait-gold" id="aitPlayAll" onclick="aitPlayTeam()">▶ Play Team Voiceover</button>
+    <button type="button" class="ait-btn ait-light" onclick="document.getElementById('tab-aiteam').classList.toggle('ait-arrange')">Arrange Cards</button>
+    <button type="button" class="ait-btn" onclick="aitReset()">Reset Layout</button></div>
+    <article class="ait-hod" data-ait-id="baby">
+    <div class="ait-orb">B</div>
+    <div><div class="ait-num" style="color:#f3d98b">CO-FOUNDER &amp; HOD<span class="ait-code">HWP-HOD</span></div><div class="ait-name">Baby</div><div class="ait-role">Head of Department · Audit &amp; Reporting</div></div>
+    <div class="ait-flowline"><b>Scout · Rishi · Shasha · Nishu · Param</b> report to <b>Baby</b> first.<br>Baby audits every report, then submits to <b>Owner Nidhi</b> for final approval.</div>
+    <div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak('baby')">▶ Listen</button></div></article>
+    <div class="ait-tabs" id="aitTabs"></div>
+    <div class="ait-summary" id="aitSummary"></div>
+    <div class="ait-detail" id="aitDetail"></div>
+    <div class="ait-grid" id="aitGrid"></div>
+    <div class="ait-strip">
+    <div class="ait-panel"><h4>Daily Stand-up · 09:00</h4><p>What was completed, what happens today, and where your approval is needed — one clear screen.</p><div class="ait-flow"><span>Yesterday</span><span>Today</span><span>Approval</span><span>Priority</span></div></div>
+    <div class="ait-panel"><h4>Ticket Board</h4><div class="ait-flow"><span>Pending</span><span>Working</span><span>Audit</span><span>Approval</span><span>Done</span></div><p>Every task moves step by step. Nothing goes outside without audit and your approval.</p></div>
+    <div class="ait-panel"><h4>Owner Approval Queue</h4><ul><li>Mail and reply drafts</li><li>Jobs ready to go live</li><li>Content ready to publish</li><li>Payment activation</li></ul></div>
+    </div>
+    <script>
+    (function(){
+    var agents=[
+    {id:"scout",num:"01",code:"HWP-AI-01",name:"Scout",role:"Client Acquisition + Outreach",status:"Working — research slot",target:5000,doneToday:677,unit:"companies added to CRM today (25 Dec, morning record)",
+     work:["Verified companies added to CRM","Outreach and reply drafts prepared","Repeat mail check: zero repeats"],
+     time:"09:15 Research · 11:30 Draft approval · 12:00 Approved mail batch",
+     line:"I am Scout, team code H W P A I 01. I find verified companies and prepare outreach drafts for your approval.",
+     tasks:[{t:"Tech-company mail batch of 150 prepared (send after Owner approval)",s:"done"},{t:"Discussion client reply drafts — waiting for Owner approval",s:"ongoing"},{t:"New verified companies research and CRM add",s:"ongoing"},{t:"Approved mail batch send — cap and 1-minute gap",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"rishi",num:"02",code:"HWP-AI-02",name:"Rishi",role:"Verified Job Openings",status:"Working — verification slot",target:5000,doneToday:1861,unit:"jobs live today (25 Dec, morning record)",
+     work:["Direct-employer corporate jobs only","Complete JD and About Company verified","Recheck, reverify and retest before live"],
+     time:"09:15 Verify · 12:30 Live-ready list · 15:00 Held jobs",
+     line:"I am Rishi, team code H W P A I 02. I verify every job opening completely before anything goes live.",
+     tasks:[{t:"Live and held jobs position verified for the Founder Dashboard",s:"done"},{t:"New direct-employer jobs verification",s:"ongoing"},{t:"Held jobs — missing detail completion",s:"ongoing"},{t:"Live-ready list for Owner approval — 12:30",s:"incomplete"},{t:"7-day job review check and day report to Baby",s:"incomplete"}]},
+    {id:"shasha",num:"03",code:"HWP-AI-03",name:"Shasha",role:"Candidates + Shortlist",status:"Working — search slot",target:5000,doneToday:6409,unit:"candidates added to CRM today (25 Dec, morning record) — minimum target crossed",
+     work:["Candidates matched to live openings","Resume saved with every candidate","Opening-wise shortlist prepared"],
+     time:"09:30 Search · 12:30 Shortlist · 15:00 Client requirements",
+     line:"I am Shasha, team code H W P A I 03. I match the right candidates to live openings and prepare shortlists.",
+     tasks:[{t:"Candidates search for live openings",s:"ongoing"},{t:"Resume and complete-detail check for new candidates",s:"ongoing"},{t:"Opening-wise shortlist — 12:30",s:"incomplete"},{t:"Discussion client requirement preparation",s:"incomplete"},{t:"Day report to Baby — 18:30",s:"incomplete"}]},
+    {id:"nishu",num:"04",code:"HWP-AI-04",name:"Nishu",role:"Content + Social",status:"Working — content desk",target:5000,doneToday:5,unit:"content pieces prepared today (25 Dec, morning record)",
+     work:["Reference understood before creating","Script, screen and caption prepared","Audit against the reference before sharing"],
+     time:"09:48 Daily draft · 18:30 Approved publish window",
+     line:"I am Nishu, team code H W P A I 04. I prepare content, scripts and captions, and audit every design before sharing.",
+     tasks:[{t:"Christmas reel posted on the company page — live and verified",s:"done"},{t:"Cinematic pre-launch films ready for Owner approval",s:"done"},{t:"Film caption final — waiting for Owner approval",s:"ongoing"},{t:"Today's content draft and screen",s:"incomplete"},{t:"Approved content publish window — 18:30 to 20:30",s:"incomplete"}]},
+    {id:"param",num:"05",code:"HWP-AI-05",name:"Param",role:"Hub / CRM + Monitoring + Accounts",status:"Working — systems desk",target:5000,doneToday:61,unit:"monitoring checks completed today (25 Dec, morning record)",
+     work:["Screen first, approval, then live","Mail, indexing and CRM monitoring","Payment records with verified revenue only"],
+     time:"08:30 Overnight check · Every 2 hours mail check · 18:30 Report",
+     line:"I am Param, team code H W P A I 05. I look after the Hub, CRM, monitoring and accounts. Screen first, approval before live.",
+     tasks:[{t:"Overnight mail, indexing and CRM checks completed",s:"done"},{t:"Guru movable screen preview ready",s:"done"},{t:"AI Team codes, tabs and task board ready",s:"done"},{t:"AI Team tab live after Owner approval",s:"ongoing"},{t:"Day report to Baby — 18:30, EOD input 19:00",s:"incomplete"}]},
+    {id:"owner",num:"06",code:"OWNER-06",name:"Owner — Nidhi",role:"Founder · Final Decision",status:"Your approval controls everything",owner:true,target:5000,doneToday:null,unit:"final approvals and earning decisions",
+     work:["Client conversations and earning decisions","Approve, change or hold every outside step","Daily priority and final direction"],
+     time:"09:00 Stand-up · 11:30 Approvals · 19:00 Day report",
+     line:"Owner Nidhi, Founder. Every final decision stays with her.",
+     tasks:[{t:"Christmas post approval given — posted live",s:"done"},{t:"AI Team names and structure decided",s:"done"},{t:"AI Team tab live approval given",s:"done"},{t:"Cinematic films approval — decision pending",s:"ongoing"},{t:"Mail batch approval — 12:00",s:"incomplete"}]}];
+    var grid=document.getElementById('aitGrid'),playing=false;
+    function fmt(n){return n.toLocaleString('en-IN')}
+    function counts(a){return{done:a.tasks.filter(function(x){return x.s==="done"}).length,ongoing:a.tasks.filter(function(x){return x.s==="ongoing"}).length,incomplete:a.tasks.filter(function(x){return x.s==="incomplete"}).length,total:a.tasks.length}}
+    function targetHTML(a){if(a.doneToday===null)return '<div class="ait-target"><b>Minimum target: '+fmt(a.target)+' each</b> — '+a.unit+'.</div>';
+     var pending=Math.max(0,a.target-a.doneToday);
+     return '<div class="ait-target"><b>Target '+fmt(a.target)+' · Done '+fmt(a.doneToday)+' · Pending '+fmt(pending)+'</b><br>'+a.unit+'.</div>'}
+    function countsHTML(a){var c=counts(a),pct=Math.round(c.done/c.total*100);
+     return '<div class="ait-counts"><span class="ait-d">✓ Done '+c.done+'</span><span class="ait-o">◐ Ongoing '+c.ongoing+'</span><span class="ait-i">○ Incomplete '+c.incomplete+'</span></div><div class="ait-progress"><i style="width:'+pct+'%"></i></div>'}
+    function render(list){grid.innerHTML=list.map(function(a){return '<article class="ait-card '+(a.owner?'ait-owner':'')+'" draggable="true" data-ait-id="'+a.id+'" data-ait-text="'+(a.name+' '+a.code+' '+a.role+' '+a.work.join(' ')).toLowerCase()+'">'
+     +'<span class="ait-handle">⠿ Drag</span><div class="ait-head"><div class="ait-orb">'+a.name.replace('Owner — ','')[0]+'</div>'
+     +'<div><div class="ait-num">TEAM MEMBER '+a.num+'<span class="ait-code">'+a.code+'</span></div><div class="ait-name">'+a.name+'</div><div class="ait-role">'+a.role+'</div></div></div>'
+     +'<span class="ait-status">● '+a.status+'</span>'+targetHTML(a)+countsHTML(a)
+     +'<ul class="ait-work">'+a.work.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'
+     +'<div class="ait-time">'+a.time+'</div>'
+     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'
+     +'<button type="button" class="ait-btn ait-light" onclick="aitOpenTab(\''+a.id+'\')">Open Tab</button></div></article>'}).join('');
+     var drag=null;grid.querySelectorAll('.ait-card').forEach(function(c){
+      c.addEventListener('dragstart',function(){drag=c});
+      c.addEventListener('dragover',function(e){e.preventDefault();if(drag&&drag!==c){var r=c.getBoundingClientRect();grid.insertBefore(drag,(e.clientY-r.top)>r.height/2?c.nextSibling:c)}})});}
+    function renderSummary(){var d=0,o=0,i=0,t=0;agents.forEach(function(a){var c=counts(a);d+=c.done;o+=c.ongoing;i+=c.incomplete;t+=c.total});
+     document.getElementById('aitSummary').innerHTML=
+     '<div class="ait-sum"><div class="ait-big">'+t+'</div><div class="ait-lbl">Total Tasks Today</div></div>'
+     +'<div class="ait-sum"><div class="ait-big" style="color:#1e7a46">'+d+'</div><div class="ait-lbl">✓ Done</div></div>'
+     +'<div class="ait-sum"><div class="ait-big" style="color:#b8860b">'+o+'</div><div class="ait-lbl">◐ Ongoing</div></div>'
+     +'<div class="ait-sum"><div class="ait-big" style="color:#9a4a2d">'+i+'</div><div class="ait-lbl">○ Incomplete</div></div>';}
+    function renderTabs(){document.getElementById('aitTabs').innerHTML='<button type="button" data-ait-tab="overview" class="ait-active" onclick="aitOpenTab(\'overview\')">All Team</button>'
+     +agents.map(function(a){return '<button type="button" data-ait-tab="'+a.id+'" onclick="aitOpenTab(\''+a.id+'\')">'+a.name.replace('Owner — ','Owner ')+'<span class="ait-tc">'+a.code+'</span></button>'}).join('');}
+    var chipLabel={done:'✓ DONE',ongoing:'◐ ONGOING',incomplete:'○ INCOMPLETE'};
+    window.aitOpenTab=function(id){document.querySelectorAll('#aitTabs button').forEach(function(b){b.classList.toggle('ait-active',b.dataset.aitTab===id)});
+     var detail=document.getElementById('aitDetail');
+     if(id==='overview'){detail.className='ait-detail';detail.innerHTML='';grid.style.display='';return}
+     var a=agents.find(function(x){return x.id===id});
+     grid.style.display='none';detail.className='ait-detail ait-open'+(a.owner?' ait-owner':'');
+     detail.innerHTML='<div class="ait-head"><div class="ait-orb">'+a.name.replace('Owner — ','')[0]+'</div>'
+     +'<div><div class="ait-num">TEAM MEMBER '+a.num+'<span class="ait-code">'+a.code+'</span></div><div class="ait-name">'+a.name+'</div><div class="ait-role">'+a.role+'</div></div></div>'
+     +'<span class="ait-status">● '+a.status+'</span>'+targetHTML(a)+countsHTML(a)
+     +'<div class="ait-time">'+a.time+'</div><h4 style="font-family:Georgia,serif;margin:16px 0 2px;font-size:20px">Assigned Work — Today, 25 December</h4>'
+     +'<ul class="ait-tasklist">'+a.tasks.map(function(x){return '<li><span class="ait-chip ait-'+x.s+'">'+chipLabel[x.s]+'</span><span>'+x.t+'</span></li>'}).join('')+'</ul>'
+     +'<div class="ait-reports">'+(a.owner?'All five agents report to Baby (HOD), and Baby reports to you for final approval.':'Reports to Baby — Co-Founder &amp; HOD (HWP-HOD). Baby audits, then reports to Owner Nidhi.')+'</div>'
+     +'<div class="ait-voice"><button type="button" class="ait-btn ait-gold" onclick="aitSpeak(\''+a.id+'\')">▶ Listen</button>'
+     +'<button type="button" class="ait-btn ait-light" onclick="aitOpenTab(\'overview\')">← All Team</button></div>';
+     detail.scrollIntoView({behavior:'smooth',block:'start'});};
+    var babyLine='I am Baby, Co-Founder and Head of Department. Every agent reports to me first. I audit everything, then report to Nidhi for final approval.';
+    function stopVoice(){if(window.speechSynthesis)speechSynthesis.cancel();playing=false;
+     document.querySelectorAll('#tab-aiteam .ait-speaking').forEach(function(c){c.classList.remove('ait-speaking')});
+     var b=document.getElementById('aitPlayAll');if(b)b.textContent='▶ Play Team Voiceover';}
+    window.aitSpeak=function(id,done){var a=agents.find(function(x){return x.id===id})||{line:babyLine};
+     var card=document.querySelector('#tab-aiteam [data-ait-id="'+id+'"]');
+     if(window.speechSynthesis)speechSynthesis.cancel();
+     if(card)card.classList.add('ait-speaking');
+     var finish=function(){if(card)card.classList.remove('ait-speaking');if(done)done()};
+     if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(a.line);u.lang='en-IN';u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)}
+     else finish();};
+    window.aitPlayTeam=function(){if(playing){stopVoice();return}
+     document.getElementById('aitPlayAll').textContent='■ Stop Voiceover';
+     var order=['scout','rishi','shasha','nishu','param','baby','owner'],i=0;
+     var next=function(){if(i>=order.length){stopVoice();return}window.aitSpeak(order[i++],next)};
+     playing=true;next();};
+    window.aitFilter=function(){var q=document.getElementById('aitQ').value.toLowerCase();
+     grid.querySelectorAll('.ait-card').forEach(function(c){c.classList.toggle('ait-dim',!!q&&c.dataset.aitText.indexOf(q)===-1)})};
+    window.aitReset=function(){stopVoice();render(agents);renderSummary();window.aitOpenTab('overview');document.getElementById('aitQ').value=''};
+    try{var h=parseInt(new Intl.DateTimeFormat('en-IN',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date()));
+     var g=h>=5&&h<12?'Good Morning':h>=12&&h<17?'Good Afternoon':h>=17&&h<22?'Good Evening':'Good Night';
+     document.getElementById('aitGreet').textContent=g+', Nidhi — Scout, Rishi, Shasha, Nishu and Param report to Baby, and Baby reports to you. Minimum target 5,000 each.';}catch(e){}
+    render(agents);renderSummary();renderTabs();
+    })();
+    </script>
+    </div>
+
     <div id="tab-team" class="hidden">
       <div class="toolbar"><h3>Internal Team</h3></div>
       <div class="subtabs">
@@ -5373,6 +5575,7 @@ async function enterCrm() {
   $("documentsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
   $("teamsTab").classList.toggle("hidden", !isOwner);
+  if($("aiTeamTab"))$("aiTeamTab").classList.toggle("hidden", !isOwner);
   $("reportTab").classList.remove("hidden");
   $("reportTab").textContent = isOwner ? "Team Reports" : "My Report";
   $("attendanceTab").classList.remove("hidden");
@@ -6047,7 +6250,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash"];
+const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
