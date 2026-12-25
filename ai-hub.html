@@ -15090,6 +15090,11 @@ html,body{overflow-x:clip}
 (function(){function order(){var tab=document.getElementById('tab-aiteam'),office=document.getElementById('aio3d'),floor=tab&&tab.querySelector('.ait-office'),bar=tab&&tab.querySelector('.ait-bar'),side=document.getElementById('aitSide');if(!tab||!office||!floor||!bar)return;bar.after(office);office.after(floor);if(side)floor.after(side);office.style.marginTop='18px';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',order);else order();setTimeout(order,600);})();
 </script>
+
+<script>/* hide-floaters-aiteam-25dec: Nidhi - AI Team screen se Guru/WhatsApp/Assistant hata do; baaki screens par normal. */
+(function(){var ids=['hwpGuruBtn','hwpAsstBtn'];function sync(){var tab=document.getElementById('tab-aiteam');var on=tab&&!tab.classList.contains('hidden')&&tab.offsetParent!==null;ids.forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=on?'none':'';});document.querySelectorAll('.hwp-wa-float').forEach(function(e){e.style.display=on?'none':'';});if(on){['hwpGuruPanel','hwpAsstPanel'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}}
+setInterval(sync,400);document.addEventListener('click',function(){setTimeout(sync,80)});sync();})();
+</script>
 </body>
 
 </html>
