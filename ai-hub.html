@@ -13371,6 +13371,36 @@ function advanceReport(o){
   var lagnaLord=SIGN_LORD[ch.ascSign],moonLord=SIGN_LORD[moon.sign];
   var lucky=LUCKY[moonLord];
   var html="";
+
+  /* Access gate (Nidhi 25 Dec): public = basic preview only, no price
+     wording on the public screen. Full advance report opens inside the
+     account after registration; Rs 99 unlock card shows only there.
+     Owner/team see full report for testing. No fake auto-unlock:
+     UTR is submitted for owner verification. */
+  var guruRole="";
+  try{var gs=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
+    guruRole=(gs&&gs.role)||"";}catch(e){}
+  if(!guruRole){
+    return '<div class="hwp-guru-grid" style="margin-top:14px">'
+      +'<div class="hwp-guru-cell"><small>Lagna (Ascendant)</small><b>'+SIGN_EN[ch.ascSign]+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Moon Sign</small><b>'+SIGN_EN[moon.sign]+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Sun Sign</small><b>'+SIGN_EN[sun.sign]+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Birth Star</small><b>'+NAK[moon.nak]+' · Pada '+moon.pada+'</b></div></div>'
+      +'<p><b>Advance Report Preview:</b> Full Kundli with all 9 planets, D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, Marriage and Guna Milan, Career house analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik/Kaal Sarp/Sade Sati checks, lucky day/colour/direction, gemstone guidance and remedies are available inside your account after registration.</p>'
+      +'<p>Register free and log in to your account to continue with the complete advance report.</p>';
+  }
+  if(guruRole==="candidate"||guruRole==="client"){
+    return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
+      +'<p>Full Kundli (9 planets, houses, nakshatra, dignity, retrograde), D1/D9/D10/D7/D12 divisional charts with drawing, Vimshottari Dasha timeline, Marriage indication and Guna Milan score, Career house and job-vs-business analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik, Kaal Sarp, Pitra and Sade Sati checks, transits, lucky number/colour/day/direction, gemstone guidance and simple remedies.</p>'
+      +'<p><b>Unlock Price: Rs 99</b> (one-time for this advance report)</p>'
+      +'<p><b>Step 1:</b> Pay Rs 99 on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
+      +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
+      +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated after owner verification of your payment.</p>'
+      +'<label for="hwpGuruUtr">UTR / Transaction Reference</label>'
+      +'<input id="hwpGuruUtr" type="text" placeholder="Enter UTR after payment" autocomplete="off">'
+      +'<button type="button" id="hwpGuruGo2" onclick="hwpGuruUnlockSubmit()" style="width:100%;margin-top:12px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Submit UTR for Verification</button>'
+      +'<p id="hwpGuruUnlockStatus" role="status"></p></div>';
+  }
   /* --- section tabs --- */
   html+='<div class="hwp-guru-tabs" style="flex-wrap:wrap;margin-top:16px">'
     +'<button type="button" data-gtab class="on" onclick="hwpGuruTab(this,\'kundli\')">Kundli</button>'
@@ -13562,6 +13592,25 @@ function advanceReport(o){
     seventh:SIGN_EN[seventhSign],tenth:SIGN_EN[tenthSign]};
   return html;
 }
+
+window.hwpGuruUnlockSubmit=function(){
+  var utrEl=document.getElementById("hwpGuruUtr"),st=document.getElementById("hwpGuruUnlockStatus");
+  var utr=utrEl?utrEl.value.trim():"";
+  if(utr.length<6){if(st)st.textContent="Please enter the correct UTR / transaction reference.";return;}
+  if(st)st.textContent="Submitting for verification…";
+  var applyTok="";try{applyTok=localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){}
+  if(typeof api!=="function"){if(st)st.textContent="Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";return;}
+  api("saveGuruReport",{applyToken:applyTok,timeoutMs:25000,data:{
+    source:"Guru Unlock Request",consent:true,page:"ai-hub",
+    amount:99,utr:utr,
+    reportText:"HWP Guru Advance Report unlock request. Amount Rs 99. UTR: "+utr+" . Owner verification pending; activate access only after payment verification."
+  }}).then(function(r){
+    if(st)st.textContent=(r&&r.saved)?"✓ UTR submitted. Access will be activated after owner verification of your payment. Please also send the payment screenshot on WhatsApp 8700722831."
+      :"Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";
+  }).catch(function(){
+    if(st)st.textContent="Could not submit right now. Please send the payment screenshot and UTR on WhatsApp 8700722831.";
+  });
+};
 
 document.getElementById("hwpGuruGo").onclick=function(){
   var name=document.getElementById("hwpGuruName").value.trim(),
