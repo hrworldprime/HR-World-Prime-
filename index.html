@@ -260,5 +260,6 @@ window.addEventListener("scroll",()=>header.classList.toggle("scrolled",window.s
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 </script>
+<script src="offline-website.js" defer></script>
 </body>
 </html>

@@ -6183,6 +6183,14 @@ function api(action, payload = {}) {
         typeof navigator !== "undefined" && navigator.onLine === false) {
       return hwpOfflineEnqueue_(action, payload);
     }
+    if (typeof navigator !== "undefined" && navigator.onLine === false &&
+        typeof hwpOfflineCachedRead_ === "function") {
+      const cachedOffline = hwpOfflineCachedRead_(action);
+      if (cachedOffline) return cachedOffline;
+      if (action === "me" && typeof session !== "undefined" && session && session.role) {
+        return new Promise(r => setTimeout(() => r({ ok: true, ...session, offlineSession: true }), 400));
+      }
+    }
     try {
       const data = await apiOnce_(action, payload);
       if (typeof hwpOfflineCacheRead_ === "function") hwpOfflineCacheRead_(action, data);
@@ -6263,12 +6271,20 @@ const HWP_QUEUEABLE_ACTIONS = new Set([
   "submitBookAuthor","submitAuthorInquiry","saveIncentive","deleteIncentive",
   "setJoiningDate","updateApplicationStatus","ownerUpdateApplicationStatus",
   "withdrawApplication","addInternalWalletEntry","saveStoreBook",
-  "saveBookCategory","updateStoreOrderStatus","matchAction","wishlistToggle"
+  "saveBookCategory","updateStoreOrderStatus","matchAction","wishlistToggle",
+  /* offline-pure-crm-26dec: owner/team/candidate/client baaki data writes */
+  "addUser","removeUser","setEmpCode","setEmpStatus","addAuthorisedAccess",
+  "updateAuthorisedAccess","revokeAuthorisedAccess","approveResponse","rejectResponse",
+  "ownerEditLiveJob","ownerInactiveLiveJob","transferLiveJob","markFnfPaid",
+  "cartAdd","cartRemove","cartUpdateQty","saveGuruReport","matchSetWeights","logActivity"
 ]);
 const HWP_CACHEABLE_READS = new Set([
   "dashboard","liveCounts","me","listCandidates","listClients","listInstitutes",
   "listJobs","myCandidateProfile","myClientProfile","listMyApplications",
-  "listMyJobPostings","accountsSummary"
+  "listMyJobPostings","accountsSummary",
+  "teamDashboard","commandCentre","clientDashboardBootstrap","listAccounts",
+  "listIncentives","listJobApplications","listJobPostings","listUsers",
+  "listTeamMembersForJobs","attendanceList","ownerReports"
 ]);
 function hwpOfflineLoad_(key, fallback) {
   try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }

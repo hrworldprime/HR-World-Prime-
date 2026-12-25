@@ -1,11 +1,14 @@
 /* HWP AI HUB offline shell — offline-mode-26dec
    Page internet bina/slow par bhi khule; online par hamesha fresh page.
    Backend data (script.google.com) kabhi cache nahi hota. */
-const HWP_CACHE = "hwp-offline-v1";
+const HWP_CACHE = "hwp-offline-v2";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(HWP_CACHE)
-      .then((cache) => cache.addAll(["./ai-hub.html", "./job-openings.html"]))
+      .then((cache) => cache.addAll(["./index.html","./ai-hub.html","./job-openings.html","./jobs.html",
+          "./contact.html","./hire-staff.html","./about-hr-world-prime.html","./faq.html",
+          "./books.html","./hwp-books-store.html","./ats-resume-builder.html",
+          "./hr-internship.html","./offline-website.js"]))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );
@@ -32,7 +35,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(HWP_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match("./ai-hub.html")))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }
