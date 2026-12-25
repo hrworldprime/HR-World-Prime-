@@ -3584,11 +3584,11 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 <div class="stats" id="ccTrackingSummary"></div>
 <input id="ccTrackSearch" placeholder="Search company / candidate / job" style="margin:8px 0;width:100%;max-width:420px">
 <div id="ccClientTracking"></div>
-<h4>Connect History — Kab, Kaun, Kis Company, Kis Job</h4>
+<h4>Connect History — When, Who, Which Company, Which Job</h4>
 <div id="ccConnectEvents"></div>
-<h4>Candidate History — Kitni Company Se Connect</h4>
+<h4>Candidate History — Companies Connected</h4>
 <div id="ccCandidateHistory"></div>
-<h4>Company History — Kitne Candidate Se Connect</h4>
+<h4>Company History — Candidates Connected</h4>
 <div id="ccCompanyHistory"></div>
 <h4>Quick Actions</h4><div class="cc-actions">
 <button class="small" onclick="showTab('clients')">Add Client</button><button class="small" onclick="showTab('jobs')">Add Vacancy</button><button class="small" onclick="showTab('candidates')">Search Candidates</button><button class="small" onclick="showTab('accounts')">Invoices & Payments</button><button class="small" onclick="showTab('managebooks')">Add HWP Book</button><button class="small" onclick="showTab('managebooks')">View Orders</button><button class="small" onclick="loadHealth()">System Health</button></div>
@@ -3705,7 +3705,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
         <p class="sub">Candidate responses appear here first. The client sees a response only after approval. The 5 free responses are counted on approval.</p>
         <div class="msg" id="ownerQueueMsg"></div>
         <div class="dash-grid" id="ownerResponseQueueGrid"></div>
-        <h4 style="margin:20px 0 8px">Recent Responses — Kisne Kis Job Par Apply Kiya</h4>
+        <h4 style="margin:20px 0 8px">Recent Responses — Who Applied to Which Job</h4>
         <div class="dash-grid" id="ownerRecentResponsesGrid"></div></div>
         <div id="ownerPendingJobsWrap"><h4 style="margin:20px 0 8px">Employer Jobs — Approval Queue (Under Review jobs are hidden from candidates)</h4>
         <div class="dash-grid" id="ownerPendingJobsGrid"></div></div>
@@ -13635,9 +13635,9 @@ document.getElementById("hwpGuruGo").onclick=function(){
   var now=new Date(),py=reduceNum(reduceNum(parts[2],false)+reduceNum(parts[1],false)+reduceNum(now.getFullYear(),false),false);
   var cells="",body=""; window.__hwpGuruCtx={name:name,rashi:rashi,nak:NAK[nakIdx],pada:pada,surya:surya,life:life,destiny:destiny,soul:soul,birthDay:birthDay,py:py,job:document.getElementById("hwpGuruJob").value.trim(),qual:document.getElementById("hwpGuruQual").value.trim(),exp:document.getElementById("hwpGuruExp").value.trim(),skills:document.getElementById("hwpGuruSkills").value.trim()};
   if(mode!=="num"){
-    cells+='<div class="hwp-guru-cell"><small>Chandra Rashi (Moon Sign)</small><b>'+rashi+'</b></div>'
-      +'<div class="hwp-guru-cell"><small>Janma Nakshatra</small><b>'+NAK[nakIdx]+' · Pada '+pada+'</b></div>'
-      +'<div class="hwp-guru-cell"><small>Surya Rashi (Vedic Sun)</small><b>'+surya+'</b></div>'
+    cells+='<div class="hwp-guru-cell"><small>Moon Sign (Chandra Rashi)</small><b>'+rashi+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Birth Star (Janma Nakshatra)</small><b>'+NAK[nakIdx]+' · Pada '+pada+'</b></div>'
+      +'<div class="hwp-guru-cell"><small>Sun Sign (Surya Rashi)</small><b>'+surya+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Sun Sign (Western)</small><b>'+RASHI[Math.floor(sunTrop/30)].split(" (")[1].replace(")","")+'</b></div>';
     body+='<p><b>Astrology:</b> Your Moon Sign is <b>'+rashi+'</b> and your Birth Star is <b>'+NAK[nakIdx]+'</b> — in Vedic astrology, the mind, temperament and direction of life are read from these. Your Sun Sign is <b>'+surya+'</b>, which reflects your identity and self-confidence.</p>';
   }
@@ -13764,7 +13764,7 @@ function answer(text){
     +"\n\nPractical step: Track your expenses, start emergency savings, and do not make any investment without understanding it. This is not financial advice."+tail;}
   if(/love|relationship|shaadi|shadi|partner|rishta|marriage/.test(t)){
     return head+((c.adv)?"Your 7th house is "+c.adv.seventh+" and Lagna is "+c.adv.lagna+". Full marriage indication and Guna Milan are in the Marriage tab of your report. ":"")+"Soul Urge "+c.soul+" shows your inner desire — "+(NUM[c.soul]||"")
-    +" Chandra Rashi "+c.rashi+", clear communication and trust are considered most important for you."
+    +" Moon Sign (Chandra Rashi) "+c.rashi+", clear communication and trust are considered most important for you."
     +"\n\nPractical step: Express what is on your mind calmly, and listen fully to the other person as well. Astrology cannot guarantee anyone's decision."+tail;}
   if(/health|sehat|bimari|tension|stress/.test(t)){
     return head+"For health, I will only say this: sleep, food and a short walk every day — these three things have more impact than your chart. If you have any problem, please see a doctor; astrology is not a treatment."+tail;}
