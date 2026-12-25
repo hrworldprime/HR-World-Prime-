@@ -13375,7 +13375,7 @@ function advanceReport(o){
   /* Access gate (Nidhi 25 Dec): public = basic preview only, no price
      wording on the public screen. Full advance report opens inside the
      account after registration; Rs 99 unlock card shows only there.
-     Owner/team see full report for testing. No fake auto-unlock:
+     Only the owner sees the full report free; candidate, client and team unlock inside the account. No fake auto-unlock:
      UTR is submitted for owner verification. */
   var guruRole="";
   try{var gs=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
@@ -13389,7 +13389,7 @@ function advanceReport(o){
       +'<p><b>Advance Report Preview:</b> Full Kundli with all 9 planets, D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, Marriage and Guna Milan, Career house analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik/Kaal Sarp/Sade Sati checks, lucky day/colour/direction, gemstone guidance and remedies are available inside your account after registration.</p>'
       +'<p>Register free and log in to your account to continue with the complete advance report.</p>';
   }
-  if(guruRole==="candidate"||guruRole==="client"){
+  if(guruRole!=="owner"){
     return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
       +'<p>Full Kundli (9 planets, houses, nakshatra, dignity, retrograde), D1/D9/D10/D7/D12 divisional charts with drawing, Vimshottari Dasha timeline, Marriage indication and Guna Milan score, Career house and job-vs-business analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik, Kaal Sarp, Pitra and Sade Sati checks, transits, lucky number/colour/day/direction, gemstone guidance and simple remedies.</p>'
       +'<p><b>Unlock Price: Rs 99</b> (one-time for this advance report)</p>'
