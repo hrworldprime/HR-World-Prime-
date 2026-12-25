@@ -2302,7 +2302,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
               <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
             </div>
             <div class="row">
-              <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
+              <div><label>Email *</label><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="One email and one mobile number per account"></div>
               <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
             </div>
             <div class="row">
@@ -2579,7 +2579,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
               <div><label>Phone / WhatsApp *</label><input name="phone" type="tel" required maxlength="15" inputmode="tel" autocomplete="tel" pattern="(\+?91[\s-]?)?[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" placeholder="10-digit WhatsApp number"></div>
             </div>
             <div class="row">
-              <div><label>Email</label><input name="email" type="email" maxlength="120" autocomplete="email"></div>
+              <div><label>Email *</label><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="One email and one mobile number per account"></div>
               <div><label>Current location</label><input name="location" maxlength="80" placeholder="City"></div>
             </div>
             <div class="row">
@@ -13382,14 +13382,15 @@ function advanceReport(o){
     guruRole=(gs&&gs.role)||"";}catch(e){}
   var guruFull = guruRole==="owner" || window.__hwpGuruUnlocked===true ||
     (typeof window.__hwpGuruTrialOk==="function" && window.__hwpGuruTrialOk());
-  if(!guruRole && !guruFull){
+  var guruApplyTok="";try{guruApplyTok=localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){}
+  if(!guruRole && !guruApplyTok && !guruFull){
     return '<div class="hwp-guru-grid" style="margin-top:14px">'
       +'<div class="hwp-guru-cell"><small>Lagna (Ascendant)</small><b>'+SIGN_EN[ch.ascSign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Moon Sign</small><b>'+SIGN_EN[moon.sign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Sun Sign</small><b>'+SIGN_EN[sun.sign]+'</b></div>'
       +'<div class="hwp-guru-cell"><small>Birth Star</small><b>'+NAK[moon.nak]+' · Pada '+moon.pada+'</b></div></div>'
       +'<p><b>Advance Report Preview:</b> Full Kundli with all 9 planets, D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, Marriage and Guna Milan, Career house analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik/Kaal Sarp/Sade Sati checks, lucky day/colour/direction, gemstone guidance and remedies are available inside your account after registration.</p>'
-      +'<p>Your free 2 minutes for today are complete. Register free and log in to your account to continue with the complete advance report. Tomorrow, you will again get 2 free minutes.</p>';
+      +'<p>Register free with one email and one mobile number to open the full conversation screen. Inside your account, you will get 2 free minutes every day.</p>';
   }
   if(guruRole!=="owner" && !guruFull){
     return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
@@ -13802,7 +13803,7 @@ document.querySelectorAll(".hwp-guru-quick button").forEach(function(b){
    Unlock/price sirf account ke andar, registration ke baad. */
 (function(){
 "use strict";
-var LIMIT=120, KEY="hwpGuruFreeDay";
+var LIMIT=120, KEY="hwpGuruFreeDay", usedSec=0, pendingSec=0, syncing=false;
 var panel=document.getElementById("hwpGuruPanel");
 if(!panel)return;
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
@@ -13814,18 +13815,35 @@ function role(){try{var s=JSON.parse((localStorage.getItem("hwpSession")||sessio
   return (s&&s.role)||"";}catch(e){return "";}}
 function applyTok(){try{return localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token")||"";}catch(e){return "";}}
 window.__hwpGuruUnlocked=false;
+function registered(){return !!role()||!!applyTok();}
 window.__hwpGuruTrialOk=function(){
   if(role()==="owner"||window.__hwpGuruUnlocked)return true;
-  return load().s<LIMIT;};
+  if(!registered())return false;
+  return (usedSec+pendingSec)<LIMIT;};
+function applyStatus(r){
+  if(!r)return;
+  if(r.dailyLimitSec)LIMIT=r.dailyLimitSec;
+  if(typeof r.usedTodaySec==="number")usedSec=r.usedTodaySec;
+  if(r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
+  else if(r.status==="Pending Verification"){window.__hwpGuruPending=true;}
+}
 function checkStatus(){
   if(role()==="owner"){window.__hwpGuruUnlocked=true;hideGate();return;}
-  if(!role()&&!applyTok())return;
+  if(!registered())return;
   if(typeof api!=="function")return;
   api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
-    if(r&&r.dailyLimitSec)LIMIT=r.dailyLimitSec;
-    if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
-    else if(r&&r.status==="Pending Verification"){window.__hwpGuruPending=true;}
+    applyStatus(r);
+    if(panel.classList.contains("open")&&!window.__hwpGuruTrialOk())showGate();
   }).catch(function(){});
+}
+function syncUsage(){
+  if(syncing||pendingSec<=0||!registered()||role()==="owner"||window.__hwpGuruUnlocked)return;
+  if(typeof api!=="function")return;
+  var send=Math.min(15,pendingSec);syncing=true;
+  api("recordGuruUsage",{applyToken:applyTok(),timeoutMs:20000,data:{seconds:send}}).then(function(r){
+    pendingSec=Math.max(0,pendingSec-send);applyStatus(r);
+    if(!window.__hwpGuruTrialOk())showGate();
+  }).catch(function(){}).then(function(){syncing=false;});
 }
 var gate=null;
 function hideGate(){if(gate)gate.style.display="none";}
@@ -13845,9 +13863,9 @@ function showGate(){
     +'<button type="button" id="hwpGuruGateClose" aria-label="Close" style="margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer">×</button></div>'
     +'<div style="padding:18px 20px;color:#202923">';
   if(!logged){
-    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your free 2 minutes for today are complete.</b></p>'
-      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Register free and log in to your account to continue with the complete advance report — full Kundli, D-charts, Dasha timeline, marriage and Guna Milan, career analysis and horoscopes.</p>'
-      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Tomorrow, you will again get 2 free minutes.</p>'
+    inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Register free to open the full conversation screen.</b></p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Preview: full Kundli, D-charts, Dasha timeline, marriage and Guna Milan, career analysis, Panchang and horoscopes — with 2 free minutes every day inside your account.</p>'
+      +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Registration needs both one email and one mobile number. One email and number can create only one account.</p>'
       +'<button type="button" id="hwpGuruGateRegister" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Register Free</button>';
   }else{
     inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your '+(LIMIT>=300?"5":"2")+' minutes for today are complete.</b></p>'
@@ -13890,9 +13908,9 @@ function showGate(){
     var st=document.getElementById("hwpGuruGateStatus");
     st.textContent="Checking…";
     api("getGuruUnlockStatus",{applyToken:applyTok(),timeoutMs:20000}).then(function(r){
-      if(r&&r.dailyLimitSec)LIMIT=r.dailyLimitSec;
-      if(r&&r.unlocked){window.__hwpGuruUnlocked=true;hideGate();}
-      else if(r&&r.plan==="topup49"&&load().s<LIMIT){hideGate();}
+      applyStatus(r);
+      if(r&&r.unlocked){hideGate();}
+      else if(r&&r.plan==="topup49"&&window.__hwpGuruTrialOk()){hideGate();}
       else st.textContent=(r&&r.status==="Pending Verification")
         ?"Your payment is under verification. Access will activate as soon as HR World Prime verifies it."
         :"Not unlocked yet. Please complete the payment and submit your UTR.";
@@ -13900,21 +13918,23 @@ function showGate(){
   };
 }
 window.__hwpGuruShowGate=showGate;
-/* timer: sirf panel open hone par ginna hai */
+/* timer: account se juda hai, device se nahi. Guest ko full screen
+   nahi milegi — pehle registration, phir daily free minutes. */
 setInterval(function(){
   if(!panel.classList.contains("open"))return;
   if(role()==="owner"||window.__hwpGuruUnlocked)return;
-  var v=load();
-  if(v.s>=LIMIT){showGate();return;}
-  v.s+=1;save(v);
-  if(v.s>=LIMIT)showGate();
+  if(!registered()){showGate();return;}
+  if(!window.__hwpGuruTrialOk()){showGate();return;}
+  pendingSec+=1;
+  if(pendingSec>=5)syncUsage();
+  if(!window.__hwpGuruTrialOk()){syncUsage();showGate();}
 },1000);
 /* panel khulte hi: status check + trial khatm ho to gate */
 var wasOpen=false;
 setInterval(function(){
   var open=panel.classList.contains("open");
   if(open&&!wasOpen){checkStatus();
-    if(role()!=="owner"&&!window.__hwpGuruUnlocked&&load().s>=LIMIT)showGate();}
+    if(role()!=="owner"&&!window.__hwpGuruUnlocked&&!window.__hwpGuruTrialOk())showGate();}
   wasOpen=open;
 },400);
 /* gate ke baad report/chat use band, us din ke liye */
@@ -13992,6 +14012,56 @@ if(SR){
   };
   form.insertBefore(v,document.getElementById("hwpAsstSend"));
 }
+})();
+</script>
+
+<script>
+/* Full conversation screen sirf registration ke baad (Nidhi, 25 Dec):
+   ek person, ek mail, ek number. Guest ko basic preview aur
+   Register Free milega, price public screen par nahi. */
+(function(){
+"use strict";
+var btn=document.getElementById("hwpAsstBtn"),panel=document.getElementById("hwpAsstPanel");
+if(!btn||!panel)return;
+function registered(){
+  try{var s=JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");
+    if(s&&s.role)return true;}catch(e){}
+  try{return !!(localStorage.getItem("hwp_apply_token")||sessionStorage.getItem("hwp_apply_token"));}
+  catch(e){return false;}
+}
+var gate=null;
+function hideGate(){if(gate)gate.style.display="none";}
+function showGate(){
+  if(registered())return;
+  if(!gate){
+    gate=document.createElement("div");gate.id="hwpAsstGate";
+    gate.setAttribute("role","dialog");gate.setAttribute("aria-label","Register to use HWP Assistant");
+    gate.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(16,59,46,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    document.body.appendChild(gate);
+  }
+  gate.innerHTML='<div style="background:#F7F3E8;border:1.5px solid #C5A253;border-radius:20px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(16,59,46,.4);font-family:Inter,system-ui,sans-serif">'
+    +'<div style="background:linear-gradient(160deg,#285647,#173F35);color:#F7F3E8;padding:18px 20px;border-radius:18px 18px 0 0;display:flex;align-items:center;gap:12px">'
+    +'<div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCC38C,#C5A253);color:#173F35;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex:none">H</div>'
+    +'<div><b style="display:block;font-size:17px">HWP AI Assistant</b><span style="display:block;font-size:12.5px;color:#DCC38C;margin-top:2px">Jobs · Career · Hiring · HR World Prime</span></div>'
+    +'<button type="button" id="hwpAsstGateClose" aria-label="Close" style="margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer">×</button></div>'
+    +'<div style="padding:18px 20px;color:#202923">'
+    +'<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Register free to open the full conversation screen.</b></p>'
+    +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Ask about jobs, career growth, hiring staff and HR World Prime services inside your account.</p>'
+    +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Registration needs both one email and one mobile number. One email and number can create only one account.</p>'
+    +'<button type="button" id="hwpAsstGateRegister" style="width:100%;margin-top:10px;background:linear-gradient(180deg,#DCC38C,#C5A253);color:#173F35;border:none;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">Register Free</button>'
+    +'</div></div>';
+  gate.style.display="flex";
+  document.getElementById("hwpAsstGateClose").onclick=hideGate;
+  document.getElementById("hwpAsstGateRegister").onclick=function(){
+    hideGate();panel.classList.remove("open");
+    if(typeof showPublicScreen==="function")showPublicScreen("candidate","apply");};
+}
+btn.addEventListener("click",function(e){
+  if(registered())return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  panel.classList.remove("open");showGate();
+},true);
+window.__hwpAsstShowGate=showGate;
 })();
 </script>
 </body>
