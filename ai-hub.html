@@ -15545,7 +15545,7 @@ function speak(agent,text,done){
 function stopLife(){
   playing=false;queue=[];if(timer)clearTimeout(timer);
   if(window.hwpHumanVoice)hwpHumanVoice.stop();else if(window.speechSynthesis)speechSynthesis.cancel();
-  var b=$('aioLifeBtn');if(b){b.textContent='\uD83D\uDE04 Office Life';b.classList.remove('aio-life-on')}
+  var b=$('aioLifeBtn');if(b){b.textContent='\uD83D\uDE04 Life';b.classList.remove('aio-life-on')}
   document.querySelectorAll('#aio3d .aio-room.aio-speaking').forEach(function(r){r.classList.remove('aio-speaking')});
 }
 function ensureBox(){
@@ -15573,7 +15573,7 @@ function openBox(title,html){
 function lineHtml(agent,text){return '<div class="aio-life-line"><b>'+esc(agent.name)+':</b> '+esc(text)+'</div>'}
 function playLines(lines,title){
   stopLife();openBox(title,'');playing=true;
-  var b=$('aioLifeBtn');if(b){b.textContent='\u25A0 Stop Office Life';b.classList.add('aio-life-on')}
+  var b=$('aioLifeBtn');if(b){b.textContent='\u25A0 Stop Life';b.classList.add('aio-life-on')}
   queue=lines.slice();
   var next=function(){
     if(!playing)return;
@@ -15641,7 +15641,7 @@ function askTeam(q){
 var bar=root.querySelector('.aio-bar');
 if(bar&&!$('aioLifeBtn')){
   var b1=document.createElement('button');b1.type='button';b1.id='aioLifeBtn';b1.className='aio-life-btn';
-  b1.textContent='\uD83D\uDE04 Office Life';b1.title='Hansi-mazak, Q&A, meeting discussion \u2014 actual employee style';
+  b1.textContent='\uD83D\uDE04 Life';b1.title='Hansi-mazak, Q&A, meeting discussion \u2014 actual employee style';
   b1.addEventListener('click',officeLife);bar.appendChild(b1);
   var b2=document.createElement('button');b2.type='button';b2.id='aioGoalsBtn';b2.className='aio-life-btn';
   b2.textContent='\uD83C\uDFAF Goals';b2.title='Har employee ka goal aur target';
