@@ -5115,7 +5115,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 @keyframes aio-panelShine{0%,62%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}#aio3d #aioTalk div{transition:.3s}#aio3d #aioTalk div.aio-on{transform:translateX(3px);box-shadow:inset 2px 0 #e8c66a}#aio3d .aio-voice-bars{display:none;align-items:flex-end;gap:3px;height:18px;margin-top:10px}#aio3d .aio-voice-bars i{display:block;width:4px;border-radius:99px;background:linear-gradient(#ffe9a8,#2ee59d);animation:aio-voiceWave .72s ease-in-out infinite alternate}#aio3d .aio-voice-bars i:nth-child(1){height:7px}#aio3d .aio-voice-bars i:nth-child(2){height:15px;animation-delay:.12s}#aio3d .aio-voice-bars i:nth-child(3){height:10px;animation-delay:.24s}#aio3d .aio-voice-bars i:nth-child(4){height:18px;animation-delay:.36s}#aio3d .aio-voice-bars i:nth-child(5){height:8px;animation-delay:.48s}#aio3d.aio-speaking .aio-voice-bars{display:flex}
 @keyframes aio-voiceWave{to{transform:scaleY(.38);opacity:.55}}#aio3d button{position:relative;overflow:hidden;transition:transform .25s,filter .25s,box-shadow .25s}#aio3d button:hover{transform:translateY(-2px);box-shadow:0 14px 30px #0008,0 0 24px #e8c66a33}#aio3d button:active{transform:translateY(0) scale(.98)}#aio3d button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#ffffff38 50%,transparent 68%);transform:translateX(-130%);transition:transform .65s}#aio3d button:hover:after{transform:translateX(130%)}#aio3d #aioDiscuss{animation:aio-ctaGlow 2.8s ease-in-out infinite}
 @keyframes aio-ctaGlow{0%,100%{box-shadow:0 0 0 #e8c66a00}50%{box-shadow:0 0 30px #e8c66a55}}
-@keyframes aio-techFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}#aio3d .aio-tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}#aio3d .aio-tech-card{text-align:left;background:linear-gradient(145deg,#2a1065,#120826);border:1px solid #a78bfa66;border-radius:12px;padding:9px 10px;color:#fff;cursor:pointer;animation:aio-techFloat 4.2s ease-in-out infinite;box-shadow:0 10px 22px #0007}#aio3d .aio-tech-card:hover{border-color:#e8c66a;filter:brightness(1.18)}#aio3d .aio-tech-card b{display:block;font-size:12px;line-height:1.25}#aio3d .aio-tech-card small{display:block;color:#d8ccff;font-size:10.5px;line-height:1.35;margin-top:3px}#aio3d .aio-tech-card .aio-code{color:#e8c66a;font-size:9.5px;letter-spacing:.08em;font-weight:800}#aio3d .aio-tech-card.aio-wide{grid-column:1/-1;text-align:center}#aio3d #aioPanel{width:356px;max-height:calc(100vh - 150px);overflow:auto}#aio3d .aio-report-line{margin-top:11px;padding:9px 11px;border-radius:10px;background:#0a2e1f;border:1px solid #2ee59d44;font-size:12px;line-height:1.5;color:#d9f7e7}
+.aio-report-line{margin-top:11px;padding:9px 11px;border-radius:10px;background:#0a2e1f;border:1px solid #2ee59d44;font-size:12px;line-height:1.5;color:#d9f7e7}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:900px){nav,#aio3d #aioActivity,#aio3d #aioMinimap,#aio3d .aio-system-chip{display:none}#aio3d #aioPanel{left:12px;right:12px;top:auto;bottom:198px;width:auto;max-height:23vh;overflow:auto}#aio3d #aioTalk{max-height:64px}#aio3d .aio-bar{position:fixed;left:0;right:0;bottom:0;background:#04110ddd;padding:10px}#aio3d .aio-sub{padding:0 14px}#aio3d .aio-hint{display:none}#aio3d h1{font-size:30px}#aio3d .aio-live{font-size:11px;padding:7px 9px}#aio3d header{gap:8px;padding:12px}#aio3d .aio-logo{font-size:11px;padding:8px 11px}}
 
@@ -5132,7 +5132,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 #aio3d .aio-hint{position:absolute;left:18px;bottom:76px}
 #aio3d .aio-bar{position:absolute;left:0;right:0;bottom:0;z-index:6}
 #aio3d button{font-family:Inter,system-ui,Arial,sans-serif}
-#aio3d .aio-tech-card{display:block;width:100%}
+
 #aio3d #aioPanel{max-height:660px}
 #aio3d .aio-bar{justify-content:center;padding-right:380px}
 #aio3d .aio-sub{padding-right:380px}
@@ -5190,7 +5190,7 @@ body{--mx:0;--my:0}#aio3d .aio-stars{transform:translate(calc(var(--mx)*10px),ca
 #aio3d .aio-sub{padding-right:14px}
 @media(max-width:900px){#aio3d #aioPanel.aio-open{left:12px;right:12px;width:auto;max-height:300px}}
 </style>
-<aside id="aioPanel"><button id="aioPanelClose" type="button">Close ✕</button><h2 id="aioPName"></h2><div class="aio-role" id="aioPRole"></div>
+<aside id="aioPanel" style="display:none"><button id="aioPanelClose" type="button">Close ✕</button><h2 id="aioPName"></h2><div class="aio-role" id="aioPRole"></div>
 <p id="aioPText"></p>
 <div id="aioTasks"></div>
 <div class="aio-report-line" id="aioReportLine">Reports to Baby (Co-Founder &amp; HOD) first, then Owner Nidhi.</div>
@@ -5254,7 +5254,7 @@ const techAgents=[
 ['TECH-08','Support','User support and issue resolution','Support',[['User issue tracker update','ongoing'],['Support reply drafts for approval','incomplete']]],
 ['TECH-09','Engineering','Hub, CRM, code and integrations','Engineering',[['Hub and CRM code support','ongoing'],['Integration check before live','incomplete']]]];
 document.getElementById('aioTechNav').onclick=()=>{const m=members.find(v=>v.id==='param');if(m)select(m,true)};
-document.getElementById('aioPanelClose').onclick=()=>{document.getElementById('aioPanel').classList.remove('aio-open');highlight('')};
+document.getElementById('aioPanelClose').onclick=()=>{var _pn=document.getElementById('aioPanel');_pn.classList.remove('aio-open');_pn.style.display='none';highlight('')};
 // stars
 const st=document.getElementById('aioStars');for(let i=0;i<90;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*2)+'s';st.appendChild(s)}
 // isometric room: floor diamond + back walls + desk + agent
@@ -5406,7 +5406,7 @@ function showPanel(name,role,text,tasks,report){
  document.getElementById('aioPText').textContent=text;
  document.getElementById('aioReportLine').textContent=report||'Reports to Baby (Co-Founder & HOD) first, then Owner Nidhi.';
  renderTasks(tasks||[]);var tk=document.getElementById('aioTalk');if(tk)tk.style.display='none';
- document.getElementById('aioPanel').classList.add('aio-open');
+ var _pn=document.getElementById('aioPanel');_pn.style.display='block';_pn.classList.add('aio-open');
 }
 function showTechSeat(t){
  highlight('param');
@@ -5452,7 +5452,7 @@ function focusMember(id){}
 })();
 apply();
 suppressRoomClick=0;
-document.getElementById('aioReset').onclick=()=>{members.forEach(m=>{m._dx=0;m._dy=0;moveAgent(m)});highlight('');document.getElementById('aioPanel').classList.remove('aio-open')};
+document.getElementById('aioReset').onclick=()=>{members.forEach(m=>{m._dx=0;m._dy=0;moveAgent(m)});highlight('');var _pn=document.getElementById('aioPanel');_pn.classList.remove('aio-open');_pn.style.display='none'};
 // live activity pill + minimap, matching the reference dashboard movement pattern
 const activityLines=members.filter(m=>m.id!=='owner').map(m=>[m.name,m.role]).concat([['Baby · HOD','Auditing reports for Owner Nidhi']]);
 let activityIndex=0;
