@@ -13092,6 +13092,7 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 #hwpGuruQ{flex:1;min-width:0}
 #hwpGuruAsk{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;border-radius:999px;padding:0 18px;font-weight:700;cursor:pointer}
 .hwp-guru-quick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.hwp-guru-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.hwp-guru-table th,.hwp-guru-table td{border:1px solid #e4d9bd;padding:7px 8px;text-align:left;color:#3c453f}.hwp-guru-table th{background:#173F35;color:#F7F3E8}
 .hwp-guru-quick button{background:#fff;border:1.5px solid #C5A253;color:#173F35;font-weight:600;font-size:12.5px;border-radius:999px;padding:7px 12px;cursor:pointer}
 </style>
 <button type="button" id="hwpGuruBtn" aria-label="Open HWP Guru Astrology and Numerology" aria-expanded="false"><span aria-hidden="true">✦</span> HWP Guru <span class="dot" aria-hidden="true"></span></button>
@@ -13114,36 +13115,36 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
       <div><label for="hwpGuruTime">Birth Time</label><input id="hwpGuruTime" type="time"></div>
     </div>
     <label for="hwpGuruPlace">Birth Place (City)</label>
-    <input id="hwpGuruPlace" type="text" placeholder="Jaise Delhi" autocomplete="off">
+    <input id="hwpGuruPlace" type="text" placeholder="For example: Delhi" autocomplete="off">
     <label for="hwpGuruJob">Target Job / Profile (Optional)</label>
-    <input id="hwpGuruJob" type="text" placeholder="Jaise HR Executive, Sales, Developer" autocomplete="off">
+    <input id="hwpGuruJob" type="text" placeholder="For example: HR Executive, Sales, Developer" autocomplete="off">
     <div class="row">
-      <div><label for="hwpGuruQual">Qualification (Optional)</label><input id="hwpGuruQual" type="text" placeholder="Jaise BCom, BTech, 12th" autocomplete="off"></div>
+      <div><label for="hwpGuruQual">Qualification (Optional)</label><input id="hwpGuruQual" type="text" placeholder="For example: BCom, BTech, 12th" autocomplete="off"></div>
       <div><label for="hwpGuruExp">Experience (Optional)</label><input id="hwpGuruExp" type="text" placeholder="For example: Fresher, 2 years HR" autocomplete="off"></div>
     </div>
     <label for="hwpGuruSkills">Skills / Interest (Optional)</label>
-    <input id="hwpGuruSkills" type="text" placeholder="Jaise Excel, calling, coding, teaching" autocomplete="off">
-    <label>Client–Candidate Compatibility (Optional)</label>
+    <input id="hwpGuruSkills" type="text" placeholder="For example: Excel, calling, coding, teaching" autocomplete="off">
+    <label>Marriage / Compatibility Matching — Partner Details (Optional)</label>
     <div class="row">
-      <div><input id="hwpGuruName2" type="text" placeholder="Second name (client/candidate)" autocomplete="off"></div>
+      <div><input id="hwpGuruName2" type="text" placeholder="Partner / second name" autocomplete="off"></div>
       <div><input id="hwpGuruDob2" type="date" aria-label="Second date of birth"></div>
     </div>
-    <button type="button" id="hwpGuruGo">✦ Career Suggestion + Report Banao</button>
+    <button type="button" id="hwpGuruGo">✦ Generate Full Kundli + Career Report</button>
     <div class="hwp-guru-privacy">🔒 <b>Privacy:</b> When you generate a report, your Guru details and output are saved in HR World Prime's internal backend sheet so the team can guide your career correctly. These details are never shown on the public screen and are not sent to AI.</div>
     <div id="hwpGuruReport"></div>
     <div class="hwp-guru-chat">
-      <h4>✦ Ask HWP Guru poochho</h4>
+      <h4>✦ Ask HWP Guru</h4>
       <div class="hwp-guru-quick">
         <button type="button" data-q="Which job will suit me best?">Job suit?</button>
         <button type="button" data-q="When will my career grow?">Career growth?</button>
-        <button type="button" data-q="What guidance is there for money and business?">Paisa / Business?</button>
+        <button type="button" data-q="What guidance is there for money and business?">Money / Business?</button>
         <button type="button" data-q="What guidance is there for relationships?">Relationship?</button>
         <button type="button" data-q="What are my strengths and weaknesses?">Strengths?</button>
       </div>
       <div id="hwpGuruMsgs" aria-live="polite"></div>
       <div class="hwp-guru-ask">
         <input id="hwpGuruQ" type="text" placeholder="Write your question…" autocomplete="off" aria-label="Ask HWP Guru">
-        <button type="button" id="hwpGuruAsk">Poochho</button>
+        <button type="button" id="hwpGuruAsk">Ask</button>
       </div>
     </div>
   </div>
@@ -13185,15 +13186,392 @@ function nameNum(name,part){var map={a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,j:1,k:2
   return sum?reduceNum(sum,true):0;}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 
+/* ===== HWP Guru Advance (25 Dec 2026): full Kundli, D-charts, Dasha,
+   Marriage/Guna Milan, Career, Panchang, Horoscopes, Dosha, Remedies.
+   All positions are calculated in the browser with real astronomical
+   math (low-precision Keplerian elements, Lahiri ayanamsa). No paid
+   API. Belief-based guidance only; never used for hiring decisions. */
+var SIGN_EN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+var SIGN_LORD=["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+var SIGN_ELEM=["Fire","Earth","Air","Water","Fire","Earth","Air","Water","Fire","Earth","Air","Water"];
+var PLANETS=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+var P_ABBR={Sun:"Su",Moon:"Mo",Mars:"Ma",Mercury:"Me",Jupiter:"Ju",Venus:"Ve",Saturn:"Sa",Rahu:"Ra",Ketu:"Ke"};
+var CITY_LL={delhi:[28.61,77.21],"new delhi":[28.61,77.21],gurugram:[28.46,77.03],gurgaon:[28.46,77.03],noida:[28.54,77.39],faridabad:[28.41,77.31],ghaziabad:[28.67,77.45],mumbai:[19.08,72.88],pune:[18.52,73.86],bengaluru:[12.97,77.59],bangalore:[12.97,77.59],chennai:[13.08,80.27],hyderabad:[17.39,78.49],kolkata:[22.57,88.36],ahmedabad:[23.03,72.59],jaipur:[26.91,75.79],lucknow:[26.85,80.95],kanpur:[26.45,80.33],indore:[22.72,75.86],bhopal:[23.26,77.41],patna:[25.59,85.14],ranchi:[23.34,85.31],goa:[15.30,73.91],panaji:[15.49,73.83],chandigarh:[30.73,76.78],ludhiana:[30.90,75.86],amritsar:[31.63,74.87],dehradun:[30.32,78.03],haridwar:[29.95,78.16],varanasi:[25.32,82.99],agra:[27.18,78.01],meerut:[28.98,77.71],surat:[21.17,72.83],vadodara:[22.31,73.18],nagpur:[21.15,79.09],coimbatore:[11.02,76.96],kochi:[9.93,76.27],guwahati:[26.14,91.74],bhubaneswar:[20.30,85.82],raipur:[21.25,81.63],jodhpur:[26.24,73.02],udaipur:[24.59,73.71],mysuru:[12.30,76.64],thiruvananthapuram:[8.52,76.94],visakhapatnam:[17.69,83.22],vijayawada:[16.51,80.65],madurai:[9.93,78.12],nashik:[20.00,73.79],rajkot:[22.30,70.80],allahabad:[25.44,81.85],prayagraj:[25.44,81.85],gorakhpur:[26.76,83.37],bareilly:[28.37,79.43],aligarh:[27.88,78.09],moradabad:[28.84,78.78],jammu:[32.73,74.87],srinagar:[34.08,74.80],shimla:[31.10,77.17],dharamshala:[32.22,76.32],imphal:[24.82,93.95],shillong:[25.58,91.89],gangtok:[27.33,88.61],aizawl:[23.73,92.72],kohima:[25.67,94.11],itanagar:[27.10,93.61],agartala:[23.83,91.29],puducherry:[11.94,79.81],leh:[34.15,77.58]};
+function placeLL(place){var k=(place||"").toLowerCase().trim();
+  if(CITY_LL[k])return{ll:CITY_LL[k],known:true};
+  for(var c in CITY_LL){if(k&&k.indexOf(c)>-1)return{ll:CITY_LL[c],known:true};}
+  return{ll:CITY_LL.delhi,known:false};}
+/* Keplerian elements (JPL low-precision table): a,e,I,L,long.peri,long.node + rates/century */
+var KEPLER={Mercury:[.38709927,.00000037,.20563593,.00001906,7.00497902,-.00594749,252.25032350,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],
+Venus:[.72333566,.00000390,.00677672,-.00004107,3.39467605,-.00078890,181.97909950,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
+Earth:[1.00000261,.00000562,.01671123,-.00004392,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],
+Mars:[1.52371034,.00001847,.09339410,.00007882,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
+Jupiter:[5.20288700,-.00011607,.04838624,-.00013253,1.30439695,-.00183714,34.39644051,3034.74612775,14.72847983,.21252668,100.47390909,.20469106],
+Saturn:[9.53667594,-.00125060,.05386179,-.00050991,2.48599187,.00193609,49.95424423,1222.49362201,92.59887831,-.41897216,113.66242448,-.28867794]};
+function helioXYZ(name,jd){var e=KEPLER[name],T=(jd-2451545)/36525,r=Math.PI/180;
+  var a=e[0]+e[1]*T,ec=e[2]+e[3]*T,I=(e[4]+e[5]*T)*r,L=e[6]+e[7]*T,lp=e[8]+e[9]*T,om=e[10]+e[11]*T;
+  var w=(lp-om)*r,M=norm(L-lp)*r,E=M+ec*Math.sin(M);
+  for(var i=0;i<6;i++)E=E-(E-ec*Math.sin(E)-M)/(1-ec*Math.cos(E));
+  var xp=a*(Math.cos(E)-ec),yp=a*Math.sqrt(1-ec*ec)*Math.sin(E);
+  var v=Math.atan2(yp,xp),rad=Math.sqrt(xp*xp+yp*yp),u=v+w,O=om*r;
+  return{x:rad*(Math.cos(O)*Math.cos(u)-Math.sin(O)*Math.sin(u)*Math.cos(I)),
+         y:rad*(Math.sin(O)*Math.cos(u)+Math.cos(O)*Math.sin(u)*Math.cos(I)),
+         z:rad*(Math.sin(u)*Math.sin(I))};}
+function planetTrop(name,jd){if(name==="Sun")return sunLon(jd);
+  if(name==="Moon")return moonLon(jd);
+  var T=(jd-2451545)/36525;
+  if(name==="Rahu")return norm(125.04452-1934.136261*T+0.0020708*T*T);
+  if(name==="Ketu")return norm(planetTrop("Rahu",jd)+180);
+  var p=helioXYZ(name,jd),e=helioXYZ("Earth",jd);
+  return norm(Math.atan2(p.y-e.y,p.x-e.x)*180/Math.PI);}
+function ascendant(jd,lat,lon){var T=(jd-2451545)/36525;
+  var gmst=norm(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T);
+  var th=norm(gmst+lon)*Math.PI/180,eps=23.439*Math.PI/180,phi=lat*Math.PI/180;
+  return norm(Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(eps)+Math.tan(phi)*Math.sin(eps)))*180/Math.PI);}
+function chartAt(jd,lat,lon){var ay=ayanamsa(jd),out={planets:{}};
+  PLANETS.forEach(function(p){var sid=norm(planetTrop(p,jd)-ay);
+    out.planets[p]={lon:sid,sign:Math.floor(sid/30),deg:sid%30,
+      nak:Math.floor(sid/(360/27)),pada:Math.floor((sid%(360/27))/(360/108))+1};});
+  out.asc=norm(ascendant(jd,lat,lon)-ay);out.ascSign=Math.floor(out.asc/30);
+  PLANETS.forEach(function(p){out.planets[p].house=((out.planets[p].sign-out.ascSign+12)%12)+1;});
+  return out;}
+function vargaSign(lon,kind){var s=Math.floor(lon/30),d=lon%30;
+  if(kind==="D1")return s;
+  if(kind==="D9"){var start=(s%3===0)?s:(s%3===1)?(s+8)%12:(s+4)%12;
+    return (start+Math.floor(d/(30/9)))%12;}
+  if(kind==="D10"){var st=(s%2===0)?s:(s+8)%12;return (st+Math.floor(d/3))%12;}
+  if(kind==="D7"){var st7=(s%2===0)?s:(s+6)%12;return (st7+Math.floor(d/(30/7)))%12;}
+  if(kind==="D12"){return (s+Math.floor(d/2.5))%12;}
+  if(kind==="D3"){return (s+Math.floor(d/10)*4)%12;}
+  return s;}
+function chartSVG(ascSign,signOf,title){var C=[[150,72],[74,36],[36,74],[72,150],[36,226],[74,264],[150,228],[226,264],[264,226],[228,150],[264,74],[226,36]];
+  var byHouse={};PLANETS.forEach(function(p){var h=((signOf[p]-ascSign+12)%12)+1;
+    (byHouse[h]=byHouse[h]||[]).push(P_ABBR[p]);});
+  var s='<svg viewBox="0 0 300 300" style="width:100%;max-width:300px;display:block;margin:8px auto" role="img" aria-label="'+title+' chart">'
+   +'<rect x="2" y="2" width="296" height="296" fill="#FCFAF3" stroke="#C5A253" stroke-width="2"/>'
+   +'<path d="M2 2 L298 298 M298 2 L2 298 M150 2 L298 150 L150 298 L2 150 Z" fill="none" stroke="#C5A253" stroke-width="1.2"/>';
+  for(var h=1;h<=12;h++){var sign=(ascSign+h-1)%12,c=C[h-1];
+    s+='<text x="'+c[0]+'" y="'+(c[1]-8)+'" text-anchor="middle" font-size="11" fill="#68716B">'+(sign+1)+'</text>';
+    var pl=(byHouse[h]||[]).join(" ");
+    if(pl)s+='<text x="'+c[0]+'" y="'+(c[1]+10)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#173F35">'+pl+'</text>';}
+  return s+'</svg>';}
+var DASHA_SEQ=[["Ketu",7],["Venus",20],["Sun",6],["Moon",10],["Mars",7],["Rahu",18],["Jupiter",16],["Saturn",19],["Mercury",17]];
+function dashaInfo(moonSid,birthDate,now){var nak=Math.floor(moonSid/(360/27));
+  var startIdx=nak%9,frac=(moonSid%(360/27))/(360/27);
+  var periods=[],cursor=new Date(birthDate.getTime());
+  for(var i=0;i<9;i++){var d=DASHA_SEQ[(startIdx+i)%9],yrs=d[1]*(i===0?(1-frac):1);
+    var end=new Date(cursor.getTime()+yrs*365.25*86400000);
+    periods.push({lord:d[0],from:new Date(cursor),to:end,years:yrs});cursor=end;}
+  var cur=null,next=null;
+  for(var j=0;j<periods.length;j++){if(now>=periods[j].from&&now<periods[j].to){cur=periods[j];next=periods[j+1]||null;break;}}
+  if(!cur){cur=periods[periods.length-1];}
+  /* antardasha inside current mahadasha */
+  var antar=null,antarNext=null;
+  if(cur){var ci=DASHA_SEQ.findIndex(function(x){return x[0]===cur.lord;});
+    var ac=new Date(cur.from),total=cur.to-cur.from;
+    for(var k=0;k<9;k++){var ad=DASHA_SEQ[(ci+k)%9];
+      var aEnd=new Date(ac.getTime()+total*ad[1]/120);
+      if(now>=ac&&now<aEnd){antar={lord:ad[0],from:new Date(ac),to:aEnd};
+        var nd=DASHA_SEQ[(ci+k+1)%9];antarNext={lord:nd[0],from:new Date(aEnd),
+          to:new Date(aEnd.getTime()+total*nd[1]/120)};break;}
+      ac=aEnd;}}
+  return{periods:periods,current:cur,next:next,antar:antar,antarNext:antarNext};}
+function fmtD(d){return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
+function houseOf(sign,fromSign){return ((sign-fromSign+12)%12)+1;}
+var SIGN_TRAIT=["bold, quick and action-oriented","steady, patient and value-driven","curious, communicative and adaptable","sensitive, protective and intuitive","confident, warm and leadership-minded","analytical, precise and service-minded","balanced, diplomatic and partnership-minded","intense, focused and transformative","optimistic, honest and freedom-loving","disciplined, ambitious and practical","original, humanitarian and future-minded","compassionate, imaginative and spiritual"];
+var LUCKY={Sun:{colour:"Orange / Copper",day:"Sunday",gem:"Ruby",dir:"East"},
+Moon:{colour:"White / Silver",day:"Monday",gem:"Pearl",dir:"North-West"},
+Mars:{colour:"Red / Coral",day:"Tuesday",gem:"Red Coral",dir:"South"},
+Mercury:{colour:"Green",day:"Wednesday",gem:"Emerald",dir:"North"},
+Jupiter:{colour:"Yellow / Gold",day:"Thursday",gem:"Yellow Sapphire",dir:"North-East"},
+Venus:{colour:"White / Pink",day:"Friday",gem:"Diamond / White Sapphire",dir:"South-East"},
+Saturn:{colour:"Blue / Black",day:"Saturday",gem:"Blue Sapphire",dir:"West"},
+Rahu:{colour:"Smoky / Grey",day:"Saturday",gem:"Hessonite (Gomed)",dir:"South-West"},
+Ketu:{colour:"Mixed / Earthy",day:"Tuesday",gem:"Cat's Eye",dir:"South-West"}};
+function panchang(jd,lat,lon){var ay=ayanamsa(jd);
+  var sunT=sunLon(jd),moonT=moonLon(jd);
+  var diff=norm(moonT-sunT),tithi=Math.floor(diff/12)+1;
+  var TITHI=["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima / Amavasya"];
+  var paksha=tithi<=15?"Shukla Paksha (waxing)":"Krishna Paksha (waning)";
+  var tName=TITHI[(tithi-1)%15];
+  var yogaIdx=Math.floor(norm(norm(sunT-ay)+norm(moonT-ay))/(360/27));
+  var YOGA=["Vishkumbha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyana","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhriti"];
+  var karIdx=Math.floor(diff/6);
+  var KAR=["Bava","Balava","Kaulava","Taitila","Gara","Vanija","Vishti"];
+  var karana=(karIdx===0)?"Kimstughna":(karIdx>=57?["Shakuni","Chatushpada","Naga"][karIdx-57]:KAR[(karIdx-1)%7]);
+  var moonSid=norm(moonT-ay);
+  /* approximate sunrise/sunset (solar hour-angle, IST) */
+  var d=new Date((jd-2440587.5)*86400000);
+  var n=Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/86400000);
+  var decl=-23.44*Math.cos((360/365)*(n+10)*Math.PI/180)*Math.PI/180;
+  var cosH=-Math.tan(lat*Math.PI/180)*Math.tan(decl);
+  cosH=Math.max(-1,Math.min(1,cosH));
+  var H=Math.acos(cosH)*180/Math.PI;
+  var noonIST=12+(82.5-lon)/15;
+  function hm(x){var hh=Math.floor(x),mm=Math.round((x-hh)*60);if(mm===60){hh++;mm=0;}
+    var ap=hh>=12?"PM":"AM",h12=((hh+11)%12)+1;return h12+":"+("0"+mm).slice(-2)+" "+ap;}
+  return{tithi:tName,paksha:paksha,tithiNum:tithi,yoga:YOGA[yogaIdx],karana:karana,
+    nak:NAK[Math.floor(moonSid/(360/27))],sunrise:hm(noonIST-H/15),sunset:hm(noonIST+H/15)};}
+function gunaMilan(moonA,moonB){ /* indicative Ashtakoota-style score /36 */
+  var sA=Math.floor(moonA/30),sB=Math.floor(moonB/30);
+  var nA=Math.floor(moonA/(360/27)),nB=Math.floor(moonB/(360/27));
+  var rows=[];
+  var varna={Water:4,Fire:3,Earth:2,Air:1};
+  var vA=varna[SIGN_ELEM[sA]],vB=varna[SIGN_ELEM[sB]];
+  rows.push(["Varna",vA===vB?1:0.5,1]);
+  rows.push(["Vashya",SIGN_ELEM[sA]===SIGN_ELEM[sB]?2:1,2]);
+  function taraOK(from,to){var c=((to-from+27)%27)+1,r=c%9;return[2,4,6,8,0].indexOf(r)>-1;}
+  var t1=taraOK(nA,nB),t2=taraOK(nB,nA);
+  rows.push(["Tara",(t1&&t2)?3:(t1||t2)?1.5:0,3]);
+  var YONI=["Horse","Elephant","Goat","Serpent","Serpent","Dog","Cat","Goat","Cat","Rat","Rat","Cow","Buffalo","Tiger","Buffalo","Tiger","Deer","Deer","Dog","Monkey","Mongoose","Monkey","Lion","Horse","Lion","Cow","Elephant"];
+  var ENEMY=[["Horse","Buffalo"],["Elephant","Lion"],["Goat","Monkey"],["Serpent","Mongoose"],["Dog","Deer"],["Cat","Rat"],["Cow","Tiger"]];
+  var yA=YONI[nA],yB=YONI[nB],yScore=(yA===yB)?4:2;
+  ENEMY.forEach(function(p){if((p[0]===yA&&p[1]===yB)||(p[0]===yB&&p[1]===yA))yScore=0;});
+  rows.push(["Yoni ("+yA+" / "+yB+")",yScore,4]);
+  var FRIEND={Sun:["Moon","Mars","Jupiter"],Moon:["Sun","Mercury"],Mars:["Sun","Moon","Jupiter"],
+    Mercury:["Sun","Venus"],Jupiter:["Sun","Moon","Mars"],Venus:["Mercury","Saturn"],Saturn:["Mercury","Venus"]};
+  var ENM={Sun:["Venus","Saturn"],Moon:[],Mars:["Mercury"],Mercury:["Moon"],
+    Jupiter:["Mercury","Venus"],Venus:["Sun","Moon"],Saturn:["Sun","Moon","Mars"]};
+  function rel(a,b){if(a===b)return 2;if(FRIEND[a].indexOf(b)>-1)return 2;
+    if(ENM[a].indexOf(b)>-1)return 0;return 1;}
+  var lA=SIGN_LORD[sA],lB=SIGN_LORD[sB],r1=rel(lA,lB),r2=rel(lB,lA);
+  var maitri=(r1===2&&r2===2)?5:(r1+r2===3)?4:(r1===1&&r2===1)?3:(r1+r2===1)?1:0;
+  rows.push(["Graha Maitri ("+lA+" / "+lB+")",maitri,5]);
+  var GANA={};[0,4,6,7,12,14,16,21,26].forEach(function(i){GANA[i]="Deva";});
+  [1,3,5,10,11,19,20,24,25].forEach(function(i){GANA[i]="Manushya";});
+  [2,8,9,13,15,17,18,22,23].forEach(function(i){GANA[i]="Rakshasa";});
+  var gA=GANA[nA],gB=GANA[nB];
+  var gana=(gA===gB)?6:((gA==="Deva"&&gB==="Manushya")||(gA==="Manushya"&&gB==="Deva"))?5:
+    ((gA==="Manushya"&&gB==="Rakshasa")||(gA==="Rakshasa"&&gB==="Manushya"))?1:0;
+  rows.push(["Gana ("+gA+" / "+gB+")",gana,6]);
+  var dist=houseOf(sB,sA),dist2=houseOf(sA,sB);
+  var bhakoot=([2,12,5,9,6,8].indexOf(dist)>-1&&[2,12,5,9,6,8].indexOf(dist2)>-1)?0:7;
+  rows.push(["Bhakoot",bhakoot,7]);
+  var NADI={};[0,5,6,11,12,17,18,23,24].forEach(function(i){NADI[i]="Adi";});
+  [1,4,7,10,13,16,19,22,25].forEach(function(i){NADI[i]="Madhya";});
+  [2,3,8,9,14,15,20,21,26].forEach(function(i){NADI[i]="Antya";});
+  rows.push(["Nadi ("+NADI[nA]+" / "+NADI[nB]+")",NADI[nA]===NADI[nB]?0:8,8]);
+  var total=rows.reduce(function(a,r){return a+r[1];},0);
+  return{rows:rows,total:total};}
+window.hwpGuruTab=function(btn,sec){var rep=btn.closest(".hwp-guru-rep");if(!rep)return;
+  rep.querySelectorAll("[data-gtab]").forEach(function(b){b.classList.toggle("on",b===btn);});
+  rep.querySelectorAll("[data-gsec]").forEach(function(d){d.style.display=(d.getAttribute("data-gsec")===sec)?"block":"none";});};
+window.hwpGuruChart=function(btn,kind){var box=document.getElementById("hwpGuruChartBox");
+  if(!box||!window.__hwpCharts)return;
+  btn.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===btn);});
+  box.innerHTML=window.__hwpCharts[kind]||"";};
+function advanceReport(o){
+  /* o: {jd,birthUtc,place,timeKnown,name,life,birthDay,py,parts} */
+  var pl=placeLL(o.place),lat=pl.ll[0],lon=pl.ll[1];
+  var ch=chartAt(o.jd,lat,lon),now=new Date(),jdNow=julian(now);
+  var chNow=chartAt(jdNow,lat,lon);
+  var moon=ch.planets.Moon,mars=ch.planets.Mars,venus=ch.planets.Venus,
+      jup=ch.planets.Jupiter,sat=ch.planets.Saturn,sun=ch.planets.Sun;
+  var dasha=dashaInfo(moon.lon,o.birthUtc,now);
+  var lagnaLord=SIGN_LORD[ch.ascSign],moonLord=SIGN_LORD[moon.sign];
+  var lucky=LUCKY[moonLord];
+  var html="";
+  /* --- section tabs --- */
+  html+='<div class="hwp-guru-tabs" style="flex-wrap:wrap;margin-top:16px">'
+    +'<button type="button" data-gtab class="on" onclick="hwpGuruTab(this,\'kundli\')">Kundli</button>'
+    +'<button type="button" data-gtab onclick="hwpGuruTab(this,\'charts\')">D-Charts</button>'
+    +'<button type="button" data-gtab onclick="hwpGuruTab(this,\'marriage\')">Marriage</button>'
+    +'<button type="button" data-gtab onclick="hwpGuruTab(this,\'career\')">Career</button>'
+    +'<button type="button" data-gtab onclick="hwpGuruTab(this,\'horoscope\')">Horoscope</button>'
+    +'<button type="button" data-gtab onclick="hwpGuruTab(this,\'more\')">More</button></div>';
+  /* --- KUNDLI --- */
+  html+='<div data-gsec="kundli">';
+  html+='<div class="hwp-guru-grid">'
+    +'<div class="hwp-guru-cell"><small>Lagna (Ascendant)</small><b>'+SIGN_EN[ch.ascSign]+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Moon Sign (Chandra Rashi)</small><b>'+SIGN_EN[moon.sign]+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Sun Sign (Surya Rashi)</small><b>'+SIGN_EN[sun.sign]+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Birth Star (Nakshatra)</small><b>'+NAK[moon.nak]+' · Pada '+moon.pada+'</b></div></div>';
+  if(!o.timeKnown)html+='<p><b>Note:</b> Birth time was not entered, so Lagna and houses are calculated for 12:00 noon and are approximate. Enter your exact birth time for an accurate Lagna.</p>';
+  if(o.place&&!pl.known)html+='<p><b>Note:</b> Birth place "'+esc(o.place)+'" was not recognised in the built-in city list, so Delhi coordinates were used for Lagna. Planet signs are not affected.</p>';
+  html+='<p><b>Full Kundli — Planet Positions (sidereal, Lahiri ayanamsa):</b></p>'
+    +'<table class="hwp-guru-table"><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Status</th></tr>';
+  var EXALT={Sun:0,Moon:1,Mars:9,Mercury:5,Jupiter:3,Venus:11,Saturn:6};
+  var OWN={Sun:[4],Moon:[3],Mars:[0,7],Mercury:[2,5],Jupiter:[8,11],Venus:[1,6],Saturn:[9,10]};
+  PLANETS.forEach(function(p){var q=ch.planets[p],status=[];
+    if(EXALT[p]===q.sign)status.push("Exalted");
+    if(EXALT[p]!=null&&((EXALT[p]+6)%12)===q.sign)status.push("Debilitated");
+    if(OWN[p]&&OWN[p].indexOf(q.sign)>-1)status.push("Own sign");
+    if(["Mercury","Venus","Mars","Jupiter","Saturn"].indexOf(p)>-1){
+      var tomorrow=norm(planetTrop(p,o.jd+1)-ayanamsa(o.jd+1));
+      var diff=norm(tomorrow-q.lon);if(diff>180)diff-=360;
+      if(diff<0)status.push("Retrograde");}
+    if(p!=="Sun"&&p!=="Rahu"&&p!=="Ketu"){
+      var sd=Math.abs(norm(q.lon-sun.lon));if(sd>180)sd=360-sd;
+      if(sd<(p==="Moon"?12:8))status.push("Combust");}
+    q.status=status.join(", ")||"—";
+    html+='<tr><td><b>'+p+'</b></td><td>'+SIGN_EN[q.sign]+'</td><td>'+Math.min(q.deg,29.9).toFixed(1)+'°</td><td>'+q.house+'</td><td>'+NAK[q.nak]+' '+q.pada+'</td><td>'+q.status+'</td></tr>';});
+  html+='</table>';
+  html+=chartSVG(ch.ascSign,Object.fromEntries(PLANETS.map(function(p){return[p,ch.planets[p].sign];})),"Lagna D1");
+  html+='<p style="text-align:center"><b>D1 Lagna Chart</b> (North Indian style; numbers are signs, 1 = Aries)</p>';
+  html+='<p><b>House Lords:</b></p><table class="hwp-guru-table"><tr><th>House</th><th>Sign</th><th>Lord</th><th>Lord in House</th><th>Planets Here</th></tr>';
+  for(var hh=1;hh<=12;hh++){var hs=(ch.ascSign+hh-1)%12,hl=SIGN_LORD[hs];
+    var here=PLANETS.filter(function(p){return ch.planets[p].house===hh;}).join(", ")||"—";
+    html+='<tr><td>'+hh+'</td><td>'+SIGN_EN[hs]+'</td><td>'+hl+'</td><td>'+ch.planets[hl].house+'</td><td>'+here+'</td></tr>';}
+  html+='</table>';
+  var yogas=[];
+  if([1,4,7,10].indexOf(houseOf(jup.sign,moon.sign))>-1)yogas.push("Gajakesari Yoga indication (Jupiter in kendra from Moon) — traditionally linked with respect, wisdom and steady rise.");
+  if(sun.sign===ch.planets.Mercury.sign)yogas.push("Budhaditya Yoga indication (Sun with Mercury) — traditionally linked with intelligence and communication skill.");
+  if(moon.sign===mars.sign)yogas.push("Chandra-Mangal Yoga indication (Moon with Mars) — traditionally linked with earning drive and enterprise.");
+  if(ch.planets[lagnaLord].house===10||ch.planets[lagnaLord].house===1)yogas.push("Strong Lagna lord placement (house "+ch.planets[lagnaLord].house+") — traditionally linked with self-confidence and visibility.");
+  if(jup.house===1||jup.house===4||jup.house===7||jup.house===10)yogas.push("Jupiter in kendra (house "+jup.house+") — traditionally considered protective for the chart.");
+  html+='<p><b>Key Yogas (basic indication):</b><br>'+(yogas.length?yogas.join('<br>'):'No major basic yoga from this checklist is formed; a full yoga analysis needs complete chart study.')+'</p>';
+  html+='<p><b>Calculation Accuracy:</b> Positions use Lahiri ayanamsa and standard low-precision astronomical elements calculated in your browser. Sun and planets are typically accurate within a few arc-minutes; the Moon within roughly half a degree. This is suitable for sign, house, dasha and general guidance, but exact muhurat or minute-level predictions are not certified here.</p>';
+  /* Dasha */
+  html+='<p><b>Vimshottari Dasha:</b> Current Mahadasha <b>'+dasha.current.lord+'</b> ('+fmtD(dasha.current.from)+' – '+fmtD(dasha.current.to)+')'
+    +(dasha.antar?', Antardasha <b>'+dasha.antar.lord+'</b> ('+fmtD(dasha.antar.from)+' – '+fmtD(dasha.antar.to)+')':'')
+    +(dasha.antarNext?'. Next Antardasha: <b>'+dasha.antarNext.lord+'</b> from '+fmtD(dasha.antarNext.from):'')
+    +(dasha.next?'. Next Mahadasha: <b>'+dasha.next.lord+'</b> from '+fmtD(dasha.next.from):'')+'.</p>';
+  html+='<p><b>Dasha Timeline:</b><br>'+dasha.periods.map(function(p){
+    return (p===dasha.current?'<b>':'')+p.lord+': '+fmtD(p.from)+' – '+fmtD(p.to)+(p===dasha.current?' (current)</b>':'');}).join('<br>')+'</p>';
+  /* Dosha checks */
+  var mangHouses=[1,2,4,7,8,12];
+  var mangLagna=mangHouses.indexOf(mars.house)>-1;
+  var mangMoon=mangHouses.indexOf(houseOf(mars.sign,moon.sign))>-1;
+  var mangCancel=(mars.sign===0||mars.sign===7||mars.sign===9);
+  html+='<p><b>Manglik Check:</b> Mars is in house '+mars.house+' from Lagna and house '+houseOf(mars.sign,moon.sign)+' from Moon. '
+    +((mangLagna||mangMoon)?'This is traditionally counted as <b>Manglik indication</b>'+(mangCancel?', but Mars is in its own/exalted sign, which classical texts count as a cancellation factor':'')+'.'
+      :'No Manglik indication is found from Lagna or Moon.')
+    +' This is a belief-based check only and must never decide a marriage or a job.</p>';
+  var rahuLon=ch.planets.Rahu.lon,ketuLon=ch.planets.Ketu.lon;
+  var between=PLANETS.filter(function(p){return p!=="Rahu"&&p!=="Ketu";}).every(function(p){
+    var d=norm(ch.planets[p].lon-rahuLon);return d>0&&d<180;});
+  var between2=PLANETS.filter(function(p){return p!=="Rahu"&&p!=="Ketu";}).every(function(p){
+    var d=norm(ch.planets[p].lon-ketuLon);return d>0&&d<180;});
+  html+='<p><b>Kaal Sarp Check:</b> '+((between||between2)
+    ?'All seven planets fall on one side of the Rahu–Ketu axis, traditionally called a <b>Kaal Sarp indication</b>.'
+    :'Planets are spread on both sides of the Rahu–Ketu axis, so <b>no Kaal Sarp indication</b> is found.')+'</p>';
+  var ninthSign=(ch.ascSign+8)%12;
+  var pitra=(sun.house===9&&(ch.planets.Rahu.house===9||sat.house===9))||houseOf(sun.sign,ch.planets.Rahu.sign)===1;
+  html+='<p><b>Pitra Dosha Indication:</b> '+(pitra
+    ?'Sun has a close connection with Rahu/Saturn around the 9th house, which some traditions read as a Pitra indication. Simple remedy: respect elders, donate food on Amavasya, and remember ancestors with gratitude.'
+    :'No clear Pitra indication is found in this basic check (Sun and 9th house reviewed).')
+    +' This is only a basic indication, not a confirmed dosha.</p>';
+  /* Sade Sati */
+  var satNow=chNow.planets.Saturn,relSat=houseOf(satNow.sign,moon.sign);
+  var sade=(relSat===12)?"first phase (Saturn in the 12th from Moon)":
+           (relSat===1)?"peak phase (Saturn over your Moon sign)":
+           (relSat===2)?"last phase (Saturn in the 2nd from Moon)":null;
+  html+='<p><b>Sade Sati:</b> Saturn is currently transiting '+SIGN_EN[satNow.sign]+'. '
+    +(sade?'Your <b>Sade Sati '+sade+'</b> is running. Traditionally this is a period of discipline, patience and hard work; avoid shortcuts and keep finances careful.'
+          :'Sade Sati is <b>not running</b> for your Moon sign right now.')
+    +' Dhaiya check: Saturn in house '+relSat+' from Moon'+((relSat===4||relSat===8)?' — this is traditionally counted as Dhaiya (small Sade Sati).':'.')+'</p>';
+  /* Transits */
+  html+='<p><b>Current Transits (Gochara):</b> Jupiter in '+SIGN_EN[chNow.planets.Jupiter.sign]
+    +' (house '+houseOf(chNow.planets.Jupiter.sign,moon.sign)+' from Moon), Saturn in '+SIGN_EN[satNow.sign]
+    +' (house '+relSat+' from Moon), Rahu in '+SIGN_EN[chNow.planets.Rahu.sign]
+    +', Ketu in '+SIGN_EN[chNow.planets.Ketu.sign]+'.</p>';
+  html+='</div>';
+  /* --- D-CHARTS --- */
+  var chartKinds=[["D1","D1 Lagna"],["D9","D9 Navamsa"],["D10","D10 Dasamsa"],["D7","D7 Saptamsa"],["D12","D12 Dwadasamsa"],["D3","D3 Drekkana"]];
+  window.__hwpCharts={};
+  chartKinds.forEach(function(ck){var signOf={};
+    PLANETS.forEach(function(p){signOf[p]=vargaSign(ch.planets[p].lon,ck[0]);});
+    var ascV=vargaSign(ch.asc,ck[0]);
+    window.__hwpCharts[ck[0]]=chartSVG(ascV,signOf,ck[1])
+      +'<p style="text-align:center"><b>'+ck[1]+' Chart</b> · Lagna: '+SIGN_EN[ascV]+'</p>';});
+  html+='<div data-gsec="charts" style="display:none">'
+    +'<p><b>Divisional Charts (Varga):</b> D9 Navamsa is read for marriage and inner strength, D10 Dasamsa for career, D7 for children/creativity, D12 for parents and lineage, D3 for siblings and courage.</p>'
+    +'<div class="hwp-guru-tabs" style="flex-wrap:wrap">'
+    +chartKinds.map(function(ck,i){return '<button type="button"'+(i===0?' class="on"':'')+' onclick="hwpGuruChart(this,\''+ck[0]+'\')">'+ck[0]+'</button>';}).join('')
+    +'</div><div id="hwpGuruChartBox">'+window.__hwpCharts.D1+'</div>'
+    +'<p>D9 Lagna: <b>'+SIGN_EN[vargaSign(ch.asc,"D9")]+'</b> · D10 Lagna: <b>'+SIGN_EN[vargaSign(ch.asc,"D10")]+'</b> · Venus in D9: <b>'+SIGN_EN[vargaSign(venus.lon,"D9")]+'</b> · 10th lord ('+SIGN_LORD[(ch.ascSign+9)%12]+') in D10: <b>'+SIGN_EN[vargaSign(ch.planets[SIGN_LORD[(ch.ascSign+9)%12]].lon,"D10")]+'</b>.</p></div>';
+  /* --- MARRIAGE --- */
+  var seventhSign=(ch.ascSign+6)%12,seventhLord=SIGN_LORD[seventhSign];
+  var supportive=dasha.periods.filter(function(p){return p.to>now&&(p.lord==="Venus"||p.lord==="Jupiter");})
+    .map(function(p){return p.lord+" Mahadasha ("+fmtD(p.from)+" – "+fmtD(p.to)+")";});
+  html+='<div data-gsec="marriage" style="display:none">'
+    +'<p><b>Marriage Indication (belief-based):</b> Your 7th house is '+SIGN_EN[seventhSign]+' ('+SIGN_ELEM[seventhSign]+' sign), ruled by '+seventhLord
+    +', placed in house '+ch.planets[seventhLord].house+'. Venus, the karaka of marriage, is in '+SIGN_EN[venus.sign]+' in house '+venus.house+'.</p>'
+    +'<p><b>Partner Nature Indication:</b> A partner who is '+SIGN_TRAIT[seventhSign]+' is traditionally indicated, with Venus in '+SIGN_EN[venus.sign]+' adding a '+SIGN_TRAIT[venus.sign]+' quality to relationships.</p>'
+    +'<p><b>Supportive Periods:</b> '+(supportive.length?supportive.join('; '):'No Venus/Jupiter Mahadasha is upcoming in the calculated timeline; Jupiter transits over the 7th house are also traditionally watched.')
+    +' These are traditionally considered supportive windows only — they do not fix a marriage date or guarantee an outcome.</p>';
+  if(o.partnerMoon!=null){var gm=gunaMilan(moon.lon,o.partnerMoon);
+    html+='<p><b>Guna Milan (indicative Ashtakoota-style score): '+gm.total+' / 36</b></p>'
+      +'<table class="hwp-guru-table"><tr><th>Koota</th><th>Score</th><th>Max</th></tr>'
+      +gm.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')
+      +'</table><p>Traditionally 18+ is considered acceptable and 28+ very good. This score is calculated from Moon sign and Nakshatra of both dates (partner time taken as noon if not entered) using a simplified table, so treat it as indicative, not a final traditional matching. '
+      +'<b>Marriage and hiring decisions must be taken on character, consent, skills and merit — never on this score alone.</b></p>';
+  }else{
+    html+='<p><b>Compatibility / Guna Milan:</b> Enter the second name and date of birth in the matching fields above and generate the report again to see the Guna Milan score out of 36.</p>';
+  }
+  html+='</div>';
+  /* --- CAREER --- */
+  var tenthSign=(ch.ascSign+9)%12,tenthLord=SIGN_LORD[tenthSign];
+  var jobScore=(sat.house===10?2:0)+(sun.house===10?2:0)+(houseOf(ch.planets[tenthLord].sign,ch.ascSign)===10?1:0);
+  var bizScore=(venus.house===7?2:0)+(ch.planets.Mercury.house===7?2:0)+(houseOf(ch.planets[seventhLord].sign,ch.ascSign)===7?1:0)+(mars.house===3?1:0);
+  html+='<div data-gsec="career" style="display:none">'
+    +'<p><b>Career House:</b> Your 10th house is '+SIGN_EN[tenthSign]+', ruled by '+tenthLord+' placed in house '+ch.planets[tenthLord].house
+    +' ('+SIGN_EN[ch.planets[tenthLord].sign]+'). Saturn, the karaka of profession, is in '+SIGN_EN[sat.sign]+' in house '+sat.house+'.</p>'
+    +'<p><b>Job vs Business Indication:</b> '+(bizScore>jobScore
+      ?'The 7th house (partnerships/business) shows comparatively stronger indications, so business, freelancing or client-facing independent work may suit you over time — after building experience and savings.'
+      :jobScore>bizScore?'The 10th house (job/authority) shows comparatively stronger indications, so a structured job with growth in responsibility may suit you well.'
+      :'Job and business indications look balanced; many people with this pattern do a job first and build a side income later.')
+    +' This is a belief-based indication only.</p>'
+    +'<p><b>Current Phase:</b> '+dasha.current.lord+' Mahadasha'+(dasha.antar?' with '+dasha.antar.lord+' Antardasha':'')
+    +' is running. Jupiter transit is in house '+houseOf(chNow.planets.Jupiter.sign,moon.sign)+' from your Moon'
+    +([2,5,7,9,11].indexOf(houseOf(chNow.planets.Jupiter.sign,moon.sign))>-1?', traditionally counted as a supportive transit for growth and opportunities.':', so steady skill-building is traditionally advised.')
+    +' Personal Year '+o.py+' is running.</p>'
+    +'<p><b>Growth Periods Ahead:</b> '+dasha.periods.filter(function(p){return p.to>now;}).slice(0,3)
+      .map(function(p){return p.lord+" ("+fmtD(p.from)+" – "+fmtD(p.to)+")";}).join('; ')+'.</p></div>';
+  /* --- HOROSCOPE --- */
+  var pan=panchang(jdNow,lat,lon);
+  var moonNow=chNow.planets.Moon,relMoon=houseOf(moonNow.sign,moon.sign);
+  var DAY_THEME={1:"self-focus and fresh energy",2:"money and family matters",3:"communication and short efforts",4:"home and inner peace",5:"creativity and learning",6:"work, health routine and clearing pending tasks",7:"partnerships and meetings",8:"careful decisions; avoid haste",9:"luck, mentors and higher learning",10:"career visibility and responsibility",11:"gains, friends and networking",12:"rest, expenses and spiritual time"};
+  var pDay=reduceNum(reduceNum(o.parts[2],false)+reduceNum(o.parts[1],false)+reduceNum(now.getFullYear(),false)+reduceNum(now.getMonth()+1,false)+reduceNum(now.getDate(),false),false);
+  var pMonth=reduceNum(reduceNum(o.parts[2],false)+reduceNum(o.parts[1],false)+reduceNum(now.getFullYear(),false)+reduceNum(now.getMonth()+1,false),false);
+  var weekHouses=[];for(var wd=0;wd<7;wd++){var wch=chartAt(jdNow+wd,lat,lon);
+    weekHouses.push(SIGN_EN[wch.planets.Moon.sign]);}
+  var sunNow=chNow.planets.Sun,relSun=houseOf(sunNow.sign,moon.sign);
+  html+='<div data-gsec="horoscope" style="display:none">'
+    +'<p><b>Today\'s Panchang ('+fmtD(now)+'):</b> Tithi '+pan.tithi+' ('+pan.paksha+'), Nakshatra '+pan.nak+', Yoga '+pan.yoga+', Karana '+pan.karana
+    +'. Approximate sunrise '+pan.sunrise+', sunset '+pan.sunset+' IST'+(pl.known?' for your birth place area':' (Delhi coordinates)')+'.</p>'
+    +'<p><b>Daily Horoscope:</b> Transit Moon is in '+SIGN_EN[moonNow.sign]+', house '+relMoon+' from your Moon sign — traditionally a day for '+DAY_THEME[relMoon]+'. Your Personal Day number is '+pDay+'.</p>'
+    +'<p><b>Weekly Horoscope:</b> Over the next 7 days the Moon moves through '+weekHouses.filter(function(v,i,a){return a.indexOf(v)===i;}).join(' → ')
+    +'. Plan important meetings on days when the Moon is in a supportive sign for you, and keep one day light for rest.</p>'
+    +'<p><b>Monthly Horoscope:</b> Transit Sun is in '+SIGN_EN[sunNow.sign]+', house '+relSun+' from your Moon — focus area: '+DAY_THEME[relSun]+'. Your Personal Month number is '+pMonth+'.</p>'
+    +'<p><b>Yearly Horoscope:</b> Personal Year '+o.py+' is running. Jupiter transits '+SIGN_EN[chNow.planets.Jupiter.sign]+' and Saturn transits '+SIGN_EN[satNow.sign]
+    +' this year; '+dasha.current.lord+' Mahadasha themes will colour the year. Set one main goal and review it every month.</p>'
+    +'<p><b>Shubh Muhurat Note:</b> Exact muhurat for marriage, griha pravesh or business launch needs a full panchang with local sunrise and tithi end-times, which this free in-browser calculation does not certify. For a fixed date, please confirm with a qualified astrologer/panchang.</p></div>';
+  /* --- MORE: money, health, strengths, lucky, remedies, gemstone --- */
+  var secondLord=SIGN_LORD[(ch.ascSign+1)%12],eleventhLord=SIGN_LORD[(ch.ascSign+10)%12];
+  html+='<div data-gsec="more" style="display:none">'
+    +'<p><b>Money / Finance Indication:</b> 2nd house lord '+secondLord+' is in house '+ch.planets[secondLord].house
+    +', 11th house lord '+eleventhLord+' is in house '+ch.planets[eleventhLord].house
+    +', and Jupiter is in '+SIGN_EN[jup.sign]+' in house '+jup.house+'. Traditionally, steady savings and skill-based income growth are emphasised over speculation. This is not financial advice.</p>'
+    +'<p><b>Health Indication:</b> Moon in '+SIGN_EN[moon.sign]+' suggests you recharge best with '+(SIGN_ELEM[moon.sign]==="Water"?"emotional calm and good sleep":SIGN_ELEM[moon.sign]==="Fire"?"movement and sunlight":SIGN_ELEM[moon.sign]==="Earth"?"routine, food and rest":"fresh air and mental variety")
+    +'. This is general lifestyle guidance only — for any health concern, please consult a doctor.</p>'
+    +'<p><b>Strengths:</b> Lagna '+SIGN_EN[ch.ascSign]+' makes you '+SIGN_TRAIT[ch.ascSign]+'; Moon in '+SIGN_EN[moon.sign]+' adds a '+SIGN_TRAIT[moon.sign]+' mind. Life Path '+o.life+' — '+NUM[o.life]+'</p>'
+    +'<p><b>Point to Watch:</b> In '+dasha.current.lord+' Mahadasha, avoid hasty commitments and keep one clear priority at a time.</p>'
+    +'<div class="hwp-guru-grid">'
+    +'<div class="hwp-guru-cell"><small>Lucky Number</small><b>'+o.birthDay+' / '+reduceNum(o.life,false)+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Lucky Colour</small><b>'+lucky.colour+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Lucky Day</small><b>'+lucky.day+'</b></div>'
+    +'<div class="hwp-guru-cell"><small>Lucky Direction</small><b>'+lucky.dir+'</b></div></div>'
+    +'<p><b>Gemstone Suggestion (belief-based):</b> For Moon sign lord '+moonLord+', tradition associates <b>'+lucky.gem+'</b>. '
+    +'Please do not buy any gemstone only from this report — confirm with a qualified astrologer first, and never take a loan for it.</p>'
+    +'<p><b>Simple Free Remedies:</b> Respect parents and elders; donate food or clothes on '+lucky.day+'; keep a regular sleep and work routine; help someone without expectation once a week; and spend a few quiet minutes daily in prayer or meditation as per your own faith. No paid remedy is required.</p>'
+    +'<p><b>Numerology Extra:</b> Personal Year '+o.py+', Personal Month '+pMonth+', Personal Day '+pDay+'.</p></div>';
+  window.__hwpGuruCtx.adv={lagna:SIGN_EN[ch.ascSign],dasha:dasha.current.lord,
+    antar:dasha.antar?dasha.antar.lord:"",sade:sade?("Sade Sati "+sade):"Sade Sati not running",
+    manglik:(mangLagna||mangMoon),luckyDay:lucky.day,luckyColour:lucky.colour,
+    seventh:SIGN_EN[seventhSign],tenth:SIGN_EN[tenthSign]};
+  return html;
+}
+
 document.getElementById("hwpGuruGo").onclick=function(){
   var name=document.getElementById("hwpGuruName").value.trim(),
       dob=document.getElementById("hwpGuruDob").value,
-      time=document.getElementById("hwpGuruTime").value||"12:00",
+      timeRaw=document.getElementById("hwpGuruTime").value,time=timeRaw||"12:00",
       place=document.getElementById("hwpGuruPlace").value.trim(),
       out=document.getElementById("hwpGuruReport");
   if(!dob){out.style.display="block";
     out.innerHTML='<div class="hwp-guru-rep"><p><b>Date of Birth</b> is required; only then can the career suggestion and report be generated. Name is optional.</p></div>';return;}
-  var rawName=name; if(!name)name="Aap";
+  var rawName=name; if(!name)name="You";
   var parts=dob.split("-").map(Number),tp=time.split(":").map(Number);
   /* IST (UTC+5:30) maan kar UTC me badla — place indicate that live version me timezone confirm hoga */
   var utc=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],tp[0]-5,tp[1]-30));
@@ -13265,6 +13643,15 @@ document.getElementById("hwpGuruGo").onclick=function(){
     var score=(friendly[a]&&friendly[a].indexOf(b)>-1)?"Considered to have good harmony":"A different working style is indicated — balance will come through clear communication";
     body+='<p><b>Compatibility — '+esc(name)+' × '+esc(name2)+' (belief-based):</b> Life Path '+life+' aur '+life2+' — '+score+'. This is only a belief-based glimpse of the work environment. <b>Whether a candidate suits a client will finally be decided by skills, experience, JD match and the interview — never rejected based on astrology.</b></p>';
   }
+  try{
+    var partnerMoon=null;
+    var dob2v=document.getElementById("hwpGuruDob2").value;
+    if(dob2v){var p2=dob2v.split("-").map(Number);
+      var utc2=new Date(Date.UTC(p2[0],p2[1]-1,p2[2],6,30));
+      partnerMoon=norm(moonLon(julian(utc2))-ayanamsa(julian(utc2)));}
+    body+=advanceReport({jd:jd,birthUtc:utc,place:place,timeKnown:!!timeRaw,
+      name:name,life:life,birthDay:birthDay,py:py,parts:parts,partnerMoon:partnerMoon});
+  }catch(e){body+='<p><b>Advance Kundli sections could not be calculated for these details. Please check date, time and place and try again.</b></p>';}
   out.style.display="block";
   out.innerHTML='<div class="hwp-guru-rep"><h3>✦ '+esc(name)+' — HWP Guru Report</h3>'
     +'<div class="sub">'+dob+' · '+time+(place?' · '+esc(place):'')+' · Real astronomical calculation (Lahiri ayanamsa)</div>'
@@ -13327,7 +13714,7 @@ function answer(text){
     +" Personal Year "+c.py+" — always make a budget before major expenses."
     +"\n\nPractical step: Track your expenses, start emergency savings, and do not make any investment without understanding it. This is not financial advice."+tail;}
   if(/love|relationship|shaadi|shadi|partner|rishta|marriage/.test(t)){
-    return head+"Rishton me Soul Urge "+c.soul+" shows your inner desire — "+(NUM[c.soul]||"")
+    return head+((c.adv)?"Your 7th house is "+c.adv.seventh+" and Lagna is "+c.adv.lagna+". Full marriage indication and Guna Milan are in the Marriage tab of your report. ":"")+"Soul Urge "+c.soul+" shows your inner desire — "+(NUM[c.soul]||"")
     +" Chandra Rashi "+c.rashi+", clear communication and trust are considered most important for you."
     +"\n\nPractical step: Express what is on your mind calmly, and listen fully to the other person as well. Astrology cannot guarantee anyone's decision."+tail;}
   if(/health|sehat|bimari|tension|stress/.test(t)){
