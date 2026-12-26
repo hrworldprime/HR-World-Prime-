@@ -3526,6 +3526,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <button data-tab="payroll" id="payrollTab" class="hidden">Payroll</button>
       <button data-tab="bookauthors" id="bookAuthorsTab" class="hidden">Book Authors</button>
       <button data-tab="managebooks" id="manageBooksTab" class="hidden">Manage Books</button>
+      <button data-tab="bookspreparing" id="booksPreparingTab" class="hidden">Books Preparing</button>
       <button data-tab="reports" id="reportsTab" class="hidden">Reports</button>
       <button data-tab="documents" id="documentsTab" class="hidden">Company Documents</button>
       <button data-tab="team" id="teamTab" class="hidden">Internal Team</button>
@@ -4375,6 +4376,243 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <th>Payment</th><th>Order Status</th><th>Action</th>
         </tr></thead><tbody id="manageOrderRows"><tr><td colspan="8">Loading orders…</td></tr></tbody></table></div></div>
     </div>
+    <!-- ===== Owner Books Preparing (owner-only, 26 Dec 2026) ===== -->
+<style>
+#tab-bookspreparing .bp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+#tab-bookspreparing .bp-card{background:#fffdf6;border:1px solid #e3d3a5;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(18,53,36,.07)}
+#tab-bookspreparing .bp-card h4{margin:0 0 8px;color:#123524}
+#tab-bookspreparing .bp-badge{display:inline-block;background:#f5e6b8;color:#123524;padding:3px 10px;border-radius:12px;font-size:12px;margin-right:6px}
+#tab-bookspreparing textarea,#tab-bookspreparing input,#tab-bookspreparing select{width:100%;padding:10px;border-radius:10px;border:1px solid #d8c690;margin:6px 0;font:inherit;background:#fff}
+#tab-bookspreparing textarea{min-height:110px;line-height:1.6}
+#tab-bookspreparing .bp-btn{background:#123524;color:#f5e6b8;border:0;padding:10px 15px;border-radius:11px;cursor:pointer;margin:6px 6px 0 0;font-weight:600}
+#tab-bookspreparing .bp-btn.alt{background:#b8962e;color:#fff}
+#tab-bookspreparing .bp-out{white-space:pre-wrap;background:#f7f1e3;border:1px solid #e3d3a5;border-radius:12px;padding:12px;margin-top:10px;min-height:44px;line-height:1.6}
+#tab-bookspreparing .bp-cover{height:210px;border-radius:14px;background:linear-gradient(145deg,#123524,#1e5a3c);color:#f5e6b8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:24px}
+#tab-bookspreparing li{margin:7px 0}
+#tab-bookspreparing small{color:#6b6b5a}
+</style>
+<div id="tab-bookspreparing" class="hidden">
+  <div class="toolbar"><h3>Books Preparing — Owner Workspace</h3>
+    <span><span class="bp-badge">Owner Only</span><span class="bp-badge">Internal</span></span></div>
+  <p><small>Book ki poori taiyaari yahi hogi — idea, structure, writing, AI help, correction, dictionary, translation, publish aur marketing. Ye screen sirf owner ko dikhti hai; candidate/client ko nahi. Draft is device par save hota hai; backend sync abhi connect pending hai.</small></p>
+  <div class="msg" id="bpMsg" role="status"></div>
+
+  <div class="bp-grid">
+    <section class="bp-card"><h4>Book List</h4>
+      <p><b>The Real Side of HR — My HR Journey</b><br><span class="bp-badge">Ready</span><span class="bp-badge">Existing Book</span></p>
+      <p><b>the day i started hate you - 26 dec 2026</b><br><span class="bp-badge">Preparing</span><span class="bp-badge">Next Book</span></p>
+      <label>Active Book</label>
+      <select id="bpBook"><option>the day i started hate you - 26 dec 2026</option><option>The Real Side of HR — My HR Journey</option></select>
+      <label>Status</label>
+      <select id="bpStatus"><option>Preparing</option><option>Draft</option><option>Ready</option></select>
+      <div class="bp-cover"><div>the day i<br>started hate you</div><small style="color:#fff;margin-top:8px">26 dec 2026</small></div>
+    </section>
+
+    <section class="bp-card"><h4>My Idea</h4>
+      <small>Book ka idea, kyun likhna hai, reader kaun hoga, khatam karke reader kya feel kare.</small>
+      <textarea id="bpIdea" placeholder="Mera idea..."></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+      <button type="button" class="bp-btn alt" data-bp-ai="idea">AI Idea Generator</button>
+      <div class="bp-out" id="bpOut-idea">AI result yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>Structure Builder</h4>
+      <small>Chapters ka outline, ek line me ek chapter. Order yahi se final hoga.</small>
+      <textarea id="bpStructure" placeholder="Chapter 1 — Shuruaat&#10;Chapter 2 — Beech ki kahani&#10;Chapter 3 — Turning point"></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+      <button type="button" class="bp-btn alt" data-bp-ai="structure">AI Structure / Outline</button>
+      <div class="bp-out" id="bpOut-structure">AI result yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>Chapter Writing</h4>
+      <label>Chapter Title</label><input id="bpChapterTitle" value="Chapter 1">
+      <textarea id="bpChapter" style="min-height:200px" placeholder="Chapter yaha likho..."></textarea>
+      <p><small>Word count: <b id="bpWordCount">0</b></small></p>
+      <button type="button" class="bp-btn" data-bp-save>Save Draft</button>
+      <button type="button" class="bp-btn alt" data-bp-ai="chapter">AI Chapter Draft Assist</button>
+      <button type="button" class="bp-btn alt" data-bp-ai="rewrite">AI Rewrite / Tone</button>
+      <div class="bp-out" id="bpOut-chapter">AI result yaha aayega.</div>
+      <div class="bp-out" id="bpOut-rewrite">Rewrite result yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>Characters / Theme</h4>
+      <textarea id="bpCharacters" placeholder="Characters, theme — jaise trust, growth, self-respect..."></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+      <h4 style="margin-top:16px">Timeline</h4>
+      <textarea id="bpTimeline" placeholder="26 Dec 2026 — Title option saved&#10;Date — Event / scene"></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+    </section>
+
+    <section class="bp-card"><h4>Research Notes</h4>
+      <textarea id="bpResearch" placeholder="Research, references, real incidents — verified notes only..."></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+      <h4 style="margin-top:16px">Draft Versions</h4>
+      <p><small>v1 — the-day-i-started-hate-you-26-dec-2026.docx (data me saved). Har bade change par naya version, purana delete nahi.</small></p>
+      <button type="button" class="bp-btn" id="bpDownloadBtn">Download Word File</button>
+      <label class="bp-btn alt" style="display:inline-block">Upload DOCX<input type="file" id="bpUpload" accept=".docx,.doc,.txt" hidden></label>
+      <p><small id="bpFileStatus">DOCX backend upload connect pending hai — file select karne par naam/status yahi dikhega, manuscript public upload nahi hoga.</small></p>
+    </section>
+
+    <section class="bp-card"><h4>Correction</h4>
+      <small>Grammar, spelling aur sentence correction — text upar Chapter Writing se lega, ya yaha paste karo.</small>
+      <textarea id="bpCorrectText" placeholder="Correction ke liye text..."></textarea>
+      <button type="button" class="bp-btn alt" data-bp-ai="correction">Correct Grammar</button>
+      <div class="bp-out" id="bpOut-correction">Corrected text yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>Dictionary</h4>
+      <small>Word meaning, synonyms, antonyms, example sentence — English / Hindi.</small>
+      <input id="bpDictWord" placeholder="Word likho — jaise resilience">
+      <button type="button" class="bp-btn alt" data-bp-ai="dictionary">Meaning Dekho</button>
+      <div class="bp-out" id="bpOut-dictionary">Meaning yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>Translation / Translator</h4>
+      <label>Direction</label>
+      <select id="bpTransDir"><option>Hindi to English</option><option>English to Hindi</option><option>Hinglish to English</option><option>English to Hinglish</option></select>
+      <textarea id="bpTransText" placeholder="Translate karne wala text..."></textarea>
+      <button type="button" class="bp-btn alt" data-bp-ai="translation">Translate</button>
+      <div class="bp-out" id="bpOut-translation">Translation yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>AI Title / Subtitle</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="title">AI Title Options</button>
+      <div class="bp-out" id="bpOut-title">Title options yaha aayenge.</div>
+      <h4 style="margin-top:16px">AI Cover Concept</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="cover">AI Cover Concept</button>
+      <div class="bp-out" id="bpOut-cover">Cover concept yaha aayega.</div>
+    </section>
+
+    <section class="bp-card"><h4>AI Blurb / Description</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="blurb">AI Blurb Banao</button>
+      <div class="bp-out" id="bpOut-blurb">Blurb yaha aayega.</div>
+      <h4 style="margin-top:16px">AI Keyword / SEO</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="seo">AI Keywords / SEO</button>
+      <div class="bp-out" id="bpOut-seo">Keywords yaha aayenge.</div>
+    </section>
+
+    <section class="bp-card"><h4>Publish Checklist</h4>
+      <ul>
+        <li><label><input type="checkbox" data-bp-check="idea" style="width:auto"> Idea final</label></li>
+        <li><label><input type="checkbox" data-bp-check="structure" style="width:auto"> Structure final</label></li>
+        <li><label><input type="checkbox" data-bp-check="chapters" style="width:auto"> Saare chapters Ready</label></li>
+        <li><label><input type="checkbox" data-bp-check="proofread" style="width:auto"> Proofread / correction done</label></li>
+        <li><label><input type="checkbox" data-bp-check="cover" style="width:auto"> Cover approved</label></li>
+        <li><label><input type="checkbox" data-bp-check="owner" style="width:auto"> Owner publish approval</label></li>
+      </ul>
+      <h4>Publish Platforms — Status</h4>
+      <ul>
+        <li>ISBN — <span class="bp-badge">To Apply</span></li>
+        <li>Amazon KDP — <span class="bp-badge">Checklist Ready</span></li>
+        <li>Google Play Books — <span class="bp-badge">Checklist Ready</span></li>
+        <li>Gumroad — <span class="bp-badge">Checklist Ready</span></li>
+        <li>Instamojo — <span class="bp-badge">Checklist Ready</span></li>
+        <li>Topmate — <span class="bp-badge">Checklist Ready</span></li>
+        <li>HWP Books — <span class="bp-badge">Manage Books tab se live hoga</span></li>
+      </ul>
+      <label>Pricing (internal only)</label>
+      <input id="bpPricing" placeholder="Internal pricing note — public screen par nahi jayega">
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+    </section>
+
+    <section class="bp-card"><h4>AI Marketing Plan</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="marketing">AI Marketing Plan</button>
+      <div class="bp-out" id="bpOut-marketing">Marketing plan yaha aayega.</div>
+      <h4 style="margin-top:16px">Launch Calendar</h4>
+      <textarea id="bpLaunch" placeholder="Teaser date, launch date, live session, review push..."></textarea>
+      <button type="button" class="bp-btn" data-bp-save>Save</button>
+    </section>
+
+    <section class="bp-card"><h4>Social Post Drafts</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="social">AI Social Post Drafts</button>
+      <div class="bp-out" id="bpOut-social">Post drafts yaha aayenge. Post owner approval ke baad hi hoga.</div>
+      <h4 style="margin-top:16px">Review Request Draft</h4>
+      <button type="button" class="bp-btn alt" data-bp-ai="review">AI Review Request Draft</button>
+      <div class="bp-out" id="bpOut-review">Review request draft yaha aayega. Sirf genuine readers ko bhejna hai.</div>
+    </section>
+  </div>
+  <p><small>AI zero-cost existing backend pattern se chalta hai (Gemini free, phir Groq free, phir fallback). AI button dabane par wahi text backend ko jata hai jo us tool ke liye chuna gaya hai. AI result ko final karne se pehle owner check karegi — fake claim, fake review ya jhootha number kabhi nahi.</small></p>
+</div>
+<script>
+(function(){
+  var KEY="hwpBooksPreparingV1";
+  function el(id){return document.getElementById(id);}
+  function isOwner(){try{return typeof session!=="undefined"&&session&&session.role==="owner";}catch(e){return false;}}
+  function msg(t){var m=el("bpMsg");if(m)m.textContent=t;}
+  var fields=["bpBook","bpStatus","bpIdea","bpStructure","bpChapterTitle","bpChapter","bpCharacters","bpTimeline","bpResearch","bpPricing","bpLaunch"];
+  function save(){
+    if(!isOwner()){msg("Owner login ke baad hi save hoga.");return;}
+    var d={};fields.forEach(function(id){var e=el(id);if(e)d[id]=e.value;});
+    d.checks={};document.querySelectorAll("[data-bp-check]").forEach(function(c){d.checks[c.dataset.bpCheck]=c.checked;});
+    d.savedAt=new Date().toISOString();
+    try{localStorage.setItem(KEY,JSON.stringify(d));msg("Draft is device par save ho gaya. Backend sync connect pending hai.");}
+    catch(e){msg("Save nahi ho paya — browser storage full ya blocked hai.");}
+  }
+  function load(){
+    if(!isOwner())return;
+    try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;
+      fields.forEach(function(id){var e=el(id);if(e&&typeof d[id]==="string")e.value=d[id];});
+      if(d.checks)document.querySelectorAll("[data-bp-check]").forEach(function(c){c.checked=!!d.checks[c.dataset.bpCheck];});
+    }catch(e){}
+    countWords();
+  }
+  function countWords(){var t=(el("bpChapter")||{}).value||"";t=t.trim();var c=el("bpWordCount");if(c)c.textContent=t?t.split(/\s+/).length:0;}
+  function bookCtx(){return "Book: "+((el("bpBook")||{}).value||"")+"\nIdea: "+((el("bpIdea")||{}).value||"")+"\nStructure: "+((el("bpStructure")||{}).value||"");}
+  function promptFor(kind){
+    var chapter=(el("bpChapter")||{}).value||"";
+    switch(kind){
+      case "idea":return "You are a book coach. For this book, give 5 strong idea angles, reader, promise and emotional payoff. Simple language.\n"+bookCtx();
+      case "structure":return "You are a book structure expert. Make a chapter-by-chapter outline with chapter purpose and hook for this book.\n"+bookCtx();
+      case "chapter":return "You are a writing assistant. Continue and improve this chapter draft in the same voice. Do not invent false facts.\n"+bookCtx()+"\nChapter: "+chapter;
+      case "rewrite":return "Rewrite this text with better flow and a premium, powerful tone. Keep meaning same.\n"+chapter;
+      case "correction":return "Correct grammar, spelling and punctuation. Give corrected text first, then short list of main corrections.\n"+(((el("bpCorrectText")||{}).value||"").trim()||chapter);
+      case "dictionary":return "Dictionary entry for the word: "+((el("bpDictWord")||{}).value||"")+". Give meaning in English and Hindi, synonyms, antonyms and 2 example sentences.";
+      case "translation":return "Translate "+((el("bpTransDir")||{}).value||"Hindi to English")+". Give only the translation, natural and accurate.\n"+((el("bpTransText")||{}).value||"");
+      case "title":return "Give 10 title and subtitle options for this book. Premium, memorable, no false claim.\n"+bookCtx();
+      case "cover":return "Give 3 book cover concepts: colours, typography, visual, mood. Premium look.\n"+bookCtx();
+      case "blurb":return "Write a back-cover blurb and a short online description for this book. No false claim.\n"+bookCtx();
+      case "seo":return "Give book keywords, categories and SEO title/description suggestions for Amazon KDP and Google Play Books.\n"+bookCtx();
+      case "marketing":return "Make a zero-cost book marketing plan: pre-launch, launch week, post-launch. Instagram, LinkedIn, WhatsApp, YouTube. No fake reviews or fake numbers.\n"+bookCtx();
+      case "social":return "Write 5 social post drafts (Instagram/LinkedIn) for this book launch. Hook first line, honest, no fake claim.\n"+bookCtx();
+      case "review":return "Write a polite review request message for genuine readers of this book. No pressure, no incentive for positive review.\n"+bookCtx();
+      default:return bookCtx();
+    }
+  }
+  function runAi(kind){
+    var out=el("bpOut-"+kind);if(!out)return;
+    if(!isOwner()){out.textContent="Owner login ke baad hi AI chalega.";return;}
+    if(typeof api!=="function"){out.textContent="AI backend connect pending hai — abhi result nahi aaya.";return;}
+    out.textContent="AI soch raha hai...";
+    api("assistantChat",{timeoutMs:45000,data:{question:promptFor(kind),topic:"books-preparing-"+kind,page:"ai-hub-owner-books-preparing"}})
+      .then(function(r){out.textContent=(r&&r.answer)?r.answer:"AI se jawab nahi aaya — dobara try karo.";})
+      .catch(function(){out.textContent="AI backend abhi respond nahi kar raha — connect pending / dobara try karo. Draft safe hai.";});
+  }
+  function downloadWord(){
+    if(!isOwner()){msg("Owner login ke baad hi download hoga.");return;}
+    var title=(el("bpBook")||{}).value||"Book";
+    var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>");};
+    var html="<html><head><meta charset='utf-8'><title>"+esc(title)+"</title></head><body><h1>"+esc(title)+"</h1><h2>My Idea</h2><p>"+esc((el("bpIdea")||{}).value)+"</p><h2>Structure</h2><p>"+esc((el("bpStructure")||{}).value)+"</p><h2>"+esc((el("bpChapterTitle")||{}).value)+"</h2><p>"+esc((el("bpChapter")||{}).value)+"</p><h2>Characters / Theme</h2><p>"+esc((el("bpCharacters")||{}).value)+"</p><h2>Timeline</h2><p>"+esc((el("bpTimeline")||{}).value)+"</p><h2>Research Notes</h2><p>"+esc((el("bpResearch")||{}).value)+"</p></body></html>";
+    var blob=new Blob(["\ufeff"+html],{type:"application/msword"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=title.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".doc";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    msg("Word file download ho gayi. Original DOCX data me saved hai; DOCX backend upload connect pending hai.");
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    load();
+    document.querySelectorAll("[data-bp-save]").forEach(function(b){b.addEventListener("click",save);});
+    document.querySelectorAll("[data-bp-ai]").forEach(function(b){b.addEventListener("click",function(){runAi(b.dataset.bpAi);});});
+    var ch=el("bpChapter");if(ch)ch.addEventListener("input",countWords);
+    var dl=el("bpDownloadBtn");if(dl)dl.addEventListener("click",downloadWord);
+    var up=el("bpUpload");if(up)up.addEventListener("change",function(){
+      var f=up.files&&up.files[0];var st=el("bpFileStatus");
+      if(st)st.textContent=f?("File selected: "+f.name+" — DOCX backend upload connect pending hai, file public upload nahi hui."):"Koi file select nahi hui.";
+    });
+  });
+})();
+</script>
+<!-- ===== /Owner Books Preparing ===== -->
     <div id="tab-report" class="hidden">
       <div class="toolbar"><h3 id="reportTitle">My Report</h3>
         <span><input type="date" id="reportDate" aria-label="Report date">
@@ -7218,6 +7456,7 @@ async function enterCrm() {
   if($("payrollTab"))$("payrollTab").classList.toggle("hidden", !isOwner);
   if($("bookAuthorsTab"))$("bookAuthorsTab").classList.toggle("hidden", !isOwner);
   if($("manageBooksTab"))$("manageBooksTab").classList.toggle("hidden", !isOwner);
+  if($("booksPreparingTab"))$("booksPreparingTab").classList.toggle("hidden", !isOwner);
   $("reportsTab").classList.toggle("hidden", !isOwner);
   $("documentsTab").classList.toggle("hidden", !isOwner);
   $("teamTab").classList.toggle("hidden", !isOwner);
@@ -7897,7 +8136,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
+const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","bookspreparing","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
