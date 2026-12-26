@@ -5797,6 +5797,313 @@ window.aioTalkTo=function(id,text){var a=byId[id]||byId.baby;if(text)handleSpeec
 </script>
 
     </section>
+
+    <!-- HWP Discussion Stage V3 premium — Owner approved 26 Dec 2026 19:27-19:29 IST. Owner-only (AI Team tab ke andar). -->
+    <section id="hwpv3" aria-label="AI Team discussion stage">
+    <style>
+#hwpv3{--gold:#e8c873;--gold2:#ffe9a8;--em:#0a3d2c;position:relative;margin-top:28px;border-radius:28px;overflow:hidden;color:#f7efdb;
+background:radial-gradient(1100px 520px at 50% -8%,rgba(46,229,157,.20),transparent 60%),radial-gradient(800px 460px at 92% 108%,rgba(232,200,115,.20),transparent 62%),linear-gradient(165deg,#020d09,#06231a 42%,#0a3d2c 78%,#03130d);
+border:1px solid rgba(232,200,115,.55);box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,233,168,.35),inset 0 0 90px rgba(0,0,0,.45);
+font-family:Inter,system-ui,Arial,sans-serif;padding:0 0 34px}
+#hwpv3 *{box-sizing:border-box}
+#hwpv3 .v3-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#hwpv3 .v3-particles i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#fff6d8,#e8c873 55%,transparent 72%);
+opacity:0;animation:v3-rise linear infinite}
+@keyframes v3-rise{0%{transform:translateY(0) translateX(0) scale(.6);opacity:0}12%{opacity:.95}70%{opacity:.55}100%{transform:translateY(-105vh) translateX(46px) scale(1.25);opacity:0}}
+#hwpv3 .v3-sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 34%,rgba(255,233,168,.13) 48%,rgba(46,229,157,.08) 53%,transparent 66%);
+transform:translateX(-130%);animation:v3-sweep 8.5s ease-in-out infinite}
+@keyframes v3-sweep{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+#hwpv3 header{position:relative;text-align:center;padding:38px 18px 6px}
+#hwpv3 .v3-eyebrow{letter-spacing:.42em;font-size:11px;color:#9fe8c6;text-transform:uppercase}
+#hwpv3 h1{margin:8px 0 4px;font-family:Georgia,'Playfair Display','Times New Roman',serif;font-weight:800;
+font-size:clamp(30px,4.6vw,54px);letter-spacing:.06em;line-height:1.05;
+background:linear-gradient(100deg,#9a7b2d,#ffe9a8 32%,#e8c873 52%,#fff6d8 68%,#b98a2e);background-size:230% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:v3-shine 6s ease-in-out infinite;
+filter:drop-shadow(0 6px 26px rgba(232,200,115,.35))}
+@keyframes v3-shine{0%,100%{background-position:115% 0}50%{background-position:-15% 0}}
+#hwpv3 .v3-sub{color:#cfe3d6;font-size:14px}
+#hwpv3 .v3-hod{position:relative;margin:20px auto 4px;max-width:460px;text-align:center;padding:18px 20px;border-radius:20px;
+background:linear-gradient(160deg,rgba(255,233,168,.16),rgba(255,255,255,.05));border:1px solid rgba(232,200,115,.75);
+backdrop-filter:blur(14px);box-shadow:0 22px 55px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);transition:all .55s cubic-bezier(.2,.8,.2,1)}
+#hwpv3 .v3-hod b{display:block;font-family:Georgia,serif;font-size:25px;color:var(--gold2);letter-spacing:.04em}
+#hwpv3 .v3-hod span{color:#fff;letter-spacing:.22em;text-transform:uppercase;font-size:11.5px}
+#hwpv3 .v3-banner{display:none;position:relative;z-index:5;margin:14px auto 0;max-width:860px;text-align:center;font-weight:800;letter-spacing:.08em;
+padding:14px 18px;border-radius:16px;color:#241a05;background:linear-gradient(100deg,#b98a2e,#ffe9a8,#e8c873);box-shadow:0 18px 44px rgba(232,200,115,.4)}
+#hwpv3.v3-sabsuno .v3-banner{display:block;animation:v3-pop .5s cubic-bezier(.2,1.4,.3,1)}
+@keyframes v3-pop{from{transform:scale(.92);opacity:0}}
+#hwpv3 .v3-controls{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:20px 14px 4px}
+#hwpv3 .v3-controls button{position:relative;overflow:hidden;border-radius:999px;padding:13px 22px;font-weight:800;font-size:15px;cursor:pointer;
+border:1px solid rgba(232,200,115,.8);color:#241a05;background:linear-gradient(180deg,#fff0bd,#e8c873 55%,#b98a2e);
+box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px rgba(232,200,115,.35);transition:transform .3s,filter .3s,box-shadow .3s;font-family:inherit}
+#hwpv3 .v3-controls button:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.07);box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 40px rgba(232,200,115,.55)}
+#hwpv3 .v3-controls button:active{transform:scale(.97)}
+#hwpv3 .v3-controls button.v3-alt{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:#f7efdb;backdrop-filter:blur(10px)}
+#hwpv3 .v3-controls button:disabled{opacity:.45;cursor:default;transform:none}
+/* ===== Talking spotlight stage (video jaisa) ===== */
+#hwpv3 .v3-stage{position:relative;max-width:920px;margin:22px auto 8px;padding:34px 22px 28px;text-align:center;border-radius:26px;overflow:hidden;
+background:radial-gradient(90% 130% at 50% 0%,rgba(255,233,168,.26),rgba(10,61,44,.35) 52%,rgba(2,13,9,.72));
+border:1px solid rgba(255,233,168,.8);backdrop-filter:blur(16px);
+box-shadow:0 34px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 70px rgba(232,200,115,.14);
+transition:transform .8s cubic-bezier(.2,.8,.2,1),box-shadow .8s}
+#hwpv3 .v3-stage:before{content:"";position:absolute;inset:-55%;background:conic-gradient(from 0deg,transparent,rgba(232,200,115,.16),transparent 28%,transparent 55%,rgba(46,229,157,.12),transparent 82%);
+animation:v3-spin 11s linear infinite;pointer-events:none}
+@keyframes v3-spin{to{transform:rotate(360deg)}}
+#hwpv3 .v3-stage.v3-talking{transform:scale(1.025);box-shadow:0 44px 120px rgba(0,0,0,.7),0 0 90px rgba(232,200,115,.45),inset 0 0 90px rgba(232,200,115,.2)}
+#hwpv3 .v3-sim{position:absolute;top:14px;right:16px;z-index:3;font-size:10.5px;letter-spacing:.24em;font-weight:800;color:#241a05;
+background:linear-gradient(100deg,#ffe9a8,#e8c873);padding:5px 11px;border-radius:999px}
+#hwpv3 .v3-orbwrap{position:relative;width:172px;height:172px;margin:6px auto 8px}
+#hwpv3 .v3-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,233,168,.85);
+box-shadow:0 0 34px rgba(232,200,115,.65),inset 0 0 30px rgba(232,200,115,.35);animation:v3-ringpulse 2.2s ease-out infinite}
+#hwpv3 .v3-ring.v3-r2{animation-delay:.75s;border-color:rgba(46,229,157,.7)}
+#hwpv3 .v3-ring.v3-r3{animation-delay:1.5s;border-color:rgba(255,246,216,.55)}
+@keyframes v3-ringpulse{0%{transform:scale(.82);opacity:.95}100%{transform:scale(1.32);opacity:0}}
+#hwpv3 .v3-orb{position:absolute;inset:26px;border-radius:50%;display:grid;place-items:center;
+font-family:Georgia,serif;font-size:56px;font-weight:800;color:#241a05;
+background:radial-gradient(circle at 32% 26%,#fff6d8,#ffe9a8 34%,#e8c873 58%,#9a7b2d 92%);
+box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 64px rgba(232,200,115,.65),inset 0 -16px 34px rgba(122,90,20,.55),inset 0 10px 22px rgba(255,255,255,.65);
+animation:v3-breathe 2.6s ease-in-out infinite;transition:transform .7s cubic-bezier(.2,1.3,.3,1)}
+@keyframes v3-breathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.045) translateY(-5px)}}
+#hwpv3 .v3-stage.v3-talking .v3-orb{animation:v3-talkbob .62s ease-in-out infinite}
+@keyframes v3-talkbob{0%,100%{transform:scale(1.05) translateY(0)}50%{transform:scale(1.1) translateY(-7px)}}
+#hwpv3 .v3-cam{transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;position:relative;z-index:2}
+#hwpv3 .v3-cam.v3-shift{transform:translateX(46px) scale(.965);opacity:.25;filter:blur(3px)}
+#hwpv3 .v3-name{font-family:Georgia,'Playfair Display',serif;font-size:clamp(34px,5.6vw,58px);font-weight:800;letter-spacing:.05em;color:#fff;
+margin:4px 0 2px;text-shadow:0 10px 44px rgba(0,0,0,.65),0 0 34px rgba(232,200,115,.5)}
+#hwpv3 .v3-name .v3-ch{display:inline-block;opacity:0;animation:v3-letter .65s cubic-bezier(.2,1.35,.3,1) forwards}
+@keyframes v3-letter{from{opacity:0;transform:translateY(26px) rotateX(72deg) scale(.8)}to{opacity:1;transform:none}}
+#hwpv3 .v3-title{color:var(--gold2);letter-spacing:.34em;text-transform:uppercase;font-size:clamp(11px,1.8vw,14px);font-weight:700;
+animation:v3-glowpulse 2.4s ease-in-out infinite}
+@keyframes v3-glowpulse{0%,100%{text-shadow:0 0 8px rgba(232,200,115,.4)}50%{text-shadow:0 0 24px rgba(255,233,168,.95)}}
+#hwpv3 .v3-wave{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:42px;margin:18px auto 4px}
+#hwpv3 .v3-wave i{width:6px;border-radius:99px;background:linear-gradient(180deg,#fff6d8,#e8c873 55%,#2ee59d);
+box-shadow:0 0 14px rgba(232,200,115,.7);height:10px;transition:height .18s}
+#hwpv3 .v3-stage:not(.v3-talking) .v3-wave i{height:8px!important;opacity:.45}
+#hwpv3 .v3-line{font-size:clamp(17px,2.7vw,22px);line-height:1.55;color:#fdf6e0;min-height:66px;max-width:700px;margin:12px auto 6px;font-family:Georgia,serif}
+#hwpv3 .v3-meta{color:#bfe3cf;font-size:13px;letter-spacing:.06em}
+#hwpv3 .v3-bar{height:7px;background:rgba(255,255,255,.13);border-radius:99px;max-width:560px;margin:16px auto 0;overflow:hidden}
+#hwpv3 .v3-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2ee59d,#ffe9a8,#e8c873);
+box-shadow:0 0 18px rgba(255,233,168,.8);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#hwpv3 .v3-talkbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+#hwpv3 .v3-talkbtns button{border-radius:999px;padding:11px 20px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;
+border:1px solid rgba(255,233,168,.85);color:#241a05;background:linear-gradient(180deg,#fff0bd,#e8c873 58%,#b98a2e);
+box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 26px rgba(232,200,115,.4);transition:transform .3s,filter .3s}
+#hwpv3 .v3-talkbtns button:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.08)}
+/* workflow */
+#hwpv3 .v3-flow{position:relative;max-width:1180px;margin:26px auto 4px;padding:0 18px}
+#hwpv3 .v3-flow h2,#hwpv3 .v3-dept h2{font-family:Georgia,serif;color:var(--gold2);font-size:20px;letter-spacing:.04em;
+border-bottom:1px solid rgba(232,200,115,.4);padding-bottom:8px;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#hwpv3 .v3-steps{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:14px 2px 16px}
+#hwpv3 .v3-step{flex:1 0 122px;padding:14px 11px;text-align:center;border-radius:16px;color:#cfe3d6;
+background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(232,200,115,.45);
+backdrop-filter:blur(12px);box-shadow:0 16px 38px rgba(0,0,0,.4);transition:all .55s cubic-bezier(.2,.8,.2,1)}
+#hwpv3 .v3-step b{display:block;color:#fff;font-size:14.5px;margin-bottom:5px;font-family:Georgia,serif}
+#hwpv3 .v3-step small{font-size:12px;line-height:1.4;display:block}
+#hwpv3 .v3-step.v3-lit{transform:translateY(-7px) scale(1.06);color:#fff;border-color:#ffe9a8;
+background:linear-gradient(160deg,rgba(255,233,168,.4),rgba(232,200,115,.16));box-shadow:0 24px 54px rgba(0,0,0,.5),0 0 42px rgba(232,200,115,.75)}
+#hwpv3 .v3-arrow{align-self:center;color:var(--gold);font-size:21px;flex:0 0 auto;text-shadow:0 0 16px rgba(232,200,115,.8)}
+/* cards */
+#hwpv3 main{position:relative;max-width:1180px;margin:auto;padding:8px 18px 6px}
+#hwpv3 .v3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:13px}
+#hwpv3 .v3-card{position:relative;overflow:hidden;text-align:left;cursor:pointer;font-family:inherit;color:#f7efdb;border-radius:17px;padding:16px;
+background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 55%,rgba(232,200,115,.08));
+border:1px solid rgba(232,200,115,.5);backdrop-filter:blur(13px);
+box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.22);
+transition:transform .5s cubic-bezier(.2,1.2,.3,1),box-shadow .5s,opacity .5s,filter .5s,background .5s}
+#hwpv3 .v3-card:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 32%,rgba(255,246,216,.22) 50%,transparent 68%);
+transform:translateX(-135%);transition:transform .8s ease}
+#hwpv3 .v3-card:hover{transform:translateY(-8px) scale(1.035);box-shadow:0 30px 64px rgba(0,0,0,.55),0 0 38px rgba(232,200,115,.5);border-color:#ffe9a8}
+#hwpv3 .v3-card:hover:before{transform:translateX(135%)}
+#hwpv3 .v3-card b{display:block;font-family:Georgia,serif;font-size:17.5px;letter-spacing:.02em;color:#fff}
+#hwpv3 .v3-card span{display:block;margin-top:5px;color:var(--gold);font-size:12.5px;letter-spacing:.09em;text-transform:uppercase}
+#hwpv3.v3-discussing .v3-card,#hwpv3.v3-discussing .v3-hod{opacity:.3;filter:saturate(.55) blur(.4px)}
+#hwpv3.v3-discussing .v3-card.v3-speaking,#hwpv3.v3-discussing .v3-hod.v3-speaking{opacity:1;filter:none;transform:translateY(-9px) scale(1.09);
+background:linear-gradient(155deg,rgba(255,233,168,.42),rgba(232,200,115,.18));border-color:#fff0bd;
+box-shadow:0 0 0 2px #e8c873,0 34px 76px rgba(0,0,0,.6),0 0 58px rgba(255,233,168,.9);z-index:2}
+#hwpv3 .v3-card.v3-activated{border-color:rgba(255,233,168,.95)}
+#hwpv3 .v3-card.v3-activated b:after{content:" ●";color:#2ee59d;font-size:12px;text-shadow:0 0 12px #2ee59d}
+#hwpv3.v3-sabsuno .v3-card,#hwpv3.v3-sabsuno .v3-hod{opacity:.22;filter:saturate(.5)}
+#hwpv3 .v3-note{position:relative;text-align:center;color:#cfe3d6;font-size:13px;padding:0 18px}
+#hwpv3 .v3-picked{position:relative;text-align:center;min-height:24px;color:var(--gold2);font-weight:800;font-family:Georgia,serif;font-size:17px}
+@media(max-width:640px){#hwpv3 .v3-orbwrap{width:138px;height:138px}#hwpv3 .v3-orb{font-size:44px;inset:21px}
+#hwpv3 .v3-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}#hwpv3 .v3-stage{margin:18px 12px 6px}}
+@media(prefers-reduced-motion:reduce){#hwpv3 *{animation:none!important;transition:none!important}}
+</style>
+    <div class="v3-particles"></div><div class="v3-sweep"></div>
+    <header><div class="v3-eyebrow">HR World Prime · Owner Only</div>
+    <h1>OUR AI OFFICE</h1>
+    <div class="v3-sub">Owner: Nidhi Ma'am · 21 main agents · 24 sub-agents · 28 state agents · Total 74</div></header>
+    <div class="v3-hod" role="button" tabindex="0"><b>Baby — HOD</b><span>The Prime Orchestrator</span></div>
+    <div class="v3-banner">👂 NIDHI MA'AM BOL RAHI HAIN — SAB SUN RAHE HAIN</div>
+    <div class="v3-controls">
+    <button type="button" class="v3-btn-assemble">⚡ Team Assemble — Discussion Start</button>
+    <button type="button" class="v3-alt v3-btn-flow">▶ Workflow Flow</button>
+    <button type="button" class="v3-alt v3-btn-sab">👂 Sab Suno — Nidhi Ma'am</button>
+    <button type="button" class="v3-alt v3-btn-voice">🔇 Voice Off</button>
+    <button type="button" class="v3-alt v3-btn-reset">↺ Reset</button>
+    </div>
+    <section class="v3-stage" aria-live="polite">
+    <span class="v3-sim">SIMULATED</span>
+    <div class="v3-cam">
+    <div class="v3-orbwrap"><div class="v3-ring"></div><div class="v3-ring v3-r2"></div><div class="v3-ring v3-r3"></div><div class="v3-orb">B</div></div>
+    <div class="v3-name">HWP AI TEAM</div>
+    <div class="v3-title">Ready — Discussion Start dabaiye, ya kisi agent par click karke baat kijiye</div>
+    <div class="v3-wave"></div>
+    <p class="v3-line">Agent par click karte hi wo spotlight me bada dikhega — video jaisa talking view. Ye simulated hai, asal activity ka claim nahi.</p>
+    <div class="v3-meta">21 main agents · 24 sub-agents · 28 state agents</div>
+    <div class="v3-bar"><i></i></div>
+    <div class="v3-talkbtns"><button type="button" class="v3-btn-talk">🎙 Is Agent Se Baat Karo</button>
+    <button type="button" class="v3-btn-next">Next Agent →</button></div>
+    </div>
+    </section>
+    <section class="v3-flow"><h2>Workflow — kaam aise manage hota hai</h2><div class="v3-steps"></div></section>
+    <p class="v3-picked"></p>
+    <main><section class="v3-dept"><h2>Department A — Revenue & Client Acquisition</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Scout" data-title="The Lead Hunter"><b>Scout</b><span>The Lead Hunter</span></button><button type="button" class="v3-card " data-name="Arjun" data-title="The Deal Closer"><b>Arjun</b><span>The Deal Closer</span></button><button type="button" class="v3-card " data-name="Reyansh" data-title="The Market Radar"><b>Reyansh</b><span>The Market Radar</span></button></div></section><section class="v3-dept"><h2>Department B — Recruitment Delivery</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Rishi" data-title="The Job Tracker"><b>Rishi</b><span>The Job Tracker</span></button><button type="button" class="v3-card " data-name="Damon" data-title="The Match Maker"><b>Damon</b><span>The Match Maker</span></button><button type="button" class="v3-card " data-name="Meera" data-title="The Screening Eye"><b>Meera</b><span>The Screening Eye</span></button><button type="button" class="v3-card " data-name="Sana" data-title="The Campus Connector"><b>Sana</b><span>The Campus Connector</span></button></div></section><section class="v3-dept"><h2>Department C — Client Success & Placement</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Arjun" data-title="The Deal Closer"><b>Arjun</b><span>The Deal Closer</span></button><button type="button" class="v3-card " data-name="Kiara" data-title="The Follow-Up Force"><b>Kiara</b><span>The Follow-Up Force</span></button></div></section><section class="v3-dept"><h2>Department D — Marketing & Brand</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Nishu" data-title="The Word Smith"><b>Nishu</b><span>The Word Smith</span></button><button type="button" class="v3-card " data-name="Ira" data-title="The Strategy Brain"><b>Ira</b><span>The Strategy Brain</span></button><button type="button" class="v3-card " data-name="Vihaan" data-title="The Reach Runner"><b>Vihaan</b><span>The Reach Runner</span></button><button type="button" class="v3-card " data-name="Tara" data-title="The Community Voice"><b>Tara</b><span>The Community Voice</span></button><button type="button" class="v3-card " data-name="Myra" data-title="The Visual Artist"><b>Myra</b><span>The Visual Artist</span></button></div></section><section class="v3-dept"><h2>Department E — Technology / Data / SEO / Quality</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Param" data-title="The System Guardian"><b>Param</b><span>The System Guardian</span></button><button type="button" class="v3-card " data-name="Vivaan" data-title="The Automation Builder"><b>Vivaan</b><span>The Automation Builder</span></button><button type="button" class="v3-card " data-name="Aditya" data-title="The Search Climber"><b>Aditya</b><span>The Search Climber</span></button><button type="button" class="v3-card " data-name="Dev" data-title="The Bug Hunter"><b>Dev</b><span>The Bug Hunter</span></button><button type="button" class="v3-card " data-name="Kabir" data-title="The Error Detective"><b>Kabir</b><span>The Error Detective</span></button></div></section><section class="v3-dept"><h2>Department F — Operations & BI</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="Aarav" data-title="The Deadline Captain"><b>Aarav</b><span>The Deadline Captain</span></button><button type="button" class="v3-card " data-name="Anaya" data-title="The Team Mentor"><b>Anaya</b><span>The Team Mentor</span></button></div></section><section class="v3-dept"><h2>Sub-Agents — Marketing (15) · Nishu ke under</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="MKT-01 Trend Scout" data-title="The Trend Hunter"><b>MKT-01 Trend Scout</b><span>The Trend Hunter</span></button><button type="button" class="v3-card " data-name="MKT-02 Competitor Spy" data-title="The Silent Watcher"><b>MKT-02 Competitor Spy</b><span>The Silent Watcher</span></button><button type="button" class="v3-card " data-name="MKT-03 Audience Insights" data-title="The Mind Reader"><b>MKT-03 Audience Insights</b><span>The Mind Reader</span></button><button type="button" class="v3-card " data-name="MKT-04 Hook Generator" data-title="The Hook Master"><b>MKT-04 Hook Generator</b><span>The Hook Master</span></button><button type="button" class="v3-card " data-name="MKT-05 Script Writer" data-title="The Story Weaver"><b>MKT-05 Script Writer</b><span>The Story Weaver</span></button><button type="button" class="v3-card " data-name="MKT-06 Retention Editor" data-title="The Attention Keeper"><b>MKT-06 Retention Editor</b><span>The Attention Keeper</span></button><button type="button" class="v3-card " data-name="MKT-07 Video Generator" data-title="The Scene Creator"><b>MKT-07 Video Generator</b><span>The Scene Creator</span></button><button type="button" class="v3-card " data-name="MKT-08 Pro Editor" data-title="The Cut Master"><b>MKT-08 Pro Editor</b><span>The Cut Master</span></button><button type="button" class="v3-card " data-name="MKT-09 Animator" data-title="The Motion Magician"><b>MKT-09 Animator</b><span>The Motion Magician</span></button><button type="button" class="v3-card " data-name="MKT-10 Motion Graphics" data-title="The Graphics Wizard"><b>MKT-10 Motion Graphics</b><span>The Graphics Wizard</span></button><button type="button" class="v3-card " data-name="MKT-11 Cross-Poster" data-title="The Everywhere Runner"><b>MKT-11 Cross-Poster</b><span>The Everywhere Runner</span></button><button type="button" class="v3-card " data-name="MKT-12 Scheduler" data-title="The Time Keeper"><b>MKT-12 Scheduler</b><span>The Time Keeper</span></button><button type="button" class="v3-card " data-name="MKT-13 Comment Replies" data-title="The Reply Friend"><b>MKT-13 Comment Replies</b><span>The Reply Friend</span></button><button type="button" class="v3-card " data-name="MKT-14 DM Closer" data-title="The Conversation Closer"><b>MKT-14 DM Closer</b><span>The Conversation Closer</span></button><button type="button" class="v3-card " data-name="MKT-15 Brand Brain" data-title="The Brand Guardian"><b>MKT-15 Brand Brain</b><span>The Brand Guardian</span></button></div></section><section class="v3-dept"><h2>Sub-Agents — Tech (9) · Param ke under</h2><div class="v3-grid"><button type="button" class="v3-card " data-name="TECH-01 Project Management" data-title="The Mission Controller"><b>TECH-01 Project Management</b><span>The Mission Controller</span></button><button type="button" class="v3-card " data-name="TECH-02 Product Management" data-title="The Product Pilot"><b>TECH-02 Product Management</b><span>The Product Pilot</span></button><button type="button" class="v3-card " data-name="TECH-03 Marketing" data-title="The Growth Engine"><b>TECH-03 Marketing</b><span>The Growth Engine</span></button><button type="button" class="v3-card " data-name="TECH-04 Spatial Computing" data-title="The Space Builder"><b>TECH-04 Spatial Computing</b><span>The Space Builder</span></button><button type="button" class="v3-card " data-name="TECH-05 Testing" data-title="The Quality Shield"><b>TECH-05 Testing</b><span>The Quality Shield</span></button><button type="button" class="v3-card " data-name="TECH-06 Design" data-title="The Design Crafter"><b>TECH-06 Design</b><span>The Design Crafter</span></button><button type="button" class="v3-card " data-name="TECH-07 Specialised Division" data-title="The Special Force"><b>TECH-07 Specialised Division</b><span>The Special Force</span></button><button type="button" class="v3-card " data-name="TECH-08 Support" data-title="The Help Hand"><b>TECH-08 Support</b><span>The Help Hand</span></button><button type="button" class="v3-card " data-name="TECH-09 Engineering" data-title="The Code Builder"><b>TECH-09 Engineering</b><span>The Code Builder</span></button></div></section><section class="v3-dept"><h2>State Agents (28) — har agent apna state research karega, Scout ko submit, Kabir verify</h2><div class="v3-grid"><button type="button" class="v3-card v3-state" data-name="Naruto" data-title="Andhra Pradesh"><b>Naruto</b><span>Andhra Pradesh</span></button><button type="button" class="v3-card v3-state" data-name="Shinchan" data-title="Arunachal Pradesh"><b>Shinchan</b><span>Arunachal Pradesh</span></button><button type="button" class="v3-card v3-state" data-name="Elena" data-title="Assam"><b>Elena</b><span>Assam</span></button><button type="button" class="v3-card v3-state" data-name="Sasuke" data-title="Bihar"><b>Sasuke</b><span>Bihar</span></button><button type="button" class="v3-card v3-state" data-name="Himawari" data-title="Chhattisgarh"><b>Himawari</b><span>Chhattisgarh</span></button><button type="button" class="v3-card v3-state" data-name="Caroline" data-title="Goa"><b>Caroline</b><span>Goa</span></button><button type="button" class="v3-card v3-state" data-name="Sakura" data-title="Gujarat"><b>Sakura</b><span>Gujarat</span></button><button type="button" class="v3-card v3-state" data-name="Kazama" data-title="Haryana"><b>Kazama</b><span>Haryana</span></button><button type="button" class="v3-card v3-state" data-name="Bonnie" data-title="Himachal Pradesh"><b>Bonnie</b><span>Himachal Pradesh</span></button><button type="button" class="v3-card v3-state" data-name="Kakashi" data-title="Jharkhand"><b>Kakashi</b><span>Jharkhand</span></button><button type="button" class="v3-card v3-state" data-name="Nene" data-title="Karnataka"><b>Nene</b><span>Karnataka</span></button><button type="button" class="v3-card v3-state" data-name="Katherine" data-title="Kerala"><b>Katherine</b><span>Kerala</span></button><button type="button" class="v3-card v3-state" data-name="Hinata" data-title="Madhya Pradesh"><b>Hinata</b><span>Madhya Pradesh</span></button><button type="button" class="v3-card v3-state" data-name="Stefan" data-title="Maharashtra"><b>Stefan</b><span>Maharashtra</span></button><button type="button" class="v3-card v3-state" data-name="Masao" data-title="Manipur"><b>Masao</b><span>Manipur</span></button><button type="button" class="v3-card v3-state" data-name="Rebekah" data-title="Meghalaya"><b>Rebekah</b><span>Meghalaya</span></button><button type="button" class="v3-card v3-state" data-name="Shiro" data-title="Mizoram"><b>Shiro</b><span>Mizoram</span></button><button type="button" class="v3-card v3-state" data-name="Itachi" data-title="Nagaland"><b>Itachi</b><span>Nagaland</span></button><button type="button" class="v3-card v3-state" data-name="Hayley" data-title="Odisha"><b>Hayley</b><span>Odisha</span></button><button type="button" class="v3-card v3-state" data-name="Gaara" data-title="Punjab"><b>Gaara</b><span>Punjab</span></button><button type="button" class="v3-card v3-state" data-name="Davina" data-title="Rajasthan"><b>Davina</b><span>Rajasthan</span></button><button type="button" class="v3-card v3-state" data-name="Bo" data-title="Sikkim"><b>Bo</b><span>Sikkim</span></button><button type="button" class="v3-card v3-state" data-name="Elijah" data-title="Tamil Nadu"><b>Elijah</b><span>Tamil Nadu</span></button><button type="button" class="v3-card v3-state" data-name="Tsunade" data-title="Telangana"><b>Tsunade</b><span>Telangana</span></button><button type="button" class="v3-card v3-state" data-name="Freya" data-title="Tripura"><b>Freya</b><span>Tripura</span></button><button type="button" class="v3-card v3-state" data-name="Klaus" data-title="Uttar Pradesh"><b>Klaus</b><span>Uttar Pradesh</span></button><button type="button" class="v3-card v3-state" data-name="Jiraiya" data-title="Uttarakhand"><b>Jiraiya</b><span>Uttarakhand</span></button><button type="button" class="v3-card v3-state" data-name="Shizuka" data-title="West Bengal"><b>Shizuka</b><span>West Bengal</span></button></div></section>
+    <p class="v3-note">Total team: 21 main + Nivesh (The Market Learner, cabin approval pending) + 24 sub-agents + 28 state = 74</p>
+    </main>
+    <script>
+(function(){
+var root=document.getElementById('hwpv3');if(!root||root.dataset.v3init)return;root.dataset.v3init='1';
+var LINES={
+"Baby":"Baby online. Prime Orchestrator active — poori team reporting ke liye ready hai, Nidhi Ma'am.",
+"Scout":"Scout online. Client acquisition chal raha hai — real-estate mail 82/150 sent, 68 baaki, approval ke baad resume hoga.",
+"Arjun":"Arjun online. Client success aur deal follow-up mere paas hai — Discussion clients ki reply drafts approval ke liye ready hain.",
+"Reyansh":"Reyansh online. Market intelligence scan chal raha hai — naye segments aur companies track ho rahe hain.",
+"Rishi":"Rishi online. Verified jobs ready hain — 154 staged jobs gate-pass hain, live push approval pending hai.",
+"Damon":"Damon online. Candidate matching chal raha hai — Elite Hire shortlist 6 ready, consent verify ke baad hi share hoga.",
+"Meera":"Meera online. Screening chal rahi hai — bina consent koi candidate share nahi hoga.",
+"Sana":"Sana online. Institutes data ready rakha hai — mail abhi band hai, sirf data/CRM me hai.",
+"Kiara":"Kiara online. Follow-up aur coordination mere paas hai — koi client bina jawab nahi rahega.",
+"Nishu":"Nishu online. Content ready hai — premium emerald/gold reel live hai, wahi visual standard fixed hai.",
+"Ira":"Ira online. Content strategy ready hai — hook, series aur signature har post me rahega.",
+"Vihaan":"Vihaan online. Distribution plan ready hai — approval ke bina kuch post nahi hoga.",
+"Tara":"Tara online. Community aur publishing ready hai — comment, save, share teeno ki wajah har content me hogi.",
+"Myra":"Myra online. Design aur video ready hai — script approval se pehle video nahi banega.",
+"Param":"Param online. HUB aur CRM system sambhal raha hoon — count verify hota hai, fake number kabhi nahi.",
+"Vivaan":"Vivaan online. Automation chal raha hai — backend kaam screen ko stuck nahi karega.",
+"Aditya":"Aditya online. SEO check chal raha hai — pages indexed hain, sitemap issue track ho raha hai.",
+"Dev":"Dev online. Testing chal rahi hai — har tab aur button click-test ke baad hi pass milega.",
+"Kabir":"Kabir online. Audit ready hai — state agents ki research main verify karunga, galti pakdi jayegi.",
+"Aarav":"Aarav online. Operations aur deadline mere paas hai — har task numbers aur timing ke saath chalega.",
+"Anaya":"Anaya online. Team training chal rahi hai — script aur video maker notice par hain, training ho gayi hai."};
+var ORDER=["Baby","Scout","Arjun","Reyansh","Rishi","Damon","Meera","Sana","Kiara","Nishu","Ira","Vihaan","Tara","Myra","Param","Vivaan","Aditya","Dev","Kabir","Aarav","Anaya"];
+var TITLES={"Baby":"The Prime Orchestrator"};
+root.querySelectorAll('.v3-card').forEach(function(c){if(!TITLES[c.dataset.name])TITLES[c.dataset.name]=c.dataset.title;});
+var FLOW=[["Owner","Nidhi Ma'am final approval"],["Baby HOD","Task + numbers + timing"],["Departments A–F","Har agent apna kaam"],["Sub / State Agents","28 state research"],["Scout","Research Head ko submit"],["Kabir","Verify — galti check"],["Baby","Audit + report"],["Owner","Final decision"]];
+var stepsEl=root.querySelector('.v3-steps');
+FLOW.forEach(function(s,i){var d=document.createElement('div');d.className='v3-step';d.innerHTML='<b>'+s[0]+'</b><small>'+s[1]+'</small>';stepsEl.appendChild(d);
+if(i<FLOW.length-1){var a=document.createElement('div');a.className='v3-arrow';a.textContent='→';stepsEl.appendChild(a);}});
+/* gold particles */
+var pw=root.querySelector('.v3-particles');
+for(var p=0;p<42;p++){var dot=document.createElement('i');var sz=2+Math.random()*4.5;
+dot.style.width=sz+'px';dot.style.height=sz+'px';dot.style.left=(Math.random()*100)+'%';
+dot.style.animationDuration=(7+Math.random()*9)+'s';dot.style.animationDelay=(-Math.random()*12)+'s';pw.appendChild(dot);}
+/* waveform bars */
+var wave=root.querySelector('.v3-wave'),bars=[];
+for(var w=0;w<27;w++){var b=document.createElement('i');wave.appendChild(b);bars.push(b);}
+var waveTimer=null;
+function waveOn(){waveOff();waveTimer=setInterval(function(){bars.forEach(function(b,i){
+var center=1-Math.abs(i-13)/16;b.style.height=(7+Math.random()*34*center)+'px';});},150);}
+function waveOff(){if(waveTimer)clearInterval(waveTimer);waveTimer=null;}
+var timers=[],voice=false,running=false,currentName='Baby';
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function cardFor(name){if(name==='Baby')return root.querySelector('.v3-hod');
+return Array.prototype.find.call(root.querySelectorAll('.v3-card'),function(c){return c.dataset.name===name;});}
+function speak(text){if(!voice||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);u.rate=1.02;speechSynthesis.speak(u);}
+function setName(text){var el=root.querySelector('.v3-name');el.innerHTML='';
+text.split('').forEach(function(ch,i){var s=document.createElement('span');s.className='v3-ch';
+s.textContent=(ch===' '?'\u00a0':ch);s.style.animationDelay=(i*42)+'ms';el.appendChild(s);});}
+/* Talking spotlight: camera-shift transition, phir agent bada/glow/waveform */
+function talkTo(name,title,line,meta,scroll){
+currentName=name;
+var cam=root.querySelector('.v3-cam'),stage=root.querySelector('.v3-stage');
+cam.classList.add('v3-shift');
+setTimeout(function(){
+root.querySelectorAll('.v3-speaking').forEach(function(e){e.classList.remove('v3-speaking');});
+var card=cardFor(name);if(card)card.classList.add('v3-speaking','v3-activated');
+root.querySelector('.v3-orb').textContent=name.charAt(0);
+setName(name.toUpperCase()+' ONLINE');
+root.querySelector('.v3-title').textContent=title||TITLES[name]||'';
+root.querySelector('.v3-line').textContent='“'+line+'”';
+root.querySelector('.v3-meta').textContent=meta;
+root.querySelector('.v3-picked').textContent=name+' — '+(title||TITLES[name]||'');
+stage.classList.add('v3-talking');root.classList.add('v3-discussing');
+cam.classList.remove('v3-shift');waveOn();speak(line);
+if(scroll&&card&&!new URLSearchParams(location.search).has('still'))card.scrollIntoView({behavior:'smooth',block:'center'});
+},380);}
+function showAgent(i){talkTo(ORDER[i],TITLES[ORDER[i]],LINES[ORDER[i]],
+'Agent '+(i+1)+' / '+ORDER.length+' · SIMULATED discussion',true);
+root.querySelector('.v3-bar i').style.width=((i+1)/ORDER.length*100)+'%';}
+function assemble(){if(running)return;running=true;root.classList.remove('v3-sabsuno');
+root.querySelector('.v3-btn-assemble').disabled=true;
+root.querySelectorAll('.v3-activated').forEach(function(e){e.classList.remove('v3-activated');});
+ORDER.forEach(function(n,i){later(function(){showAgent(i);},i*2700);});
+later(waveAll,ORDER.length*2700);
+later(finish,ORDER.length*2700+3600);}
+function waveAll(){
+talkTo('Baby','All Agents Assembled','Sub-agents aur 28 state agents bhi ready hain — har state agent apna state research karke Scout ko dega, Kabir verify karega.','Total team 74 · SIMULATED',false);
+setName('ALL AGENTS ASSEMBLED');root.querySelector('.v3-orb').textContent='⚡';
+root.querySelectorAll('.v3-card').forEach(function(c,i){later(function(){c.classList.add('v3-activated');},i*45);});}
+function finish(){running=false;root.querySelector('.v3-btn-assemble').disabled=false;
+root.querySelector('.v3-meta').textContent='Discussion complete · SIMULATED';}
+function playFlow(){var steps=Array.prototype.slice.call(root.querySelectorAll('.v3-step'));
+steps.forEach(function(s){s.classList.remove('v3-lit');});
+steps.forEach(function(s,i){later(function(){steps.forEach(function(x){x.classList.remove('v3-lit');});
+s.classList.add('v3-lit');s.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});},i*1150);});
+later(function(){steps.forEach(function(s){s.classList.remove('v3-lit');});},steps.length*1150+1700);}
+function sabSuno(){var on=root.classList.toggle('v3-sabsuno');var btn=root.querySelector('.v3-btn-sab');
+if(on){clearTimers();waveOff();if('speechSynthesis' in window)speechSynthesis.cancel();running=false;
+root.querySelector('.v3-btn-assemble').disabled=false;
+root.querySelector('.v3-stage').classList.remove('v3-talking');
+setName("NIDHI MA'AM");root.querySelector('.v3-orb').textContent='👂';
+root.querySelector('.v3-title').textContent='Sab sun rahe hain';
+root.querySelector('.v3-line').textContent='“Team chup hai, notes le rahi hai. Boliye Nidhi Ma\'am — pehle Baby jawab dega, phir related lead.”';
+root.querySelector('.v3-meta').textContent='SIMULATED · Sab Suno';
+btn.textContent='▶ Discussion Resume';}
+else{btn.textContent='👂 Sab Suno — Nidhi Ma\'am';assemble();}}
+function toggleVoice(){voice=!voice;root.querySelector('.v3-btn-voice').textContent=voice?'🔊 Voice On':'🔇 Voice Off';
+if(!voice&&'speechSynthesis' in window)speechSynthesis.cancel();}
+function resetAll(){clearTimers();waveOff();running=false;
+if('speechSynthesis' in window)speechSynthesis.cancel();
+root.classList.remove('v3-discussing','v3-sabsuno');
+root.querySelector('.v3-stage').classList.remove('v3-talking');
+root.querySelectorAll('.v3-speaking,.v3-activated,.v3-lit').forEach(function(e){e.classList.remove('v3-speaking','v3-activated','v3-lit');});
+root.querySelector('.v3-btn-assemble').disabled=false;
+root.querySelector('.v3-orb').textContent='B';setName('HWP AI TEAM');
+root.querySelector('.v3-title').textContent='Ready — Discussion Start dabaiye, ya kisi agent par click karke baat kijiye';
+root.querySelector('.v3-line').textContent='Agent par click karte hi wo spotlight me bada dikhega — video jaisa talking view. Ye simulated hai, asal activity ka claim nahi.';
+root.querySelector('.v3-meta').textContent='21 main agents · 24 sub-agents · 28 state agents';
+root.querySelector('.v3-bar i').style.width='0';}
+/* card click = us agent se baat (talking spotlight) */
+root.querySelectorAll('.v3-card').forEach(function(c){c.addEventListener('click',function(){
+var name=c.dataset.name,title=c.dataset.title;
+var line=LINES[name]||(name+' online. '+title+' — main apne kaam ke liye ready hoon, Nidhi Ma\'am. Research Scout ko submit hoga, Kabir verify karega.');
+root.classList.remove('v3-sabsuno');talkTo(name,title,line,'Talking view · SIMULATED',false);
+root.querySelector('.v3-stage').scrollIntoView({behavior:'smooth',block:'center'});});});
+root.querySelector('.v3-hod').addEventListener('click',function(){talkTo('Baby',TITLES.Baby,LINES.Baby,'Talking view · SIMULATED',false);});
+root.querySelector('.v3-btn-assemble').addEventListener('click',assemble);
+root.querySelector('.v3-btn-flow').addEventListener('click',playFlow);
+root.querySelector('.v3-btn-sab').addEventListener('click',sabSuno);
+root.querySelector('.v3-btn-voice').addEventListener('click',toggleVoice);
+root.querySelector('.v3-btn-reset').addEventListener('click',resetAll);
+root.querySelector('.v3-btn-talk').addEventListener('click',function(){
+var line=LINES[currentName]||(currentName+' online, Nidhi Ma\'am. Boliye, main sun raha hoon.');
+talkTo(currentName,TITLES[currentName],line,'Talking view · SIMULATED',false);});
+root.querySelector('.v3-btn-next').addEventListener('click',function(){
+var i=ORDER.indexOf(currentName);showAgent((i+1)%ORDER.length);});
+window.hwpV3Talk=function(name){var c=cardFor(name);if(c)c.click();};
+/* screenshot/test hooks */
+var q=new URLSearchParams(location.search);
+if(q.has('talk')){var n=q.get('talk');var c2=cardFor(n);
+talkTo(n,TITLES[n]||(c2?c2.dataset.title:''),LINES[n]||(n+' online, Nidhi Ma\'am.'),'Talking view · SIMULATED',false);}
+if(q.has('step'))showAgent(Math.min(+q.get('step'),ORDER.length-1));
+if(q.has('flow')){var st=root.querySelectorAll('.v3-step');var fi=Math.min(+q.get('flow'),st.length-1);if(st[fi])st[fi].classList.add('v3-lit');}
+if(q.has('wave'))waveAll();
+if(q.has('sab'))sabSuno();
+})();
+</script>
+    </section>
     </div>
 
     <div id="tab-team" class="hidden">
