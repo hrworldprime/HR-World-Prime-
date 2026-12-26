@@ -4475,6 +4475,19 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="bp-out" id="bpOut-translation">Translation yaha aayega.</div>
     </section>
 
+    <section class="bp-card"><h4>AI Script Converter to Human Script</h4>
+      <small>AI text ko natural human tone me convert karo — jaise insaan ne khud likha ho.</small>
+      <label>Tone</label>
+      <select id="bpHumanTone"><option>Natural</option><option>Emotional</option><option>Professional</option><option>Story</option></select>
+      <label>Language</label>
+      <select id="bpHumanLang"><option>Hinglish</option><option>Hindi</option><option>English</option></select>
+      <label>Length</label>
+      <select id="bpHumanLen"><option>Same</option><option>Short</option><option>Long</option></select>
+      <textarea id="bpHumanText" placeholder="AI script / text yaha paste karo..."></textarea>
+      <button type="button" class="bp-btn alt" data-bp-ai="humanize">Human Script Me Convert Karo</button>
+      <div class="bp-out" id="bpOut-humanize">Human script yaha aayegi.</div>
+    </section>
+
     <section class="bp-card"><h4>AI Title / Subtitle</h4>
       <button type="button" class="bp-btn alt" data-bp-ai="title">AI Title Options</button>
       <div class="bp-out" id="bpOut-title">Title options yaha aayenge.</div>
@@ -4602,6 +4615,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       case "correction":return "Correct grammar, spelling and punctuation. Give corrected text first, then short list of main corrections.\n"+(((el("bpCorrectText")||{}).value||"").trim()||chapter);
       case "dictionary":return "Dictionary entry for the word: "+((el("bpDictWord")||{}).value||"")+". Give meaning in English and Hindi, synonyms, antonyms and 2 example sentences.";
       case "translation":return "Translate "+((el("bpTransDir")||{}).value||"Hindi to English")+". Give only the translation, natural and accurate.\n"+((el("bpTransText")||{}).value||"");
+      case "humanize":return "Convert this AI-written script into a natural human script, as if a real person wrote/spoke it. Tone: "+((el("bpHumanTone")||{}).value||"Natural")+". Language: "+((el("bpHumanLang")||{}).value||"Hinglish")+". Length: "+((el("bpHumanLen")||{}).value||"Same")+". Keep meaning and facts same, no false claim, natural flow, simple words.\n"+(((el("bpHumanText")||{}).value||"").trim()||chapter);
       case "title":return "Give 10 title and subtitle options for this book. Premium, memorable, no false claim.\n"+bookCtx();
       case "cover":return "Give 3 book cover concepts: colours, typography, visual, mood. Premium look.\n"+bookCtx();
       case "blurb":return "Write a back-cover blurb and a short online description for this book. No false claim.\n"+bookCtx();
