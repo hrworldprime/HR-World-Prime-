@@ -4544,6 +4544,32 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="bp-out" id="bpOut-review">Review request draft yaha aayega. Sirf genuine readers ko bhejna hai.</div>
     </section>
   </div>
+  <section class="bp-card" style="margin-top:16px"><h4>Reader Test & Ranking — Publish Se Pehle Test</h4>
+    <small>New reader ko kya milega aur output kya ho sakta hai — AI estimate dega, guarantee nahi. Rating ke according correction suggestions milenge, phir select karke Apply kar sakti ho.</small>
+    <label>Reader Type</label>
+    <select id="bpReaderType"><option>New Reader (pehli baar padhne wala)</option><option>Young Reader 18-30</option><option>Working Professional</option><option>Emotional / Story Lover</option><option>Critical Reviewer</option></select>
+    <label>Chapter / Book Text Test Ke Liye</label>
+    <textarea id="bpReaderText" placeholder="Chapter ya book ka text yaha paste karo. Khali chhoda to Chapter Writing wala draft test hoga."></textarea>
+    <button type="button" class="bp-btn alt" data-bp-ai="readertest">Reader Test + Ranking Chalao</button>
+    <div class="bp-out" id="bpOut-readertest">Result yaha aayega: New reader ko kya milega (takeaways), reader reaction, finish / share / review chance (estimate), Overall Rating /100, breakdown — Hook, Clarity, Emotion, Flow, Originality, Language, Ending/Payoff, Market Fit — aur priority-wise correction suggestions.</div>
+    <h4 style="margin-top:18px">Correction Suggestions — Select Karke Apply</h4>
+    <div>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Hook strong karo — pehli lines me curiosity aur emotion badhao" style="width:auto"> Hook strong karo</label>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Clarity badhao — mushkil aur uljhe sentence simple karo" style="width:auto"> Clarity badhao</label>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Emotion gehra karo — reader ko feel ho, sirf information na ho" style="width:auto"> Emotion gehra karo</label>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Flow smooth karo — repeat hatao, chapter transition behtar karo" style="width:auto"> Flow smooth karo</label>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Language polish karo — grammar, spelling, natural human tone" style="width:auto"> Language polish karo</label>
+      <label style="display:block"><input type="checkbox" data-bp-fix="Ending / payoff strong karo — reader ko aage padhne ki wajah do" style="width:auto"> Ending / payoff strong karo</label>
+    </div>
+    <textarea id="bpFixSuggestion" placeholder="Rating result se koi specific suggestion yaha paste karo (optional)"></textarea>
+    <button type="button" class="bp-btn" id="bpApplyFixBtn">Selected Suggestion Apply Karo (AI Correction)</button>
+    <button type="button" class="bp-btn alt" id="bpAcceptFixBtn">After Text Accept + Draft Me Save</button>
+    <button type="button" class="bp-btn alt" id="bpUndoFixBtn">Undo</button>
+    <div class="bp-grid">
+      <div><h4>Before</h4><div class="bp-out" id="bpBeforeFix">Apply se pehle ka text yaha dikhega.</div></div>
+      <div><h4>After (AI Corrected)</h4><div class="bp-out" id="bpAfterFix">Corrected text yaha aayega. Accept dabane par hi draft badlega.</div></div>
+    </div>
+  </section>
   <section class="bp-card" style="margin-top:16px"><h4>Worldwide Book Checklist — 28 Steps</h4>
     <small>Idea &amp; Audience se Next Edition tak. Tick karke Save dabao — status is device par save hoga; CRM BooksPreparing tab me 28 steps record ready hai, backend sync connect pending hai.</small>
     <ol style="list-style:none;padding-left:4px">
@@ -4586,7 +4612,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
   function el(id){return document.getElementById(id);}
   function isOwner(){try{return typeof session!=="undefined"&&session&&session.role==="owner";}catch(e){return false;}}
   function msg(t){var m=el("bpMsg");if(m)m.textContent=t;}
-  var fields=["bpBook","bpStatus","bpIdea","bpStructure","bpChapterTitle","bpChapter","bpCharacters","bpTimeline","bpResearch","bpPricing","bpLaunch"];
+  var fields=["bpBook","bpStatus","bpIdea","bpStructure","bpChapterTitle","bpChapter","bpCharacters","bpTimeline","bpResearch","bpPricing","bpLaunch","bpReaderType","bpReaderText","bpFixSuggestion"];
   function save(){
     if(!isOwner()){msg("Owner login ke baad hi save hoga.");return;}
     var d={};fields.forEach(function(id){var e=el(id);if(e)d[id]=e.value;});
@@ -4623,6 +4649,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       case "marketing":return "Make a zero-cost book marketing plan: pre-launch, launch week, post-launch. Instagram, LinkedIn, WhatsApp, YouTube. No fake reviews or fake numbers.\n"+bookCtx();
       case "social":return "Write 5 social post drafts (Instagram/LinkedIn) for this book launch. Hook first line, honest, no fake claim.\n"+bookCtx();
       case "review":return "Write a polite review request message for genuine readers of this book. No pressure, no incentive for positive review.\n"+bookCtx();
+      case "readertest":return "You are a honest new-reader simulator and book ranking expert. Reader type: "+((el("bpReaderType")||{}).value||"New Reader")+". Test this book text BEFORE publish. Reply in simple Hinglish with EXACT headings: 1) NEW READER KO KYA MILEGA (takeaways, feeling, value) 2) OUTPUT KYA HO SAKTA HAI (reader reaction, finish probability %, share chance %, review chance % - clearly label ESTIMATE, no guarantee) 3) OVERALL RATING: X/100 4) BREAKDOWN (each /100): Hook, Clarity, Emotion, Flow, Originality, Language, Ending/Payoff, Market Fit - one line reason each 5) CORRECTION SUGGESTIONS priority-wise numbered list (sabse pehle sabse important fix, kya badalna hai aur kyun) 6) PUBLISH READY? Yes / Not Yet + reason. Be honest, no false praise, no fake numbers as fact.\n"+bookCtx()+"\nTEXT:\n"+(((el("bpReaderText")||{}).value||"").trim()||chapter);
       default:return bookCtx();
     }
   }
@@ -4634,6 +4661,36 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     api("assistantChat",{timeoutMs:45000,data:{question:promptFor(kind),topic:"books-preparing-"+kind,page:"ai-hub-owner-books-preparing"}})
       .then(function(r){out.textContent=(r&&r.answer)?r.answer:"AI se jawab nahi aaya — dobara try karo.";})
       .catch(function(){out.textContent="AI backend abhi respond nahi kar raha — connect pending / dobara try karo. Draft safe hai.";});
+  }
+  var bpBeforeText="",bpAfterText="";
+  function readerSource(){return ((el("bpReaderText")||{}).value||"").trim()||((el("bpChapter")||{}).value||"");}
+  function applyFix(){
+    var before=readerSource();var after=el("bpAfterFix");var bef=el("bpBeforeFix");
+    if(!isOwner()){if(after)after.textContent="Owner login ke baad hi apply hoga.";return;}
+    if(!before.trim()){if(after)after.textContent="Pehle Reader Test box ya Chapter Writing me text likho.";return;}
+    var sels=[];document.querySelectorAll("[data-bp-fix]").forEach(function(c){if(c.checked)sels.push(c.dataset.bpFix);});
+    var custom=((el("bpFixSuggestion")||{}).value||"").trim();if(custom)sels.push(custom);
+    if(!sels.length){if(after)after.textContent="Pehle ek correction suggestion select karo ya apna suggestion likho.";return;}
+    if(typeof api!=="function"){if(after)after.textContent="AI backend connect pending hai — correction apply nahi hua, draft safe hai.";return;}
+    bpBeforeText=before;if(bef)bef.textContent=before;if(after)after.textContent="AI correction apply ho raha hai...";
+    api("assistantChat",{timeoutMs:45000,data:{question:"Apply ONLY these correction suggestions to the book text and return ONLY the full corrected text, same language and meaning, natural human tone, no explanation, no false facts. Suggestions:\n- "+sels.join("\n- ")+"\n\nTEXT:\n"+before,topic:"books-preparing-apply-fix",page:"ai-hub-owner-books-preparing"}})
+      .then(function(r){bpAfterText=(r&&r.answer)?r.answer:"";if(after)after.textContent=bpAfterText||"AI se corrected text nahi aaya — dobara try karo, draft safe hai.";})
+      .catch(function(){if(after)after.textContent="AI backend abhi respond nahi kar raha — draft safe hai, dobara try karo.";});
+  }
+  function acceptFix(){
+    if(!isOwner()){msg("Owner login ke baad hi accept hoga.");return;}
+    if(!bpAfterText){msg("Pehle Apply karke After text banao.");return;}
+    if(el("bpReaderText"))el("bpReaderText").value=bpAfterText;
+    if(el("bpChapter"))el("bpChapter").value=bpAfterText;
+    countWords();save();msg("Corrected text draft me save ho gaya. Undo se pehle wala text wapas aa sakta hai.");
+  }
+  function undoFix(){
+    if(!isOwner()){msg("Owner login ke baad hi undo hoga.");return;}
+    if(!bpBeforeText){msg("Undo ke liye pehle wala text nahi hai.");return;}
+    if(el("bpReaderText"))el("bpReaderText").value=bpBeforeText;
+    if(el("bpChapter"))el("bpChapter").value=bpBeforeText;
+    bpAfterText="";var a=el("bpAfterFix");if(a)a.textContent="Undo ho gaya — pehle wala text draft me wapas hai.";
+    countWords();save();
   }
   function downloadWord(){
     if(!isOwner()){msg("Owner login ke baad hi download hoga.");return;}
@@ -4653,6 +4710,9 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     document.querySelectorAll("[data-bp-ai]").forEach(function(b){b.addEventListener("click",function(){runAi(b.dataset.bpAi);});});
     var ch=el("bpChapter");if(ch)ch.addEventListener("input",countWords);
     var dl=el("bpDownloadBtn");if(dl)dl.addEventListener("click",downloadWord);
+    var af=el("bpApplyFixBtn");if(af)af.addEventListener("click",applyFix);
+    var ac=el("bpAcceptFixBtn");if(ac)ac.addEventListener("click",acceptFix);
+    var un=el("bpUndoFixBtn");if(un)un.addEventListener("click",undoFix);
     var up=el("bpUpload");if(up)up.addEventListener("change",function(){
       var f=up.files&&up.files[0];var st=el("bpFileStatus");
       if(st)st.textContent=f?("File selected: "+f.name+" — DOCX backend upload connect pending hai, file public upload nahi hui."):"Koi file select nahi hui.";
