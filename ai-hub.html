@@ -17204,6 +17204,7 @@ window.hwpRecScore=scoreMatch;
 
 
 
+
 <!-- HWP audit fix 27Dec: dropdown contrast + AI Office discussion help + 205 layer-wise -->
 <style id="hwp-audit-fix-27dec-css">
 header nav.main-nav .nav-dropdown{background:#FFFDF6!important}
@@ -17245,6 +17246,10 @@ header nav.main-nav .nav-dropdown a:hover,header nav.main-nav .nav-dropdown a:fo
 #hwp205 .mem b{display:block;font-size:14px;line-height:1.4}
 #hwp205 .mem small{display:block;font-size:11.5px;line-height:1.45;margin-top:3px}
 .hwp-floor-card{position:static!important;width:100%!important;height:auto!important;min-height:196px;overflow:hidden!important;word-break:break-word;white-space:normal!important;display:block!important}
+
+@keyframes hwpRingSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#hwp205 .rings:hover .hwp-ring-rot{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#hwp205 .hwp-ring-rot{animation:none!important}}
 #hwp205 .detail button{margin-top:10px;background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;border:none;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer}
 </style>
 <script id="hwp-audit-fix-27dec-js">
@@ -17253,9 +17258,9 @@ var MEMBERS=[{"c":"HWP-HOD-01","n":"Baby","d":"HOD — All Departments A-F","f":
 var LAYERS=[
  {n:'Center — Baby HOD',c:'#ffe9a8'},
  {n:'Layer 1 — Main Team Leads',c:'#2ee59d'},
- {n:'Layer 2 — Marketing + Tech Support',c:'#7dd3fc'},
- {n:'Layer 3 — State Team (28 States)',c:'#fda4af'},
- {n:'Layer 4 — Core Team Members',c:'#c4b5fd'},
+ {n:'Layer 2 — Marketing + Tech Support',c:'#9fe8c6'},
+ {n:'Layer 3 — State Team (28 States)',c:'#e8c66a'},
+ {n:'Layer 4 — Core Team Members',c:'#c9a227'},
  {n:'Layer 5 — 115 Specialised Functions',c:'#e8c66a'}];
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
 function ini(n){var p=String(n||'?').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
@@ -17275,14 +17280,17 @@ function build(){
  for(var li=5;li>=1;li--){
    rings+='<circle cx="320" cy="320" r="'+radii[li]+'" fill="none" stroke="'+LAYERS[li].c+'" stroke-opacity=".35" stroke-width="26"/>';
  }
- MEMBERS.forEach(function(m,i){
-   if(m.l===0)return;
-   var same=MEMBERS.filter(function(x){return x.l===m.l});var idx=same.indexOf(m);
-   var ang=(idx/same.length)*Math.PI*2-Math.PI/2;
-   var x=320+Math.cos(ang)*radii[m.l],y=320+Math.sin(ang)*radii[m.l];
-   var r=m.l===5?5.2:(m.l===1?11:8);
-   rings+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+LAYERS[m.l].c+'" stroke="#04110d" stroke-width="1" style="cursor:pointer" data-code="'+esc(m.c)+'"><title>'+esc(m.n)+' · '+esc(m.c)+'</title></circle>';
- });
+ for(var li2=1;li2<=5;li2++){
+   var dur=[0,90,120,150,180,220][li2];var dir=li2%2?'reverse':'normal';
+   rings+='<g class="hwp-ring-rot" style="transform-origin:320px 320px;animation:hwpRingSpin '+dur+'s linear infinite '+dir+'">';
+   MEMBERS.filter(function(m){return m.l===li2}).forEach(function(m,idx,arr){
+     var ang=(idx/arr.length)*Math.PI*2-Math.PI/2;
+     var x=320+Math.cos(ang)*radii[m.l],y=320+Math.sin(ang)*radii[m.l];
+     var r=m.l===5?5.2:(m.l===1?11:8);
+     rings+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+LAYERS[m.l].c+'" stroke="#04110d" stroke-width="1" style="cursor:pointer" data-code="'+esc(m.c)+'"><title>'+esc(m.n)+' · '+esc(m.c)+' · '+esc(m.d)+'</title></circle>';
+   });
+   rings+='</g>';
+ }
  rings+='<circle cx="320" cy="320" r="34" fill="url(#hwpGold)" stroke="#ffe9a8" stroke-width="2" style="cursor:pointer" data-code="HWP-HOD-01"><title>Baby · HWP-HOD-01</title></circle>';
  rings+='<defs><radialGradient id="hwpGold"><stop offset="0%" stop-color="#fff6d8"/><stop offset="100%" stop-color="#b98a2e"/></radialGradient></defs>';
  rings+='<text x="320" y="316" text-anchor="middle" font-size="15" font-weight="800" fill="#1c1403">BABY</text><text x="320" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1403">HOD</text></svg>';
@@ -17325,7 +17333,7 @@ function build(){
    if(floor&&!document.getElementById('hwpFloor205')){
      var wrap=document.createElement('div');wrap.id='hwpFloor205';
      wrap.style.cssText='margin-top:16px;background:rgba(2,18,12,.85);border:1px solid rgba(232,200,115,.55);border-radius:20px;padding:18px 14px;color:#F7EFDB';
-     var head='<div style="text-align:center;font-family:Georgia,serif;letter-spacing:.05em;color:#FFE9A8;font-size:clamp(20px,3vw,30px)">LIVE FLOOR — 205 AI EMPLOYEES</div>'
+     var head='<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px">'+['🏢 HOD Cabin — Baby','🪑 Department Desks','🤝 Meeting / Discussion Area','⭐ Founder Cabin — Nidhi Ma\u2019am'].map(function(z){return '<span style="background:#173F35;color:#FFE9A8;border:1px solid rgba(232,200,115,.55);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800">'+z+'</span>'}).join('')+'</div><div style="text-align:center;font-family:Georgia,serif;letter-spacing:.05em;color:#FFE9A8;font-size:clamp(20px,3vw,30px)">LIVE FLOOR — 205 AI EMPLOYEES</div>'
        +'<div style="text-align:center;color:#CFE8D4;font-size:13.5px;margin:6px 0 4px">Layer-wise desk cards · card par click = detail + discussion · status data ke hisaab se sach wala hai</div>'
        +'<div style="text-align:center;font-size:17px;margin-bottom:12px">Floor Total <b style="color:#FFE9A8;font-size:26px">205</b> · Ready 74 · Name/Function Finalisation Pending 131</div>';
      var body='';
