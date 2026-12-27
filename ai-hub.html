@@ -17201,6 +17201,7 @@ window.hwpRecScore=scoreMatch;
 
 
 
+
 <!-- HWP audit fix 27Dec: dropdown contrast + AI Office discussion help + 205 layer-wise -->
 <style id="hwp-audit-fix-27dec-css">
 header nav.main-nav .nav-dropdown{background:#FFFDF6!important}
@@ -17388,6 +17389,52 @@ function build(){
  }
  enhanceCards();setInterval(enhanceCards,2500);
  if(window.MutationObserver){var mo=new MutationObserver(function(){enhanceCards()});mo.observe(document.body,{childList:true,subtree:true});}
+
+ // Client table: Recommend column yahi screen par (existing columns move nahi)
+ function enhanceClientTable(){
+   var tbody=document.getElementById('clientRows');if(!tbody)return;
+   var table=tbody.closest('table');if(!table)return;
+   var headRow=table.querySelector('thead tr');
+   if(headRow&&!headRow.querySelector('.hwp-rec-th')){
+     var th=document.createElement('th');th.className='hwp-rec-th';th.textContent='Recommend';
+     th.style.cssText='background:#173F35;color:#FFE9A8';
+     var ths=headRow.children;headRow.insertBefore(th,ths[Math.min(5,ths.length)]||null);
+   }
+   tbody.querySelectorAll('tr').forEach(function(tr){
+     if(tr.querySelector('.hwp-rec-td')||tr.children.length<6)return;
+     var company=(tr.children[0].textContent||'').trim();
+     var td=document.createElement('td');td.className='hwp-rec-td';
+     td.innerHTML='<button type="button" class="hwp-rec-btn" style="background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;border:none;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;white-space:nowrap">★ Recommend</button>';
+     tr.insertBefore(td,tr.children[5]||null);
+     td.querySelector('button').onclick=function(){openClientRecs(company,tr);};
+   });
+ }
+ function openClientRecs(company,tr){
+   var panel=document.getElementById('hwpClientRecPanel');
+   if(!panel){
+     panel=document.createElement('div');panel.id='hwpClientRecPanel';
+     panel.style.cssText='margin:16px 0;background:linear-gradient(165deg,#FFFDF6,#F3EAD2);border:1px solid rgba(154,123,63,.65);border-radius:20px;padding:20px;color:#173F35;box-shadow:0 18px 46px rgba(8,27,20,.16)';
+     var wrap=document.getElementById('clientRows').closest('.tablewrap');
+     wrap.parentNode.insertBefore(panel,wrap);
+   }
+   var rowText=tr?tr.textContent:'';
+   var cands=(typeof candidates!=='undefined'&&candidates&&candidates.length)?candidates:(window.candidates||[]);
+   var toks=rowText.toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>3});
+   var scored=cands.map(function(c){
+     var hay=((c.profile||'')+' '+(c.location||'')+' '+(c.skills||'')+' '+(c.notes||'')).toLowerCase();
+     var score=toks.filter(function(w){return hay.indexOf(w)>-1}).length;
+     return {c:c,score:score};
+   }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,6);
+   panel.innerHTML='<h3 style="margin:0 0 6px;font-family:Georgia,serif;color:#0E2A22">Recommended Candidates — '+esc(company)+'</h3>'
+     +'<p style="margin:0 0 14px;font-size:13.5px">Requirement aur location se auto-match. Consent/availability verify kiye bina share nahi hoga.</p>'
+     +(scored.length?'<div class="jobs-grid">'+scored.map(function(x){
+        return '<article class="job-card"><h3>'+esc(x.c.name||x.c.profile||'Candidate')+'</h3><p class="job-meta">'+esc([x.c.profile,x.c.location,x.c.experience].filter(Boolean).join(' · '))+'</p><p class="job-meta"><span class="hwp-match">'+Math.min(100,40+x.score*10)+'% Match</span></p></article>';
+      }).join('')+'</div>'
+      :'<p style="font-size:14px">Is client ke liye abhi synced data me match nahi mila. CRM sync ke baad ye list auto-update hogi.</p>');
+   panel.scrollIntoView({behavior:'smooth',block:'start'});
+   window.hwpLastClientRec={company:company,count:scored.length};
+ }
+ enhanceClientTable();setInterval(enhanceClientTable,2500);
  window.hwp205Count=MEMBERS.length;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
