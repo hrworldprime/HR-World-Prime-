@@ -697,6 +697,27 @@ header>div:last-child button{flex:0 0 auto;white-space:nowrap}
 <div style="text-align:center"><button class="close" onclick="closeShare()">Close</button></div>
 </div></div>
 <div id="shareToast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script id="hwp-early-stub-27dec">
+/* Buttons data scripts load hone tak dead na rahein: click queue hota hai, asli function aate hi chal jata hai */
+(function(){
+ var names=['goPro','goJobAlerts','showAlerts','openRegister','openAllJobsTab','openLockedTab'];
+ names.forEach(function(name){
+   if(typeof window[name]==='function')return;
+   var stub=function(){
+     var args=arguments;
+     var t=document.getElementById('hwpLoadToast');
+     if(!t){t=document.createElement('div');t.id='hwpLoadToast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#173F35;color:#FFFDF6;padding:12px 20px;border-radius:999px;z-index:9999;font-weight:700;box-shadow:0 14px 40px rgba(0,0,0,.35)';document.body.appendChild(t);}
+     t.textContent='Jobs load ho rahe hain, ek pal rukiye…';t.style.display='block';
+     var tries=0;var iv=setInterval(function(){tries++;
+       if(typeof window[name]==='function'&&window[name]!==stub){clearInterval(iv);t.style.display='none';window[name].apply(null,args);}
+       else if(tries>120){clearInterval(iv);t.textContent='Load me der ho rahi hai — page refresh karke dobara try karein.';}
+     },500);
+   };
+   window[name]=stub;
+ });
+})();
+</script>
 <script src="jobs-data-1.js"></script>
 <script src="jobs-data-2.js"></script>
 <script src="jobs-data-3.js"></script>
