@@ -6797,6 +6797,10 @@ if(q.get('cmd')){$('cmd').value=q.get('cmd');runCommand();}
   <div class="kicker">HR World Prime</div>
   <h3 style="margin-top:12px" id="loginTitle">Team Login</h3>
   <form id="otpRequestForm">
+    <div id="loginCompanyWrap" class="hidden">
+      <label>Select Company</label>
+      <select name="company" id="loginCompany"><option value="">Select your company</option><option value="Tollyworld Landmark LLP">Tollyworld Landmark LLP</option><option value="Elite Hire">Elite Hire</option><option value="HyreStack">HyreStack</option><option value="GMS">GMS</option><option value="Air Grace">Air Grace</option><option value="Vertex">Vertex</option><option value="WeSource">WeSource</option><option value="Trivanta">Trivanta</option><option value="Redjinni">Redjinni</option><option value="AVANA">AVANA</option><option value="Pizza Wings">Pizza Wings</option><option value="MS Loan Guru">MS Loan Guru</option><option value="Sang Infra">Sang Infra</option><option value="TNV">TNV</option><option value="Homezone">Homezone</option><option value="Green Pellets">Green Pellets</option><option value="Jetking">Jetking</option><option value="SAF">SAF</option><option value="FundingPe">FundingPe</option></select>
+    </div>
     <label id="loginLabel">Employee Code</label>
     <input name="phone" type="text" required maxlength="30" autocomplete="username">
     <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button type="submit">Send OTP</button>
@@ -7524,11 +7528,13 @@ function normPhone(v) {
   return /^[6-9]\d{9}$/.test(d) ? d : "";
 }
 let loginMode = "team";
-let loginModeAtRequest = ""; /* OTP jis mode me manga, verify bhi usi mode me — beech me toggle flip se client OTP owner PIN par nahi jayega */
+let loginModeAtRequest = "";
+let loginCompanyAtRequest = ""; /* OTP jis mode me manga, verify bhi usi mode me — beech me toggle flip se client OTP owner PIN par nahi jayega */
 function setLoginMode(mode) {
   loginMode = mode;
   $("loginTitle").textContent = mode === "owner" ? "Owner Login" : mode === "client" ? "Client Login" : mode === "candidate" ? "Candidate Login" : mode === "books" ? "HWP Books Login" : "Team Login";
-  $("loginLabel").textContent = mode === "owner" ? "WhatsApp Number" : (mode === "client" || mode === "candidate" || mode === "books") ? "Registered WhatsApp Number / Email" : "Employee Code";
+  $("loginLabel").textContent = mode === "owner" ? "WhatsApp Number" : mode === "client" ? "Registered Email" : (mode === "candidate" || mode === "books") ? "Registered WhatsApp Number / Email" : "Employee Code";
+  if ($("loginCompanyWrap")) $("loginCompanyWrap").classList.toggle("hidden", mode !== "client");
   $("loginModeToggle").textContent = mode === "owner" ? "Team Login" : "Owner Login";
   $("otpRequestForm").reset();
   $("otpRequestForm").classList.remove("hidden");
@@ -7542,7 +7548,7 @@ $("loginBtn").onclick = () => { setLoginMode("team"); $("loginDialog").showModal
 document.querySelectorAll("[data-login-mode]").forEach(b=>b.addEventListener("click",()=>{ setLoginMode(b.dataset.loginMode); $("loginDialog").showModal(); }));
 async function requestOtpFlow() {
   loginModeAtRequest = loginMode;
-  await api("requestOtp", { identifier: loginId, loginMode: loginModeAtRequest, loginBuild: "client-otp-only-v2" });
+  await api("requestOtp", { identifier: loginId, loginMode: loginModeAtRequest, company: loginCompanyAtRequest, loginBuild: "client-otp-only-v2" });
   $("otpRequestForm").classList.add("hidden");
   $("otpVerifyForm").classList.remove("hidden");
   showMsg($("loginMsg"), "If this number is registered, the OTP has been sent to the registered email only. It expires in 10 minutes.", true);
@@ -7551,6 +7557,9 @@ $("otpRequestForm").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = String(new FormData(e.target).get("phone") || "").trim();
   loginId = normPhone(raw) || (raw.includes("@") ? raw.toLowerCase() : raw.toUpperCase());
+  loginCompanyAtRequest = loginMode === "client" ? String(new FormData(e.target).get("company") || "").trim() : "";
+  if (loginMode === "client" && !loginCompanyAtRequest) { showMsg($("loginMsg"), "Please select your company.", false); return; }
+  if (loginMode === "client" && !raw.includes("@")) { showMsg($("loginMsg"), "Please enter your registered email.", false); return; }
   if (!loginId || loginId.length < 3) { showMsg($("loginMsg"), loginMode === "owner" ? "Enter your WhatsApp number." : "Enter your Employee Code.", false); return; }
   try { await requestOtpFlow(); } catch (err) { showMsg($("loginMsg"), err.message, false); }
 });
@@ -7559,7 +7568,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   try {
     const fd = new FormData(e.target);
     const mode = loginModeAtRequest || loginMode;
-    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: mode === "owner" ? String(fd.get("ownerPin")||"").trim() : "", loginMode: mode, loginBuild: "client-otp-only-v2" });
+    const data = await api("verifyOtp", { identifier: loginId, otp: String(fd.get("otp")||"").trim(), ownerPin: mode === "owner" ? String(fd.get("ownerPin")||"").trim() : "", loginMode: mode, company: loginCompanyAtRequest, loginBuild: "client-otp-only-v2" });
     if (data.pinRequired || data.pinSetupRequired) {
       if (mode !== "owner") { if ($("ownerPinWrap")) $("ownerPinWrap").classList.add("hidden"); showMsg($("loginMsg"), "This number is registered for Owner Login. Please use Owner Login, or login with your registered client number/email.", false); return; }
       $("ownerPinWrap").classList.remove("hidden");
@@ -12682,8 +12691,14 @@ function clientCan(key){
  if(session.isAccountOwner||!session.accessId)return true;
  return !!(session.permissions&&session.permissions[key]);
 }
+function isMayaviOwnerSession(){
+ if(!session)return false;
+ var ids=[session.email,session.loginEmail,session.accountEmail].map(function(v){return String(v||"").trim().toLowerCase();});
+ return ids.indexOf("mayavi.mee@gmail.com")>=0;
+}
 function applyClientPermissions(){
  if(!session||session.role!=="client")return;
+ var ownerUse=isMayaviOwnerSession();
  var show=function(id,ok){var el=$(id);if(el)el.classList.toggle("hidden",!ok);};
  show("postJobPanel",clientCan("manageJobs"));
  show("myJobsPanel",clientCan("viewHiring")||clientCan("manageJobs"));
@@ -12691,13 +12706,13 @@ function applyClientPermissions(){
  show("savedCandPanel",clientCan("searchCandidates"));
  show("unlockPanel",clientCan("searchCandidates")||clientCan("unlockCandidates"));
  show("clientAppsPanel",clientCan("viewHiring"));
- show("walletPanel",clientCan("viewWallet")||clientCan("makePayments"));
- show("paymentsPanel",clientCan("viewWallet"));
+ show("walletPanel",!ownerUse&&(clientCan("viewWallet")||clientCan("makePayments")));
+ show("paymentsPanel",!ownerUse&&clientCan("viewWallet"));
  show("clientProfileForm",clientCan("editProfile"));
  show("authorisedAccessPanel",clientCan("manageAccess"));
  show("authorisedAccessTab",clientCan("manageAccess"));
  show("manageAccessPermission",!!session.isAccountOwner);
- var navMap={"#postJobPanel":clientCan("manageJobs"),"#myJobsPanel":clientCan("viewHiring")||clientCan("manageJobs"),"#candSearchPanel":clientCan("searchCandidates"),"#savedCandPanel":clientCan("searchCandidates"),"#unlockPanel":clientCan("searchCandidates")||clientCan("unlockCandidates"),"#clientAppsPanel":clientCan("viewHiring"),"#walletPanel":clientCan("viewWallet")||clientCan("makePayments"),"#paymentsPanel":clientCan("viewWallet")};
+ var navMap={"#postJobPanel":clientCan("manageJobs"),"#myJobsPanel":clientCan("viewHiring")||clientCan("manageJobs"),"#candSearchPanel":clientCan("searchCandidates"),"#savedCandPanel":clientCan("searchCandidates"),"#unlockPanel":clientCan("searchCandidates")||clientCan("unlockCandidates"),"#clientAppsPanel":clientCan("viewHiring"),"#walletPanel":!ownerUse&&(clientCan("viewWallet")||clientCan("makePayments")),"#paymentsPanel":!ownerUse&&clientCan("viewWallet")};
  document.querySelectorAll("#clientAccount .portal-tabs a").forEach(function(a){
   var href=a.getAttribute("href")||"";
   if(Object.prototype.hasOwnProperty.call(navMap,href))a.classList.toggle("hidden",!navMap[href]);
@@ -12708,13 +12723,13 @@ function applyClientPermissions(){
   var href=a.getAttribute("href")||"";
   if(href==="#postJobPanel")a.classList.toggle("hidden",!clientCan("manageJobs"));
   if(href==="#candSearchPanel")a.classList.toggle("hidden",!clientCan("searchCandidates"));
-  if(href==="#walletPanel")a.classList.toggle("hidden",!(clientCan("viewWallet")||clientCan("makePayments")));
+  if(href==="#walletPanel")a.classList.toggle("hidden",ownerUse||!(clientCan("viewWallet")||clientCan("makePayments")));
  });
  document.querySelectorAll("[data-token-plan]").forEach(function(b){b.disabled=!clientCan("makePayments");});
  var utr=$("utrForm");if(utr)utr.classList.toggle("hidden",!clientCan("makePayments"));
  [["sumJobs",clientCan("viewHiring")||clientCan("manageJobs")],["sumApps",clientCan("viewHiring")],
   ["sumShort",clientCan("viewHiring")],["sumUnlock",clientCan("searchCandidates")||clientCan("unlockCandidates")],
-  ["sumHired",clientCan("viewHiring")],["sumTokens",clientCan("viewWallet")||clientCan("makePayments")],
+  ["sumHired",clientCan("viewHiring")],["sumTokens",!ownerUse&&(clientCan("viewWallet")||clientCan("makePayments"))],
   ["sumUnlockCredits",clientCan("viewWallet")||clientCan("unlockCandidates")]].forEach(function(pair){
    var el=$(pair[0]);if(el&&el.parentElement)el.parentElement.classList.toggle("hidden",!pair[1]);});
  var live=$("clientLiveCounts");if(live&&live.previousElementSibling)
