@@ -18431,4 +18431,144 @@ window.hwpPremiumV2=run;
 })();
 </script>
 
+<!-- HWP uniform columns v3 — 27 Dec 2026, Nidhi Ma'am: baaki columns ka effect kharab kyun hai,
+     same rakho; Recommends alag se kyun hai, use bhi baaki columns jaisa same design me rakho;
+     saari details ke columns sabke liye, candidate aur client dono, ek hi premium style.
+     Fix: har header/cell ek hi cream/forest/gold style (Recommends dark header hata),
+     missing detail columns dono tables me add. Layout move 0, data change 0. -->
+<style id="hwp-uniform-v3-css">
+/* ===== Ek hi premium style: candidate + client + client-accounts, saare columns same ===== */
+#tab-candidates .tablewrap,#tab-clients .tablewrap,#clientAccountsPanel .ca-wrap{
+  border:1px solid #E3D5B4;border-radius:16px;overflow-x:auto;background:#FFFDF7;
+  box-shadow:0 6px 18px rgba(18,59,47,.05);scrollbar-width:thin;scrollbar-color:#C5A15B #F3EAD2}
+#tab-candidates table,#tab-clients table,#clientAccountsPanel table{border-collapse:separate;border-spacing:0}
+/* Header: SAB columns ek jaisi — Recommends bhi yahi, alag dark effect nahi */
+#tab-candidates thead th,#tab-clients thead th,#clientAccountsPanel thead th,
+#tab-candidates thead th.hwp-recommends-th,#tab-clients thead th.hwp-recommends-th,
+#clientAccountsPanel thead th.hwp-recommends-th{
+  background:linear-gradient(180deg,#FCF7EA,#F8EFD8)!important;color:#8A7A4E!important;
+  font-size:10.5px!important;letter-spacing:1.3px;text-transform:uppercase;font-weight:700;
+  border-bottom:2px solid #E7D3A7;border-right:1px solid #F0E7CF;
+  padding:12px 11px!important;white-space:nowrap;text-align:left;vertical-align:middle}
+/* Cell: SAB columns ek jaisi — padding, font, rang, border, alignment */
+#tab-candidates tbody td,#tab-clients tbody td,#clientAccountsPanel tbody td{
+  padding:10px 11px!important;font-size:13px;line-height:1.5;color:#1E2B25;
+  border-bottom:1px solid #EFE5CC;border-right:1px solid #F0E7CF;
+  background:#FFFDF7;vertical-align:top;min-width:132px;max-width:260px;word-break:break-word}
+#tab-candidates tbody tr:nth-child(even) td,#tab-clients tbody tr:nth-child(even) td,
+#clientAccountsPanel tbody tr:nth-child(even) td{background:#FCF8EE}
+#tab-candidates tbody tr:hover td,#tab-clients tbody tr:hover td,
+#clientAccountsPanel tbody tr:hover td{background:#F7EFDA}
+#tab-candidates tbody td:first-child,#tab-clients tbody td:first-child,
+#clientAccountsPanel tbody td:first-child{min-width:180px;max-width:230px;font-weight:600;color:#123B2F}
+/* Recommends cell: baaki cells jaisa hi bg/padding, sirf width zyada (5+5 cards ke liye) */
+#tab-candidates td.hwp-recommends-td,#tab-clients td.hwp-recommends-td,
+#clientAccountsPanel td.hwp-recommends-td{
+  min-width:720px!important;max-width:720px;padding:10px 11px!important;background:#FFFDF7!important}
+#tab-candidates tbody tr:nth-child(even) td.hwp-recommends-td,
+#tab-clients tbody tr:nth-child(even) td.hwp-recommends-td,
+#clientAccountsPanel tbody tr:nth-child(even) td.hwp-recommends-td{background:#FCF8EE!important}
+#tab-candidates tbody tr:hover td.hwp-recommends-td,
+#tab-clients tbody tr:hover td.hwp-recommends-td,
+#clientAccountsPanel tbody tr:hover td.hwp-recommends-td{background:#F7EFDA!important}
+.hwp-recommends-list{grid-template-columns:repeat(5,minmax(130px,1fr))!important;gap:6px!important}
+.hwp-recommends-list li{background:#FFFDF7;border:1px solid #EFE5CC;border-radius:10px;padding:6px 8px!important;font-size:12px!important;line-height:1.35!important}
+.hwp-recommends-list li.hwp-rec-top{background:#FBF4E1;border-color:#E3D5B4}
+/* Links, pills, buttons: har column me ek jaisi */
+#tab-candidates tbody td a,#tab-clients tbody td a,#clientAccountsPanel tbody td a{
+  color:#33544A;font-weight:600;text-decoration:none;border-bottom:1px solid #E7D3A7}
+#tab-candidates tbody td .pill,#tab-clients tbody td .pill,#clientAccountsPanel tbody td .pill{
+  display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;
+  background:#EAF2EC;color:#123B2F;border:1px solid #CBDDD0;font-size:12.5px;font-weight:600;white-space:nowrap}
+#tab-candidates tbody td button,#tab-clients tbody td button,#clientAccountsPanel tbody td button{
+  border:1px solid #E3D5B4;background:#FFFDF7;color:#123B2F;border-radius:9px;
+  padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;margin:2px 3px 2px 0}
+#tab-candidates tbody td button:hover,#tab-clients tbody td button:hover,
+#clientAccountsPanel tbody td button:hover{background:#F7EFDA;border-color:#C5A15B}
+.hwp-allcol-dash{color:#B4BCAF}
+td.hwp-allcol-td{min-width:140px}
+td.hwp-remarks-td{min-width:190px!important;max-width:250px!important}
+td.hwp-remarks-td .hwp-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#3D554A;font-size:12.5px}
+</style>
+<script id="hwp-uniform-v3-js">
+(function(){
+"use strict";
+function escU(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function val(v){if(Array.isArray(v))v=v.join(", ");v=String(v==null?"":v).trim();return v?escU(v):'<span class="hwp-allcol-dash">Not stated</span>';}
+function dateVal(v){v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?escU(v):'<span class="hwp-allcol-dash">Not stated</span>';}
+function linkVal(v,label){v=String(v||"").trim();if(!v)return'<span class="hwp-allcol-dash">Not stated</span>';
+  var href=/^https?:\/\//i.test(v)?v:"https://"+v;
+  return '<a href="'+escU(href)+'" target="_blank" rel="noopener noreferrer">'+escU(label||v.replace(/^https?:\/\//i,""))+'</a>';}
+/* Candidate: saari detail columns (jo pehle se hain wo duplicate nahi honge) */
+var CAND_COLS=[
+ ["Skills",function(c){return val(c.skills);}],
+ ["Qualification",function(c){return val(String(c.education||c.qualification||"").split("|")[0]);}],
+ ["Current Company",function(c){return val(c.currentCompany);}],
+ ["Current Salary",function(c){return val(c.currentSalary);}],
+ ["Expected Salary",function(c){return val(c.expectedSalary);}],
+ ["Notice Period",function(c){return val(c.notice||c.noticePeriod);}],
+ ["Languages",function(c){return val(c.languages);}],
+ ["Preferred Location",function(c){return val(c.preferredLocation);}],
+ ["Work Mode",function(c){return val(c.workMode);}],
+ ["Industry",function(c){return val(c.industry);}],
+ ["Availability",function(c){return val(c.availability);}],
+ ["Source",function(c){return val(c.source);}],
+ ["Resume",function(c){return linkVal(c.resumeLink,"View Resume");}],
+ ["Placed Company",function(c){return val(c.placedCompany);}],
+ ["Joining Date",function(c){return dateVal(c.joiningDate);}],
+ ["Placed Salary",function(c){return val(c.placedSalary);}],
+ ["Service Till",function(c){return dateVal(c.serviceTillDate);}],
+ ["Updated At",function(c){return dateVal(c.updatedAt);}]
+];
+/* Client: saari detail columns */
+var CLIENT_COLS=[
+ ["Website",function(c){return linkVal(c.website);}],
+ ["Designation",function(c){return val(c.designation);}],
+ ["Services Required",function(c){return val(c.servicesRequired);}],
+ ["Verification Status",function(c){return val(c.verificationStatus);}],
+ ["Sync Status",function(c){return val(c.syncStatus);}],
+ ["Assigned Manager",function(c){return val(c.assignedManager);}],
+ ["Last Contact Date",function(c){return dateVal(c.lastContactDate);}],
+ ["Next Follow-Up Date",function(c){return dateVal(c.nextFollowUpDate);}],
+ ["Registration Source",function(c){return val(c.registrationSource);}],
+ ["Updated At",function(c){return dateVal(c.updatedAt);}]
+];
+function addCols(tbodyId,rows,cols){
+  var tbody=document.getElementById(tbodyId);if(!tbody||!rows||!rows.length)return;
+  var table=tbody.closest("table");if(!table)return;
+  var head=table.querySelector("thead tr");if(!head)return;
+  var existing={};for(var i=0;i<head.children.length;i++)existing[(head.children[i].textContent||"").trim()]=1;
+  var missing=cols.filter(function(col){return !existing[col[0]];});
+  if(!missing.length)return;
+  var actIdx=-1;for(var j=0;j<head.children.length;j++)if((head.children[j].textContent||"").trim()==="Actions")actIdx=j;
+  if(actIdx<0)actIdx=head.children.length;
+  missing.forEach(function(col,k){
+    var th=document.createElement("th");th.className="hwp-allcol-th";th.textContent=col[0];
+    head.insertBefore(th,head.children[actIdx+k]||null);
+  });
+  tbody.querySelectorAll("tr").forEach(function(tr,i){
+    if(tr.querySelector(".hwp-allcol-td")||tr.children.length<5)return;
+    var rec=rows[i];if(!rec)return;
+    var idx=tr.children.length-1;
+    missing.forEach(function(col,k){
+      var td=document.createElement("td");td.className="hwp-allcol-td";td.innerHTML=col[1](rec);
+      tr.insertBefore(td,tr.children[idx+k]||null);
+    });
+  });
+}
+var busy=false;
+function run(){
+  if(busy)return;busy=true;
+  try{
+    addCols("candRows",(typeof filteredCandidates!=="undefined"&&filteredCandidates)||[],CAND_COLS);
+    addCols("clientRows",(typeof filteredClients!=="undefined"&&filteredClients)||[],CLIENT_COLS);
+  }catch(e){}
+  busy=false;
+}
+run();setInterval(run,1500);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
+window.hwpUniformV3=run;
+})();
+</script>
+
 </body></html>
