@@ -1,7 +1,7 @@
 /* HWP AI HUB offline shell — offline-mode-26dec
    Page internet bina/slow par bhi khule; online par hamesha fresh page.
    Backend data (script.google.com) kabhi cache nahi hota. */
-const HWP_CACHE = "hwp-offline-v2";
+const HWP_CACHE = "hwp-offline-v3";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(HWP_CACHE)
