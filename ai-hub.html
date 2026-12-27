@@ -18637,4 +18637,288 @@ window.hwpPerfV4=run;
 })();
 </script>
 
+<!-- HWP Recommends separate tabs — Nidhi Ma'am order 27 Dec 2026 19:36 IST:
+     "Han apply for all recommends Ka tab alg hi rkho" — Candidate Recommends aur
+     Client Recommends ke ALAG tabs, premium style, top 10 higher match pehle,
+     5 ek line + 5 dusri line, number + match % + connect link.
+     Existing tables/layout move 0, backend/CRM data change 0. -->
+<style id="hwp-recommends-tab-css">
+#tab-candrecommends,#tab-clientrecommends{padding:4px 0 18px}
+.hwp-rt-panel{border:1px solid #E3D5B4;border-top:4px solid #C5A15B;border-radius:20px;background:linear-gradient(180deg,#FFFDF7,#FBF4E1);box-shadow:0 24px 60px rgba(18,59,47,.12),0 4px 14px rgba(18,59,47,.07);padding:24px 22px 14px}
+.hwp-rt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hwp-rt-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#9A7A34;font-weight:800}
+.hwp-rt-title{margin:4px 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:27px;color:#123B2F}
+.hwp-rt-sub{margin:0;color:#5b6b62;font-size:13.5px;max-width:760px;line-height:1.55}
+.hwp-rt-kpis{display:flex;gap:12px;flex-wrap:wrap}
+.hwp-rt-kpi{min-width:118px;padding:12px 18px;border:1px solid #E3D5B4;border-radius:14px;background:linear-gradient(180deg,#FFFDF7,#FBF4E1)}
+.hwp-rt-kpi b{display:block;font-size:23px;line-height:1;color:#123B2F}
+.hwp-rt-kpi.gold b{color:#9A7A34}
+.hwp-rt-kpi span{display:block;margin-top:6px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#6B7A70;font-weight:600}
+.hwp-rt-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 14px}
+.hwp-rt-search{flex:1 1 340px;height:44px;border:1px solid #E3D5B4;border-radius:12px;padding:0 16px;font-size:14.5px;background:#fff;color:#1E2B25}
+.hwp-rt-search:focus{outline:0;border-color:#C5A15B;box-shadow:0 0 0 4px rgba(197,161,91,.18)}
+.hwp-rt-refresh{border:1px solid #C5A15B;background:#FFFDF6;color:#123B2F;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer}
+.hwp-rt-refresh:hover{background:#123B2F;color:#F3E7C8}
+.hwp-rt-row{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start;padding:16px;border:1px solid #EFE5CC;border-radius:16px;background:#FFFDF7;margin-bottom:12px}
+.hwp-rt-row:nth-child(even){background:#FCF8EE}
+.hwp-rt-row:hover{background:#F7EFDA}
+.hwp-rt-entity{min-width:0}
+.hwp-rt-entity .hwp-rt-name{font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:700;color:#123B2F;text-decoration:none;border-bottom:1px solid #C5A15B;cursor:pointer}
+.hwp-rt-entity .hwp-rt-name:hover{color:#96742F}
+.hwp-rt-meta{margin-top:6px;color:#5b6b62;font-size:13px;line-height:1.55}
+.hwp-rt-pill{display:inline-block;margin-top:8px;background:#123B2F;color:#F3E7C8;border:1px solid #C5A15B;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.4px}
+.hwp-rt-label{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#8A7A4E;font-weight:800;margin-bottom:8px}
+.hwp-rt-empty{padding:28px;border:1px dashed #E3D5B4;border-radius:16px;background:#FFFDF7;color:#5b6b62;text-align:center}
+.hwp-rt-pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 2px 4px;font-size:13px}
+.hwp-rt-pager button{border:1px solid #E3D5B4;background:#FFFDF7;color:#123B2F;border-radius:9px;padding:7px 16px;font-weight:600;cursor:pointer}
+.hwp-rt-pager button:hover:not(:disabled){background:#F7EFDA;border-color:#C5A15B}
+.hwp-rt-pager button:disabled{opacity:.45;cursor:default}
+.hwp-rt-pager select{border:1px solid #E3D5B4;border-radius:9px;padding:7px 10px;background:#FFFDF7;color:#123B2F;font-weight:600}
+.hwp-rt-page-info{font-weight:600;color:#123B2F}
+.hwp-rt-foot{padding:10px 2px 2px;color:#5b6b62;font-size:12.5px}
+@media(max-width:980px){.hwp-rt-row{grid-template-columns:1fr}}
+</style>
+<script id="hwp-recommends-tab-js">
+(function(){
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var STOP={the:1,and:1,for:1,with:1,job:1,jobs:1,work:1,india:1,executive:1,manager:1,senior:1,junior:1,required:1,experience:1,years:1,year:1,role:1,profile:1,candidate:1,candidates:1,company:1,hiring:1,opening:1,openings:1};
+function toks(s){var seen={},out=[];String(s||"").toLowerCase().split(/[^a-z0-9+#]+/).forEach(function(w){if(w.length>2&&!STOP[w]&&!seen[w]){seen[w]=1;out.push(w);}});return out;}
+function cityOf(s){return String(s||"").toLowerCase().split(",")[0].trim();}
+function role(){try{return (typeof session!=="undefined"&&session&&session.role)||"";}catch(e){return "";}}
+function allCandidates(){try{return (typeof candidates!=="undefined"&&candidates)||[];}catch(e){return[];}}
+function allClients(){try{return (typeof clients!=="undefined"&&clients)||[];}catch(e){return[];}}
+
+/* ---- indexed pools (same matching method as Recommends column, smooth load) ---- */
+var poolSig="",clientPool=[],candPool=[],cache={};
+function buildPools(){
+  var cls=allClients(),cds=allCandidates();
+  var sig=cls.length+"|"+cds.length;
+  if(sig===poolSig)return;
+  poolSig=sig;cache={};
+  clientPool=cls.filter(function(cl){return cl&&cl.company&&!/closed|not interested/i.test(String(cl.status||""));}).map(function(cl){
+    var set={};toks([cl.requirement,cl.industry,cl.location].join(" ")).forEach(function(w){set[w]=1;});
+    return{rec:cl,set:set,city:cityOf(cl.location),
+      pri:/discussion/i.test(String(cl.status||""))?0:/active/i.test(String(cl.status||""))?1:2};
+  });
+  candPool=cds.filter(function(c){return c&&(c.name||c.profile)&&!/placed|joined|hired/i.test(String(c.status||""));}).map(function(c){
+    var set={};toks([c.profile,c.skills,c.location,c.notes].join(" ")).forEach(function(w){set[w]=1;});
+    return{rec:c,set:set,city:cityOf(c.location),pri:2};
+  });
+  clientPool._idx=null;candPool._idx=null;
+}
+function poolIndex(pool){
+  if(pool._idx)return pool._idx;
+  var byTok={},byCity={};
+  for(var i=0;i<pool.length;i++){
+    var p=pool[i];
+    for(var t in p.set){(byTok[t]||(byTok[t]=[])).push(i);}
+    if(p.city)(byCity[p.city]||(byCity[p.city]=[])).push(i);
+  }
+  pool._idx={byTok:byTok,byCity:byCity};return pool._idx;
+}
+function topTen(wantText,city,pool){
+  var want=toks(wantText),idx=poolIndex(pool),hits={},i,j;
+  for(j=0;j<want.length;j++){var lst=idx.byTok[want[j]]||[];for(i=0;i<lst.length;i++)hits[lst[i]]=(hits[lst[i]]||0)+1;}
+  var scored=[];
+  for(var k in hits){var p=pool[k];scored.push({p:p,score:want.length?Math.round(hits[k]/want.length*100):0,sameCity:(city&&p.city&&p.city===city)?1:0});}
+  scored.sort(function(a,b){return b.score-a.score||b.sameCity-a.sameCity||((a.p.pri||0)-(b.p.pri||0));});
+  var out=scored.slice(0,10);
+  if(out.length<10){
+    var seen={};out.forEach(function(x){seen[pool.indexOf(x.p)]=1;});
+    var fill=(city&&idx.byCity[city])||[];
+    for(i=0;i<fill.length&&out.length<10;i++){if(!seen[fill[i]]){seen[fill[i]]=1;out.push({p:pool[fill[i]],score:0,sameCity:1});}}
+    for(i=0;i<pool.length&&out.length<10;i++){if(!seen[i]){seen[i]=1;out.push({p:pool[i],score:0,sameCity:0});}}
+  }
+  return out;
+}
+function listHtml(items,kind){
+  if(!items.length)return '<span class="hwp-recommends-loading">Recommendations will appear after CRM sync.</span>';
+  return '<ol class="hwp-recommends-list">'+items.map(function(x,i){
+    var r=x.p.rec;
+    var name=kind==="client"?r.company:(r.name||r.profile);
+    var meta=kind==="client"?[r.industry,r.location].filter(Boolean).join(" \u00b7 "):[r.profile,r.location].filter(Boolean).join(" \u00b7 ");
+    var nameHtml=r.id?'<a href="#" class="hwp-rec-link" data-rec-open="'+kind+'" data-rec-id="'+esc(r.id)+'" title="Open profile / connect">'+esc(name)+'</a>':'<b>'+esc(name)+'</b>';
+    return '<li'+(i===0?' class="hwp-rec-top"':'')+'><span class="hwp-rec-num">'+(i+1)+'</span>'+nameHtml
+      +(x.score>0?' <span class="hwp-rec-score">'+x.score+'%</span>':'')
+      +(meta?' <span class="hwp-rec-meta">'+esc(meta)+'</span>':'')+'</li>';
+  }).join("")+'</ol>';
+}
+var queue=[],pumping=false;
+function enqueue(fn){queue.push(fn);if(pumping)return;pumping=true;(function step(){var n=0;while(queue.length&&n<2){try{queue.shift()();}catch(e){}n++;}if(queue.length)setTimeout(step,60);else pumping=false;})();}
+
+/* ---- tab definitions ---- */
+var DEFS={
+  candrecommends:{
+    btnId:"candRecommendsTab",btnLabel:"Candidate Recommends",afterTab:"candidates",
+    kicker:"Recommends",title:"Candidate Recommends",
+    sub:"Top 10 recommended companies for every candidate \u2014 higher match first, 5 in the first line and 5 in the second. Click a company name to open the profile / connect.",
+    entityLabel:"Candidate",recLabel:"Top 10 Recommended Companies",
+    entities:function(){return allCandidates().filter(function(c){return c&&(c.name||c.profile);});},
+    pool:function(){return clientPool;},recKind:"client",
+    want:function(c){return [c.profile,c.skills,c.location].join(" ");},
+    name:function(c){return c.name||c.profile;},
+    meta:function(c){return [c.profile,c.location,c.experience].filter(Boolean).join(" \u00b7 ");},
+    pill:function(c){return c.status||"";},
+    searchText:function(c){return [c.name,c.profile,c.location,c.skills,c.status].join(" ").toLowerCase();}
+  },
+  clientrecommends:{
+    btnId:"clientRecommendsTab",btnLabel:"Client Recommends",afterTab:"clients",
+    kicker:"Recommends",title:"Client Recommends",
+    sub:"Top 10 recommended candidates for every client \u2014 higher match first, 5 in the first line and 5 in the second. Click a candidate name to open the profile / connect. Consent and availability are verified before sharing.",
+    entityLabel:"Client",recLabel:"Top 10 Recommended Candidates",
+    entities:function(){
+      var rows=allClients().filter(function(cl){return cl&&cl.company;});
+      return rows.slice().sort(function(a,b){
+        var pa=/discussion/i.test(String(a.status||""))?0:/active/i.test(String(a.status||""))?1:2;
+        var pb=/discussion/i.test(String(b.status||""))?0:/active/i.test(String(b.status||""))?1:2;
+        return pa-pb;
+      });
+    },
+    pool:function(){return candPool;},recKind:"candidate",
+    want:function(cl){return [cl.requirement,cl.industry,cl.location].join(" ");},
+    name:function(cl){return cl.company;},
+    meta:function(cl){return [cl.industry,cl.location,cl.requirement].filter(Boolean).join(" \u00b7 ");},
+    pill:function(cl){return cl.status||"";},
+    searchText:function(cl){return [cl.company,cl.industry,cl.location,cl.requirement,cl.status,cl.contactPerson].join(" ").toLowerCase();}
+  }
+};
+var state={candrecommends:{page:1,size:25,query:"",sig:""},clientrecommends:{page:1,size:25,query:"",sig:""}};
+
+function renderList(key){
+  var def=DEFS[key],st=state[key];
+  var box=document.getElementById("hwp-rt-list-"+key);if(!box)return;
+  buildPools();
+  var rows=def.entities();
+  if(st.query)rows=rows.filter(function(r){return def.searchText(r).indexOf(st.query)>=0;});
+  var pages=Math.max(1,Math.ceil(rows.length/st.size));
+  if(st.page>pages)st.page=pages;
+  var start=(st.page-1)*st.size,pageRows=rows.slice(start,start+st.size);
+  var kpi=document.getElementById("hwp-rt-kpi-"+key);
+  if(kpi)kpi.innerHTML='<div class="hwp-rt-kpi"><b>'+def.entities().length+'</b><span>'+def.entityLabel+'s</span></div>'
+    +'<div class="hwp-rt-kpi gold"><b>'+def.pool().length+'</b><span>Match Pool</span></div>'
+    +'<div class="hwp-rt-kpi"><b>10</b><span>Per '+def.entityLabel+'</span></div>';
+  if(!pageRows.length){
+    box.innerHTML='<div class="hwp-rt-empty">No records match the current search. Recommendations will appear after CRM sync.</div>';
+    return;
+  }
+  box.innerHTML=pageRows.map(function(r,i){
+    var pill=def.pill(r);
+    var nameHtml=r.id?'<a href="#" class="hwp-rt-name" data-rec-open="'+(key==="candrecommends"?"candidate":"client")+'" data-rec-id="'+esc(r.id)+'" title="Open profile / connect">'+esc(def.name(r))+'</a>':'<span class="hwp-rt-name">'+esc(def.name(r))+'</span>';
+    return '<div class="hwp-rt-row"><div class="hwp-rt-entity"><div class="hwp-rt-label">'+def.entityLabel+'</div>'+nameHtml
+      +(def.meta(r)?'<div class="hwp-rt-meta">'+esc(def.meta(r))+'</div>':'')
+      +(pill?'<span class="hwp-rt-pill">'+esc(pill)+'</span>':'')
+      +'</div><div><div class="hwp-rt-label">'+def.recLabel+'</div>'
+      +'<div data-rt-slot="'+i+'"><span class="hwp-recommends-loading">Loading top 10\u2026</span></div></div></div>';
+  }).join("")
+  +'<div class="hwp-rt-pager"><button type="button" data-rt-act="prev"'+(st.page<=1?" disabled":"")+'>Previous</button>'
+  +'<span class="hwp-rt-page-info">'+def.entityLabel+'s \u2014 Page '+st.page+' of '+pages+' \u00b7 Showing '+(start+1)+'\u2013'+Math.min(start+st.size,rows.length)+' of '+rows.length+'</span>'
+  +'<button type="button" data-rt-act="next"'+(st.page>=pages?" disabled":"")+'>Next</button>'
+  +'<label>Rows per page <select data-rt-act="size"><option'+(st.size===25?" selected":"")+'>25</option><option'+(st.size===50?" selected":"")+'>50</option><option'+(st.size===100?" selected":"")+'>100</option></select></label></div>'
+  +'<div class="hwp-rt-foot">Higher match is shown first. No profile is shared without consent and availability verification.</div>';
+  box.querySelectorAll("[data-rt-act]").forEach(function(el){
+    el.addEventListener(el.tagName==="SELECT"?"change":"click",function(){
+      var act=el.getAttribute("data-rt-act");
+      if(act==="prev")st.page=Math.max(1,st.page-1);
+      if(act==="next")st.page=st.page+1;
+      if(act==="size"){st.size=+el.value;st.page=1;}
+      renderList(key);
+    });
+  });
+  pageRows.forEach(function(r,i){
+    enqueue(function(){
+      var slot=box.querySelector('[data-rt-slot="'+i+'"]');if(!slot||!document.body.contains(slot))return;
+      var ck=key+"|"+poolSig+"|"+(r.id||def.name(r));
+      if(!cache[ck])cache[ck]=topTen(def.want(r),cityOf(r.location),def.pool());
+      slot.innerHTML=listHtml(cache[ck],def.recKind);
+      slot.setAttribute("data-rec-count",cache[ck].length);
+    });
+  });
+}
+function openTab(key){
+  if(typeof showTab==="function")showTab(key);
+  renderList(key);
+}
+function build(){
+  var tabs=document.querySelector("#crm .tabs");if(!tabs)return;
+  Object.keys(DEFS).forEach(function(key){
+    var def=DEFS[key];
+    if(!document.getElementById(def.btnId)){
+      var btn=document.createElement("button");
+      btn.type="button";btn.id=def.btnId;btn.className="hidden";
+      btn.setAttribute("data-tab",key);btn.textContent=def.btnLabel;
+      var after=tabs.querySelector('[data-tab="'+def.afterTab+'"]');
+      if(after&&after.nextSibling)tabs.insertBefore(btn,after.nextSibling);else tabs.appendChild(btn);
+      btn.addEventListener("click",function(){openTab(key);});
+    }
+    if(!document.getElementById("tab-"+key)){
+      var panel=document.createElement("div");
+      panel.id="tab-"+key;panel.className="hidden";
+      panel.innerHTML='<div class="hwp-rt-panel"><div class="hwp-rt-head"><div>'
+        +'<div class="hwp-rt-kicker">'+def.kicker+'</div><h3 class="hwp-rt-title">'+def.title+'</h3>'
+        +'<p class="hwp-rt-sub">'+def.sub+'</p></div>'
+        +'<div class="hwp-rt-kpis" id="hwp-rt-kpi-'+key+'"></div></div>'
+        +'<div class="hwp-rt-toolbar"><input class="hwp-rt-search" id="hwp-rt-search-'+key+'" type="search" placeholder="Search '+def.entityLabel.toLowerCase()+', profile, location\u2026">'
+        +'<button type="button" class="hwp-rt-refresh" id="hwp-rt-refresh-'+key+'">Refresh</button></div>'
+        +'<div id="hwp-rt-list-'+key+'"></div></div>';
+      var msg=document.getElementById("crmMsg");
+      if(msg&&msg.parentNode)msg.parentNode.insertBefore(panel,msg.nextSibling);
+      else tabs.parentNode.appendChild(panel);
+      var input=document.getElementById("hwp-rt-search-"+key);
+      input.addEventListener("input",function(){state[key].query=input.value.toLowerCase();state[key].page=1;renderList(key);});
+      document.getElementById("hwp-rt-refresh-"+key).addEventListener("click",function(){poolSig="";renderList(key);});
+      panel.addEventListener("click",function(e){
+        var a=e.target.closest?e.target.closest("[data-rec-open]"):null;
+        if(!a)return;
+        e.preventDefault();
+        if(window.hwpRecOpen)window.hwpRecOpen(a.getAttribute("data-rec-open"),a.getAttribute("data-rec-id"));
+      });
+    }
+  });
+  /* showTab integration: owner ko dono, hr/freelancer ko Candidate Recommends */
+  try{
+    if(typeof OWNER_TABS!=="undefined"){
+      ["candrecommends","clientrecommends"].forEach(function(t){if(OWNER_TABS.indexOf(t)<0)OWNER_TABS.push(t);});
+    }
+    if(typeof allowedTabs==="function"&&!allowedTabs.__hwpRtWrapped){
+      var origAllowed=allowedTabs;
+      var wrapped=function(){
+        var a=origAllowed();
+        var r=role();
+        if((r==="hr"||r==="freelancer")&&a.indexOf("candrecommends")<0)a=a.concat(["candrecommends"]);
+        return a;
+      };
+      wrapped.__hwpRtWrapped=1;
+      window.allowedTabs=wrapped;
+    }
+  }catch(e){}
+  updateVisibility();
+}
+function updateVisibility(){
+  var r=role();
+  var candBtn=document.getElementById("candRecommendsTab");
+  var clientBtn=document.getElementById("clientRecommendsTab");
+  if(candBtn)candBtn.classList.toggle("hidden",!(r==="owner"||r==="hr"||r==="freelancer"));
+  if(clientBtn)clientBtn.classList.toggle("hidden",r!=="owner");
+  if(!r){
+    ["tab-candrecommends","tab-clientrecommends"].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.add("hidden");});
+  }
+}
+function tick(){
+  build();updateVisibility();
+  Object.keys(DEFS).forEach(function(key){
+    var panel=document.getElementById("tab-"+key);
+    if(panel&&!panel.classList.contains("hidden")){
+      var sig=allCandidates().length+"|"+allClients().length;
+      if(sig!==state[key].sig){state[key].sig=sig;renderList(key);}
+    }
+  });
+}
+build();
+setInterval(tick,4000);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);
+window.hwpRecommendsTab={open:openTab,render:renderList};
+})();
+</script>
+
 </body></html>
