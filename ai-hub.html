@@ -17200,6 +17200,7 @@ window.hwpRecScore=scoreMatch;
 
 
 
+
 <!-- HWP audit fix 27Dec: dropdown contrast + AI Office discussion help + 205 layer-wise -->
 <style id="hwp-audit-fix-27dec-css">
 header nav.main-nav .nav-dropdown{background:#FFFDF6!important}
@@ -17224,6 +17225,16 @@ header nav.main-nav .nav-dropdown a:hover,header nav.main-nav .nav-dropdown a:fo
 #hwp205 .mem small{display:block;color:#CFE8D4}
 #hwp205 .detail{margin-top:14px;background:#04110d;border:1px solid rgba(232,200,115,.6);border-radius:16px;padding:16px;line-height:1.65;font-size:14.5px;display:none}
 #hwp205 .detail b{color:#FFE9A8}
+
+/* Advance premium company/recommendation cards */
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;align-items:stretch}
+.job-card{background:linear-gradient(165deg,#FFFDF6 0%,#FCFAF3 62%,#F3EAD2 100%)!important;border:1px solid rgba(154,123,63,.55)!important;border-radius:20px!important;padding:22px!important;box-shadow:0 16px 42px rgba(8,27,20,.14),inset 0 1px 0 #fff!important;display:flex;flex-direction:column;gap:10px;min-height:190px;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.job-card:hover{transform:translateY(-4px);border-color:#C5A15B!important;box-shadow:0 26px 60px rgba(8,27,20,.22)}
+.job-card h3{font-family:Georgia,'Playfair Display',serif!important;font-size:21px!important;line-height:1.3;color:#0E2A22!important;margin:0!important}
+.job-card .job-meta{color:#173F35!important;font-size:14px;line-height:1.65;margin:0}
+.job-card .hwp-match{display:inline-block;background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;font-weight:900;border-radius:999px;padding:4px 13px;font-size:13px;box-shadow:0 6px 18px rgba(185,138,46,.35)}
+.job-card .hwp-chip{display:inline-block;background:#173F35;color:#F7EFDB;border:1px solid rgba(232,200,115,.5);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:650;margin:2px 3px 2px 0}
+.job-card .job-actions{margin-top:auto;padding-top:8px}
 #hwp205 .detail button{margin-top:10px;background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;border:none;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer}
 </style>
 <script id="hwp-audit-fix-27dec-js">
@@ -17353,6 +17364,30 @@ function build(){
      if(office&&office.parentNode)office.parentNode.insertBefore(o,office.nextSibling);else tab.appendChild(o);
    }
  })();
+
+ // Premium card enhancer: match pill, skill chips, internal notes front se hatao (title me rakho)
+ function enhanceCards(){
+   document.querySelectorAll('.job-card:not([data-hwp-premium])').forEach(function(card){
+     card.dataset.hwpPremium='1';
+     card.querySelectorAll('p,div,span,small').forEach(function(el){
+       if(el.children.length)return;
+       var t=el.textContent||'';
+       if(/verify consent|QR\/FOS not proven|no false QR claim|age 17-45 before/i.test(t)){
+         card.title=(card.title?card.title+' | ':'')+t.trim();
+         el.style.display='none';
+       }
+     });
+     card.querySelectorAll('.job-meta').forEach(function(p){
+       var m=p.textContent.match(/(\d+)%\s*match/i);
+       if(m&&!p.querySelector('.hwp-match')){
+         var why=p.textContent.replace(/.*?match\s*·?\s*/i,'').split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
+         p.innerHTML='<span class="hwp-match">'+m[1]+'% Match</span> '+why.map(function(w){return '<span class="hwp-chip">'+esc(w)+'</span>'}).join('');
+       }
+     });
+   });
+ }
+ enhanceCards();setInterval(enhanceCards,2500);
+ if(window.MutationObserver){var mo=new MutationObserver(function(){enhanceCards()});mo.observe(document.body,{childList:true,subtree:true});}
  window.hwp205Count=MEMBERS.length;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
