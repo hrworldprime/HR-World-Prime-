@@ -17963,12 +17963,17 @@ setTimeout(merge,1000);setTimeout(merge,2200);
 </script>
 <!-- HWP Recommends column — Nidhi Ma'am order 27 Dec 2026: candidate table me Recommends column, har candidate ke liye minimum 10 companies (top pehle); client side minimum 10 candidates (top pehle). Layout move 0, sirf column add. -->
 <style id="hwp-recommends-css">
-th.hwp-recommends-th{background:#173F35;color:#FFE9A8;min-width:230px}
-td.hwp-recommends-td{min-width:230px;max-width:320px;vertical-align:top}
-.hwp-recommends-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#173F35}
-.hwp-recommends-list li{margin:1px 0}
-.hwp-recommends-list .hwp-rec-score{background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;font-weight:800;border-radius:999px;padding:0 7px;font-size:11px;white-space:nowrap}
-.hwp-recommends-list .hwp-rec-meta{color:#5b6b62}
+th.hwp-recommends-th{background:linear-gradient(180deg,#FCF7EA,#F8EFD8);color:#8A7A4E;min-width:880px}
+td.hwp-recommends-td{min-width:880px;vertical-align:top}
+.hwp-recommends-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(158px,1fr));gap:7px}
+.hwp-recommends-list li{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;padding:8px 10px;border:1px solid #EFE5CC;border-radius:11px;background:rgba(255,255,255,.65);font-size:12.5px;line-height:1.45;color:#173F35}
+.hwp-recommends-list li.hwp-rec-top{border-color:#C5A15B;background:linear-gradient(180deg,#FFF8E6,#F8EFD8);box-shadow:0 4px 12px rgba(197,161,91,.25)}
+.hwp-recommends-list .hwp-rec-num{flex:none;width:20px;height:20px;border-radius:50%;background:#123B2F;color:#F3E7C8;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.hwp-recommends-list li.hwp-rec-top .hwp-rec-num{background:linear-gradient(145deg,#C5A15B,#96742F);color:#FFF8E6}
+.hwp-recommends-list .hwp-rec-link{color:#123B2F;font-weight:700;text-decoration:none;border-bottom:1px solid #C5A15B;cursor:pointer}
+.hwp-recommends-list .hwp-rec-link:hover{color:#96742F;border-bottom-color:#96742F}
+.hwp-recommends-list .hwp-rec-score{margin-left:auto;background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;font-weight:800;border-radius:999px;padding:0 7px;font-size:11px;white-space:nowrap}
+.hwp-recommends-list .hwp-rec-meta{color:#5b6b62;flex-basis:100%}
 .hwp-recommends-loading{font-size:12.5px;color:#5b6b62}
 </style>
 <script>
@@ -18014,9 +18019,11 @@ function topTen(wantText,city,pool){
 }
 function listHtml(items,labelFn){
   if(!items.length)return '<span class="hwp-recommends-loading">Recommendations will appear after CRM sync.</span>';
-  return '<ol class="hwp-recommends-list">'+items.map(function(x){
+  return '<ol class="hwp-recommends-list">'+items.map(function(x,i){
     var d=labelFn(x);
-    return '<li><b>'+escR(d.name)+'</b>'+(x.score>0?' <span class="hwp-rec-score">'+x.score+'%</span>':'')
+    var nameHtml=d.id?'<a href="#" class="hwp-rec-link" title="Open profile / connect" onclick="return window.hwpRecOpen&&window.hwpRecOpen(\''+escR(d.kind||"")+'\',\''+escR(d.id)+'\')">'+escR(d.name)+'</a>':'<b>'+escR(d.name)+'</b>';
+    return '<li'+(i===0?' class="hwp-rec-top"':'')+'><span class="hwp-rec-num">'+(i+1)+'</span>'+nameHtml
+      +(x.score>0?' <span class="hwp-rec-score">'+x.score+'%</span>':'')
       +(d.meta?' <span class="hwp-rec-meta">'+escR(d.meta)+'</span>':'')+'</li>';
   }).join("")+'</ol>';
 }
@@ -18058,7 +18065,7 @@ function enhanceCandidates(){
     enqueue(key,function(){
       if(!document.body.contains(td))return;
       if(!cacheC[key])cacheC[key]=topTen([c.profile,c.skills,c.location].join(" "),cityOf(c.location),clientPool);
-      td.innerHTML=listHtml(cacheC[key],function(x){return{name:x.p.cl.company,meta:x.p.cl.location||""};});
+      td.innerHTML=listHtml(cacheC[key],function(x){return{name:x.p.cl.company,id:x.p.cl.id,kind:"client",meta:[x.p.cl.industry,x.p.cl.location].filter(Boolean).join(" \u00b7 ")};});
       td.setAttribute("data-rec-count",cacheC[key].length);
     });
   });
@@ -18101,4 +18108,197 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.hwpRecommendsEnhance=enhance;
 })();
 </script>
+<!-- HWP premium live 27 Dec 2026 — Nidhi Ma'am approval: Client Accounts preview design live + same candidates side. Layout move 0, styling/columns only, backend/CRM data change 0. -->
+<style id="hwp-premium-live-27dec">
+#clientAccountsPanel{border:1px solid #E3D5B4;border-top:4px solid #C5A15B;border-radius:20px;background:#FFFDF7;box-shadow:0 24px 60px rgba(18,59,47,.14),0 4px 14px rgba(18,59,47,.08);padding:24px 22px 10px}
+#clientAccountsPanel h4{font-size:26px;color:#123B2F}
+#clientAccountsPanel .ca-kpis{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+#clientAccountsPanel .ca-kpi{min-width:118px;padding:13px 18px;border:1px solid #E3D5B4;border-radius:14px;background:linear-gradient(180deg,#FFFDF7,#FBF4E1)}
+#clientAccountsPanel .ca-kpi b{display:block;font-size:23px;line-height:1;color:#123B2F}
+#clientAccountsPanel .ca-kpi.gold b{color:#9A7A34}
+#clientAccountsPanel .ca-kpi span{display:block;margin-top:6px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#6B7A70;font-weight:600}
+#clientAccountsPanel .ca-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 14px}
+#clientAccountsPanel .ca-search{flex:1 1 320px;height:44px;border:1px solid #E3D5B4;border-radius:12px;padding:0 16px;font-size:14.5px;background:#fff;color:#1E2B25}
+#clientAccountsPanel .ca-search:focus{outline:0;border-color:#C5A15B;box-shadow:0 0 0 4px rgba(197,161,91,.18)}
+#clientAccountsPanel .ca-seg{display:flex;background:#F3EAD2;border:1px solid #E3D5B4;border-radius:12px;padding:4px;gap:2px}
+#clientAccountsPanel .ca-seg button{border:0;background:transparent;padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:#5D6E62;cursor:pointer}
+#clientAccountsPanel .ca-seg button.active{background:#123B2F;color:#F3E7C8}
+#clientAccountsPanel .ca-wrap{border:1px solid #E3D5B4;border-radius:16px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#C5A15B #F3EAD2;background:#FFFDF7}
+#clientAccountsPanel .ca-wrap::-webkit-scrollbar{height:10px}
+#clientAccountsPanel .ca-wrap::-webkit-scrollbar-track{background:#F3EAD2}
+#clientAccountsPanel .ca-wrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#B98F45,#C5A15B);border-radius:99px;border:2px solid #F3EAD2}
+#clientAccountsPanel table{min-width:4680px;border-collapse:separate;border-spacing:0}
+#clientAccountsPanel thead th{background:linear-gradient(180deg,#FCF7EA,#F8EFD8);color:#8A7A4E;font-size:10.5px;letter-spacing:1.3px;border-bottom:2px solid #E7D3A7;border-right:1px solid #F0E7CF;padding:15px 12px}
+#clientAccountsPanel tbody td{padding:15px 12px;border-top:0;border-bottom:1px solid #EFE5CC;border-right:1px solid #F0E7CF;background:#FFFDF7;vertical-align:top;font-size:14px;color:#1E2B25}
+#clientAccountsPanel tbody tr:nth-child(even) td{background:#FCF8EE}
+#clientAccountsPanel tbody tr:hover td{background:#F7EFDA}
+#clientAccountsPanel thead th:first-child,#clientAccountsPanel tbody td:first-child{position:sticky;left:0;z-index:2;box-shadow:10px 0 16px -12px rgba(18,59,47,.35)}
+#clientAccountsPanel thead th:first-child{z-index:3}
+#clientAccountsPanel .ca-company{display:flex;align-items:center;gap:11px;min-width:200px;font-family:Georgia,'Times New Roman',serif}
+#clientAccountsPanel .ca-avatar{width:40px;height:40px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;color:#FFF6DE;background:linear-gradient(145deg,#1B4D3D,#123B2F);border:1px solid rgba(197,161,91,.5);font-family:inherit}
+#clientAccountsPanel .ca-avatar.alt{background:linear-gradient(145deg,#B98F45,#96742F)}
+#clientAccountsPanel .ca-tag{display:inline-block;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:#F6EFDB;color:#6E5A2E;border:1px solid #E3D5B4;white-space:nowrap}
+#clientAccountsPanel .ca-req span{display:inline-block;margin:0 4px 5px 0;padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:600;background:#EDF3EE;color:#123B2F;border:1px solid #D5E2D8}
+#clientAccountsPanel .ca-web a{color:#33544A;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:1px solid #E7D3A7}
+#clientAccountsPanel .ca-notes{min-width:260px;max-width:300px;line-height:1.55;color:#3D554A;font-size:13px}
+#clientAccountsPanel .ca-dash{color:#B4BCAF}
+#clientAccountsPanel .ca-status .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:#EAF2EC;color:#123B2F;border:1px solid #CBDDD0;font-size:12.5px}
+#clientAccountsPanel .ca-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 6px 14px;color:#6B7A70;font-size:13.5px}
+#clientAccountsPanel .ca-sync{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#123B2F}
+#clientAccountsPanel .ca-sync i{width:8px;height:8px;border-radius:50%;background:#2E7D5B;box-shadow:0 0 0 4px rgba(46,125,91,.15)}
+/* Candidates + Clients tables: same premium formatting, subtle borders */
+#tab-candidates .tablewrap,#tab-clients .tablewrap{border:1px solid #E3D5B4;border-radius:16px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#C5A15B #F3EAD2;background:#FFFDF7;box-shadow:0 6px 18px rgba(18,59,47,.05)}
+#tab-candidates .tablewrap::-webkit-scrollbar,#tab-clients .tablewrap::-webkit-scrollbar{height:10px}
+#tab-candidates .tablewrap::-webkit-scrollbar-thumb,#tab-clients .tablewrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#B98F45,#C5A15B);border-radius:99px;border:2px solid #F3EAD2}
+#tab-candidates table,#tab-clients table{border-collapse:separate;border-spacing:0}
+#tab-candidates thead th,#tab-clients thead th{background:linear-gradient(180deg,#FCF7EA,#F8EFD8);color:#8A7A4E;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;border-bottom:2px solid #E7D3A7;border-right:1px solid #F0E7CF;padding:14px 12px;white-space:nowrap}
+#tab-candidates tbody td,#tab-clients tbody td{padding:14px 12px;border-bottom:1px solid #EFE5CC;border-right:1px solid #F0E7CF;background:#FFFDF7;vertical-align:top}
+#tab-candidates tbody tr:nth-child(even) td,#tab-clients tbody tr:nth-child(even) td{background:#FCF8EE}
+#tab-candidates tbody tr:hover td,#tab-clients tbody tr:hover td{background:#F7EFDA}
+#tab-candidates thead th:first-child,#tab-candidates tbody td:first-child{position:sticky;left:0;z-index:2;box-shadow:10px 0 16px -12px rgba(18,59,47,.35)}
+th.hwp-extra-th{min-width:150px}
+td.hwp-extra-td{min-width:150px;color:#33544A}
+td.hwp-extra-td a{color:#33544A;font-weight:600;text-decoration:none;border-bottom:1px solid #E7D3A7}
+</style>
+<script>
+(function(){
+"use strict";
+function escP(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function dash(v){v=String(v==null?"":v).trim();return v?escP(v):'<span class="ca-dash">Not stated</span>';}
+function dateOnly(v){v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";}
+window.hwpRecOpen=function(kind,id){
+  try{
+    if(kind==="candidate"&&typeof editCandidate==="function"){editCandidate(id);return false;}
+    if(kind==="client"&&typeof editClient==="function"){editClient(id);return false;}
+  }catch(e){}
+  return false;
+};
+/* ---- matching (same method as Recommends column, chunked so screen never freezes) ---- */
+var STOP={the:1,and:1,for:1,with:1,job:1,jobs:1,work:1,india:1,executive:1,manager:1,senior:1,junior:1,required:1,experience:1,years:1,year:1,role:1,profile:1,candidate:1,candidates:1,company:1,hiring:1,opening:1,openings:1};
+function toks(s){var seen={},out=[];String(s||"").toLowerCase().split(/[^a-z0-9+#]+/).forEach(function(w){if(w.length>2&&!STOP[w]&&!seen[w]){seen[w]=1;out.push(w);}});return out;}
+function cityOf(s){return String(s||"").toLowerCase().split(",")[0].trim();}
+var candPool=null,poolLen=-1;
+function buildCandPool(){
+  var cds=(typeof candidates!=="undefined"&&candidates)||[];
+  if(candPool&&poolLen===cds.length)return;
+  poolLen=cds.length;
+  candPool=cds.filter(function(c){return c&&(c.name||c.profile)&&!/placed|joined|hired/i.test(String(c.status||""));}).map(function(c){
+    var set={};toks([c.profile,c.skills,c.location,c.notes].join(" ")).forEach(function(w){set[w]=1;});
+    return{c:c,set:set,city:cityOf(c.location)};
+  });
+}
+function topTenCandidates(cl){
+  buildCandPool();
+  var want=toks([cl.requirement,cl.industry,cl.location].join(" ")),city=cityOf(cl.location),scored=[],rest=[];
+  for(var i=0;i<candPool.length;i++){
+    var p=candPool[i],hit=0;
+    for(var j=0;j<want.length;j++)if(p.set[want[j]])hit++;
+    var score=want.length?Math.round(hit/want.length*100):0;
+    var item={p:p,score:score,sameCity:(city&&p.city===city)?1:0};
+    if(score>0)scored.push(item);else rest.push(item);
+  }
+  scored.sort(function(a,b){return b.score-a.score||b.sameCity-a.sameCity;});
+  var out=scored.slice(0,10);
+  if(out.length<10){rest.sort(function(a,b){return b.sameCity-a.sameCity;});out=out.concat(rest.slice(0,10-out.length));}
+  return out;
+}
+function recoHtml(items){
+  if(!items.length)return '<span class="hwp-recommends-loading">Recommendations will appear after CRM sync.</span>';
+  return '<ol class="hwp-recommends-list">'+items.map(function(x,i){
+    var c=x.p.c,meta=[c.profile,c.location].filter(Boolean).join(" \u00b7 ");
+    return '<li'+(i===0?' class="hwp-rec-top"':'')+'><span class="hwp-rec-num">'+(i+1)+'</span>'
+      +'<a href="#" class="hwp-rec-link" title="Open candidate profile / connect" onclick="return window.hwpRecOpen(\'candidate\',\''+escP(c.id)+'\')">'+escP(c.name||c.profile)+'</a>'
+      +(x.score>0?' <span class="hwp-rec-score">'+x.score+'%</span>':'')
+      +(meta?' <span class="hwp-rec-meta">'+escP(meta)+'</span>':'')+'</li>';
+  }).join("")+'</ol>';
+}
+var queue=[],pumping=false,recoCache={};
+function enqueue(fn){queue.push(fn);if(pumping)return;pumping=true;(function step(){var n=0;while(queue.length&&n<4){try{queue.shift()();}catch(e){}n++;}if(queue.length)setTimeout(step,30);else pumping=false;})();}
+/* ---- Client Accounts panel: approved preview design, all 21 columns ---- */
+var caQuery="",caStatus="All";
+function initials(name){var w=String(name||"?").trim().split(/\s+/);return ((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase();}
+function renderPremiumClientAccounts(){
+  var panel=document.getElementById("clientAccountsPanel");if(!panel)return;
+  if(typeof session==="undefined"||!session||session.role!=="owner"){panel.classList.add("hidden");return;}
+  panel.classList.remove("hidden");
+  var all=(typeof clients!=="undefined"?clients:[]).filter(function(c){return ["Discussion","Active","Active Client","Ongoing Client"].indexOf(String(c.status||""))>=0;});
+  if(typeof sortByStatusPriority==="function"&&typeof CLIENT_STATUS_PRIORITY!=="undefined")all=sortByStatusPriority(all,CLIENT_STATUS_PRIORITY);
+  var inDiscussion=all.filter(function(c){return /discussion/i.test(String(c.status||""));}).length;
+  var pending=all.filter(function(c){return !String(c.email||"").trim()||!String(c.phone||"").trim();}).length;
+  var rows=all.filter(function(c){
+    if(caStatus!=="All"&&String(c.status||"")!==caStatus)return false;
+    if(!caQuery)return true;
+    return [c.company,c.contactPerson,c.email,c.phone,c.industry,c.location,c.requirement,c.ownerName].join(" ").toLowerCase().indexOf(caQuery)>=0;
+  });
+  var head='<div class="ca-kpis">'
+    +'<div class="ca-kpi"><b>'+all.length+'</b><span>Total Accounts</span></div>'
+    +'<div class="ca-kpi gold"><b>'+inDiscussion+'</b><span>In Discussion</span></div>'
+    +'<div class="ca-kpi"><b>'+pending+'</b><span>Pending Setup</span></div></div>'
+    +'<div class="ca-toolbar"><input class="ca-search" id="caSearchInput" type="search" placeholder="Search company, contact, email, phone, industry, location or profile\u2026" value="'+escP(caQuery)+'">'
+    +'<div class="ca-seg">'+["All","Discussion","Active"].map(function(v){return '<button type="button" data-ca-status="'+v+'" class="'+(caStatus===v?"active":"")+'">'+v+'</button>';}).join("")+'</div></div>';
+  var cols=["Company","Company Type","Industry","Location","Website","Owner Name","Contact Person","Designation","Email","Phone / WhatsApp","Status","Requirement / Profiles","Recommends \u2014 Top 10 Candidates","Notes / Discussion","Mail Sent Date","Last Contact Date","Last Discussion","Next Follow-Up Date","Added At","Added By","Action"];
+  var body=rows.length?rows.map(function(c,ri){
+    var web=String(c.website||"").trim();
+    var webHtml=web?'<span class="ca-web"><a href="'+escP(/^https?:\/\//i.test(web)?web:"https://"+web)+'" target="_blank" rel="noopener noreferrer">'+escP(web.replace(/^https?:\/\//i,""))+'</a></span>':dash("");
+    var req=String(c.requirement||"").split(/[;,]/).map(function(x){return x.trim();}).filter(Boolean);
+    var reqHtml=req.length?'<span class="ca-req">'+req.map(function(x){return "<span>"+escP(x)+"</span>";}).join("")+"</span>":dash("");
+    var notes=String(c.notes||"").trim();
+    return "<tr>"
+      +'<td><span class="ca-company"><span class="ca-avatar'+(ri%2?" alt":"")+'">'+escP(initials(c.company))+"</span><b>"+escP(c.company)+"</b></span></td>"
+      +"<td>"+(c.companyType?'<span class="ca-tag">'+escP(c.companyType)+"</span>":dash(""))+"</td>"
+      +"<td>"+dash(c.industry)+"</td><td>"+dash(c.location)+"</td><td>"+webHtml+"</td>"
+      +"<td>"+dash(c.ownerName)+"</td><td><b>"+dash(c.contactPerson)+"</b></td><td>"+dash(c.designation)+"</td>"
+      +"<td>"+dash(c.email)+"</td><td>"+dash(c.phone)+"</td>"
+      +'<td class="ca-status"><span class="pill">'+escP(c.status)+"</span></td>"
+      +"<td>"+reqHtml+"</td>"
+      +'<td class="hwp-recommends-td" data-ca-reco="'+escP(c.id)+'"><span class="hwp-recommends-loading">Loading top 10\u2026</span></td>'
+      +'<td class="ca-notes" title="'+escP(notes)+'">'+(notes?escP(notes.length>220?notes.slice(0,220)+"\u2026":notes):dash(""))+"</td>"
+      +"<td>"+dash(dateOnly(c.mailSentDate))+"</td><td>"+dash(dateOnly(c.lastContactDate))+"</td>"
+      +"<td>"+dash(dateOnly(c.updatedAt))+"</td><td>"+dash(dateOnly(c.nextFollowUpDate))+"</td>"
+      +"<td>"+dash(dateOnly(c.addedAt||c.createdAt))+"</td><td>"+dash(c.addedBy)+"</td>"
+      +'<td class="ca-action"><button type="button" onclick="openClientAccountEdit(\''+escP(c.id)+'\')">Edit</button></td></tr>';
+  }).join(""):'<tr><td colspan="21">No client accounts match the current search.</td></tr>';
+  document.getElementById("clientAccountRows").innerHTML=head
+    +'<div class="ca-wrap"><table><thead><tr>'+cols.map(function(x){return "<th>"+escP(x)+"</th>";}).join("")+"</tr></thead><tbody>"+body+"</tbody></table></div>"
+    +'<div class="ca-foot"><p>Showing <b>'+rows.length+"</b> of <b>"+all.length+'</b> client accounts \u00b7 Consent and availability are verified before any candidate is shared.</p>'
+    +'<span class="ca-sync"><i></i>Synced with CRM</span></div>';
+  var input=document.getElementById("caSearchInput");
+  if(input){input.addEventListener("input",function(){caQuery=input.value.toLowerCase();var pos=input.selectionStart;renderPremiumClientAccounts();var n=document.getElementById("caSearchInput");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
+  panel.querySelectorAll("[data-ca-status]").forEach(function(b){b.addEventListener("click",function(){caStatus=b.getAttribute("data-ca-status");renderPremiumClientAccounts();});});
+  rows.forEach(function(c){
+    enqueue(function(){
+      var td=panel.querySelector('[data-ca-reco="'+String(c.id).replace(/"/g,"")+'"]');if(!td)return;
+      var ck=c.id+'|'+((typeof candidates!=='undefined'&&candidates)?candidates.length:0);if(!recoCache[ck])recoCache[ck]=topTenCandidates(c);var items=recoCache[ck];td.innerHTML=recoHtml(items);td.setAttribute("data-rec-count",items.length);
+    });
+  });
+}
+try{renderClientAccountsPanel=renderPremiumClientAccounts;}catch(e){}
+/* ---- Candidates side: same premium detail columns ---- */
+function enhanceCandidateDetails(){
+  var tbody=document.getElementById("candRows"),head=document.getElementById("candHead");
+  if(!tbody||!head)return;
+  var rows=(typeof filteredCandidates!=="undefined"&&filteredCandidates)||[];
+  if(!rows.length)return;
+  var extra=[["Salary",function(c){var cur=String(c.currentSalary||"").trim(),exp=String(c.expectedSalary||"").trim();if(!cur&&!exp)return "Not stated";return escP("Current: "+(cur||"Not stated")+" \u00b7 Expected: "+(exp||"Not stated"));}],
+             ["Source",function(c){return escP(String(c.source||"").trim()||"Not stated");}],
+             ["Resume",function(c){var r=String(c.resumeLink||"").trim();return r?'<a href="'+escP(r)+'" target="_blank" rel="noopener noreferrer">View Resume</a>':"Not stated";}]];
+  var ths=head.children,actIdx=-1;
+  for(var i=0;i<ths.length;i++)if((ths[i].textContent||"").trim()==="Actions")actIdx=i;
+  if(actIdx<0)return;
+  if(!head.querySelector(".hwp-extra-th")){
+    extra.forEach(function(e,k){var th=document.createElement("th");th.className="hwp-extra-th";th.textContent=e[0];head.insertBefore(th,head.children[actIdx+k]||null);});
+  }
+  tbody.querySelectorAll("tr").forEach(function(tr,i){
+    if(tr.querySelector(".hwp-extra-td")||tr.children.length<5)return;
+    var c=rows[i];if(!c)return;
+    var idx=tr.children.length-1;
+    extra.forEach(function(e,k){var td=document.createElement("td");td.className="hwp-extra-td";td.innerHTML=e[1](c);tr.insertBefore(td,tr.children[idx+k]||null);});
+  });
+}
+enhanceCandidateDetails();setInterval(enhanceCandidateDetails,2000);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhanceCandidateDetails);
+window.hwpPremiumClientAccounts=renderPremiumClientAccounts;
+})();
+</script>
+
 </body></html>
