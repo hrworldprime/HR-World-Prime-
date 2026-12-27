@@ -3869,6 +3869,15 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="toolbar"><h3>Clients</h3>
         <span><button class="small ghost" id="exportClientsBtn">Export CSV</button>
         <button class="small" id="addClientBtn">+ Add client</button></span></div>
+      <div id="clientAccountsPanel" class="hidden" style="margin:14px 0;padding:16px;border:1px solid rgba(197,161,91,.55);border-radius:14px;background:#FFFDF6">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h4 style="margin:0;color:#173F35">Client Accounts</h4>
+          <button type="button" class="small" id="addClientAccountBtn">+ Add Account</button>
+        </div>
+        <p class="sub" style="margin:6px 0 10px">Discussion clients. Add or edit an account here; saved details sync to CRM immediately.</p>
+        <div class="msg" id="clientAccountMsg" role="status"></div>
+        <div id="clientAccountRows"></div>
+      </div>
       <div class="filters">
         <input id="clientSearch" placeholder="Search company, contact, requirement…">
         <select id="clientState" aria-label="Filter by state"><option value="">All states</option></select>
@@ -6799,7 +6808,7 @@ if(q.get('cmd')){$('cmd').value=q.get('cmd');runCommand();}
   <form id="otpRequestForm">
     <div id="loginCompanyWrap" class="hidden">
       <label>Select Company</label>
-      <select name="company" id="loginCompany"><option value="">Select your company</option><option value="Tollyworld Landmark LLP">Tollyworld Landmark LLP</option><option value="Elite Hire">Elite Hire</option><option value="HyreStack">HyreStack</option><option value="GMS">GMS</option><option value="Air Grace">Air Grace</option><option value="Vertex">Vertex</option><option value="WeSource">WeSource</option><option value="Trivanta">Trivanta</option><option value="Redjinni">Redjinni</option><option value="AVANA">AVANA</option><option value="Pizza Wings">Pizza Wings</option><option value="MS Loan Guru">MS Loan Guru</option><option value="Sang Infra">Sang Infra</option><option value="TNV">TNV</option><option value="Homezone">Homezone</option><option value="Green Pellets">Green Pellets</option><option value="Jetking">Jetking</option><option value="SAF">SAF</option><option value="FundingPe">FundingPe</option></select>
+      <select name="company" id="loginCompany"><option value="">Select your company</option><option value="Tollyworld Landmark LLP">Tollyworld Landmark LLP</option><option value="Elite Hire">Elite Hire</option><option value="HyreStack">HyreStack</option><option value="GMS">GMS</option><option value="Air Grace">Air Grace</option><option value="Vertex">Vertex</option><option value="WeSource">WeSource</option><option value="Trivanta">Trivanta</option><option value="Redjinni">Redjinni</option><option value="AVANA">AVANA</option><option value="Pizza Wings">Pizza Wings</option><option value="MS Loan Guru">MS Loan Guru</option><option value="Sang Infra">Sang Infra</option><option value="TNV">TNV</option><option value="Homezone">Homezone</option><option value="Green Pellets">Green Pellets</option><option value="Jetking">Jetking</option><option value="SAF">SAF</option><option value="FundingPe">FundingPe</option><option value="The Startup Booster">The Startup Booster</option><option value="Viresta Hotels">Viresta Hotels</option><option value="Dhingra Trucking">Dhingra Trucking</option><option value="EquiHealth Laboratories">EquiHealth Laboratories</option><option value="Dwarka Realtors">Dwarka Realtors</option><option value="Home Loan Buddy">Home Loan Buddy</option><option value="BGrow">BGrow</option><option value="RupeeQ">RupeeQ</option><option value="FOX HR Services">FOX HR Services</option><option value="AiSensy">AiSensy</option><option value="Roof On Top Real Estate">Roof On Top Real Estate</option><option value="Better Career">Better Career</option><option value="Birla Fertility and IVF">Birla Fertility and IVF</option><option value="DICS Computer Education Faridabad">DICS Computer Education Faridabad</option></select>
     </div>
     <label id="loginLabel">Employee Code</label>
     <input name="phone" type="text" required maxlength="30" autocomplete="username">
@@ -6822,6 +6831,21 @@ if(q.get('cmd')){$('cmd').value=q.get('cmd');runCommand();}
 </dialog>
 
 <!-- Edit dialog (candidate / client) -->
+<dialog id="clientAccountDialog" aria-labelledby="clientAccountTitle">
+  <form id="clientAccountForm" method="dialog">
+    <h3 id="clientAccountTitle">Add Client Account</h3>
+    <label>Company Name</label><input name="company" required maxlength="160" placeholder="Company name">
+    <label>Contact Person</label><input name="contactPerson" maxlength="120" placeholder="Contact person">
+    <label>Email</label><input name="email" type="email" required maxlength="160" placeholder="Registered email">
+    <label>Phone / WhatsApp</label><input name="phone" maxlength="30" placeholder="Phone / WhatsApp">
+    <label>Status</label><select name="status"><option>Discussion</option><option>Active</option><option>Active Client</option><option>Ongoing Client</option><option>Lead</option><option>Only Mail Sent</option><option>WhatsApp Sent</option><option>Mail Done</option><option>Closed</option></select>
+    <div class="msg" id="clientAccountFormMsg" role="status"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button type="submit" class="small">Save Account</button>
+      <button type="button" class="small ghost" id="clientAccountCancelBtn">Cancel</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="editDialog">
   <h3 style="margin-top:0" id="editTitle">Edit</h3>
   <form id="editForm"><div id="editFields"></div>
@@ -9876,7 +9900,40 @@ function sortByStatusPriority(rows, priority) {
   const when = r => String(r.updatedAt || r.mailSentDate || r.createdAt || "");
   return rows.slice().sort((a, b) => (rank(a) - rank(b)) || when(b).localeCompare(when(a)));
 }
+
+/* Client Accounts owner panel (27 Dec): simple add/edit, save syncs to CRM via saveClient */
+let clientAccountEditId = "";
+function renderClientAccountsPanel() {
+  const panel = $("clientAccountsPanel");
+  if (!panel) return;
+  if (!session || session.role !== "owner") { panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+  const rows = sortByStatusPriority(clients.filter(c =>
+    ["Discussion","Active","Active Client","Ongoing Client"].includes(String(c.status || ""))), CLIENT_STATUS_PRIORITY);
+  $("clientAccountRows").innerHTML = rows.length ? rows.map(c =>
+    `<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-top:1px solid rgba(197,161,91,.35);flex-wrap:wrap">
+       <span><b>${esc(c.company)}</b> · ${esc(c.contactPerson || "—")} · ${esc(c.email || "—")} · ${esc(c.phone || "—")} · <span class="pill">${esc(c.status)}</span></span>
+       <button type="button" class="small ghost" onclick="openClientAccountEdit('${c.id}')">Edit</button>
+     </div>`).join("")
+    : '<p class="sub">No discussion client accounts yet.</p>';
+}
+function openClientAccountEdit(id) {
+  if (!session || session.role !== "owner") return;
+  const c = id ? clients.find(x => x.id === id) : null;
+  clientAccountEditId = c ? c.id : "";
+  const f = $("clientAccountForm");
+  f.reset();
+  $("clientAccountTitle").textContent = c ? "Edit Client Account" : "Add Client Account";
+  if (c) {
+    f.company.value = c.company || ""; f.contactPerson.value = c.contactPerson || "";
+    f.email.value = c.email || ""; f.phone.value = c.phone || "";
+    if ([...f.status.options].some(o => o.value === c.status)) f.status.value = c.status;
+  }
+  showMsg($("clientAccountFormMsg"), "", true);
+  $("clientAccountDialog").showModal();
+}
 function renderClients() {
+  renderClientAccountsPanel();
   const q = $("clientSearch").value.toLowerCase(),
         st = $("clientStatus").value, ty = $("clientType").value,
         industry = $("clientIndustry").value, requirement = $("clientRequirement").value,
@@ -11975,6 +12032,25 @@ function editClient(id) { openEdit("client", clients.find(c => c.id === id)); }
 function editInstitute(id) { openEdit("institute", institutes.find(i => i.id === id)); }
 $("addCandidateBtn").onclick = () => openEdit("candidate", null);
 $("addClientBtn").onclick = () => openEdit("client", null);
+$("addClientAccountBtn").onclick = () => openClientAccountEdit("");
+$("clientAccountCancelBtn").onclick = () => $("clientAccountDialog").close();
+$("clientAccountForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!session || session.role !== "owner") return;
+  const fd = Object.fromEntries(new FormData(e.target));
+  const existing = clientAccountEditId ? (clients.find(c => c.id === clientAccountEditId) || {}) : {};
+  const data = { ...existing, company: String(fd.company||"").trim(),
+    contactPerson: String(fd.contactPerson||"").trim(), email: String(fd.email||"").trim(),
+    phone: String(fd.phone||"").trim(), status: fd.status || "Discussion",
+    id: clientAccountEditId || undefined };
+  try {
+    await api("saveClient", { data });
+    $("clientAccountDialog").close();
+    await refreshAll();
+    showMsg($("clientAccountMsg"), "Account saved and synced to CRM.", true);
+    showMsg($("crmMsg"), "Client account saved and synced to CRM.", true);
+  } catch (err) { showMsg($("clientAccountFormMsg"), err.message, false); }
+});
 $("addInstituteBtn").onclick = () => openEdit("institute", null);
 $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
