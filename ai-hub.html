@@ -2111,8 +2111,8 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="portal-details" id="portalDetails">
         <h2>Portal <em>Details</em></h2>
         <div class="pd-grid">
-          <div class="pd-card"><h3>Looking for Job</h3></div>
-          <div class="pd-card"><h3>Looking for Staff</h3></div>
+          <div class="pd-card"><h3>Looking for Job</h3><ol><li>Register your profile free</li><li>Browse verified job openings</li><li>Apply and track your applications</li><li>Get job alerts for matching roles</li></ol></div>
+          <div class="pd-card"><h3>Looking for Staff</h3><ol><li>Share your hiring requirement</li><li>Review matched candidate profiles</li><li>Interview and select your team</li><li>Onboarding and HR support</li></ol></div>
         </div>
         <div class="pd-cats"><span>Sales</span><span>Tele Sales</span><span>HR</span><span>Accounts</span><span>Operations</span><span>Backend / MIS</span><span>Tech / AI</span><span>Fresher</span></div>
       </div>
@@ -6671,6 +6671,22 @@ if(q.get('cmd')){$('cmd').value=q.get('cmd');runCommand();}
 <a href="https://www.linkedin.com/in/nidhi-singh-389ab8176/" target="_blank" rel="noopener">LinkedIn</a>
 
 <a href="terms.html">Terms</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px;max-width:900px;margin:24px auto 0;text-align:left">
+<div><b style="color:#C5A15B">Company</b><ul style="list-style:none;padding:0;margin:10px 0;line-height:2">
+<li><a href="about-hr-world-prime.html">About HR World Prime</a></li>
+<li><a href="nidhi-tanwar.html">Founder &amp; Author</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="contact.html">Contact</a></li></ul></div>
+<div><b style="color:#C5A15B">Services</b><ul style="list-style:none;padding:0;margin:10px 0;line-height:2">
+<li><a href="recruitment-services.html">Recruitment Services</a></li>
+<li><a href="hire-staff.html">Hire Staff</a></li>
+<li><a href="campus-placement.html">Campus Placement</a></li></ul></div>
+<div><b style="color:#C5A15B">Jobs &amp; Books</b><ul style="list-style:none;padding:0;margin:10px 0;line-height:2">
+<li><a href="job-openings.html">Live Job Openings</a></li>
+<li><a href="fresher-jobs.html">Fresher Jobs</a></li>
+<li><a href="books.html">Books &amp; Publications</a></li>
+<li><a href="terms.html">Terms</a></li></ul></div>
 </div>
 <div class="fm-copy">© 2026 HR World Prime. All Rights Reserved.</div>
 </footer>
@@ -13607,6 +13623,202 @@ function renderPayroll(){
   }
 }
 </script>
+
+<script>
+/* payroll-sap-tally-24dec (part 2: load/save/exports/print/edit/delete)
+   Restored 28 Dec 2026 error repair. Backend actions verified in
+   backend/Code.gs: listPayroll, savePayroll, deletePayroll (owner-only),
+   listBookAuthors, updateBookAuthorStatus, deleteBookAuthor (owner-only).
+   PAYROLL_FIELDS backend me limited hain, isliye save sirf wahi fields
+   bhejta hai jo backend store karta hai; extra structure fields screen
+   calculation ke liye hain aur net backend dobara calculate karta hai. */
+function payrollMsg(text,ok){var el=document.getElementById("payrollMsg");if(el&&typeof showMsg==="function")showMsg(el,text,ok);}
+async function loadPayroll(){
+  var tb=document.getElementById("payrollRows");
+  try{
+    var r=await api("listPayroll",{});
+    _payrollRows=Array.isArray(r.payroll)?r.payroll:[];
+    renderPayroll();
+  }catch(err){
+    if(tb)tb.innerHTML='<tr><td colspan="9">'+pEsc(err.message||"Payroll could not load. Please retry.")+'</td></tr>';
+    payrollMsg(err.message||"Payroll could not load.",false);
+  }
+}
+function payrollCsvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function payrollDownload(name,content,type){
+  var blob=new Blob([content],{type:type||"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function payrollExport(kind){
+  var rows=payrollFiltered();
+  if(!rows.length){payrollMsg("No payroll records for this selection to export.",false);return;}
+  var head,lines;
+  if(kind==="bank"){
+    head=["Employee Name","Emp Code","Bank Name","Account No","IFSC","Net Salary","Month","Status"];
+    lines=rows.map(function(x){return [x.employeeName,x.empCode,x.bankName||"",x.accountNo||"",x.ifsc||"",payrollRowCalc(x).netSalary,x.month,x.status];});
+  }else if(kind==="journal"){
+    head=["Ledger Account","Debit","Credit"];
+    var sum={gross:0,ded:0,net:0,pf:0,esi:0,tds:0,pt:0},empPf=0,empEsi=0;
+    rows.forEach(function(x){var c=payrollRowCalc(x);sum.gross+=c.grossSalary;sum.ded+=c.totalDeductions;sum.net+=c.netSalary;
+      sum.pf+=prNum(x.pf);sum.esi+=prNum(x.esi);sum.tds+=prNum(x.tds);sum.pt+=prNum(x.pt);
+      empPf+=prNum(x.employerPf);empEsi+=prNum(x.employerEsi);});
+    lines=[["Salary Account",sum.gross,0],["Employer PF Contribution",empPf,0],["Employer ESI Contribution",empEsi,0],
+      ["PF Payable",0,sum.pf+empPf],["ESI Payable",0,sum.esi+empEsi],["Professional Tax Payable",0,sum.pt],
+      ["TDS Payable",0,sum.tds],["Other Deductions Payable",0,Math.max(0,sum.ded-sum.pf-sum.esi-sum.pt-sum.tds)],
+      ["Salary Payable / Bank",0,sum.net]].filter(function(l){return l[1]||l[2];});
+  }else if(kind==="form16"){
+    head=["Employee Name","PAN","Months","Gross Annual","TDS Annual"];
+    var by={};_payrollRows.forEach(function(x){var k=(x.empCode||x.employeeName||"")+"|"+(x.employeeName||"");
+      if(!by[k])by[k]={name:x.employeeName,pan:x.pan||"",months:0,gross:0,tds:0};
+      by[k].months++;by[k].gross+=payrollRowCalc(x).grossSalary;by[k].tds+=prNum(x.tds);if(x.pan)by[k].pan=x.pan;});
+    lines=Object.keys(by).map(function(k){var e=by[k];return [e.name,e.pan,e.months,e.gross,e.tds];});
+  }else if(kind==="gsttds"){
+    head=["Employee Name","Month","Gross Salary","TDS","GST on Salary"];
+    lines=rows.map(function(x){return [x.employeeName,x.month,payrollRowCalc(x).grossSalary,prNum(x.tds),0];});
+  }else{
+    head=["Month","Employee Name","Emp Code","Gross Salary","Present Days","Working Days","PF","ESI","PT","TDS","Other Deduction","Total Deductions","Net Salary","Employer Cost","Status","Paid Date"];
+    lines=rows.map(function(x){var c=payrollRowCalc(x);
+      return [x.month,x.employeeName,x.empCode,c.grossSalary,x.presentDays,x.workingDays,prNum(x.pf),prNum(x.esi),prNum(x.pt),prNum(x.tds),prNum(x.otherDeduction),c.totalDeductions,c.netSalary,c.ctc,x.status,x.paidDate||""];});
+  }
+  var csv=[head].concat(lines).map(function(r){return r.map(payrollCsvCell).join(",");}).join("\n");
+  payrollDownload("hwp-payroll-"+kind+".csv","\ufeff"+csv);
+  payrollMsg("Export downloaded: "+kind+" ("+lines.length+" row(s)).",true);
+}
+function payrollExportExcel(){
+  var rows=payrollFiltered();
+  if(!rows.length){payrollMsg("No payroll records for this selection to export.",false);return;}
+  var html="<table><tr><th>Month</th><th>Employee</th><th>Emp Code</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th></tr>"
+    +rows.map(function(x){var c=payrollRowCalc(x);
+      return "<tr><td>"+pEsc(x.month)+"</td><td>"+pEsc(x.employeeName)+"</td><td>"+pEsc(x.empCode||"")+"</td><td>"+c.grossSalary+"</td><td>"+c.totalDeductions+"</td><td>"+c.netSalary+"</td><td>"+pEsc(x.status)+"</td></tr>";}).join("")
+    +"</table>";
+  payrollDownload("hwp-payroll-register.xls","\ufeff"+html,"application/vnd.ms-excel;charset=utf-8");
+  payrollMsg("Excel register downloaded ("+rows.length+" row(s)).",true);
+}
+function payrollPrintWindow(title,bodyHtml){
+  var w=window.open("","_blank");
+  if(!w){payrollMsg("Print window was blocked by the browser. Please allow pop-ups and retry.",false);return;}
+  w.document.write("<!DOCTYPE html><html><head><title>"+pEsc(title)+"</title>"
+    +"<style>body{font-family:Arial,sans-serif;color:#123B2F;margin:32px}h1{font-size:22px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #C5A15B;padding:8px;text-align:left}th{background:#123B2F;color:#F7F3E8}</style></head><body>"
+    +"<h1>HR World Prime — "+pEsc(title)+"</h1>"+bodyHtml+"</body></html>");
+  w.document.close();w.focus();w.print();
+}
+function payrollPrintRegister(){
+  var rows=payrollFiltered();
+  if(!rows.length){payrollMsg("No payroll records for this selection to print.",false);return;}
+  var body="<table><tr><th>Month</th><th>Employee</th><th>Gross</th><th>Deductions</th><th>Net Salary</th><th>Status</th></tr>"
+    +rows.map(function(x){var c=payrollRowCalc(x);
+      return "<tr><td>"+pEsc(x.month)+"</td><td>"+pEsc(x.employeeName)+"</td><td>"+prMoney(c.grossSalary)+"</td><td>"+prMoney(c.totalDeductions)+"</td><td>"+prMoney(c.netSalary)+"</td><td>"+pEsc(x.status)+"</td></tr>";}).join("")
+    +"</table>";
+  payrollPrintWindow("Salary Register",body);
+}
+function printPayslip(i){
+  var x=_payrollRows[i];if(!x){payrollMsg("Payroll record not found. Please refresh.",false);return;}
+  var c=payrollCalc(x);
+  var body="<p><b>"+pEsc(x.employeeName)+"</b>"+(x.empCode?" · "+pEsc(x.empCode):"")+" · Month: "+pEsc(x.month)+"</p>"
+    +"<table><tr><th>Earnings</th><th>Amount</th><th>Deductions</th><th>Amount</th></tr>"
+    +"<tr><td>Basic Pay</td><td>"+prMoney(c.earnedBasic)+"</td><td>PF</td><td>"+prMoney(c.pf)+"</td></tr>"
+    +"<tr><td>HRA</td><td>"+prMoney(c.earnedHra)+"</td><td>ESI</td><td>"+prMoney(c.esi)+"</td></tr>"
+    +"<tr><td>Conveyance</td><td>"+prMoney(c.earnedConv)+"</td><td>Professional Tax</td><td>"+prMoney(c.pt)+"</td></tr>"
+    +"<tr><td>Special Allowance</td><td>"+prMoney(c.earnedSpecial)+"</td><td>TDS</td><td>"+prMoney(c.tds)+"</td></tr>"
+    +"<tr><td>Gross Salary</td><td><b>"+prMoney(c.grossSalary)+"</b></td><td>Total Deductions</td><td><b>"+prMoney(c.totalDeductions)+"</b></td></tr>"
+    +"</table><p>Net Salary: <b>"+prMoney(prNum(x.netSalary)||c.netSalary)+"</b> · Status: "+pEsc(x.status)+"</p>";
+  payrollPrintWindow("Payslip",body);
+}
+function editPayrollRow(i){
+  var x=_payrollRows[i],form=document.getElementById("payrollForm");
+  if(!x||!form){payrollMsg("Payroll record not found. Please refresh.",false);return;}
+  Object.keys(x).forEach(function(k){var el=form.elements[k];if(el)el.value=x[k]==null?"":x[k];});
+  if(form.elements.id)form.elements.id.value=x.id||"";
+  form.scrollIntoView({behavior:"smooth",block:"start"});
+  payrollMsg("Editing "+(x.employeeName||"payroll record")+" — change karke Save Payroll dabaiye.",true);
+}
+async function deletePayrollRow(id){
+  if(!id){payrollMsg("Payroll record id missing. Please refresh.",false);return;}
+  if(!window.confirm("Delete this payroll record permanently? This cannot be undone."))return;
+  try{
+    await api("deletePayroll",{id:id});
+    _payrollRows=_payrollRows.filter(function(x){return String(x.id)!==String(id);});
+    renderPayroll();payrollMsg("Payroll record deleted.",true);
+  }catch(err){payrollMsg(err.message||"Delete failed. Record is unchanged.",false);}
+}
+(function payrollFormWire(){
+  var form=document.getElementById("payrollForm");if(!form)return;
+  ["payrollMonthFilter","payrollSearch"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener("input",renderPayroll);
+  });
+  var clear=document.getElementById("payrollClearBtn");
+  if(clear)clear.addEventListener("click",function(){form.reset();if(form.elements.id)form.elements.id.value="";payrollMsg("Form cleared for a new entry.",true);});
+  var att=document.getElementById("payrollAttendanceBtn");
+  if(att)att.addEventListener("click",async function(){
+    try{
+      var month=(form.elements.month&&form.elements.month.value)||new Date().toISOString().slice(0,7);
+      var data=await api("attendanceList",{month:month});
+      var members=(data&&data.members)||[];
+      var code=String((form.elements.empCode&&form.elements.empCode.value)||"").trim().toLowerCase();
+      var name=String((form.elements.employeeName&&form.elements.employeeName.value)||"").trim().toLowerCase();
+      var m=members.filter(function(x){
+        return (code&&String(x.empCode||"").toLowerCase()===code)||(name&&String(x.name||"").toLowerCase()===name);
+      })[0];
+      if(!m){payrollMsg("Attendance me ye employee nahi mila. Emp Code ya naam check karke retry kijiye.",false);return;}
+      if(form.elements.presentDays)form.elements.presentDays.value=(m.counts&&m.counts.present)||0;
+      payrollMsg("Present days attendance se bhar diye: "+(((m.counts||{}).present)||0)+".",true);
+    }catch(err){payrollMsg(err.message||"Attendance could not load.",false);}
+  });
+  form.addEventListener("submit",async function(ev){
+    ev.preventDefault();
+    var fd=new FormData(form),d={};
+    fd.forEach(function(v,k){d[k]=v;});
+    var calc=payrollCalc(d);
+    /* Backend PAYROLL_FIELDS sirf ye store karta hai */
+    var payload={id:d.id||"",month:d.month,empCode:d.empCode,employeeName:d.employeeName,
+      email:d.email,monthlySalary:prNum(d.monthlySalary),workingDays:prNum(d.workingDays)||26,
+      presentDays:prNum(d.presentDays),leaveDays:prNum(d.leaveDays),
+      allowances:prNum(d.allowances)+calc.overtimeAmount+calc.bonus+calc.incentive,
+      pf:calc.pf,esi:calc.esi,tds:calc.tds,
+      otherDeduction:calc.pt+calc.otherDeduction,
+      status:d.status,paidDate:d.paidDate,notes:d.notes};
+    try{
+      await api("savePayroll",{data:payload});
+      payrollMsg("Payroll saved. Net salary "+prMoney(calc.netSalary)+".",true);
+      form.reset();if(form.elements.id)form.elements.id.value="";
+      await loadPayroll();
+    }catch(err){payrollMsg(err.message||"Payroll save failed. Record is unchanged.",false);}
+  });
+})();
+/* ---- Book Authors (owner-only) ---- */
+var _bookAuthorRows=[];
+async function loadBookAuthors(){
+  var tb=document.getElementById("bookAuthorRows");
+  try{
+    var r=await api("listBookAuthors",{});
+    _bookAuthorRows=Array.isArray(r.bookAuthors)?r.bookAuthors:[];
+    if(!tb)return;
+    var statuses=["New","Under Review","Connected","Listed","Closed"];
+    tb.innerHTML=_bookAuthorRows.length?_bookAuthorRows.map(function(x){
+      var opts=statuses.map(function(s){
+        return '<option'+(s===x.status?" selected":"")+'>'+pEsc(s)+"</option>";}).join("");
+      return "<tr><td>"+pEsc(String(x.createdAt||"").slice(0,10))+"</td><td><b>"+pEsc(x.authorName)+"</b></td><td>"
+        +pEsc(x.bookTitle)+"</td><td>"+pEsc(x.whatsapp)+"</td><td>"+pEsc(x.status)+"</td>"
+        +'<td><select onchange="updateBookAuthorStatusRow(\''+pEsc(x.id)+'\',this.value)">'+opts+"</select> "
+        +'<button type="button" class="small ghost" onclick="deleteBookAuthorRow(\''+pEsc(x.id)+'\')">Delete</button></td></tr>';
+    }).join(""):'<tr><td colspan="6">No book author submissions yet.</td></tr>';
+  }catch(err){
+    if(tb)tb.innerHTML='<tr><td colspan="6">'+pEsc(err.message||"Book authors could not load. Please retry.")+'</td></tr>';
+  }
+}
+async function updateBookAuthorStatusRow(id,status){
+  try{await api("updateBookAuthorStatus",{id:id,status:status});await loadBookAuthors();}
+  catch(err){window.alert(err.message||"Status update failed. Record is unchanged.");await loadBookAuthors();}
+}
+async function deleteBookAuthorRow(id){
+  if(!window.confirm("Delete this book author record permanently? This cannot be undone."))return;
+  try{await api("deleteBookAuthor",{id:id});await loadBookAuthors();}
+  catch(err){window.alert(err.message||"Delete failed. Record is unchanged.");}
+}
+</script>
 <script>
 /* ===== HWP Books storefront + account + Manage Books (frontend only) =====
    Rules: book price kabhi screen par nahi (cart/checkout/orders me bhi nahi);
@@ -15454,12 +15666,12 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 </style>
 
 <style>/* hwp-guru-24dec live: WhatsApp ke upar, sab screens par global */
-#hwpGuruBtn{position:fixed;right:18px;bottom:146px;z-index:9997;display:flex;align-items:center;gap:9px;border-radius:999px;cursor:pointer;font-weight:700;box-shadow:0 10px 26px rgba(16,59,46,.28);background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;padding:13px 19px;font-size:15px;font-family:Inter,system-ui,sans-serif}
+#hwpGuruBtn{position:fixed;right:18px;bottom:146px;z-index:9997;display:flex;align-items:center;gap:9px;border-radius:999px;cursor:pointer;font-weight:700;box-shadow:0 10px 26px rgba(16,59,46,.28);background:linear-gradient(160deg,#123B2F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;padding:13px 19px;font-size:15px;font-family:Inter,system-ui,sans-serif}
 #hwpGuruBtn .dot{width:9px;height:9px;border-radius:50%;background:#DCC38C;box-shadow:0 0 0 4px rgba(220,195,140,.25)}
 
 #hwpGuruPanel{position:fixed;right:18px;bottom:212px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 232px);overflow-y:auto;background:#F7F3E8;border:1.5px solid #C5A253;border-radius:20px;box-shadow:0 24px 60px rgba(16,59,46,.35);z-index:9998;display:none}
 #hwpGuruPanel.open{display:block}
-.hwp-guru-head{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;padding:18px 20px;display:flex;gap:13px;align-items:center;border-radius:18px 18px 0 0}
+.hwp-guru-head{background:linear-gradient(160deg,#123B2F,#173F35);color:#F7F3E8;padding:18px 20px;display:flex;gap:13px;align-items:center;border-radius:18px 18px 0 0}
 .hwp-guru-ava{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCC38C,#C5A253);color:#173F35;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
 .hwp-guru-head b{display:block;font-size:18px}.hwp-guru-head span{display:block;font-size:12.5px;color:#DCC38C;margin-top:2px}
 #hwpGuruClose{margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
@@ -15484,17 +15696,17 @@ button.small:not(.ghost),.btn-primary{background:linear-gradient(180deg,#E9D9AE,
 .hwp-guru-rep p{font-size:13.5px;line-height:1.65;color:#3c453f;margin-top:12px}
 .hwp-guru-rep p b{color:#174D3A}
 .hwp-guru-disc{margin-top:13px;font-size:12px;line-height:1.55;color:#68716B;border-top:1px dashed #d8c99a;padding-top:11px}
-@media(max-width:560px){#hwpGuruPanel{right:12px;bottom:204px;max-height:calc(100dvh - 220px)}#hwpGuruBtn{right:12px;bottom:138px}}}
+@media(max-width:560px){#hwpGuruPanel{right:12px;bottom:204px;max-height:calc(100dvh - 220px)}#hwpGuruBtn{right:12px;bottom:138px}}
 
 .hwp-guru-chat{margin-top:16px;border-top:1px dashed #d8c99a;padding-top:14px}
 .hwp-guru-chat h4{color:#174D3A;font-size:15px;margin-bottom:8px}
 #hwpGuruMsgs{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:10px}
 .hwp-guru-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6;color:#202923;white-space:pre-line}
 .hwp-guru-msg.bot{background:#fff;border:1px solid #e4d9bd;border-bottom-left-radius:5px;align-self:flex-start}
-.hwp-guru-msg.me{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border-bottom-right-radius:5px;align-self:flex-end}
+.hwp-guru-msg.me{background:linear-gradient(160deg,#123B2F,#173F35);color:#F7F3E8;border-bottom-right-radius:5px;align-self:flex-end}
 .hwp-guru-ask{display:flex;gap:8px}
 #hwpGuruQ{flex:1;min-width:0}
-#hwpGuruAsk{background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;border-radius:999px;padding:0 18px;font-weight:700;cursor:pointer}
+#hwpGuruAsk{background:linear-gradient(160deg,#123B2F,#173F35);color:#F7F3E8;border:1.5px solid #C5A253;border-radius:999px;padding:0 18px;font-weight:700;cursor:pointer}
 .hwp-guru-quick{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
 .hwp-guru-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.hwp-guru-table th,.hwp-guru-table td{border:1px solid #e4d9bd;padding:7px 8px;text-align:left;color:#3c453f}.hwp-guru-table th{background:#173F35;color:#F7F3E8}
 .hwp-guru-quick button{background:#fff;border:1.5px solid #C5A253;color:#173F35;font-weight:600;font-size:12.5px;border-radius:999px;padding:7px 12px;cursor:pointer}
@@ -16261,7 +16473,7 @@ function showGate(){
   }
   var logged=!!role()||!!applyTok();
   var inner='<div style="background:#F7F3E8;border:1.5px solid #C5A253;border-radius:20px;max-width:420px;width:100%;max-height:92dvh;overflow-y:auto;box-shadow:0 24px 60px rgba(16,59,46,.4);font-family:Inter,system-ui,sans-serif">'
-    +'<div style="background:linear-gradient(160deg,#2A1E4F,#173F35);color:#F7F3E8;padding:18px 20px;border-radius:18px 18px 0 0;display:flex;align-items:center;gap:12px">'
+    +'<div style="background:linear-gradient(160deg,#123B2F,#173F35);color:#F7F3E8;padding:18px 20px;border-radius:18px 18px 0 0;display:flex;align-items:center;gap:12px">'
     +'<div style="width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#DCC38C,#C5A253);color:#173F35;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;flex:none">✦</div>'
     +'<div><b style="display:block;font-size:17px">HWP Guru</b><span style="display:block;font-size:12.5px;color:#DCC38C;margin-top:2px">Full Kundli · D-Charts · Marriage · Career</span></div>'
     +'<button type="button" id="hwpGuruGateClose" aria-label="Close" style="margin-left:auto;background:transparent;border:1px solid rgba(220,195,140,.6);color:#F7F3E8;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer">×</button></div>'
@@ -16478,10 +16690,12 @@ html,body{overflow-x:clip}
 #hwpGuruPanel{right:12px!important;bottom:66px!important;max-height:calc(100dvh - 150px)!important}
 #hwpAsstPanel{right:12px!important;bottom:66px!important;max-height:min(640px,calc(100dvh - 150px))!important}
 @media(max-width:700px){
- #hwpAsstBtn{right:8px!important;bottom:8px!important;padding:9px 12px!important;font-size:12.5px!important}
- .hwp-wa-float{right:158px!important;bottom:8px!important;width:40px!important;height:40px!important}
- #hwpGuruBtn{right:206px!important;bottom:8px!important;padding:9px 11px!important;font-size:12.5px!important}
- #hwpGuruPanel,#hwpAsstPanel{right:8px!important;bottom:60px!important}
+ /* repair-28dec: chhoti screen par teeno ek line me overflow hote the —
+    ab right side vertical stack, overlap 0, tap area 44px+ */
+ #hwpAsstBtn{right:8px!important;bottom:8px!important;padding:11px 14px!important;font-size:12.5px!important;min-height:44px}
+ .hwp-wa-float{right:8px!important;bottom:60px!important;width:44px!important;height:44px!important}
+ #hwpGuruBtn{right:8px!important;bottom:112px!important;padding:11px 13px!important;font-size:12.5px!important;min-height:44px}
+ #hwpGuruPanel,#hwpAsstPanel{right:8px!important;bottom:164px!important;max-height:calc(100dvh - 180px)!important}
 }
 </style>
 
@@ -16492,7 +16706,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 <script>/* hide-floaters-aiteam-25dec: Nidhi - AI Team screen se Guru/WhatsApp/Assistant hata do; baaki screens par normal. */
 (function(){var ids=['hwpGuruBtn','hwpAsstBtn'];function sync(){var tab=document.getElementById('tab-aiteam');var on=tab&&!tab.classList.contains('hidden')&&tab.offsetParent!==null;ids.forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=on?'none':'';});document.querySelectorAll('.hwp-wa-float').forEach(function(e){e.style.display=on?'none':'';});if(on){['hwpGuruPanel','hwpAsstPanel'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}}
-setInterval(sync,400);document.addEventListener('click',function(){setTimeout(sync,80)});sync();})();
+(window.__hwpTick=window.__hwpTick||[]).push(sync);document.addEventListener('click',function(){setTimeout(sync,80)});sync();})();
 </script>
 
 <style>/* office-fullwidth-floor-25dec: Nidhi - screen cut ho rahi hai, poori dikhao + floor thoda badhiya karo.
@@ -17531,8 +17745,8 @@ function build(){
      });
    });
  }
- enhanceCards();setInterval(enhanceCards,2500);
- if(window.MutationObserver){var mo=new MutationObserver(function(){enhanceCards()});mo.observe(document.body,{childList:true,subtree:true});}
+ enhanceCards();(window.__hwpTick=window.__hwpTick||[]).push(enhanceCards);
+ /* repair-28dec: document.body subtree observer hata, shared tick par enhanceCards */
 
  // Client table: Recommend column yahi screen par (existing columns move nahi)
  function enhanceClientTable(){
@@ -17578,7 +17792,7 @@ function build(){
    panel.scrollIntoView({behavior:'smooth',block:'start'});
    window.hwpLastClientRec={company:company,count:scored.length};
  }
- enhanceClientTable();setInterval(enhanceClientTable,2500);
+ enhanceClientTable();(window.__hwpTick=window.__hwpTick||[]).push(enhanceClientTable);
 
  // Smooth reflect: naya version aaye to refresh pill, purana cache atke nahi
  (function(){
@@ -18303,7 +18517,7 @@ function enhanceCandidateDetails(){
     extra.forEach(function(e,k){var td=document.createElement("td");td.className="hwp-extra-td";td.innerHTML=e[1](c);tr.insertBefore(td,tr.children[idx+k]||null);});
   });
 }
-enhanceCandidateDetails();setInterval(enhanceCandidateDetails,4000);
+enhanceCandidateDetails();(window.__hwpTick=window.__hwpTick||[]).push(enhanceCandidateDetails);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhanceCandidateDetails);
 window.hwpPremiumClientAccounts=renderPremiumClientAccounts;
 })();
@@ -18421,7 +18635,7 @@ function run(){
   }catch(e){}
   busy=false;
 }
-run();setInterval(run,4000);
+run();(window.__hwpTick=window.__hwpTick||[]).push(run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
 if(window.MutationObserver){
   var pending=false;
@@ -18433,7 +18647,7 @@ if(window.MutationObserver){
     var el=document.getElementById(id);
     if(el)mo.observe(el,{childList:true});
   });
-  mo.observe(document.body,{childList:true});
+  /* repair-28dec: document.body observer hata — sirf table observers */
 }
 window.hwpPremiumV2=run;
 })();
@@ -18547,18 +18761,21 @@ function addCols(tbodyId,rows,cols){
   var head=table.querySelector("thead tr");if(!head)return;
   var existing={};for(var i=0;i<head.children.length;i++)existing[(head.children[i].textContent||"").trim()]=1;
   var missing=cols.filter(function(col){return !existing[col[0]];});
-  if(!missing.length)return;
+  /* repair-28dec: header pehle se ho to bhi fresh rows ko cells chahiye,
+     warna header/row column count mismatch hota hai */
+  var cellCols=missing.length?missing:cols.filter(function(col){return existing[col[0]];});
   var actIdx=-1;for(var j=0;j<head.children.length;j++)if((head.children[j].textContent||"").trim()==="Actions")actIdx=j;
   if(actIdx<0)actIdx=head.children.length;
   missing.forEach(function(col,k){
     var th=document.createElement("th");th.className="hwp-allcol-th";th.textContent=col[0];
     head.insertBefore(th,head.children[actIdx+k]||null);
   });
+  if(!cellCols.length)return;
   tbody.querySelectorAll("tr").forEach(function(tr,i){
     if(tr.querySelector(".hwp-allcol-td")||tr.children.length<5)return;
     var rec=rows[i];if(!rec)return;
     var idx=tr.children.length-1;
-    missing.forEach(function(col,k){
+    cellCols.forEach(function(col,k){
       var td=document.createElement("td");td.className="hwp-allcol-td";td.innerHTML=col[1](rec);
       tr.insertBefore(td,tr.children[idx+k]||null);
     });
@@ -18573,7 +18790,7 @@ function run(){
   }catch(e){}
   busy=false;
 }
-run();setInterval(run,4000);
+run();(window.__hwpTick=window.__hwpTick||[]).push(run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
 window.hwpUniformV3=run;
 })();
@@ -18631,7 +18848,7 @@ function run(){
   try{pagerFor("candRows","Candidates");pagerFor("clientRows","Clients");}catch(e){}
   busy=false;
 }
-run();setInterval(run,2500);
+run();(window.__hwpTick=window.__hwpTick||[]).push(run);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
 window.hwpPerfV4=run;
 })();
@@ -18921,4 +19138,12 @@ window.hwpRecommendsTab={open:openTab,render:renderList};
 })();
 </script>
 
+<script>/* repair-28dec: ek hi shared tick — alag-alag setInterval loops band,
+   hidden tab par kaam nahi, feature sab wahi */
+(function(){if(window.__hwpTickTimer)return;
+window.__hwpTickTimer=setInterval(function(){
+  if(document.hidden)return;
+  (window.__hwpTick||[]).forEach(function(fn){try{fn();}catch(e){}});
+},4000);})();
+</script>
 </body></html>
