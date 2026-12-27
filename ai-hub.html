@@ -18301,4 +18301,134 @@ window.hwpPremiumClientAccounts=renderPremiumClientAccounts;
 })();
 </script>
 
+<!-- HWP premium fix v2 — 27 Dec 2026, Nidhi Ma'am screenshot: recommendation cards purane format me,
+     candidate table me Recommends column dikh nahi raha tha (Status ke baad far-right offscreen tha)
+     aur row height bahut zyada thi. Fix: Recommends column Candidate/Company ke just baad visible,
+     compact rows, cards numbered premium. Layout ke baaki hisse move 0, data change 0. -->
+<style id="hwp-premium-v2-css">
+/* ---- Tables: compact premium, row height control ---- */
+#tab-candidates tbody td,#tab-clients tbody td{padding:9px 10px!important;font-size:13px;line-height:1.45;vertical-align:top}
+#tab-candidates thead th,#tab-clients thead th{padding:11px 10px!important}
+#tab-candidates td.hwp-remarks-td,#tab-clients td.hwp-remarks-td{min-width:170px;max-width:230px}
+#tab-candidates td.hwp-remarks-td .hwp-clamp,#tab-clients td.hwp-remarks-td .hwp-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#3D554A;font-size:12.5px}
+#tab-candidates td.hwp-profile-td{max-width:190px}
+#tab-clients td.hwp-profile-td{max-width:220px}
+/* Recommends column: visible jagah, compact 5+5 */
+th.hwp-recommends-th{min-width:720px!important;max-width:720px;background:linear-gradient(180deg,#123B2F,#0E2A22)!important;color:#F3E7C8!important}
+td.hwp-recommends-td{min-width:720px!important;max-width:720px;padding:8px!important;background:#FFFDF7!important}
+.hwp-recommends-list{grid-template-columns:repeat(5,minmax(130px,1fr))!important;gap:6px!important}
+.hwp-recommends-list li{padding:6px 8px!important;font-size:12px!important;line-height:1.35!important;border-radius:10px!important}
+.hwp-recommends-list .hwp-rec-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.hwp-recommends-list .hwp-rec-link{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94px;display:inline-block;vertical-align:bottom}
+/* ---- Recommendation card panels: numbered premium ---- */
+#hwpTeamCandRecs,#hwpTeamClientRecs,#hwpCandRecs,#hwpClientRecs,#hwpClientRecPanel{
+  border:1px solid #E3D5B4!important;border-top:4px solid #C5A15B!important;border-radius:20px!important;
+  background:linear-gradient(165deg,#FFFDF7,#FBF4E1)!important;box-shadow:0 24px 60px rgba(18,59,47,.14)!important;padding:22px!important;margin:16px 0!important}
+#hwpTeamCandRecs h3,#hwpTeamClientRecs h3,#hwpCandRecs h3,#hwpClientRecs h3,#hwpClientRecPanel h3{
+  font-family:Georgia,'Playfair Display',serif!important;font-size:26px!important;color:#123B2F!important;margin:0 0 4px!important}
+#hwpTeamCandRecs .jobs-grid,#hwpTeamClientRecs .jobs-grid,#hwpCandRecs .jobs-grid,#hwpClientRecs .jobs-grid,#hwpClientRecPanel .jobs-grid{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(262px,1fr))!important;gap:14px!important}
+.hwp-rec-card-v2{position:relative;background:linear-gradient(165deg,#FFFFFF,#FCF8EE)!important;border:1px solid #E3D5B4!important;
+  border-top:3px solid #C5A15B!important;border-radius:16px!important;padding:16px 16px 14px!important;
+  box-shadow:0 10px 28px rgba(18,59,47,.08)!important;min-height:0!important}
+.hwp-rec-card-v2:hover{transform:translateY(-3px);border-color:#C5A15B!important;box-shadow:0 20px 44px rgba(18,59,47,.16)!important}
+.hwp-rec-card-v2.hwp-rec-first{background:linear-gradient(165deg,#FFF8E6,#F8EFD8)!important;border-color:#C5A15B!important}
+.hwp-rec-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.hwp-rec-rank{flex:none;width:26px;height:26px;border-radius:50%;background:#123B2F;color:#F3E7C8;
+  font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.hwp-rec-first .hwp-rec-rank{background:linear-gradient(145deg,#C5A15B,#96742F);color:#FFF8E6}
+.hwp-rec-ava{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#FFF6DE;background:linear-gradient(145deg,#1B4D3D,#123B2F);border:1px solid rgba(197,161,91,.5)}
+.hwp-rec-card-v2 h3{font-family:Georgia,'Playfair Display',serif!important;font-size:18px!important;line-height:1.3;color:#0E2A22!important;margin:0!important}
+.hwp-rec-card-v2 .job-meta{font-size:13px!important;line-height:1.55!important;color:#33544A!important;margin:0 0 8px!important}
+.hwp-rec-card-v2 .hwp-match{display:inline-block;background:linear-gradient(180deg,#e8c66a,#b98a2e);color:#1c1403;font-weight:900;
+  border-radius:999px;padding:3px 12px;font-size:12.5px;box-shadow:0 6px 18px rgba(185,138,46,.35)}
+.hwp-rec-card-v2 .hwp-chip{display:inline-block;background:#123B2F;color:#F7EFDB;border:1px solid rgba(232,200,115,.5);
+  border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:650;margin:2px 3px 2px 0;text-transform:capitalize}
+</style>
+<script id="hwp-premium-v2-js">
+(function(){
+"use strict";
+function initials(name){var w=String(name||"?").trim().split(/\s+/);return ((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase();}
+/* 1) Recommendation cards -> numbered premium (rank + avatar + first gold) */
+function upgradeCards(){
+  ["hwpTeamCandRecs","hwpTeamClientRecs","hwpCandRecs","hwpClientRecs","hwpClientRecPanel"].forEach(function(id){
+    var panel=document.getElementById(id);if(!panel)return;
+    panel.querySelectorAll(".job-card").forEach(function(card,i){
+      if(card.dataset.hwpV2)return;card.dataset.hwpV2="1";
+      card.classList.add("hwp-rec-card-v2");
+      if(i===0)card.classList.add("hwp-rec-first");
+      var h3=card.querySelector("h3");
+      var head=document.createElement("div");head.className="hwp-rec-head";
+      head.innerHTML='<span class="hwp-rec-rank">'+(i+1)+'</span><span class="hwp-rec-ava">'+initials(h3?h3.textContent:"?")+'</span>';
+      if(h3){card.insertBefore(head,h3);head.appendChild(h3);}
+      else card.insertBefore(head,card.firstChild);
+    });
+  });
+}
+/* 2) Recommends column Candidate/Company ke just baad (visible), Remarks clamp */
+function fixTable(tbodyId){
+  var tbody=document.getElementById(tbodyId);if(!tbody)return;
+  var table=tbody.closest("table");if(!table)return;
+  var head=table.querySelector("thead tr");if(!head)return;
+  var ths=head.children,recTh=null,remarksIdx=-1,profileIdx=-1;
+  for(var i=0;i<ths.length;i++){
+    if(ths[i].classList.contains("hwp-recommends-th"))recTh=ths[i];
+    var t=(ths[i].textContent||"").trim();
+    if(t==="Remarks")remarksIdx=i;
+    if(t==="Profile"||t==="Requirement")profileIdx=i;
+  }
+  if(recTh&&head.children[1]!==recTh)head.insertBefore(recTh,head.children[1]||null);
+  tbody.querySelectorAll("tr").forEach(function(tr){
+    var recTd=tr.querySelector(".hwp-recommends-td");
+    if(recTd&&tr.children[1]!==recTd)tr.insertBefore(recTd,tr.children[1]||null);
+    if(remarksIdx>=0){
+      /* remarks cell rec column move ke baad shift ho sakta hai: text se pehchano nahi,
+         isliye original index par rec-move adjustment */
+      var idx=remarksIdx;
+      var cell=tr.children[idx];
+      if(cell&&!cell.classList.contains("hwp-remarks-td")&&!cell.classList.contains("hwp-recommends-td")){
+        cell.classList.add("hwp-remarks-td");
+        if(!cell.querySelector(".hwp-clamp")){
+          var txt=cell.textContent||"";
+          cell.title=txt;
+          cell.innerHTML='<span class="hwp-clamp"></span>';
+          cell.querySelector(".hwp-clamp").textContent=txt;
+        }
+      }
+    }
+    if(profileIdx>=0){
+      var pIdx=profileIdx;
+      var pCell=tr.children[pIdx];
+      if(pCell&&!pCell.classList.contains("hwp-recommends-td"))pCell.classList.add("hwp-profile-td");
+    }
+  });
+}
+var busy=false;
+function run(){
+  if(busy)return;busy=true;
+  try{
+    if(window.hwpRecommendsEnhance)window.hwpRecommendsEnhance();
+    upgradeCards();fixTable("candRows");fixTable("clientRows");
+  }catch(e){}
+  busy=false;
+}
+run();setInterval(run,1500);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
+if(window.MutationObserver){
+  var pending=false;
+  var mo=new MutationObserver(function(){
+    if(pending)return;pending=true;
+    setTimeout(function(){pending=false;run();},120);
+  });
+  ["candRows","clientRows","candHead"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)mo.observe(el,{childList:true});
+  });
+  mo.observe(document.body,{childList:true});
+}
+window.hwpPremiumV2=run;
+})();
+</script>
+
 </body></html>
