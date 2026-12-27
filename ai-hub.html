@@ -17999,21 +17999,29 @@ function buildPools(){
     return{c:c,set:set,city:cityOf(c.location)};
   });
 }
-function topTen(wantText,city,pool){
-  var want=toks(wantText),scored=[],rest=[];
+function poolIndex(pool){
+  if(pool._idx)return pool._idx;
+  var byTok={},byCity={};
   for(var i=0;i<pool.length;i++){
-    var p=pool[i],hit=0;
-    for(var j=0;j<want.length;j++)if(p.set[want[j]])hit++;
-    var score=want.length?Math.round(hit/want.length*100):0;
-    var sameCity=(city&&p.city&&p.city===city)?1:0;
-    var item={p:p,score:score,sameCity:sameCity};
-    if(score>0)scored.push(item);else rest.push(item);
+    var p=pool[i];
+    for(var t in p.set){(byTok[t]||(byTok[t]=[])).push(i);}
+    if(p.city)(byCity[p.city]||(byCity[p.city]=[])).push(i);
   }
+  pool._idx={byTok:byTok,byCity:byCity};return pool._idx;
+}
+function topTen(wantText,city,pool){
+  /* Performance v4: indexed matching — poora pool scan nahi, sirf token/city match wale */
+  var want=toks(wantText),idx=poolIndex(pool),hits={},i,j;
+  for(j=0;j<want.length;j++){var lst=idx.byTok[want[j]]||[];for(i=0;i<lst.length;i++)hits[lst[i]]=(hits[lst[i]]||0)+1;}
+  var scored=[];
+  for(var k in hits){var p=pool[k];scored.push({p:p,score:want.length?Math.round(hits[k]/want.length*100):0,sameCity:(city&&p.city&&p.city===city)?1:0});}
   scored.sort(function(a,b){return b.score-a.score||b.sameCity-a.sameCity||((a.p.pri||0)-(b.p.pri||0));});
   var out=scored.slice(0,10);
   if(out.length<10){
-    rest.sort(function(a,b){return b.sameCity-a.sameCity||((a.p.pri||0)-(b.p.pri||0));});
-    out=out.concat(rest.slice(0,10-out.length));
+    var seen={};out.forEach(function(x){seen[pool.indexOf(x.p)]=1;});
+    var fill=(city&&idx.byCity[city])||[];
+    for(i=0;i<fill.length&&out.length<10;i++){if(!seen[fill[i]]){seen[fill[i]]=1;out.push({p:pool[fill[i]],score:0,sameCity:1});}}
+    for(i=0;i<pool.length&&out.length<10;i++){if(!seen[i]){seen[i]=1;out.push({p:pool[i],score:0,sameCity:0});}}
   }
   return out;
 }
@@ -18034,8 +18042,8 @@ function pump(){
   if(pumping)return;pumping=true;
   (function step(){
     var n=0;
-    while(queue.length&&n<8){try{queue.shift()();}catch(e){}n++;}
-    if(queue.length)setTimeout(step,30);
+    while(queue.length&&n<2){try{queue.shift()();}catch(e){}n++;}
+    if(queue.length)setTimeout(step,60);
     else pumping=false;
   })();
 }
@@ -18103,7 +18111,7 @@ function enhanceClients(){
   });
 }
 function enhance(){try{enhanceCandidates();}catch(e){}try{enhanceClients();}catch(e){}}
-enhance();setInterval(enhance,2000);
+enhance();setInterval(enhance,4000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
 window.hwpRecommendsEnhance=enhance;
 })();
@@ -18213,7 +18221,7 @@ function recoHtml(items){
   }).join("")+'</ol>';
 }
 var queue=[],pumping=false,recoCache={};
-function enqueue(fn){queue.push(fn);if(pumping)return;pumping=true;(function step(){var n=0;while(queue.length&&n<4){try{queue.shift()();}catch(e){}n++;}if(queue.length)setTimeout(step,30);else pumping=false;})();}
+function enqueue(fn){queue.push(fn);if(pumping)return;pumping=true;(function step(){var n=0;while(queue.length&&n<2){try{queue.shift()();}catch(e){}n++;}if(queue.length)setTimeout(step,60);else pumping=false;})();}
 /* ---- Client Accounts panel: approved preview design, all 21 columns ---- */
 var caQuery="",caStatus="All";
 function initials(name){var w=String(name||"?").trim().split(/\s+/);return ((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase();}
@@ -18295,7 +18303,7 @@ function enhanceCandidateDetails(){
     extra.forEach(function(e,k){var td=document.createElement("td");td.className="hwp-extra-td";td.innerHTML=e[1](c);tr.insertBefore(td,tr.children[idx+k]||null);});
   });
 }
-enhanceCandidateDetails();setInterval(enhanceCandidateDetails,2000);
+enhanceCandidateDetails();setInterval(enhanceCandidateDetails,4000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhanceCandidateDetails);
 window.hwpPremiumClientAccounts=renderPremiumClientAccounts;
 })();
@@ -18413,7 +18421,7 @@ function run(){
   }catch(e){}
   busy=false;
 }
-run();setInterval(run,1500);
+run();setInterval(run,4000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
 if(window.MutationObserver){
   var pending=false;
@@ -18565,9 +18573,67 @@ function run(){
   }catch(e){}
   busy=false;
 }
-run();setInterval(run,1500);
+run();setInterval(run,4000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
 window.hwpUniformV3=run;
+})();
+</script>
+
+<!-- HWP performance v4 — 27 Dec 2026, Nidhi Ma'am: data ki wajah se screen load me hang kar rahi hai.
+     Fix: pagination 25 rows/page (candidate + client), matching indexed (poora 50k scan band,
+     alag script me), calculation chunked, rows par content-visibility. Layout move 0, data change 0. -->
+<style id="hwp-perf-v4-css">
+.hwp-pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 4px;font-size:13.5px;color:#33544A}
+.hwp-pager button{border:1px solid #E3D5B4;background:#FFFDF7;color:#123B2F;border-radius:9px;padding:7px 16px;font-weight:600;cursor:pointer}
+.hwp-pager button:hover:not(:disabled){background:#F7EFDA;border-color:#C5A15B}
+.hwp-pager button:disabled{opacity:.45;cursor:default}
+.hwp-pager select{border:1px solid #E3D5B4;border-radius:9px;padding:7px 10px;background:#FFFDF7;color:#123B2F;font-weight:600}
+.hwp-pager .hwp-page-info{font-weight:600;color:#123B2F}
+#tab-candidates tbody tr,#tab-clients tbody tr{content-visibility:auto;contain-intrinsic-size:auto 120px}
+tr.hwp-page-hidden{display:none!important}
+</style>
+<script id="hwp-perf-v4-js">
+(function(){
+"use strict";
+var state={};
+function pagerFor(tbodyId,label){
+  var tbody=document.getElementById(tbodyId);if(!tbody)return;
+  var wrap=tbody.closest(".tablewrap");if(!wrap)return;
+  var st=state[tbodyId]||(state[tbodyId]={page:1,size:25,sig:""});
+  var rows=[].slice.call(tbody.querySelectorAll("tr")).filter(function(tr){return tr.children.length>=5;});
+  var sig=rows.length+"|"+(rows[0]?rows[0].textContent.slice(0,60):"");
+  if(sig!==st.sig){st.sig=sig;st.page=1;}
+  var pages=Math.max(1,Math.ceil(rows.length/st.size));
+  if(st.page>pages)st.page=pages;
+  var start=(st.page-1)*st.size,end=start+st.size;
+  rows.forEach(function(tr,i){tr.classList.toggle("hwp-page-hidden",i<start||i>=end);});
+  var pager=wrap.parentNode.querySelector('.hwp-pager[data-for="'+tbodyId+'"]');
+  if(!pager){
+    pager=document.createElement("div");pager.className="hwp-pager";pager.setAttribute("data-for",tbodyId);
+    pager.innerHTML='<button type="button" data-act="prev">Previous</button>'
+      +'<span class="hwp-page-info"></span>'
+      +'<button type="button" data-act="next">Next</button>'
+      +'<label>Rows per page <select data-act="size"><option>25</option><option>50</option><option>100</option></select></label>';
+    wrap.parentNode.insertBefore(pager,wrap.nextSibling);
+    pager.querySelector('[data-act="prev"]').addEventListener("click",function(){st.page=Math.max(1,st.page-1);pagerFor(tbodyId,label);});
+    pager.querySelector('[data-act="next"]').addEventListener("click",function(){st.page=st.page+1;pagerFor(tbodyId,label);});
+    pager.querySelector('[data-act="size"]').addEventListener("change",function(e){st.size=+e.target.value;st.page=1;pagerFor(tbodyId,label);});
+  }
+  pager.querySelector(".hwp-page-info").textContent=label+" — Page "+st.page+" of "+pages
+    +" · Showing "+(rows.length?start+1:0)+"–"+Math.min(end,rows.length)+" of "+rows.length+" loaded rows";
+  pager.querySelector('[data-act="prev"]').disabled=st.page<=1;
+  pager.querySelector('[data-act="next"]').disabled=st.page>=pages;
+  pager.querySelector('[data-act="size"]').value=String(st.size);
+}
+var busy=false;
+function run(){
+  if(busy)return;busy=true;
+  try{pagerFor("candRows","Candidates");pagerFor("clientRows","Clients");}catch(e){}
+  busy=false;
+}
+run();setInterval(run,2500);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);
+window.hwpPerfV4=run;
 })();
 </script>
 
