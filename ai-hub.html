@@ -3523,6 +3523,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
       <button data-tab="msgbox" id="msgboxTab" class="hidden">Message Box</button>
       <button data-tab="accounts" id="accountsTab" class="hidden">Accounts Department</button>
+      <button data-tab="companyaccount" id="companyAccountTab" class="hidden">Company Account &amp; Tax</button>
       <button data-tab="payroll" id="payrollTab" class="hidden">Payroll</button>
       <button data-tab="bookauthors" id="bookAuthorsTab" class="hidden">Book Authors</button>
       <button data-tab="managebooks" id="manageBooksTab" class="hidden">Manage Books</button>
@@ -4252,6 +4253,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <th>Date</th><th>Particulars</th><th>Debit (Paid)</th><th>Credit (Received)</th><th>Running Balance</th>
         </tr></thead><tbody id="ledgerRows"></tbody><tfoot id="ledgerFoot"></tfoot></table></div>
       </div>
+        <div id="tab-companyaccount" class="hidden"></div>
         <div id="tab-payroll" class="hidden">
       <div class="toolbar"><h3>Payroll — Salary, Compliance &amp; Accounts</h3>
         <span><button type="button" class="small ghost" onclick="loadPayroll()">Refresh</button></span></div>
@@ -7714,6 +7716,7 @@ async function enterCrm() {
   $("msgboxTab").classList.toggle("hidden", !isOwner);
   if($("placementsTab"))$("placementsTab").classList.toggle("hidden", !isOwner);
   $("accountsTab").classList.toggle("hidden", !isOwner);
+  if($("companyAccountTab"))$("companyAccountTab").classList.toggle("hidden", !isOwner);
   if($("payrollTab"))$("payrollTab").classList.toggle("hidden", !isOwner);
   if($("bookAuthorsTab"))$("bookAuthorsTab").classList.toggle("hidden", !isOwner);
   if($("manageBooksTab"))$("manageBooksTab").classList.toggle("hidden", !isOwner);
@@ -8397,7 +8400,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","payroll","bookauthors","managebooks","bookspreparing","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
+const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","companyaccount","payroll","bookauthors","managebooks","bookspreparing","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -8424,6 +8427,7 @@ function showTab(tab) {
     if (tab === "ats") loadAtsTool();
     if (tab === "aimatching") loadMatchDashboard();
     if (tab === "payroll") loadPayroll();
+    if (tab === "companyaccount" && window.loadCompanyAccount) window.loadCompanyAccount();
     if (tab === "commandcentre") loadCommandCentre();
     if (tab === "founderdashboard") loadFounderDashboard();
     if (tab === "reports") loadOwnerReports();
@@ -19146,4 +19150,397 @@ window.__hwpTickTimer=setInterval(function(){
   (window.__hwpTick||[]).forEach(function(fn){try{fn();}catch(e){}});
 },4000);})();
 </script>
+<!-- company-account-tax-29dec: Owner only. One actual entry, connected everywhere. -->
+<style id="ca-style-29dec">
+#tab-companyaccount{--ca-ink:#173d2c;--ca-gold:#b08a2e;color:var(--ca-ink)}
+#tab-companyaccount .ca-note{background:#fff3d6;border:1px solid #d9b45c;border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0;line-height:1.55;color:#4a3a10}
+#tab-companyaccount .ca-nav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}
+#tab-companyaccount .ca-nav button{width:auto;padding:8px 13px;font-size:13.5px;border-radius:18px;background:#fffaf0;color:#173d2c;border:1px solid #c9b37e;cursor:pointer}
+#tab-companyaccount .ca-nav button.on{background:#123c2a;color:#f3e5c3;font-weight:700}
+#tab-companyaccount .ca-screen{display:none}#tab-companyaccount .ca-screen.on{display:block}
+#tab-companyaccount .ca-card{background:#fffdf6;border:1px solid #ddd0ac;border-radius:14px;padding:18px;margin-bottom:14px}
+#tab-companyaccount .ca-card h3{margin:0 0 6px;color:#123c2a}
+#tab-companyaccount .ca-sub{color:#44564c;font-size:13.5px;line-height:1.55;margin:0 0 14px}
+#tab-companyaccount .ca-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dotted #e2d5ae;font-size:15px}
+#tab-companyaccount .ca-row b{white-space:nowrap;text-align:right}
+#tab-companyaccount .ca-total{background:#f7eccb;border-radius:8px;padding:10px}
+#tab-companyaccount .ca-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+#tab-companyaccount .ca-big{font-size:30px;font-weight:800;color:#123c2a}
+#tab-companyaccount .ca-f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tab-companyaccount label{display:block;font-size:13px;margin:9px 0 3px;color:#5a4a22}
+#tab-companyaccount input,#tab-companyaccount select,#tab-companyaccount textarea{width:100%;padding:9px;border:1px solid #c9b37e;border-radius:8px;background:#fff;font-size:15px;color:#173d2c;box-sizing:border-box}
+#tab-companyaccount .ca-btn{background:#123c2a;color:#f3e5c3;border:none;padding:12px 18px;border-radius:10px;font-size:15px;cursor:pointer;width:100%;margin-top:14px}
+#tab-companyaccount .ca-small{width:auto;padding:6px 12px;font-size:13px;margin:0;background:#123c2a;color:#f3e5c3;border:none;border-radius:8px;cursor:pointer}
+#tab-companyaccount .ca-scroll{overflow-x:auto}
+#tab-companyaccount table{width:100%;border-collapse:collapse;font-size:14px}
+#tab-companyaccount th,#tab-companyaccount td{padding:8px 7px;border-bottom:1px solid #e8dcbb;text-align:left;vertical-align:top;color:#173d2c}
+#tab-companyaccount th{background:#f3e7c8;color:#123c2a}
+#tab-companyaccount .num{text-align:right;white-space:nowrap}
+#tab-companyaccount .cr{color:#14663c;font-weight:700}#tab-companyaccount .dr{color:#9c2b1b;font-weight:700}
+#tab-companyaccount .ca-pill{display:inline-block;padding:2px 9px;border-radius:12px;background:#e9f2e4;font-size:12px;color:#173d2c}
+#tab-companyaccount .ca-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+#tab-companyaccount .rev{opacity:.55;text-decoration:line-through}
+@media(max-width:640px){#tab-companyaccount .ca-f2{grid-template-columns:1fr}#tab-companyaccount .ca-big{font-size:24px}#tab-companyaccount table{font-size:12.5px}#tab-companyaccount th,#tab-companyaccount td{padding:5px 3px}}
+</style>
+<script id="ca-script-29dec">
+/* Company Account & Tax — Owner only (29 Dec 2026).
+   Every entry is actual and connected: one entry in Accounts (owner-only
+   backend listAccounts/addAccount) reflects in Ledger, P&L, Balance Sheet,
+   Reports, Outstanding, Invoice, ITR, GST, TDS, Advance Tax, Tax Summary.
+   CRM payments verified in CRM already credit Accounts once (invoice number
+   dedupe in backend); source Candidate/Client is shown separately. */
+(function(){
+"use strict";
+var SCREENS=[["entry","1. Entry"],["ledger","2. Ledger"],["pl","3. P&L"],["bs","4. Balance Sheet"],["reports","5. Dashboard / Reports"],["outstanding","6. Party Outstanding"],["itr","7. ITR"],["gst","8. GST"],["tds","9. TDS"],["advance","10. Advance Tax & TCS"],["calendar","11. Tax Calendar"],["taxsummary","12. Tax Summary"],["invoice","13. Invoice"]];
+var cur="entry", rows=[], incentives=[], loaded=false;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function amt(v){var n=Number(String(v==null?"":v).replace(/[,₹\s]/g,""));return isFinite(n)?n:0;}
+function fmt(n){n=Math.round((Number(n)||0)*100)/100;return (n<0?"-₹":"₹")+Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function tag(notes,key){var m=String(notes||"").match(new RegExp(key+"\\s*[:=]\\s*([^|;]+)","i"));return m?m[1].trim():"";}
+function gstAmt(r){var v=amt(tag(r.notes,"GST Amt"));if(v)return v;var m=String(r.notes||"").match(/GST\s*(\d+(?:\.\d+)?)%/i);if(m&&/CompanyAccount/i.test(r.notes||"")){var rate=Number(m[1]);return amt(r.amount)*rate/(100+rate);}return 0;}
+function gstKind(r){return /IGST|inter/i.test(r.notes||"")?"inter":"intra";}
+function tdsAmt(r){return amt(tag(r.notes,"TDS Amt"));}
+function isPending(r){return /Payment:\s*Pending/i.test(r.notes||"");}
+function isReceipt(r){return /CA-Receipt|ReceiptAgainstInvoice/i.test(r.notes||"");}
+function isTaxPay(r){return /^(GST Payment|TDS Payment|Advance Tax|TCS Payment)$/i.test(r.category||"");}
+function isPetty(r){return /Petty Cash Transfer/i.test(r.category||"")||/CA-Petty/i.test(r.notes||"");}
+function sourceOf(r){
+  var s=tag(r.notes,"Source"); if(/candidate/i.test(s))return "Candidate"; if(/client/i.test(s))return "Client";
+  if(/Candidate Service|Candidate Pro|Candidate Plan/i.test(r.notes||"")||/Candidate/i.test(r.category||""))return "Candidate";
+  if(/Book Sale/i.test(r.category||""))return "Candidate";
+  if(r.type==="Income")return "Client";
+  return "";
+}
+function compute(list){
+  var reversed={}; list.forEach(function(r){var id=tag(r.notes,"ReversalOf");if(id)reversed[id]=1;});
+  var c={entries:list.length,income:0,expense:0,capital:0,received:0,paid:0,bank:0,wallet:0,receivable:0,
+    gstOut:0,itc:0,cgst:0,sgst:0,igst:0,gstPaid:0,tdsPayable:0,tdsPaid:0,tdsCredit:0,advPaid:0,tcsCollected:0,tcsPaid:0,
+    candIn:0,candCount:0,clientIn:0,clientCount:0,incHeads:{},expHeads:{},parties:{},invoices:[],reversed:reversed,taxableSales:0};
+  var sorted=list.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt));});
+  c.sorted=sorted;
+  sorted.forEach(function(r){
+    if(reversed[r.id]||tag(r.notes,"ReversalOf"))return;
+    var a=amt(r.amount),g=gstAmt(r),ex=a-g;
+    var party=(r.party||"").trim();
+    if(r.type==="Capital"){c.capital+=a;c.bank+=a;c.received+=a;return;}
+    if(r.type==="Income"){
+      if(isPending(r)){c.receivable+=a;}
+      else{c.bank+=a;c.received+=a;
+        var src=sourceOf(r);
+        if(src==="Candidate"){c.candIn+=a;c.candCount++;}
+        else if(src==="Client"){c.clientIn+=a;c.clientCount++;}
+      }
+      if(!isReceipt(r)){c.income+=ex;c.incHeads[r.category||"Other Income"]=(c.incHeads[r.category||"Other Income"]||0)+ex;
+        if(g){c.gstOut+=g;c.taxableSales+=ex;if(gstKind(r)==="inter")c.igst+=g;else{c.cgst+=g/2;c.sgst+=g/2;}}}
+      var tc=tdsAmt(r); if(tc)c.tdsCredit+=tc;
+      if(party){c.parties[party]=c.parties[party]||{invoiced:0,paid:0};c.parties[party].invoiced+=isReceipt(r)?0:a;if(!isPending(r))c.parties[party].paid+=a;}
+    }else if(r.type==="Expense"){
+      c.bank-=a;c.paid+=a;
+      if(isPetty(r)){c.wallet+=a;}
+      else if(isTaxPay(r)){
+        if(/GST Payment/i.test(r.category))c.gstPaid+=a;
+        if(/TDS Payment/i.test(r.category))c.tdsPaid+=a;
+        if(/Advance Tax/i.test(r.category))c.advPaid+=a;
+        if(/TCS Payment/i.test(r.category))c.tcsPaid+=a;
+      }else{c.expense+=ex;c.expHeads[r.category||"Other Expense"]=(c.expHeads[r.category||"Other Expense"]||0)+ex;
+        if(g)c.itc+=g;
+        var td=tdsAmt(r); if(td)c.tdsPayable+=td;}
+      if(/TCS Collected/i.test(r.category||""))c.tcsCollected+=a;
+    }
+  });
+  c.net=c.income-c.expense;
+  c.gstNet=c.gstOut-c.itc-c.gstPaid;
+  c.tdsNet=c.tdsPayable-c.tdsPaid;
+  c.tcsNet=c.tcsCollected-c.tcsPaid;
+  /* Invoices: actual rows with an invoice reference, deduped by number. */
+  var seen={};
+  sorted.forEach(function(r){
+    if(reversed[r.id]||tag(r.notes,"ReversalOf"))return;
+    var no=(r.reference||"").trim();
+    if(!no||!/HWP\//i.test(no)||r.type!=="Income"||isReceipt(r))return;
+    if(seen[no])return; seen[no]=1;
+    var paidAmt=isPending(r)?0:amt(r.amount);
+    sorted.forEach(function(p){if(isReceipt(p)&&(p.reference||"").trim()===no&&!reversed[p.id])paidAmt+=amt(p.amount);});
+    var invDate=tag(r.notes,"Invoice date")||r.date;
+    var cand=tag(r.notes,"Candidate");
+    c.invoices.push({no:no,date:invDate,party:r.party||"",candidate:cand,amount:amt(r.amount),paid:Math.min(paidAmt,amt(r.amount)),
+      outstanding:Math.max(0,amt(r.amount)-paidAmt),gst:gstAmt(r),tds:tdsAmt(r),
+      status:paidAmt>=amt(r.amount)?"Paid":(paidAmt>0?"Part-paid":"Pending"),notes:r.notes||""});
+  });
+  c.invoiceTotal=c.invoices.reduce(function(t,i){return t+i.amount;},0);
+  c.invoicePaid=c.invoices.reduce(function(t,i){return t+i.paid;},0);
+  c.invoiceOutstanding=c.invoices.reduce(function(t,i){return t+i.outstanding;},0);
+  return c;
+}
+function slab(t,bands){var tax=0,prev=0;for(var i=0;i<bands.length;i++){var limit=bands[i][0],rate=bands[i][1];if(t>prev)tax+=(Math.min(t,limit)-prev)*rate;prev=limit;}return tax;}
+function itrCalc(income,deduct,salary){
+  var inc=Math.max(0,income||0);
+  var nT=Math.max(0,inc-(salary?Math.min(75000,inc):0));
+  var oT=Math.max(0,inc-(salary?Math.min(50000,inc):0)-(deduct||0));
+  var nS=slab(nT,[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]);
+  var oS=slab(oT,[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]]);
+  var nAfter=nT<=1200000?Math.max(0,nS-Math.min(60000,nS)):Math.min(nS,nT-1200000);
+  var oRebate=oT<=500000?Math.min(12500,oS):0,oAfter=oS-oRebate;
+  return{nT:nT,oT:oT,nS:nS,oS:oS,nRebate:nS-nAfter,oRebate:oRebate,nCess:nAfter*.04,oCess:oAfter*.04,
+    nTot:nAfter*1.04,oTot:oAfter*1.04,better:Math.min(nAfter,oAfter)*1.04,
+    betterName:nAfter<=oAfter?"New Regime":"Old Regime"};
+}
+function row(k,v,cls){return '<div class="ca-row '+(cls||"")+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';}
+function heads(obj){var ks=Object.keys(obj).sort(function(a,b){return obj[b]-obj[a];});
+  return ks.length?ks.map(function(k){return row(k,fmt(obj[k]));}).join(""):'<p class="ca-sub">No entry yet.</p>';}
+function dueDates(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  function next(day,addMonths){var d=new Date(y,m+(addMonths||0),day);if(d<new Date(y,m,now.getDate()))d=new Date(y,m+1+(addMonths||0),day);
+    return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
+  return{gstr1:next(11),gstr3b:next(20),tdsPay:next(7),tdsReturn:"31 Jan / 31 May / 31 Jul / 31 Oct",itr:"31 Jul (individual, as notified)",adv:"15 Jun / 15 Sep / 15 Dec / 15 Mar"};
+}
+function render(){
+  var box=$("caBody"); if(!box)return;
+  var c=compute(rows),dd=dueDates();
+  var itrIn=$("caItrIncome"),ded=$("caItrDeduct"),sal=$("caItrSalary");
+  var incomeForItr=itrIn&&itrIn.dataset.touched?amt(itrIn.value):Math.max(0,c.net);
+  var itr=itrCalc(incomeForItr,ded?amt(ded.value):0,sal&&sal.value==="1");
+  var itrPayable=Math.max(0,itr.better-c.advPaid-c.tdsCredit);
+  var taxTotal=Math.max(0,c.gstNet)+Math.max(0,c.tdsNet)+itrPayable+Math.max(0,c.tcsNet);
+  var taxPaid=c.gstPaid+c.tdsPaid+c.advPaid+c.tcsPaid;
+  var html="";
+  if(cur==="entry"){
+    html='<div class="ca-card"><h3>1. Company Account — Entry</h3><p class="ca-sub">The only entry point. Enter an actual debit or credit once here — it is final and automatically reflects in Ledger, P&amp;L, Balance Sheet, Reports, Outstanding, Invoice, ITR, GST, TDS, Advance Tax and Tax Summary. CRM payments already reflect here automatically, with Candidate / Client source shown separately. No sample or test amount.</p>'
+    +'<div class="ca-f2"><div><label>Date</label><input type="date" id="caDate"></div><div><label>Debit / Credit</label><select id="caType"><option value="Credit">Credit — Money In</option><option value="Debit">Debit — Money Out</option></select></div></div>'
+    +'<div class="ca-f2"><div><label>Amount (₹, GST included if applicable)</label><input type="number" id="caAmt" min="0" step="0.01" placeholder="Actual amount"></div>'
+    +'<div><label>Account Head / Category</label><select id="caHead"><option>Client Payment</option><option>Candidate Payment</option><option>Placement Fee</option><option>Invoice Raised (Receivable)</option><option>Other Income</option><option>Salary</option><option>Intern Incentive</option><option>Office Rent</option><option>Laptop Rent</option><option>Travel</option><option>Phone/Internet</option><option>Professional Fee</option><option>GST Payment</option><option>TDS Payment</option><option>Advance Tax</option><option>TCS Payment</option><option>Petty Cash Transfer</option><option>Owner Capital</option><option>Other Expense</option></select></div></div>'
+    +'<div class="ca-f2"><div><label>Party / Client / Candidate Name</label><input id="caParty" placeholder="Actual party name"></div>'
+    +'<div><label>Payment Mode</label><select id="caMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option><option>Cheque</option><option>Card</option><option>Other</option></select></div></div>'
+    +'<div class="ca-f2"><div><label>Source (money received from)</label><select id="caSource"><option value="">Not applicable</option><option>Client</option><option>Candidate</option></select></div>'
+    +'<div><label>Reference / Invoice No. / UTR</label><input id="caRef" placeholder="Reference if any"></div></div>'
+    +'<div class="ca-f2"><div><label>GST Applicable?</label><select id="caGstOn"><option value="0">No</option><option value="1">Yes</option></select></div>'
+    +'<div><label>GST Rate &amp; Type</label><select id="caGst"><option value="18|intra">18% — CGST + SGST</option><option value="18|inter">18% — IGST</option><option value="5|intra">5% — CGST + SGST</option><option value="5|inter">5% — IGST</option><option value="40|intra">40% — CGST + SGST</option><option value="0|intra">0%</option></select></div></div>'
+    +'<div id="caGstAuto"></div>'
+    +'<div class="ca-f2"><div><label>TDS Applicable?</label><select id="caTdsOn"><option value="0">No</option><option value="1">Yes</option></select></div>'
+    +'<div><label>TDS Section (rate auto)</label><select id="caTds"><option value="194J|10">194J Professional — 10%</option><option value="194J|2">194J Technical — 2%</option><option value="194C|1">194C Contractor (Individual) — 1%</option><option value="194C|2">194C Contractor (Company) — 2%</option><option value="194H|2">194H Commission — 2%</option><option value="194I|10">194I Rent (Land/Building) — 10%</option><option value="194I|2">194I Rent (Plant/Machinery) — 2%</option><option value="194A|10">194A Interest — 10%</option></select></div></div>'
+    +'<div id="caTdsAuto"></div><label>Note</label><textarea id="caNote" rows="2" placeholder="Actual note"></textarea>'
+    +'<button type="button" class="ca-btn" id="caSave">Save Entry — Final</button><div class="msg" id="caMsg"></div>'
+    +'<p class="ca-sub" style="margin-top:10px">Mistake? Entries are never deleted. Use Reverse on the Ledger screen — a correction entry is created and the full audit trail stays.</p></div>';
+  }else if(cur==="ledger"){
+    var bal=0,trs="";
+    c.sorted.forEach(function(r){
+      var a=amt(r.amount),pending=isPending(r),rev=!!tag(r.notes,"ReversalOf")||!!c.reversed[r.id];
+      var credit=r.type!=="Expense",move=pending?0:(credit?a:-a);
+      if(!pending)bal+=move;
+      trs+='<tr class="'+(rev?"rev":"")+'"><td>'+esc(String(r.date).slice(0,10))+'</td><td><b>'+esc(r.category||"")+'</b><br>'+esc(r.party||"")+(sourceOf(r)?' <span class="ca-pill">'+esc(sourceOf(r))+'</span>':"")+'<br><span class="ca-sub">'+esc(r.reference||"")+' '+esc(r.notes||"")+'</span></td><td>'+esc(r.paymentMode||"")+'</td><td class="num dr">'+(!credit?fmt(a):"—")+'</td><td class="num cr">'+(credit?fmt(a):"—")+'</td><td class="num">'+fmt(bal)+'</td><td>'+(rev?"":'<button type="button" class="ca-small" data-ca-reverse="'+esc(r.id)+'">Reverse</button>')+'</td></tr>';
+    });
+    html='<div class="ca-card"><h3>2. Ledger</h3><p class="ca-sub">Every actual final entry, connected from Entry, Invoice and CRM payments. Running balance below. No entry is made here.</p>'
+    +'<div class="ca-scroll"><table><thead><tr><th>Date</th><th>Head / Party</th><th>Mode</th><th class="num">Debit (Out)</th><th class="num">Credit (In)</th><th class="num">Balance</th><th>Action</th></tr></thead><tbody>'
+    +(trs||'<tr><td colspan="7">No entry yet.</td></tr>')+'</tbody></table></div>'
+    +row("Total Received (actual)",fmt(c.received))+row("Total Paid (actual)",fmt(c.paid))+row("Balance",fmt(c.bank),"ca-total")+'</div>';
+  }else if(cur==="pl"){
+    html='<div class="ca-card"><h3>3. Profit &amp; Loss</h3><p class="ca-sub">Auto-calculated from actual connected entries only. Income and expenses ex-GST. Candidate and Client income shown separately below.</p>'
+    +row("Income from Clients ("+c.clientCount+" entries)",fmt(c.clientIn))+row("Income from Candidates ("+c.candCount+" entries)",fmt(c.candIn))
+    +row("Total Income (ex-GST)",fmt(c.income))+heads(c.incHeads)+row("Total Expenses (ex-GST)",fmt(c.expense))+heads(c.expHeads)
+    +row("Net Profit / Loss",fmt(c.net),"ca-total")+'</div>';
+  }else if(cur==="bs"){
+    var assets=c.bank+c.wallet+c.receivable,liab=Math.max(0,c.gstNet)+Math.max(0,c.tdsNet);
+    var cap=c.capital+c.net;
+    html='<div class="ca-card"><h3>4. Balance Sheet</h3><p class="ca-sub">Auto-calculated from actual connected entries only.</p>'
+    +row("Assets — Cash & Company Account",fmt(c.bank))+row("Assets — Internal Wallet / Petty Cash",fmt(c.wallet))+row("Assets — Receivable (Outstanding)",fmt(c.receivable))
+    +row("Total Assets",fmt(assets),"ca-total")+row("Liabilities — GST Payable",fmt(Math.max(0,c.gstNet)))+row("Liabilities — TDS Payable",fmt(Math.max(0,c.tdsNet)))
+    +row("Capital — Owner Capital",fmt(c.capital))+row("Capital — Net Profit / Loss (from P&L)",fmt(c.net))
+    +row("Total Liabilities + Capital",fmt(liab+cap),"ca-total")
+    +row("Balance Check",Math.abs(assets-(liab+cap))<0.51?"Balanced ✓":"Difference "+fmt(assets-(liab+cap)))+'</div>';
+  }else if(cur==="reports"){
+    html='<div class="ca-card"><h3>5. Dashboard / Reports</h3><p class="ca-sub">Actual connected totals. CRM money reflects here automatically — Candidate and Client separately.</p><div class="ca-grid">'
+    +'<div><div class="ca-sub">COMPANY ACCOUNT BALANCE</div><div class="ca-big">'+fmt(c.bank)+'</div></div>'
+    +'<div><div class="ca-sub">FROM CLIENTS</div><div class="ca-big">'+fmt(c.clientIn)+'</div><p class="ca-sub">'+c.clientCount+' actual entries</p></div>'
+    +'<div><div class="ca-sub">FROM CANDIDATES</div><div class="ca-big">'+fmt(c.candIn)+'</div><p class="ca-sub">'+c.candCount+' actual entries</p></div></div>'
+    +row("Total Received",fmt(c.received))+row("Total Paid",fmt(c.paid))+row("Net Profit / Loss",fmt(c.net))
+    +row("Invoice Outstanding",fmt(c.invoiceOutstanding))+row("Tax Payable (Tax Summary)",fmt(taxTotal),"ca-total")+'</div>';
+  }else if(cur==="outstanding"){
+    var ps=Object.keys(c.parties).map(function(p){var v=c.parties[p];return row(p+" — Invoiced "+fmt(v.invoiced)+", Paid "+fmt(v.paid),fmt(Math.max(0,v.invoiced-v.paid))+" outstanding");}).join("");
+    var incDue=incentives.filter(function(i){return /due/i.test(i.status||"");});
+    var incTotal=incDue.reduce(function(t,i){return t+amt(i.amount);},0);
+    html='<div class="ca-card"><h3>6. Party Outstanding</h3><p class="ca-sub">Connected from actual invoices and payments. Payment credit updates this automatically.</p>'
+    +(ps||'<p class="ca-sub">No party outstanding yet.</p>')
+    +row("Total Invoice Outstanding",fmt(c.invoiceOutstanding),"ca-total")
+    +(incDue.length?row("Intern Incentive Due ("+incDue.map(function(i){return esc(i.memberName||"")+" "+fmt(amt(i.amount));}).join(", ")+")",fmt(incTotal)):"")
+    +'</div>';
+  }else if(cur==="itr"){
+    html='<div class="ca-card"><h3>7. ITR — Income Tax Return</h3><p class="ca-sub">FY 2025-26 (AY 2026-27) slabs; FY 2026-27 same. Income auto-fills from actual P&amp;L profit. Planning estimate — filing to be verified on the official portal / with your CA. New regime rebate up to ₹60,000 up to ₹12 lakh taxable; old regime rebate ₹12,500 up to ₹5 lakh; cess 4%.</p>'
+    +'<div class="ca-f2"><div><label>Gross Total Income (₹) — auto from actual P&amp;L profit</label><input type="number" id="caItrIncome" value="'+esc(incomeForItr)+'"></div>'
+    +'<div><label>Salary / Pension Income?</label><select id="caItrSalary"><option value="0">No</option><option value="1"'+(sal&&sal.value==="1"?" selected":"")+'>Yes — standard deduction applies</option></select></div></div>'
+    +'<label>Old-regime deductions — 80C, 80D, HRA etc. (₹)</label><input type="number" id="caItrDeduct" value="'+esc(ded?ded.value:0)+'">'
+    +'<div class="ca-scroll"><table><tr><th>Calculation</th><th class="num">New Regime</th><th class="num">Old Regime</th></tr>'
+    +'<tr><td>Taxable income</td><td class="num">'+fmt(itr.nT)+'</td><td class="num">'+fmt(itr.oT)+'</td></tr>'
+    +'<tr><td>Slab tax</td><td class="num">'+fmt(itr.nS)+'</td><td class="num">'+fmt(itr.oS)+'</td></tr>'
+    +'<tr><td>Rebate (Section 87A / marginal relief)</td><td class="num">− '+fmt(itr.nRebate)+'</td><td class="num">− '+fmt(itr.oRebate)+'</td></tr>'
+    +'<tr><td>Cess @ 4%</td><td class="num">'+fmt(itr.nCess)+'</td><td class="num">'+fmt(itr.oCess)+'</td></tr>'
+    +'<tr><td><b>Total tax</b></td><td class="num"><b>'+fmt(itr.nTot)+'</b></td><td class="num"><b>'+fmt(itr.oTot)+'</b></td></tr>'
+    +'<tr><td>Less: Advance Tax paid (actual, from Company Account)</td><td class="num">− '+fmt(c.advPaid)+'</td><td class="num">− '+fmt(c.advPaid)+'</td></tr>'
+    +'<tr><td>Less: TDS credit (actual)</td><td class="num">− '+fmt(c.tdsCredit)+'</td><td class="num">− '+fmt(c.tdsCredit)+'</td></tr>'
+    +'<tr class="ca-total"><td><b>Payable</b></td><td class="num"><b>'+fmt(Math.max(0,itr.nTot-c.advPaid-c.tdsCredit))+'</b></td><td class="num"><b>'+fmt(Math.max(0,itr.oTot-c.advPaid-c.tdsCredit))+'</b></td></tr></table></div>'
+    +'<p class="ca-sub" style="margin-top:10px">'+esc(itr.betterName)+' is lower on these actual figures. ITR payable in Tax Summary: '+fmt(itrPayable)+'.</p></div>';
+  }else if(cur==="gst"){
+    html='<div class="ca-card"><h3>8. GST — GSTR-1 / GSTR-3B</h3><p class="ca-sub">Auto from actual connected entries with GST. GST Payment entry reduces the payable here. Planning estimate — filing to be verified on the GST portal.</p>'
+    +row("GSTR-1 — Taxable Sales / Services",fmt(c.taxableSales))+row("Output Tax",fmt(c.gstOut))
+    +row("CGST",fmt(c.cgst))+row("SGST",fmt(c.sgst))+row("IGST",fmt(c.igst))
+    +row("Less: ITC (Input Tax Credit)","− "+fmt(c.itc))+row("Less: GST Paid (actual)","− "+fmt(c.gstPaid))
+    +row("GSTR-3B Net GST Payable",fmt(c.gstNet),"ca-total")
+    +row("GSTR-1 due date (monthly)",dd.gstr1)+row("GSTR-3B due date (monthly)",dd.gstr3b)+'</div>';
+  }else if(cur==="tds"){
+    var trows=c.sorted.filter(function(r){return tdsAmt(r)&&r.type==="Expense"&&!c.reversed[r.id];})
+      .map(function(r){return row(String(r.date).slice(0,10)+" · "+(r.party||"")+" · "+(tag(r.notes,"TDS Section")||"TDS"),fmt(tdsAmt(r)));}).join("");
+    html='<div class="ca-card"><h3>9. TDS</h3><p class="ca-sub">Auto from actual connected entries. TDS Payment entry reduces the payable here.</p>'
+    +(trows||'<p class="ca-sub">No TDS deducted yet — actual TDS entries will appear here automatically.</p>')
+    +row("TDS Deducted (payable)",fmt(c.tdsPayable))+row("Less: TDS Paid (actual)","− "+fmt(c.tdsPaid))
+    +row("Net TDS Payable",fmt(c.tdsNet),"ca-total")+row("TDS Credit (deducted by clients, for ITR)",fmt(c.tdsCredit))
+    +row("TDS payment due date (monthly)",dd.tdsPay)+row("TDS return due dates",dd.tdsReturn)+'</div>';
+  }else if(cur==="advance"){
+    var est=itr.better;
+    html='<div class="ca-card"><h3>10. Advance Tax &amp; TCS</h3><p class="ca-sub">Estimated tax auto from ITR screen on actual profit. Advance Tax entry on Screen 1 reflects here and in Tax Summary.</p>'
+    +row("Estimated Tax (ITR, lower regime)",fmt(est))+row("Less: Advance Tax Paid (actual)","− "+fmt(c.advPaid))
+    +row("Less: TDS Credit (actual)","− "+fmt(c.tdsCredit))+row("Advance Tax Payable",fmt(Math.max(0,est-c.advPaid-c.tdsCredit)),"ca-total")
+    +row("Instalment 15% — 15 Jun",fmt(est*.15))+row("Instalment 45% — 15 Sep",fmt(est*.45))
+    +row("Instalment 75% — 15 Dec",fmt(est*.75))+row("Instalment 100% — 15 Mar",fmt(est))
+    +row("TCS Collected",fmt(c.tcsCollected))+row("TCS Paid","− "+fmt(c.tcsPaid))+row("TCS Payable",fmt(c.tcsNet),"ca-total")+'</div>';
+  }else if(cur==="calendar"){
+    html='<div class="ca-card"><h3>11. Tax Calendar</h3><p class="ca-sub">Due dates with actual connected amounts. Planning reminder — confirm notified dates on official portals.</p>'
+    +row("GSTR-1 (monthly) — "+dd.gstr1,fmt(c.gstOut))+row("GSTR-3B (monthly) — "+dd.gstr3b,fmt(Math.max(0,c.gstNet)))
+    +row("TDS Payment (monthly) — "+dd.tdsPay,fmt(Math.max(0,c.tdsNet)))+row("TDS Return — "+dd.tdsReturn,fmt(c.tdsPayable))
+    +row("Advance Tax — "+dd.adv,fmt(Math.max(0,itr.better-c.advPaid-c.tdsCredit)))
+    +row("ITR Filing — "+dd.itr,fmt(itrPayable))+'</div>';
+  }else if(cur==="taxsummary"){
+    html='<div class="ca-card"><h3>12. Tax Summary — All Taxes Together</h3><p class="ca-sub">Every tax in one place, auto from actual connected entries. Advance Tax is adjusted in ITR, so it is not added twice. Planning estimate — filing to be verified on official portals / with your CA.</p>'
+    +row("ITR Payable (after Advance Tax & TDS credit)",fmt(itrPayable))+row("GST Net Payable (Output − ITC − Paid)",fmt(Math.max(0,c.gstNet)))
+    +row("TDS Payable (Deducted − Paid)",fmt(Math.max(0,c.tdsNet)))+row("Advance Tax Paid (actual)",fmt(c.advPaid))
+    +row("TCS Payable",fmt(Math.max(0,c.tcsNet)))
+    +row("Total Tax Payable",fmt(taxTotal),"ca-total")+row("Total Tax Paid (actual)",fmt(taxPaid))
+    +row("Balance Due (Baaki Dena)",fmt(taxTotal),"ca-total")
+    +row("Next GST due (GSTR-3B)",dd.gstr3b)+row("Next TDS payment due",dd.tdsPay)+row("Advance Tax instalments",dd.adv)+'</div>';
+  }else if(cur==="invoice"){
+    var invRows=c.invoices.map(function(i){
+      return '<tr><td><b>'+esc(i.no)+'</b><br>'+esc(String(i.date).slice(0,10))+'</td><td>'+esc(i.party)+(i.candidate?'<br>Candidate: '+esc(i.candidate):"")+'</td><td class="num">'+fmt(i.amount)+'</td><td class="num">'+fmt(i.gst)+'</td><td class="num">'+fmt(i.paid)+'</td><td class="num">'+fmt(i.outstanding)+'</td><td><span class="ca-pill">'+esc(i.status)+'</span></td><td><button type="button" class="ca-small" data-ca-print="'+esc(i.no)+'">Print / PDF</button></td></tr>';
+    }).join("");
+    html='<div class="ca-card"><h3>13. Invoice</h3><p class="ca-sub">Actual invoices only — connected to Company Account. A new invoice here reflects automatically in Outstanding, Ledger, P&amp;L, GST and Tax Summary. Payment credit on Screen 1 updates the invoice status automatically. Existing invoice generator in Accounts Department stays as it is.</p>'
+    +'<div class="ca-scroll"><table><thead><tr><th>Invoice No. / Date</th><th>Client</th><th class="num">Amount</th><th class="num">GST</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Status</th><th></th></tr></thead><tbody>'
+    +(invRows||'<tr><td colspan="8">No invoice yet.</td></tr>')+'</tbody></table></div>'
+    +row("Total Invoiced (actual, "+c.invoices.length+" invoices)",fmt(c.invoiceTotal))+row("Total Paid",fmt(c.invoicePaid))
+    +row("Total Outstanding",fmt(c.invoiceOutstanding),"ca-total")+'</div>'
+    +'<div class="ca-card"><h3>New Invoice</h3>'
+    +'<div class="ca-f2"><div><label>Client / Party Name *</label><input id="caInvParty" placeholder="Actual client name"></div>'
+    +'<div><label>Invoice Date</label><input type="date" id="caInvDate"></div></div>'
+    +'<div class="ca-f2"><div><label>Amount (₹, GST included if applicable) *</label><input type="number" id="caInvAmt" min="0" step="0.01" placeholder="Actual amount"></div>'
+    +'<div><label>Candidate Name (if placement)</label><input id="caInvCand" placeholder="Candidate name"></div></div>'
+    +'<div class="ca-f2"><div><label>GST Applicable?</label><select id="caInvGstOn"><option value="0">No</option><option value="1">Yes</option></select></div>'
+    +'<div><label>GST Rate &amp; Type</label><select id="caInvGst"><option value="18|intra">18% — CGST + SGST</option><option value="18|inter">18% — IGST</option><option value="5|intra">5% — CGST + SGST</option><option value="5|inter">5% — IGST</option></select></div></div>'
+    +'<div class="ca-f2"><div><label>Payment Status</label><select id="caInvStatus"><option value="Pending">Pending</option><option value="Received">Received</option></select></div>'
+    +'<div><label>Invoice No. (blank = auto next)</label><input id="caInvNo" placeholder="Auto"></div></div>'
+    +'<button type="button" class="ca-btn" id="caInvSave">Save Invoice — Connected Entry</button><div class="msg" id="caInvMsg"></div></div>';
+  }
+  box.innerHTML=html;
+  document.querySelectorAll("#tab-companyaccount .ca-nav button").forEach(function(b){b.classList.toggle("on",b.dataset.caScreen===cur);});
+  wire(c);
+}
+function autoCalc(){
+  var a=amt(($("caAmt")||{}).value),gOn=($("caGstOn")||{}).value==="1",gSel=(($("caGst")||{}).value||"18|intra").split("|");
+  var rate=Number(gSel[0])||0,g=gOn?a*rate/(100+rate):0;
+  var tOn=($("caTdsOn")||{}).value==="1",tSel=(($("caTds")||{}).value||"194J|10").split("|");
+  var td=tOn?a*Number(tSel[1])/100:0;
+  if($("caGstAuto"))$("caGstAuto").innerHTML=gOn?row("Taxable Amount (auto)",fmt(a-g))+row((gSel[1]==="inter"?"IGST":"CGST + SGST")+" (auto)",fmt(g)):"";
+  if($("caTdsAuto"))$("caTdsAuto").innerHTML=tOn?row("TDS Amount (auto)",fmt(td)):"";
+  return{gst:g,rate:rate,kind:gSel[1],tds:td,tdsSec:tSel[0],tdsRate:Number(tSel[1])};
+}
+function nextInvoiceNo(){
+  var max=0;rows.forEach(function(r){var m=String(r.reference||"").match(/HWP\/\d{4}-\d{2}\/(\d+)/i);if(m)max=Math.max(max,Number(m[1]));});
+  var d=new Date(),fy=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;
+  return "HWP/"+fy+"-"+String(fy+1).slice(2)+"/"+String(max+1).padStart(4,"0");
+}
+async function saveEntry(data,msgEl){
+  if(!session||session.role!=="owner")throw new Error("Owner login required.");
+  await api("addAccount",{data:data});
+  await loadCompanyAccount(true);
+  if(typeof refreshAll==="function")refreshAll();
+}
+function wire(c){
+  ["caAmt","caGstOn","caGst","caTdsOn","caTds"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",autoCalc);});
+  if($("caDate")&&!$("caDate").value)$("caDate").value=new Date().toISOString().slice(0,10);
+  if($("caInvDate")&&!$("caInvDate").value)$("caInvDate").value=new Date().toISOString().slice(0,10);
+  ["caItrIncome","caItrDeduct","caItrSalary"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",function(){if(id==="caItrIncome")el.dataset.touched="1";var v=el.value,t=el.dataset.touched;render();var n=$(id);if(n){n.value=v;if(t)n.dataset.touched="1";n.focus();}});});
+  document.querySelectorAll("[data-ca-reverse]").forEach(function(b){b.onclick=async function(){
+    var r=rows.filter(function(x){return x.id===b.dataset.caReverse;})[0];if(!r)return;
+    if(!confirm("Reverse this actual entry? A correction entry will be created. Nothing will be deleted."))return;
+    try{await saveEntry({date:new Date().toISOString().slice(0,10),type:r.type==="Expense"?"Income":"Expense",
+      category:"Reversal",party:r.party,amount:amt(r.amount),paymentMode:r.paymentMode||"Other",reference:r.reference||"",
+      notes:"CompanyAccount Reversal | ReversalOf: "+r.id+" | Original: "+r.type+" "+r.category+" "+fmt(amt(r.amount))});
+      alert("Reversal entry saved. Every screen has been updated.");}catch(e){alert(e.message);}
+  };});
+  document.querySelectorAll("[data-ca-print]").forEach(function(b){b.onclick=function(){
+    var inv=c.invoices.filter(function(i){return i.no===b.dataset.caPrint;})[0];if(!inv)return;
+    var w=window.open("","_blank");if(!w)return;
+    w.document.write("<html><head><title>Invoice "+esc(inv.no)+"</title></head><body style='font-family:Georgia,serif;color:#173d2c;padding:32px'><h1>HR World Prime</h1><p>One Professional Partner. All Solutions.</p><h2>Invoice "+esc(inv.no)+"</h2><p>Date: "+esc(String(inv.date).slice(0,10))+"<br>Billed To: "+esc(inv.party)+(inv.candidate?"<br>Candidate: "+esc(inv.candidate):"")+"</p><p>Amount: <b>"+fmt(inv.amount)+"</b><br>GST: "+fmt(inv.gst)+"<br>Paid: "+fmt(inv.paid)+"<br>Outstanding: "+fmt(inv.outstanding)+"<br>Status: "+esc(inv.status)+"</p><p>Thank you,<br>HR World Prime<br>WhatsApp: 8700722831</p></body></html>");
+    w.document.close();w.focus();w.print();
+  };});
+  if($("caSave"))$("caSave").onclick=async function(){
+    var a=amt($("caAmt").value),head=$("caHead").value,type=$("caType").value,party=$("caParty").value.trim();
+    var ac=autoCalc();
+    try{
+      if(a<=0)throw new Error("Enter the actual amount greater than 0.");
+      var isInv=head==="Invoice Raised (Receivable)";
+      var isReceiptHead=head==="Client Payment"||head==="Candidate Payment";
+      var dbType=head==="Owner Capital"?"Capital":(type==="Credit"?"Income":"Expense");
+      var category=head==="Invoice Raised (Receivable)"?"Recruitment Fee":head;
+      var source=$("caSource").value||(head==="Candidate Payment"?"Candidate":head==="Client Payment"?"Client":"");
+      var notes="CompanyAccount: "+type+" | Head: "+head+(source?" | Source: "+source:"")
+        +(isInv?" | Payment: Pending":"")+(isReceiptHead?" | CA-Receipt":"")
+        +(ac.gst?" | GST "+ac.rate+"% "+ac.kind+" | GST Amt: "+ac.gst.toFixed(2):"")
+        +(ac.tds?" | TDS Section: "+ac.tdsSec+" "+ac.tdsRate+"% | TDS Amt: "+ac.tds.toFixed(2):"")
+        +($("caNote").value.trim()?" | "+$("caNote").value.trim():"");
+      await saveEntry({date:$("caDate").value,type:dbType,category:category,party:party,amount:a,
+        paymentMode:$("caMode").value,reference:$("caRef").value.trim(),notes:notes});
+      cur="ledger";render();alert("Entry saved — final. Ledger, P&L, Balance Sheet, Reports, Outstanding, Invoice and Tax screens are updated.");
+    }catch(e){var m=$("caMsg");if(m){m.textContent=e.message;m.className="msg bad";}}
+  };
+  if($("caInvSave"))$("caInvSave").onclick=async function(){
+    var a=amt($("caInvAmt").value),party=$("caInvParty").value.trim();
+    try{
+      if(!party)throw new Error("Enter the actual client name.");
+      if(a<=0)throw new Error("Enter the actual invoice amount greater than 0.");
+      var no=$("caInvNo").value.trim()||nextInvoiceNo();
+      if(rows.some(function(r){return (r.reference||"").trim().toLowerCase()===no.toLowerCase()&&!isReceipt(r);}))
+        throw new Error("Invoice "+no+" already exists. A duplicate was not created.");
+      var gOn=$("caInvGstOn").value==="1",gSel=$("caInvGst").value.split("|"),rate=Number(gSel[0])||0;
+      var g=gOn?a*rate/(100+rate):0,status=$("caInvStatus").value;
+      var notes="CompanyAccount Invoice | Source: Client | Invoice date: "+$("caInvDate").value
+        +($("caInvCand").value.trim()?" | Candidate: "+$("caInvCand").value.trim():"")
+        +" | Payment: "+status+(g?" | GST "+rate+"% "+gSel[1]+" | GST Amt: "+g.toFixed(2):"");
+      await saveEntry({date:$("caInvDate").value,type:"Income",category:"Recruitment Fee",party:party,amount:a,
+        paymentMode:"Other",reference:no,notes:notes});
+      render();alert("Invoice "+no+" saved. Outstanding, Ledger, P&L, GST and Tax Summary are updated.");
+    }catch(e){var m=$("caInvMsg");if(m){m.textContent=e.message;m.className="msg bad";}}
+  };
+}
+async function loadCompanyAccount(force){
+  var box=$("caBody");if(!box)return;
+  if(!session||session.role!=="owner"){box.innerHTML='<div class="ca-card"><p class="ca-sub">Owner only.</p></div>';return;}
+  if(!loaded||force){box.innerHTML='<div class="ca-card"><p class="ca-sub">Loading actual Company Account…</p></div>';}
+  try{
+    var res=await Promise.all([api("listAccounts"),api("listIncentives").catch(function(){return{incentives:[]};})]);
+    rows=res[0].accounts||[];incentives=res[1].incentives||[];loaded=true;
+    if(typeof accounts!=="undefined")accounts=rows;
+    render();
+  }catch(e){box.innerHTML='<div class="ca-card"><p class="ca-sub">Company Account could not load right now. Your data is safe — please tap the tab again in a few seconds.</p></div>';}
+}
+function build(){
+  var panel=$("tab-companyaccount");if(!panel||panel.dataset.caBuilt)return;panel.dataset.caBuilt="1";
+  panel.innerHTML='<div class="toolbar"><h3>Company Account &amp; Tax</h3></div>'
+    +'<div class="ca-note"><b>Every entry is actual and connected.</b> One entry reflects everywhere — Ledger, P&amp;L, Balance Sheet, Reports, Outstanding, Invoice, ITR, GST, TDS, Advance Tax and Tax Summary. CRM money reflects here automatically, Candidate and Client separately. Every item has its own separate screen. Owner only.</div>'
+    +'<nav class="ca-nav">'+SCREENS.map(function(s){return '<button type="button" data-ca-screen="'+s[0]+'">'+esc(s[1])+'</button>';}).join("")+'</nav>'
+    +'<div id="caBody"><div class="ca-card"><p class="ca-sub">Loading actual Company Account…</p></div></div>';
+  panel.querySelectorAll("[data-ca-screen]").forEach(function(b){b.onclick=function(){cur=b.dataset.caScreen;render();};});
+}
+window.loadCompanyAccount=function(){build();loadCompanyAccount(false);};
+window.__caCompute=compute;window.__caItr=itrCalc;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+})();
+</script>
+
 </body></html>
