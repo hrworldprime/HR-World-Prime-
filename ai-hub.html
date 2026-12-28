@@ -19180,6 +19180,8 @@ window.__hwpTickTimer=setInterval(function(){
 #tab-companyaccount .ca-pill{display:inline-block;padding:2px 9px;border-radius:12px;background:#e9f2e4;font-size:12px;color:#173d2c}
 #tab-companyaccount .ca-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
 #tab-companyaccount .rev{opacity:.55;text-decoration:line-through}
+#tab-companyaccount td{word-break:break-word}
+#tab-companyaccount table{min-width:340px}
 @media(max-width:640px){#tab-companyaccount .ca-f2{grid-template-columns:1fr}#tab-companyaccount .ca-big{font-size:24px}#tab-companyaccount table{font-size:12.5px}#tab-companyaccount th,#tab-companyaccount td{padding:5px 3px}}
 </style>
 <script id="ca-script-29dec">
@@ -19223,7 +19225,7 @@ function compute(list){
     if(reversed[r.id]||tag(r.notes,"ReversalOf"))return;
     var a=amt(r.amount),g=gstAmt(r),ex=a-g;
     var party=(r.party||"").trim();
-    if(r.type==="Capital"){c.capital+=a;c.bank+=a;c.received+=a;return;}
+    if(r.type==="Capital"){c.capital+=a;c.bank+=a;return;}
     if(r.type==="Income"){
       if(isPending(r)){c.receivable+=a;}
       else{c.bank+=a;c.received+=a;
