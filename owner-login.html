@@ -58,6 +58,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .stat,.tile{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-top:3px solid #C5A15B;border-radius:var(--r-md);padding:24px 20px;box-shadow:var(--shadow-sm);text-align:left}
 .tile b{display:block;font-size:28px;font-family:var(--font-head);color:var(--text)}
 .tile span{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+button.tile{cursor:pointer;font:inherit;color:inherit;width:100%}button.tile:hover{border-color:#C5A15B}button.tile:focus-visible{outline:2px solid #FFE9A8;outline-offset:2px}
 .panel{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-radius:var(--r-lg);padding:22px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
 .panel h3{font-size:19px;margin-bottom:6px}
 .panel p{color:var(--muted);font-size:14px;line-height:1.6}
@@ -296,7 +297,7 @@ function buildNav(){
     nav.appendChild(b);
   });
 }
-function tile(label,value){ return '<div class="tile"><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>'; }
+function tile(label,value,page){ const inner='<b>'+esc(value)+'</b><span>'+esc(label)+'</span>'; return page?'<button type="button" class="tile" onclick="openPage(\''+page+'\')" aria-label="'+esc(label)+' kholo">'+inner+'</button>':'<div class="tile">'+inner+'</div>'; }
 function sheetOption(tab){
   return '<p class="sheetOpt">Backend sheet option (andar ke liye): <a href="'+CRM_SHEET+'" target="_blank" rel="noopener">CRM Sheet — '+esc(tab)+'</a></p>';
 }
@@ -352,10 +353,12 @@ async function pageDashboard(body){
       Institutes: pick(src,["institutes","instituteCount","totalInstitutes"]),
       Jobs: pick(src,["jobs","jobCount","totalJobs"])
     };
-    if(Object.values(counts).some(v=>v!=="") && (currentPage==="dashboard" || currentPage==="founderdashboard"))
+    Object.keys(counts).forEach(k=>{ if(counts[k]==="") counts[k]=LAST_VERIFIED[k]; });
+    if((currentPage==="dashboard" || currentPage==="founderdashboard"))
       renderDashboard(body, counts, true);
   }catch(e){ /* fallback screen pehle se dikh rahi hai, loading atka nahi */ }
 }
+function refreshDashboard(){ delete cache.dashboard; openPage(currentPage==="founderdashboard"?"founderdashboard":"dashboard"); }
 function renderDashboard(body, counts, live){
   const known = true;
   let html = '<div class="panel"><div class="officeTitle">AI Office — All Members</div>'
@@ -365,15 +368,17 @@ function renderDashboard(body, counts, live){
     + '</div><div class="toolbar" style="justify-content:center"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
   html += '<div class="grid">';
   if(known){
-    Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k])); });
+    const tilePage={Candidates:"candidates",Clients:"clients",Institutes:"institutes",Jobs:"jobs"}; Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k]), tilePage[k]); });
   }else{
     html += tile("Candidates","Pending")+tile("Clients","Pending")+tile("Institutes","Pending")+tile("Jobs","Pending");
   }
   html += '</div>';
   if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
-  html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
+  if(isOwner()) html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
     + '</div>';
+  if(!isOwner()) html += '<div class="panel"><h3>Team Workspace</h3><p>Apna kaam yahi se karo — Candidates, Clients, Institutes, Workflow aur AI Office. Owner wale accounts aur reports sirf Owner login par dikhte hain.</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Candidates</button><button class="btn small" type="button" onclick="openPage(\'clients\')">Clients</button><button class="btn small" type="button" onclick="openPage(\'workflow\')">Workflow</button></div></div>';
+  html += '<div class="panel"><h3>Reports</h3><p>'+LAST_VERIFIED_NOTE+' '+(isOwner()?'Verified revenue Rs 0 (last verified 29 Dec 2026). ':'')+'Poori reports Reports tab me hain.</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'reports\')">Reports kholo</button><button class="btn small" type="button" onclick="refreshDashboard()">Counts dobara check karo</button></div></div>';
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
   body.innerHTML = html;
