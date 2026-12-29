@@ -265,11 +265,21 @@ const $ = id => document.getElementById(id);
 function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function showMsg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
 function normPhone(v){ let d = String(v||"").replace(/\D/g,""); if(d.length===12 && d.startsWith("91")) d=d.slice(2); if(d.length===11 && d.startsWith("0")) d=d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; }
+function forceRelogin(msg){
+  session = null;
+  Object.keys(cache).forEach(k=>delete cache[k]);
+  try{ localStorage.removeItem("hwpSession"); }catch(e){}
+  const w=$("workspaceView"), l=$("loginView");
+  if(w) w.classList.add("hidden");
+  if(l) l.classList.remove("hidden");
+  showMsg($("loginMsg"), msg || "Session expire ho gaya hai — dobara login karo, data login ke baad load hoga.", false);
+}
 async function api(action, payload){
   payload = payload || {};
   let res;
   const ctrl = ("AbortController" in window) ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 12000) : null;
+  const isAuth = (action==="requestOtp" || action==="verifyOtp" || action==="logout");
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), isAuth ? 25000 : 60000) : null;
   try{
     res = await fetch(BACKEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       signal: ctrl ? ctrl.signal : undefined,
@@ -281,7 +291,13 @@ async function api(action, payload){
   }
   if(timer) clearTimeout(timer);
   let data; try{ data = await res.json(); }catch(e){ throw new Error("The server did not respond properly. Please try again."); }
-  if(!data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  if(!data.ok){
+    const errText = String(data.error || "Something went wrong. Please try again.");
+    if(!isAuth && session && /session expired|login again|unauthori[sz]ed|invalid token|token expired/i.test(errText)){
+      forceRelogin("Session expire ho gaya hai — dobara login karo, data login ke baad load hoga.");
+    }
+    throw new Error(errText);
+  }
   return data;
 }
 async function cached(key, action, payload){
@@ -510,20 +526,39 @@ function pageBooks(body,id){
   body.innerHTML = html;
 }
 
+function findCount(obj, names, depth){
+  if(!obj || typeof obj!=="object" || (depth||0)>4) return "";
+  for(const k of Object.keys(obj)){
+    if(names.includes(k.toLowerCase()) && obj[k]!=="" && obj[k]!=null && typeof obj[k]!=="object") return obj[k];
+  }
+  for(const k of Object.keys(obj)){
+    if(obj[k] && typeof obj[k]==="object" && !Array.isArray(obj[k])){
+      const v=findCount(obj[k], names, (depth||0)+1);
+      if(v!=="") return v;
+    }
+  }
+  return "";
+}
 async function pageDashboard(body){
   renderDashboard(body, LAST_VERIFIED, false);
   try{
     const dash = await cached("dashboard","dashboard");
-    const src = dash.dashboard || dash.stats || dash;
     const counts = {
-      Candidates: pick(src,["candidates","candidateCount","totalCandidates"]),
-      Clients: pick(src,["clients","clientCount","totalClients"]),
-      Institutes: pick(src,["institutes","instituteCount","totalInstitutes"]),
-      Jobs: pick(src,["jobs","jobCount","totalJobs"])
+      Candidates: findCount(dash,["candidates","candidatecount","totalcandidates","candidatescount"]),
+      Clients: findCount(dash,["clients","clientcount","totalclients","clientscount"]),
+      Institutes: findCount(dash,["institutes","institutecount","totalinstitutes","institutescount"]),
+      Jobs: findCount(dash,["jobs","jobcount","totaljobs","jobscount"])
     };
+    if(!session) return;
     if(Object.values(counts).some(v=>v!=="") && (currentPage==="dashboard" || currentPage==="founderdashboard"))
       renderDashboard(body, counts, true);
-  }catch(e){ /* fallback screen pehle se dikh rahi hai, loading atka nahi */ }
+    else if(currentPage==="dashboard" || currentPage==="founderdashboard")
+      body.insertAdjacentHTML("beforeend",'<div class="panel"><h3>Counts abhi nahi aaye</h3><p>Backend jawab aaya lekin counts khaali hain. Dobara try karo.</p><div class="toolbar"><button class="btn small" type="button" onclick="delete cache.dashboard;openPage(\'dashboard\')">Dobara try karo</button></div></div>');
+  }catch(e){
+    if(!session) return;
+    if(currentPage==="dashboard" || currentPage==="founderdashboard")
+      body.insertAdjacentHTML("beforeend",'<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(e.message)+'</p><div class="toolbar"><button class="btn small" type="button" onclick="delete cache.dashboard;openPage(\'dashboard\')">Dobara try karo</button></div></div>');
+  }
 }
 function renderDashboard(body, counts, live){
   const known = true;
@@ -539,7 +574,7 @@ function renderDashboard(body, counts, live){
     html += tile("Candidates","Pending")+tile("Clients","Pending")+tile("Institutes","Pending")+tile("Jobs","Pending");
   }
   html += '</div>';
-  if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
+  if(!live) html += '<div class="panel"><h3>Counts load ho rahe hain</h3><p>Backend se live counts aa rahe hain — kuch seconds lag sakte hain, screen atki nahi hai. '+LAST_VERIFIED_NOTE+'</p></div>';
   html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Pending","Last verified 29 Dec"],["Approval Queue","—","Approval pending backend se"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
     + '</div>';
