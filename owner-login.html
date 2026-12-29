@@ -906,21 +906,53 @@ async function pageAccounts(body){
   body.innerHTML=html;
 }
 async function pageDocuments(body){
-  body.innerHTML='<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'+
-    '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'+
-    '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'+
-    '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'+
-    '<div id="sigBox"></div></div>';
-  async function fetchSig(variant){ const d=await api("getOwnerSignature",{variant:variant});
-    if(!d.base64) throw new Error("Signature could not be loaded."); return d.base64; }
-  $("sigShow").onclick=async()=>{ $("sigBox").innerHTML="<p>Loading signature securely…</p>";
+  if(!isOwner()){
+    body.innerHTML='<div class="panel"><h3>Company Documents</h3><p>Ye sirf Owner login ke liye hai. Team login par company documents aur signature nahi dikhega.</p></div>';
+    return;
+  }
+  body.innerHTML='<div class="panel"><h3>Company Documents</h3><div class="rows">'
+    + rowCard("Director & Founder Signature","Invoice, LOI, Offer Letter, Proposal aur Company Letter ke liye","Owner only")
+    + rowCard("Invoices","Company Account & Tax tab me — ek entry final, har screen par auto reflect","Owner only")
+    + '</div><p style="margin-top:12px">Baaki company documents ki list backend se connect pending hai — fake document nahi dikhaya jayega. Signature neeche se asal download hoga.</p></div>'
+    + '<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'
+    + '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'
+    + '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'
+    + '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'
+    + '<div id="sigBox"></div></div>';
+  const sigCache = {};
+  async function fetchSig(variant){
+    if(sigCache[variant]) return sigCache[variant];
+    const d=await api("getOwnerSignature",{variant:variant});
+    if(!d.base64) throw new Error("Signature could not be loaded.");
+    sigCache[variant]=d.base64; return d.base64;
+  }
+  function setBusy(busy){
+    ["sigShow","sigTransparent","sigWhite"].forEach(id=>{ const el=$(id); if(el) el.disabled=busy; });
+  }
+  function sigError(e){
+    $("sigBox").innerHTML="<p>"+esc(e.message)+'</p><div class="toolbar"><button class="btn small" type="button" id="sigRetry">Dobara try karo</button></div>';
+    $("sigRetry").onclick=()=>$("sigShow").click();
+  }
+  $("sigShow").onclick=async()=>{
+    $("sigBox").innerHTML="<p>Loading signature securely… zyada time lage to loading khud ruk jayegi, screen atki nahi rahegi.</p>";
+    setBusy(true);
     try{ const b=await fetchSig("transparent");
-      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">';
-    }catch(e){ $("sigBox").innerHTML="<p>"+esc(e.message)+"</p>"; } };
-  async function download(variant){ try{ const b=await fetchSig(variant);
+      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">'
+        +'<p>Director &amp; Founder — Nidhi Tanwar, HR World Prime</p>';
+    }catch(e){ sigError(e); }
+    setBusy(false);
+  };
+  async function download(variant){
+    setBusy(true);
+    showMsg($("workMsg"),"Signature download taiyaar ho raha hai…",true);
+    try{ const b=await fetchSig(variant);
       const a=document.createElement("a"); a.href="data:image/png;base64,"+b;
-      a.download="director-founder-signature-"+variant+".png"; a.click();
-    }catch(e){ showMsg($("workMsg"),e.message,false); } }
+      a.download="director-founder-signature-"+variant+".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      showMsg($("workMsg"),"Download ho gaya: director-founder-signature-"+variant+".png",true);
+    }catch(e){ showMsg($("workMsg"),e.message,false); sigError(e); }
+    setBusy(false);
+  }
   $("sigTransparent").onclick=()=>download("transparent");
   $("sigWhite").onclick=()=>download("white");
 }
