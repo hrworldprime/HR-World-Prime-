@@ -779,7 +779,7 @@ function pagePlacements(body){
     let html='<div class="grid">'+tile("Placements",fmtNum(rows.length))+
       tile("Received (Rs)",fmtNum(totalFee))+tile("Outstanding (Rs)","0")+'</div>';
     html+='<div class="panel"><h3>Placements — actual placed candidates</h3>'+
-      '<p>Meenak Technologies Closed client hai — dono openings complete, payment clear. Fake placement nahi hai.</p>'+
+      '<p>Placements backend se Owner login ke baad dikhte hain.</p>'+
       '<div class="toolbar"><input id="searchBox" placeholder="Search candidate, company…"></div>'+
       '<div class="rows" id="rowsBox"></div>'+
       '<p id="placeNote" style="margin-top:12px">'+(live?"Backend se live placements mil gaye.":"Backend se live placements check ho rahe hain — screen atki nahi hai, upar actual verified placements dikh rahe hain (29 Dec 2026 tak).")+'</p>'+
@@ -1074,7 +1074,7 @@ async function pageAccountsDept(body){
       return;
     }
     if(!rows){
-      if(view==="pl") box.innerHTML=rowCard("Total Income (Received)","Meenak Technologies — Khushi Rs 1,050 · Raj Singh Rs 1,500","Rs "+fmtNum(received))
+      if(view==="pl") box.innerHTML=rowCard("Total Income (Received)","Income detail backend se Owner login ke baad","Rs "+fmtNum(received))
         +rowCard("Total Expenses (Paid)","","Rs "+fmtNum(paid))+rowCard("Net P&L","","Rs "+fmtNum(net));
       else if(view==="balance") box.innerHTML=rowCard("Owner Capital","","Rs "+fmtNum(ACCT_VERIFIED.capital))
         +rowCard("Net P&L","","Rs "+fmtNum(net))+rowCard("Balance","","Rs "+fmtNum(balance));
