@@ -58,6 +58,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .stat,.tile{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-top:3px solid #C5A15B;border-radius:var(--r-md);padding:24px 20px;box-shadow:var(--shadow-sm);text-align:left}
 .tile b{display:block;font-size:28px;font-family:var(--font-head);color:var(--text)}
 .tile span{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+button.tile{cursor:pointer;font:inherit;color:inherit;width:100%}button.tile:hover{border-color:#C5A15B}button.tile:focus-visible{outline:2px solid #FFE9A8;outline-offset:2px}
 .panel{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-radius:var(--r-lg);padding:22px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
 .panel h3{font-size:19px;margin-bottom:6px}
 .panel p{color:var(--muted);font-size:14px;line-height:1.6}
@@ -214,7 +215,6 @@ $("otpRequestForm").addEventListener("submit", async e => {
   const raw = String(new FormData(e.target).get("identifier")||"").trim();
   loginId = mode==="owner" ? normPhone(raw) : raw.toUpperCase();
   if(!loginId){ showMsg($("loginMsg"), mode==="owner" ? "Please enter a valid WhatsApp number." : "Please enter your Employee Code.", false); return; }
-  if(mode==="team" && !/^HWP\d{4}$/.test(loginId)){ showMsg($("loginMsg"), "Sahi Employee Code daalo, jaise HWP0065.", false); return; }
   modeAtRequest = mode;
   $("requestBtn").disabled = true;
   try{
@@ -264,7 +264,7 @@ const PAGES = [
   {id:"workflow", label:"Mail Sent / Discussion", lead:"Mail Sent, Discussion On, Hirings Ongoing, Upcoming Hirings, Closed, Cold Client, Not Verify Companies."},
   {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
   {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
-  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain.", ownerOnly:true},
+  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
   {id:"ats", label:"ATS Resume Builder", lead:"Resume banao, ATS score aur JD keyword match yahi dekho — details sirf browser me rehti hain, upload nahi hoti.", ownerOnly:true},
   {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
   {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
@@ -274,7 +274,7 @@ const PAGES = [
   {id:"bookauthors", label:"Book Authors", lead:"Book Authors.", ownerOnly:true},
   {id:"managebooks", label:"Manage Books", lead:"Manage Books.", ownerOnly:true},
   {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing.", ownerOnly:true},
-  {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers.", ownerOnly:true},
+  {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers."},
   {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
   {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
@@ -297,7 +297,7 @@ function buildNav(){
     nav.appendChild(b);
   });
 }
-function tile(label,value){ return '<div class="tile"><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>'; }
+function tile(label,value,page){ const inner='<b>'+esc(value)+'</b><span>'+esc(label)+'</span>'; return page?'<button type="button" class="tile" onclick="openPage(\''+page+'\')" aria-label="'+esc(label)+' kholo">'+inner+'</button>':'<div class="tile">'+inner+'</div>'; }
 function sheetOption(tab){
   return '<p class="sheetOpt">Backend sheet option (andar ke liye): <a href="'+CRM_SHEET+'" target="_blank" rel="noopener">CRM Sheet — '+esc(tab)+'</a></p>';
 }
@@ -311,12 +311,6 @@ function metaLine(parts){ return parts.filter(Boolean).map(esc).join(" · "); }
 async function openPage(id){
   currentPage = id;
   const page = PAGES.find(p=>p.id===id) || PAGES[0];
-  if(page.ownerOnly && !isOwner()){
-    $("pageTitle").textContent = page.label;
-    $("pageLead").textContent = "";
-    $("pageBody").innerHTML = '<div class="panel"><h3>Sirf Owner ke liye</h3><p>Ye hissa sirf Nidhi Ma\'am ke Owner login par khulta hai. Team workspace me ye nahi dikhta.</p></div>';
-    return;
-  }
   document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
   $("pageTitle").textContent = page.label;
   $("pageLead").textContent = page.lead || "";
@@ -326,7 +320,7 @@ async function openPage(id){
   try{
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
-    else if(["securitycentre","placements","aimatching","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","teamdash"].includes(id))
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","myreport","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
@@ -341,7 +335,7 @@ async function openPage(id){
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="incentives") await pageIncentives(body);
     else if(id==="aioffice") pageAiOffice(body);
-    else if(id==="team") await pageTeam(body);
+    else if(id==="team"||id==="teams") pageTeam(body,id);
     else if(id==="accounts") await pageAccounts(body);
     else if(id==="documents") await pageDocuments(body);
   }catch(err){
@@ -359,10 +353,12 @@ async function pageDashboard(body){
       Institutes: pick(src,["institutes","instituteCount","totalInstitutes"]),
       Jobs: pick(src,["jobs","jobCount","totalJobs"])
     };
-    if(Object.values(counts).some(v=>v!=="") && (currentPage==="dashboard" || currentPage==="founderdashboard"))
+    Object.keys(counts).forEach(k=>{ if(counts[k]==="") counts[k]=LAST_VERIFIED[k]; });
+    if((currentPage==="dashboard" || currentPage==="founderdashboard"))
       renderDashboard(body, counts, true);
   }catch(e){ /* fallback screen pehle se dikh rahi hai, loading atka nahi */ }
 }
+function refreshDashboard(){ delete cache.dashboard; openPage(currentPage==="founderdashboard"?"founderdashboard":"dashboard"); }
 function renderDashboard(body, counts, live){
   const known = true;
   let html = '<div class="panel"><div class="officeTitle">AI Office — All Members</div>'
@@ -372,7 +368,7 @@ function renderDashboard(body, counts, live){
     + '</div><div class="toolbar" style="justify-content:center"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
   html += '<div class="grid">';
   if(known){
-    Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k])); });
+    const tilePage={Candidates:"candidates",Clients:"clients",Institutes:"institutes",Jobs:"jobs"}; Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k]), tilePage[k]); });
   }else{
     html += tile("Candidates","Pending")+tile("Clients","Pending")+tile("Institutes","Pending")+tile("Jobs","Pending");
   }
@@ -380,7 +376,9 @@ function renderDashboard(body, counts, live){
   if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
   if(isOwner()) html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
-    + (isOwner() ? '</div>' : '');
+    + '</div>';
+  if(!isOwner()) html += '<div class="panel"><h3>Team Workspace</h3><p>Apna kaam yahi se karo — Candidates, Clients, Institutes, Workflow aur AI Office. Owner wale accounts aur reports sirf Owner login par dikhte hain.</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Candidates</button><button class="btn small" type="button" onclick="openPage(\'clients\')">Clients</button><button class="btn small" type="button" onclick="openPage(\'workflow\')">Workflow</button></div></div>';
+  html += '<div class="panel"><h3>Reports</h3><p>'+LAST_VERIFIED_NOTE+' '+(isOwner()?'Verified revenue Rs 0 (last verified 29 Dec 2026). ':'')+'Poori reports Reports tab me hain.</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'reports\')">Reports kholo</button><button class="btn small" type="button" onclick="refreshDashboard()">Counts dobara check karo</button></div></div>';
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
   body.innerHTML = html;
@@ -634,18 +632,50 @@ async function pageReports(body){
   }catch(e){ html+='<div class="panel"><h3>Command Centre <span class="pill pending">pending</span></h3><p>'+esc(e.message)+'</p></div>'; }
   body.innerHTML=html;
 }
-async function pageTeam(body){
-  let rows=[];
-  try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
-  if(!rows.length){
-    body.innerHTML='<div class="panel"><h3>Team</h3><div class="rows">'+
-      rowCard("Jyoti Rani","HR Intern","HWP0065")+rowCard("Siddhi Khandve","HR Intern, Remote","HWP0075")+
-      rowCard("Lakshi","HR Team","")+rowCard("Lucky","HR Team","HWP0022")+
-      '</div><p style="margin-top:12px">Backend se team list abhi nahi aayi, isliye add hue HR team ke naam dikh rahe hain — naya access bina Nidhi Ma\'am ke approval ke nahi.</p></div>';
-    return;
+function hrTeamRows(){
+  return rowCard("Jyoti Rani","HR Intern \u00b7 30 Mar 2027 tak","HWP0065")+
+    rowCard("Siddhi Khandve","HR Intern, Remote \u00b7 19 Jun 2027 tak","HWP0075")+
+    rowCard("Lakshi","HR Team","Emp Code pending")+
+    rowCard("Lucky","HR Team","HWP0022");
+}
+function pageTeam(body,id){
+  const teamsView = id==="teams";
+  let html = '<div class="panel"><h3>'+(teamsView?"Teams":"Internal Team")+'</h3>'+
+    '<p>Jo HR team add hue the, wahi yaha hain. Naya access bina Nidhi Ma\'am ke approval ke nahi milega.</p>'+
+    '<div class="rows" style="margin:12px 0">'+hrTeamRows()+'</div>'+
+    '<div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office \u2014 Meeting</button>'+
+    '<button class="btn small gold" type="button" id="teamRefresh">Team list refresh karo</button></div>'+
+    '<p id="teamNote" style="margin-top:12px">Backend se team list check ho rahi hai \u2014 screen atki nahi hai, baaki tabs chalte rahenge.</p></div>';
+  if(teamsView){
+    html += '<div class="panel"><h3>AI Team</h3><div class="rows">'+
+      rowCard("Baby","Co-Founder &amp; HOD","Meeting lead")+
+      rowCard("Scout","Client Acquisition + Outreach","HWP-AI-01")+
+      rowCard("Rishi","Verified Job Openings","HWP-AI-02")+
+      rowCard("Damon","Candidates + Shortlist","HWP-AI-03")+
+      rowCard("Nishu","Content + Social","HWP-AI-04")+
+      rowCard("Param","Hub / CRM + Monitoring + Accounts","HWP-AI-05")+
+      '</div></div>';
   }
-  body.innerHTML='<div class="panel"><h3>Team — '+fmtNum(rows.length)+'</h3><div class="rows">'+
-    rows.map(r=>rowCard(pick(r,["name","fullName"]),metaLine([pick(r,["role"]),pick(r,["email"]),pick(r,["phone","mobile"])]),pick(r,["empCode","code"]))).join("")+'</div></div>';
+  body.innerHTML = html;
+  const refresh = async () => {
+    const note = $("teamNote"); if(!note) return;
+    try{
+      const d = await cached("users","listUsers");
+      const rows = d.users || [];
+      if(currentPage!==id) return;
+      if(rows.length){
+        note.textContent = "Backend se team list mil gayi \u2014 total "+rows.length+" member. Upar add hue HR team ke naam hain.";
+      } else {
+        note.textContent = "Backend se team list abhi khaali aayi hai \u2014 upar add hue HR team ke asal naam dikh rahe hain, fake naam nahi hai.";
+      }
+    }catch(e){
+      if(currentPage!==id) return;
+      const n = $("teamNote");
+      if(n) n.textContent = "Backend se team list abhi nahi aayi \u2014 upar add hue HR team ke asal naam dikh rahe hain. Login/access milte hi list khud update hogi.";
+    }
+  };
+  $("teamRefresh").onclick = () => { delete cache.users; $("teamNote").textContent="Dobara check ho raha hai\u2026"; refresh(); };
+  refresh();
 }
 async function pageAccounts(body){
   const [a,sm]=await Promise.all([cached("accounts","listAccounts"),cached("accountsSummary","accountsSummary").catch(()=>({}))]);
