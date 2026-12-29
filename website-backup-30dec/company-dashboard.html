@@ -78,8 +78,15 @@ textarea{min-height:84px}
 <section class="panel" id="panel-credits"><div class="card"><span class="badge">COMPANY CREDITS</span><h2>Credits &amp; Candidate Unlock</h2>
 <p>Your first responses are free. After that, one credit unlocks one shared candidate profile with phone, email and resume. Candidates who applied to your jobs are always shown in full.</p>
 <div id="creditBox" style="margin:16px 0"><p>Loading your credits…</p></div>
-<h3>Credit Packs</h3><div id="packBox" style="display:grid;gap:12px;margin:12px 0"></div>
-<h3>Custom Pack</h3><p>Need a different number of credits for your hiring requirement? Tell us and our team will confirm a custom pack for your company.</p>
+<h3>Direct Buy — Credit Packs</h3><div id="packBox" style="display:grid;gap:12px;margin:12px 0"></div>
+<h3>Direct Buy — Hiring Plans</h3><p>Every hiring plan keeps two jobs live at the same time, with candidate unlocks included.</p><div id="planBox" style="display:grid;gap:12px;margin:12px 0"></div>
+<h3>Customise Your Plan</h3><p>Need different days, live jobs or unlocks? Tell us your requirement and our team will confirm a custom hiring plan for your company.</p>
+<div class="grid"><div class="field"><label>Days Needed</label><input id="customDays" type="number" min="1" placeholder="e.g. 45"></div>
+<div class="field"><label>Live Jobs Needed</label><input id="customLiveJobs" type="number" min="1" placeholder="e.g. 5"></div>
+<div class="field"><label>Unlocks Needed</label><input id="customUnlocks" type="number" min="1" placeholder="e.g. 200"></div>
+<div class="field"><label>Your Requirement</label><input id="customPlanReq" placeholder="e.g. Sales hiring, Gurugram"></div></div>
+<button class="btn" id="customPlanBtn" type="button">Request Custom Hiring Plan</button>
+<h3>Custom Credit Pack</h3><p>Need a different number of credits for your hiring requirement? Tell us and our team will confirm a custom pack for your company.</p>
 <div class="grid"><div class="field"><label>Credits Needed</label><input id="customCredits" type="number" min="1" placeholder="e.g. 40"></div>
 <div class="field"><label>Your Requirement</label><input id="customReq" placeholder="e.g. Sales hiring, Gurugram"></div></div>
 <button class="btn" id="customBtn" type="button">Request Custom Pack</button>
@@ -200,12 +207,26 @@ HWPAuth.portal('company','portalCredits',{}).then(function(res){if(!res||!res.ok
 document.getElementById('creditBox').innerHTML='<div class="role"><b>'+res.creditBalance+' credits available</b><span>Free responses left: '+res.freeResponsesLeft+' of '+res.freeResponsesTotal+' · Total unlocks: '+res.totalUnlocks+'</span><span>'+esc(res.paymentNote||'')+'</span></div>';
 document.getElementById('packBox').innerHTML=(res.packs||[]).map(function(pk){
 return '<div class="role"><b>'+pk.credits+' Credits</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
-+'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-credits="'+pk.credits+'">Choose This Pack</button></div>';}).join('');
++'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-credits="'+pk.credits+'">Buy Now</button></div>';}).join('');
+document.getElementById('planBox').innerHTML=(res.hiringPlans||[]).map(function(pl){
+return '<div class="role"><b>'+pl.days+' Days Hiring Plan</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' jobs live · '+pl.unlocks+' candidate unlocks</span>'
++'<button class="btn small planBtn" data-plan="'+esc(pl.id)+'">Buy Now</button></div>';}).join('');
+document.querySelectorAll('.planBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company','portalHiringPlanRequest',{planId:b.dataset.plan})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote('Your hiring plan request is saved. Our team will confirm payment with you.');}}).catch(function(){});};});
 document.querySelectorAll('.packBtn').forEach(function(b){b.onclick=function(){
 HWPAuth.portal('company','portalCustomPackRequest',{packId:b.dataset.pack,credits:Number(b.dataset.credits),requirement:'Credit pack selected from company account'})
 .then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote('Your pack request is saved. Our team will confirm payment with you.');}}).catch(function(){});};});
 }).catch(function(){});}
 loadCredits();
+document.getElementById('customPlanBtn').onclick=function(){
+var dy=Number(document.getElementById('customDays').value||0);
+var lj=Number(document.getElementById('customLiveJobs').value||0);
+var ul=Number(document.getElementById('customUnlocks').value||0);
+var rq=document.getElementById('customPlanReq').value.trim();
+if(!dy||!lj||!ul||!rq){syncNote('Please add days, live jobs, unlocks and your requirement.');return;}
+if(window.HWPAuth)HWPAuth.portal('company','portalHiringPlanRequest',{days:dy,liveJobs:lj,unlocks:ul,requirement:rq})
+.then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
 document.getElementById('customBtn').onclick=function(){
 var cr=Number(document.getElementById('customCredits').value||0);
 var rq=document.getElementById('customReq').value.trim();
