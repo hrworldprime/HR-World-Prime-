@@ -93,6 +93,19 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .fd-card h4{font-family:var(--font-head);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
 .fd-value{font-family:var(--font-head);font-size:30px;margin:8px 0 4px}
 .fd-sub{color:var(--muted);font-size:13px;line-height:1.55}
+
+/* ATS Resume Builder (andar ka tool) */
+.atsGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.atsGrid label{color:var(--accent-ink)}
+.atsScore{font-family:var(--font-head);font-size:34px;color:var(--text)}
+.atsBar{height:10px;border-radius:999px;background:rgba(247,242,228,.14);overflow:hidden;margin:8px 0 12px}
+.atsBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C5A15B,#FFE9A8);border-radius:999px;transition:width .25s}
+.atsPreview{background:#FFFDF6;color:#202923;border-radius:var(--r-md);padding:22px;line-height:1.6;font-size:14.5px;white-space:pre-wrap;word-break:break-word;min-height:280px}
+.atsPreview h4{font-family:var(--font-head);font-size:22px;color:#173F35;margin-bottom:2px}
+.atsPreview .atsRole{color:#8A6D2F;font-weight:700}
+.atsPreview.modern{border-top:6px solid #173F35}
+.atsPreview.fresher{border-top:6px solid #C5A15B}
+@media(max-width:820px){.atsGrid{grid-template-columns:1fr}}
 @media(max-width:820px){.wrap{padding:20px 14px 48px}.header-in{padding:16px 14px 12px}.crm-head h2{font-size:25px}.tabs{border-radius:22px}.tabs button{padding:8px 14px;font-size:13px}}
 </style>
 </head>
@@ -251,7 +264,7 @@ const PAGES = [
   {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
   {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
   {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
-  {id:"ats", label:"ATS Resume Builder", lead:"ATS Resume Builder.", ownerOnly:true},
+  {id:"ats", label:"ATS Resume Builder", lead:"Resume banao, ATS score aur JD keyword match yahi dekho — details sirf browser me rehti hain, upload nahi hoti.", ownerOnly:true},
   {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
   {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
   {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department.", ownerOnly:true},
@@ -306,9 +319,10 @@ async function openPage(id){
   try{
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
-    else if(["securitycentre","placements","aimatching","ats","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","incentives","teamdash"].includes(id))
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","incentives","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
-    else if(id==="candidates") await pageCandidates(body);
+    else if(id==="candidates") await pageList(body,"candidates","listCandidates","candidates",
+      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
       r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
@@ -316,6 +330,7 @@ async function openPage(id){
       r=>[pick(r,["title","jobTitle","profile","role"]), metaLine([pick(r,["company","companyName"]),pick(r,["location","city"]),pick(r,["mode","workMode"]),pick(r,["experience"])]), pick(r,["status"])]);
     else if(id==="workflow") await pageWorkflow(body);
     else if(id==="whatsappClients") await pageWhatsApp(body);
+    else if(id==="ats") pageAts(body);
     else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="aioffice") pageAiOffice(body);
@@ -368,21 +383,6 @@ function clientCard(r){
     metaLine([pick(r,["industry"]),pick(r,["city","location"]),pick(r,["contactPerson","contact","hrName"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]),
     pick(r,["status","workflowStatus"])];
 }
-const CANDIDATE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeGIWwa8B8XDmeGb9nu2cw1Q--ZUu9Us0Hh5tp3-5EDIXt8Ng/viewform";
-async function pageCandidates(body){
-  body.innerHTML = '<div class="panel"><h3>Candidate Registration Form</h3>'
-    + '<p>Ye form Candidates tab se connected hai. Koi candidate form fill karke submit karega to wo CRM Candidates me auto add ho jayega — status New, source Google Form.</p>'
-    + '<div class="toolbar"><a class="btn small" style="text-decoration:none;display:inline-block" href="'+CANDIDATE_FORM_URL+'" target="_blank" rel="noopener">Candidate Form kholo</a></div></div>'
-    + '<div id="candList"><div class="panel"><p>Loading… candidates backend se aa rahe hain. Zyada time lage to loading khud ruk jayegi, form wala button upar chalta rahega.</p></div></div>';
-  const box = $("candList");
-  try{
-    await pageList(box,"candidates","listCandidates","candidates",
-      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
-  }catch(err){
-    if(currentPage!=="candidates") return;
-    box.innerHTML = '<div class="panel"><h3>Candidates data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Dobara try karo</button></div>'+sheetOption("Candidates")+'</div>';
-  }
-}
 async function pageList(body,key,action,field,cardFn){
   const d = await cached(key,action);
   const rows = d[field] || d.rows || d.data || [];
@@ -428,6 +428,107 @@ async function pageWhatsApp(body){
   function render(q){ const list=rows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
     box.innerHTML=list.length?list.map(r=>{const c=clientCard(r);return rowCard(c[0],c[1],c[2]);}).join(""):'<p>Koi record match nahi hua.</p>'; }
   render(""); $("searchBox").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
+}
+
+function pageAts(body){
+  body.innerHTML =
+    '<div class="atsGrid">'
+    + '<div class="panel"><h3>Resume details</h3><p>Details bharte hi preview aur ATS score khud update hoga. Kuch upload nahi hota — sab isi browser me rehta hai.</p>'
+    + '<label for="atsName">Full name</label><input id="atsName" placeholder="Candidate ka naam">'
+    + '<label for="atsProfile">Profile / Role</label><input id="atsProfile" placeholder="Sales Executive">'
+    + '<label for="atsCity">City</label><input id="atsCity" placeholder="Gurugram">'
+    + '<label for="atsPhone">Phone / WhatsApp</label><input id="atsPhone" inputmode="tel" placeholder="10 digit number">'
+    + '<label for="atsEmail">Email</label><input id="atsEmail" inputmode="email" placeholder="name@example.com">'
+    + '<label for="atsTemplate">Template</label><select id="atsTemplate"><option value="classic">Classic</option><option value="modern">Modern</option><option value="fresher">Fresher</option></select>'
+    + '<label for="atsSummary">Summary</label><textarea id="atsSummary" rows="3" placeholder="2-3 line me profile summary"></textarea>'
+    + '<label for="atsSkills">Skills (comma se alag karo)</label><textarea id="atsSkills" rows="2" placeholder="Sales, CRM, Excel, Communication"></textarea>'
+    + '<label for="atsExp">Experience</label><textarea id="atsExp" rows="4" placeholder="Company, role, time aur kaam — har line me ek point"></textarea>'
+    + '<label for="atsEdu">Education</label><textarea id="atsEdu" rows="2" placeholder="Degree, college, year"></textarea>'
+    + '<label for="atsExtra">Extra (certification, language, achievement)</label><textarea id="atsExtra" rows="2" placeholder="Jo aur jodna ho"></textarea>'
+    + '<label for="atsJd">Target job description (keyword match ke liye)</label><textarea id="atsJd" rows="4" placeholder="Job description yaha paste karo"></textarea>'
+    + '<div class="toolbar"><button class="btn small" type="button" id="atsDownload">Download / Print PDF</button>'
+    + '<button class="btn small gold" type="button" id="atsCopy">Copy text</button>'
+    + '<button class="btn small ghost" type="button" id="atsClear">Clear</button></div>'
+    + '<p id="atsMsg"></p></div>'
+    + '<div><div class="panel"><h3>ATS Score</h3><div class="atsScore"><span id="atsScoreNum">0</span> / 100</div>'
+    + '<div class="atsBar"><i id="atsBarFill"></i></div><p id="atsTips">Details bharna shuru karo, score yaha aayega.</p>'
+    + '<p id="atsKeywords" style="margin-top:10px"></p></div>'
+    + '<div class="panel"><h3>Live preview</h3><div class="atsPreview classic" id="atsPreview"></div></div></div>'
+    + '</div>';
+  const F = ["atsName","atsProfile","atsCity","atsPhone","atsEmail","atsTemplate","atsSummary","atsSkills","atsExp","atsEdu","atsExtra","atsJd"];
+  const val = id => $(id).value.trim();
+  function resumeText(){
+    const lines = [];
+    lines.push(val("atsName") || "Candidate Name");
+    if(val("atsProfile")) lines.push(val("atsProfile"));
+    const contact = [val("atsCity"), val("atsPhone"), val("atsEmail")].filter(Boolean).join(" | ");
+    if(contact) lines.push(contact);
+    const sec = (t,v)=>{ if(v){ lines.push(""); lines.push(t); lines.push(v); } };
+    sec("SUMMARY", val("atsSummary"));
+    sec("SKILLS", val("atsSkills"));
+    sec("EXPERIENCE", val("atsExp"));
+    sec("EDUCATION", val("atsEdu"));
+    sec("ADDITIONAL", val("atsExtra"));
+    return lines.join("\n");
+  }
+  function keywords(jd){
+    const stop = new Set("the and for with you your are will have has from this that work team role job candidate experience years year required skills ability good strong excellent looking join our their they them then than into over per all any who can should must about within across using use used day days".split(" "));
+    const freq = {};
+    (jd.toLowerCase().match(/[a-z][a-z+#.]{2,}/g)||[]).forEach(w=>{ if(!stop.has(w)) freq[w]=(freq[w]||0)+1; });
+    return Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,25);
+  }
+  function update(){
+    const checks = [
+      [!!val("atsName"),10,"Naam"],[!!val("atsProfile"),10,"Profile / Role"],
+      [!!(val("atsPhone")||val("atsEmail")),10,"Phone ya Email"],
+      [val("atsSummary").length>=40,15,"Summary (kam se kam 40 akshar)"],
+      [val("atsSkills").split(",").filter(x=>x.trim()).length>=4,15,"Kam se kam 4 skills"],
+      [val("atsExp").length>=60,20,"Experience detail (kam se kam 60 akshar)"],
+      [!!val("atsEdu"),10,"Education"],[!!val("atsExtra"),10,"Extra / certification"]
+    ];
+    const score = checks.reduce((t,c)=>t+(c[0]?c[1]:0),0);
+    $("atsScoreNum").textContent = score;
+    $("atsBarFill").style.width = score + "%";
+    const missing = checks.filter(c=>!c[0]).map(c=>c[2]);
+    $("atsTips").textContent = missing.length ? "Score badhane ke liye ye jodo: " + missing.join(" · ") : "Sab main hisse bhare hain — resume ATS ke liye taiyaar hai.";
+    const jd = val("atsJd");
+    if(jd){
+      const kw = keywords(jd), text = resumeText().toLowerCase();
+      const hit = kw.filter(w=>text.includes(w)), miss = kw.filter(w=>!text.includes(w));
+      $("atsKeywords").textContent = "JD keyword match: " + hit.length + " / " + kw.length +
+        (miss.length ? " · Resume me ye shabd nahi mile: " + miss.slice(0,12).join(", ") : " · Saare main keywords mil gaye.");
+    } else {
+      $("atsKeywords").textContent = "Target job description paste karne par keyword match yaha dikhega.";
+    }
+    const prev = $("atsPreview");
+    prev.className = "atsPreview " + val("atsTemplate");
+    const head = '<h4>'+esc(val("atsName")||"Candidate Name")+'</h4>' +
+      (val("atsProfile") ? '<div class="atsRole">'+esc(val("atsProfile"))+'</div>' : "");
+    const rest = resumeText().split("\n").slice(val("atsProfile")?2:1).join("\n");
+    prev.innerHTML = head + esc(rest);
+  }
+  F.forEach(id=>{ $(id).addEventListener("input",update); $(id).addEventListener("change",update); });
+  $("atsClear").onclick = ()=>{ F.forEach(id=>{ if(id!=="atsTemplate") $(id).value=""; }); $("atsMsg").textContent="Form saaf ho gaya."; update(); };
+  $("atsCopy").onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(resumeText()); $("atsMsg").textContent="Resume text copy ho gaya."; }
+    catch(e){
+      const ta=document.createElement("textarea"); ta.value=resumeText(); document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); $("atsMsg").textContent="Resume text copy ho gaya."; }
+      catch(err){ $("atsMsg").textContent="Copy nahi hua — preview se text select karke copy karo."; }
+      ta.remove();
+    }
+  };
+  $("atsDownload").onclick = ()=>{
+    const w = window.open("", "_blank");
+    if(!w){ $("atsMsg").textContent="Print window nahi khula — browser me popup allow karke dobara try karo."; return; }
+    w.document.write("<html><head><title>"+esc(val("atsName")||"Resume")+" — Resume</title><style>body{font-family:Arial,sans-serif;color:#202923;padding:36px;line-height:1.6}h1{color:#173F35;margin:0}.role{color:#8A6D2F;font-weight:bold}pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px}</style></head><body><h1>"+
+      esc(val("atsName")||"Candidate Name")+"</h1>"+
+      (val("atsProfile")?'<div class="role">'+esc(val("atsProfile"))+"</div>":"")+
+      "<pre>"+esc(resumeText().split("\n").slice(val("atsProfile")?2:1).join("\n"))+"</pre></body></html>");
+    w.document.close(); w.focus(); w.print();
+    $("atsMsg").textContent="Print window khul gaya — waha se PDF save kar sakte ho.";
+  };
+  update();
 }
 function pagePending(body,title,text,tab){
   body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
