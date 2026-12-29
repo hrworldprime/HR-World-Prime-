@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const year=document.getElementById('year'); if(year) year.textContent=new Date().getFullYear();
 
- /* Audience tabs: active state from URL hash */
+ 
  function syncAudience(){
   const h=location.hash.replace('#','');
   document.querySelectorAll('[data-audience]').forEach(a=>{
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  syncAudience(); window.addEventListener('hashchange',syncAudience);
 
- /* FAQ accordion */
+ 
  document.querySelectorAll('.faq-item').forEach(item=>{
   const btn=item.querySelector('.faq-q'),panel=item.querySelector('.faq-a');
   btn.addEventListener('click',()=>{
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
  });
 
- /* Scroll reveal */
+ 
  const els=document.querySelectorAll('.reveal');
  if(reduced||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));}
  else{
@@ -39,16 +39,16 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
   }),{threshold:.05,rootMargin:'0px 0px -5% 0px'});
   els.forEach(e=>io.observe(e));
-  /* Anything already on screen shows immediately, no waiting on observer */
+  
   requestAnimationFrame(()=>els.forEach(e=>{
    const r=e.getBoundingClientRect();
    if(r.top<window.innerHeight&&r.bottom>0)e.classList.add('in');
   }));
-  /* Safety: never leave content hidden — reveal all after 1.5s regardless */
+  
   setTimeout(()=>els.forEach(e=>e.classList.add('in')),1500);
  }
 
- /* Smooth page transition (internal pages only) */
+ 
  if(!reduced){
   document.querySelectorAll('a[href$=".html"]').forEach(a=>{
    a.addEventListener('click',e=>{

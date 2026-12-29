@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Candidate Dashboard | HR World Prime</title><meta name="description" content="Your HR World Prime candidate account — jobs, applied jobs, profile, alerts, Guru, books and plans."><meta name="keywords" content="candidate dashboard, applied jobs, saved jobs, job alerts account, HR World Prime, HWP, HR consultancy, HR consultancy in India, HR consultant, HR consulting services, recruitment consultancy, recruitment consultant, recruitment agency, recruitment agency in India, recruitment services, recruitment partner, hiring partner, hiring support, talent acquisition, talent acquisition partner, staffing consultancy, staffing services, placement consultancy, placement services, job consultancy, jobs consultancy, employment consultancy, manpower consultancy, manpower services, workforce solutions, HR solutions, HR services, human resources consultancy, human resource services, corporate hiring, bulk hiring, volume hiring, executive search, leadership hiring, IT recruitment, non-IT recruitment, technical recruitment, sales recruitment, real estate recruitment, candidate sourcing, candidate screening, interview coordination, resource outsourcing, hiring partnership, recruitment outsourcing, RPO services, jobs in India, job opportunities in India, career opportunities, candidate registration, company registration for hiring, hire candidates, hire employees, find candidates, fresher jobs, experienced jobs, remote jobs in India, work from home jobs, hybrid jobs, on-site jobs, full-time jobs, part-time jobs, corporate jobs, private jobs, sales jobs, telecaller jobs, customer support jobs, HR jobs, operations jobs, digital marketing jobs, business development jobs, real estate jobs, Delhi NCR jobs, Gurugram jobs, Noida jobs, Delhi jobs, resume support, interview preparation, career guidance, job alerts, apply for jobs, hiring in India, recruitment in Delhi NCR, HR consultancy Delhi NCR, recruitment agency Delhi NCR, jobs across India, hiring across India"><meta name="theme-color" content="#F1E8D8"><meta name="robots" content="noindex, follow">
+<title>Candidate Dashboard | HR World Prime</title><meta name="description" content="Your HR World Prime candidate account — jobs, applied jobs, profile, alerts, Guru, books and plans."><meta name="theme-color" content="#F1E8D8"><meta name="robots" content="noindex, follow">
 <style>@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}html{background:#F1E8D8}body{font-family:'DM Sans',system-ui,sans-serif;background:#F1E8D8;color:#143D2E;min-height:100vh;padding:22px 14px 110px}
 .wrap{max-width:860px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
@@ -104,9 +104,9 @@ textarea{min-height:84px}
 
 <section class="panel" id="panel-guru"><div class="card"><span class="badge">BELIEF-BASED GUIDANCE</span><h2>HWP Guru</h2>
 <p>Career guidance based on your birth details — which career suits you, growth periods and strengths. Hiring always happens on skill and merit; Guru never decides selection.</p>
-<h3>Inside Your Account</h3><ul><li>Free: 2 minutes every day</li><li>Unlock: <b>all features for 2 months — confirm price with our team</b></li><li>Top-up: <b>1 month unlimited — confirm price with our team</b>, then 2 months of 5 minutes daily</li></ul>
+<h3>Inside Your Account</h3><ul id="guruLines"></ul>
 <a class="btn gold" href="https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html" target="_blank" rel="noopener">Open HWP Guru</a>
-<a class="btn light" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20I%20want%20to%20unlock%20HWP%20Guru%20in%20my%20account." target="_blank" rel="noopener">Unlock on WhatsApp</a>
+<a class="btn light" id="guruActionBtn" href="https://wa.me/918700722831" target="_blank" rel="noopener">Ask on WhatsApp</a>
 </div>
 <div class="card"><h2>HWP Assistant</h2><p>Ask about jobs, applying, alerts or your profile.</p>
 <div class="chatlog" id="chatLog">Hello! Ask me: How do I apply? · Where are my applied jobs? · How do job alerts work?</div>
@@ -117,15 +117,15 @@ textarea{min-height:84px}
 <p>A practical HR book from real HR experience — hiring, resumes, interviews and workplace reality, written for candidates, HR professionals and founders.</p>
 <ul><li>Available across India and worldwide</li><li>Print on demand</li></ul>
 <button class="btn gold" id="bookPay" type="button">Pay &amp; Order</button>
-<div class="ok" id="bookPrice"><span class="price">Confirm price with our team</span><br>Tap below to order on WhatsApp. Our team will confirm payment and delivery details with you.
+<div class="ok" id="bookPrice"><span class="price" id="bookPriceText"></span><br>Tap below to order on WhatsApp. Our team will confirm payment and delivery details with you.
 <br><a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20I%20want%20to%20order%20the%20book%20The%20Real%20Side%20of%20HR%20—%20My%20HR%20Journey." target="_blank" rel="noopener">Order on WhatsApp</a></div>
 </div></section>
 
 <section class="panel" id="panel-plans"><div class="grid">
-<div class="card"><span class="badge">FREE ACCOUNT</span><h2>Candidate Free</h2><div class="price">₹0</div>
+<div class="card"><span class="badge">FREE ACCOUNT</span><h2>Candidate Free</h2><div class="price" id="freePrice"></div>
 <ul><li>Register and build your profile</li><li>Browse and apply for jobs</li><li>Unlimited job alerts</li><li>Resume with our team</li><li>HWP Guru free minutes daily</li></ul></div>
 <div class="card"><span class="badge">HWP PRO</span><h2>Candidate Pro</h2><p>Priority profile visibility, faster matching support and full HWP Guru access inside your account.</p>
-<ul><li>Priority matching by our team</li><li>Profile highlighted for suitable openings</li><li>HWP Guru unlock options inside account</li></ul>
+<ul><li>Priority matching by our team</li><li>Profile highlighted for suitable openings</li><li id="proGuruLine"></li></ul>
 <a class="btn gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20HWP%20Pro%20plan%20details%20for%20my%20candidate%20account." target="_blank" rel="noopener">Ask Pro Plan on WhatsApp</a></div>
 </div></section>
 
@@ -154,7 +154,7 @@ document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click'
 document.querySelectorAll('[data-goto]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.goto==='guru'?'guru':'help');});});
 if(location.hash){var h=location.hash.slice(1);if(document.getElementById('panel-'+h))show(h);}
 document.getElementById('signOut').onclick=function(){if(window.HWPAuth){HWPAuth.signOut('candidate');}else{location.href='candidate-signin.html';}};
-/* profile */
+
 var fields=['name','phone','email','city','location','profile','industry','experience','skills','education','salary','notice','resumeLink'];
 fields.forEach(function(f){var el=document.getElementById('p_'+f);if(el&&s[f])el.value=s[f];});
 function resumeText(){var r=s.resumeName||s.resumeLink;document.getElementById('resumeNow').textContent=r?('Resume in your account: '+r):'No resume added yet. Add a file or link above.';}
@@ -167,7 +167,7 @@ if(window.HWPAuth)HWPAuth.portal('candidate','portalSaveProfile',s).then(functio
 document.getElementById('welcomeName').textContent=(name||'Candidate').split(' ')[0];resumeText();
 document.getElementById('profileOk').style.display='block';
 document.getElementById('resumeWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, I have updated my candidate profile. Name: '+(name||'')+', Profile: '+(s.profile||'')+', City: '+(s.city||'')+'. Please update my resume/profile.');});
-/* alerts */
+
 var al=S('hwp_candidate_alert_settings',{on:localStorage.getItem('hwp_candidate_alerts')==='on',keywords:'',freq:''});
 var tog=document.getElementById('alertToggle');tog.checked=!!al.on;
 document.getElementById('alertKeywords').value=al.keywords||'';if(al.freq)document.getElementById('alertFreq').value=al.freq;
@@ -178,7 +178,7 @@ document.getElementById('saveAlerts').onclick=function(){al={on:tog.checked,keyw
 set('hwp_candidate_alert_settings',al);try{localStorage.setItem('hwp_candidate_alerts',tog.checked?'on':'off');}catch(e){}alertUI();
 if(window.HWPAuth)HWPAuth.portal('candidate','portalSaveProfile',{alertOn:al.on,alertKeywords:al.keywords,alertFreq:al.freq}).catch(function(){});};
 tog.addEventListener('change',alertUI);alertUI();
-/* assistant */
+
 document.getElementById('chatSend').onclick=function(){var q=document.getElementById('chatInput').value.toLowerCase();var a='Our team can help you on WhatsApp at 8700722831.';
 if(q.indexOf('apply')>-1)a='Open the Jobs tab, search your profile or city, and tap Apply Now. Your application will appear in Applied Jobs.';
 else if(q.indexOf('alert')>-1)a='Open Job Alerts, turn alerts ON, add your profile/city and save. Alerts are unlimited.';
@@ -264,6 +264,14 @@ document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();r
 }else{meta.textContent='Please sign in to see jobs in your candidate account.';}
 })();
 function syncNote(m){var el=document.getElementById('syncNote');if(el)el.textContent=m;}
+function renderAccountUi(ui){if(!ui)return;
+var gl=document.getElementById('guruLines');
+if(gl)gl.innerHTML=(ui.guruLines||[]).map(function(x){var d=document.createElement('div');d.textContent=x;return '<li>'+d.innerHTML+'</li>';}).join('');
+var gb=document.getElementById('guruActionBtn');
+if(gb&&ui.guruAction){gb.textContent=ui.guruAction;gb.href='https://wa.me/918700722831?text='+encodeURIComponent(ui.guruWhatsAppText||'');}
+var fp=document.getElementById('freePrice');if(fp)fp.textContent=ui.freePrice||'';
+var pl=document.getElementById('proGuruLine');if(pl)pl.textContent=ui.proGuruLine||'';
+var bp=document.getElementById('bookPriceText');if(bp)bp.textContent=ui.bookPrice||'';}
 if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate'){
 HWPAuth.portal('candidate','portalGet',{}).then(function(res){if(!res||!res.ok)return;
 if(res.profile&&Object.keys(res.profile).length){Object.assign(s,res.profile);set('hwp_candidate',s);
@@ -273,6 +281,6 @@ if(res.profile.alertOn!==undefined){tog.checked=!!res.profile.alertOn;
 document.getElementById('alertKeywords').value=res.profile.alertKeywords||'';
 if(res.profile.alertFreq)document.getElementById('alertFreq').value=res.profile.alertFreq;alertUI();}}
 if(res.applications&&Object.keys(res.applications).length&&window.HWPSetApplied){window.HWPSetApplied(res.applications);}
-syncNote('Connected to your candidate account — your profile and applications stay saved here.');if(window.HWPRecommend)HWPRecommend();
+renderAccountUi(res.accountUi);syncNote('Connected to your candidate account — your profile and applications stay saved here.');if(window.HWPRecommend)HWPRecommend();
 }).catch(function(){});}
 </script><script src="assets/activity.js?v=20261229e"></script></body></html>

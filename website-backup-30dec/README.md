@@ -37,3 +37,13 @@ the live owner-login page. The public main screen is not restored from here.
   this text backup; it remains on the live website and in the local
   website folder.
 - Nothing was deleted to create this backup.
+
+## Update — Circle-dot design, 30 December 2026
+
+- Homepage redesigned in deep forest and champagne gold with the Living
+  HWP Network circle-dot movement animation restored.
+- Owner Login and Team Login remain in the footer under Internal Access.
+- Registration, sign-in, dashboard, form and backend files are unchanged
+  by the homepage design update; the backup copy is aligned with the
+  approved v9 website package.
+- The binary social-share image remains excluded from this text backup.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Company Registration | Hire with HR World Prime</title><meta name="description" content="Register your company with HR World Prime for recruitment and HR hiring support across India. 10+ years experience."><meta name="keywords" content="register company for hiring, share hiring requirement, post hiring requirement, hire staff, hire sales team, hire telecallers, employer registration, company hiring registration, HR World Prime, HWP, HR consultancy, HR consultancy in India, HR consultant, HR consulting services, recruitment consultancy, recruitment consultant, recruitment agency, recruitment agency in India, recruitment services, recruitment partner, hiring partner, hiring support, talent acquisition, talent acquisition partner, staffing consultancy, staffing services, placement consultancy, placement services, job consultancy, jobs consultancy, employment consultancy, manpower consultancy, manpower services, workforce solutions, HR solutions, HR services, human resources consultancy, human resource services, corporate hiring, bulk hiring, volume hiring, executive search, leadership hiring, IT recruitment, non-IT recruitment, technical recruitment, sales recruitment, real estate recruitment, candidate sourcing, candidate screening, interview coordination, resource outsourcing, hiring partnership, recruitment outsourcing, RPO services, jobs in India, job opportunities in India, career opportunities, candidate registration, company registration for hiring, hire candidates, hire employees, find candidates, fresher jobs, experienced jobs, remote jobs in India, work from home jobs, hybrid jobs, on-site jobs, full-time jobs, part-time jobs, corporate jobs, private jobs, sales jobs, telecaller jobs, customer support jobs, HR jobs, operations jobs, digital marketing jobs, business development jobs, real estate jobs, Delhi NCR jobs, Gurugram jobs, Noida jobs, Delhi jobs, resume support, interview preparation, career guidance, job alerts, apply for jobs, hiring in India, recruitment in Delhi NCR, HR consultancy Delhi NCR, recruitment agency Delhi NCR, jobs across India, hiring across India">
+<title>Company Registration | Hire with HR World Prime</title><meta name="description" content="Register your company with HR World Prime for recruitment and HR hiring support across India. 10+ years experience.">
 <meta name="theme-color" content="#F1E8D8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}html{background:#F1E8D8}body{font-family:'DM Sans',system-ui,sans-serif;background:#F1E8D8;color:#143D2E;min-height:100vh;padding:24px 16px 40px}
 .wrap{max-width:520px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.mark{width:44px;height:44px;border-radius:12px;background:#143D2E;color:#EADFC6;border:1.5px solid #B08A4F;display:grid;place-items:center;font-family:Manrope;font-weight:800}
@@ -36,7 +36,7 @@ button:hover{background:#1B4D3A}button:disabled{opacity:.6}
 <body><main class="wrap">
 <a class="back" href="index.html">← HR World Prime</a>
 <div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>ONE PROFESSIONAL PARTNER</small></span></div>
-<h1>Company Registration</h1><p class="sub">Register your company with HR World Prime. Our team will connect with you shortly.</p>
+<h1>Company Registration</h1><p class="sub">Register your company with HR World Prime. Our team will connect with you shortly.</p><h2>Your company and hiring contact</h2>
 <div class="tabs"><span class="tab-on">New Registration — Sign Up</span><a class="tab-in" id="signInLink" href="company-signin.html">Already have an account? Sign In</a></div>
 <form class="card" id="regForm" method="POST" action="https://docs.google.com/forms/d/e/1FAIpQLSdcpGR7W-aZnl8aPYjZ0X4ub7-UA0WKQjDh3nn2cHO8WVmSxg/formResponse">
 <div class="field"><label for="entry.259637223">Company Name *</label><input id="entry.259637223" name="entry.259637223" type="text" autocomplete="organization" required></div>
@@ -57,11 +57,10 @@ document.getElementById('regForm').addEventListener('submit',function(e){
  e.preventDefault();var f=e.target,b=document.getElementById('submitBtn');
  logActivity('Company Sign Up Submit');
  var fd=new FormData(f);
- /* Password Google Form/mail/Activity Log me kabhi nahi jata (koi entry name nahi).
-    Secure backend me sirf salted hash save hota hai (setPassword). */
+ 
  var pwValue=document.getElementById('password').value;
  document.getElementById('password').value='';
- /* Backend ke purane required fields: screen par nahi, record complete rakhne ke liye */
+ 
  fd.set('entry.535996479',document.getElementById('entry.259637223').value);
  fd.set('entry.466066275','To be shared after registration');
  fd.set('entry.2004423172','Account registration — password set by user (secure hash in auth backend). Details to be updated after registration.');
@@ -70,7 +69,7 @@ document.getElementById('regForm').addEventListener('submit',function(e){
  try{localStorage.setItem('hwp_company',JSON.stringify({name:document.getElementById('entry.259637223').value.trim(),phone:document.getElementById('entry.1865497933').value.trim(),email:document.getElementById('entry.2077639977').value.trim()}));}catch(err){}
  fetch(f.action,{method:'POST',mode:'no-cors',body:fd}).then(function(){
   var go=function(){document.getElementById('okMsg').style.display='block';b.textContent='Submitted \u2713';try{localStorage.setItem('hwp_reg_pass_company',JSON.stringify({at:Date.now()}));}catch(e3){}location.replace('company-dashboard.html');f.reset();};
-  /* Password hash backend me set karo, phir direct dashboard (max 6 sec wait) */
+  
   if(window.HWPAuth&&HWPAuth.endpointReady()&&pwValue){
     var done=false;var finish=function(){if(!done){done=true;pwValue='';go();}};
     setTimeout(finish,6000);

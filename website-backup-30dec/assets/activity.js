@@ -1,6 +1,4 @@
-/* Invisible exact IST timing record — camera jaisa, screen par koi text nahi.
-   Sirf footer me chhota live IST clock (HH:MM:SS) chalta hai.
-   Record backend Activity Log me jata hai jab endpoint deploy hoga. */
+
 (function(){
  var ENDPOINT=window.HWP_ACTIVITY_ENDPOINT||'';
  var start=Date.now();
@@ -15,7 +13,7 @@
   return d;
  }
  window.HWPRecord=send;
- /* Footer live IST clock — sirf timing, koi label text nahi */
+ 
  function mountClock(){
   var host=document.querySelector('footer .wrap')||document.querySelector('footer')||document.body;
   if(!host||document.getElementById('hwpIstClock'))return;
@@ -30,7 +28,7 @@
   document.querySelectorAll('a[href*="company-registration"],a[href*="candidate-registration"]').forEach(function(a){
    a.addEventListener('click',function(){send(a.href.indexOf('company')>-1?'Company Registration Click':'Candidate Registration Click');});
   });
-  /* Sign In / Submit record form page ke inline handler se jata hai (naam/email/phone ke saath), duplicate nahi */
+  
  });
  window.addEventListener('pagehide',function(){send('Page Close');});
 })();

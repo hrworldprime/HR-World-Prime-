@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Company Dashboard | HR World Prime</title><meta name="description" content="Your HR World Prime company account — requirements, candidates, profile, plans and help."><meta name="keywords" content="company dashboard, employer dashboard, hiring requirement dashboard, HR World Prime, HWP, HR consultancy, HR consultancy in India, HR consultant, HR consulting services, recruitment consultancy, recruitment consultant, recruitment agency, recruitment agency in India, recruitment services, recruitment partner, hiring partner, hiring support, talent acquisition, talent acquisition partner, staffing consultancy, staffing services, placement consultancy, placement services, job consultancy, jobs consultancy, employment consultancy, manpower consultancy, manpower services, workforce solutions, HR solutions, HR services, human resources consultancy, human resource services, corporate hiring, bulk hiring, volume hiring, executive search, leadership hiring, IT recruitment, non-IT recruitment, technical recruitment, sales recruitment, real estate recruitment, candidate sourcing, candidate screening, interview coordination, resource outsourcing, hiring partnership, recruitment outsourcing, RPO services, jobs in India, job opportunities in India, career opportunities, candidate registration, company registration for hiring, hire candidates, hire employees, find candidates, fresher jobs, experienced jobs, remote jobs in India, work from home jobs, hybrid jobs, on-site jobs, full-time jobs, part-time jobs, corporate jobs, private jobs, sales jobs, telecaller jobs, customer support jobs, HR jobs, operations jobs, digital marketing jobs, business development jobs, real estate jobs, Delhi NCR jobs, Gurugram jobs, Noida jobs, Delhi jobs, resume support, interview preparation, career guidance, job alerts, apply for jobs, hiring in India, recruitment in Delhi NCR, HR consultancy Delhi NCR, recruitment agency Delhi NCR, jobs across India, hiring across India"><meta name="theme-color" content="#F1E8D8"><meta name="robots" content="noindex, follow">
+<title>Company Dashboard | HR World Prime</title><meta name="description" content="Your HR World Prime company account — requirements, candidates, profile, plans and help."><meta name="theme-color" content="#F1E8D8"><meta name="robots" content="noindex, follow">
 <style>@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}html{background:#F1E8D8}body{font-family:'DM Sans',system-ui,sans-serif;background:#F1E8D8;color:#143D2E;min-height:100vh;padding:22px 14px 110px}
 .wrap{max-width:860px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
@@ -43,7 +43,7 @@ textarea{min-height:84px}
 <p class="sub">Your complete HR World Prime company account — hiring requirements, candidates, company profile, plans and help. Everything is here.</p>
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statReq">0</b><span>Requirements Shared</span></div><div class="stat"><b>10+ Years</b><span>HR Experience</span></div><div class="stat"><b>Screened</b><span>Candidate Profiles</span></div><div class="stat"><b>Direct</b><span>Team Support</span></div></div>
 <div class="tabs" role="tablist">
-<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="credits">Credits</button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
+<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="account-extra"><span id="extraTabLabel">Account</span></button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
 </div>
 
 <section class="panel on" id="panel-requirement"><form class="card" id="reqForm"><h2>Share Hiring Requirement</h2>
@@ -75,23 +75,7 @@ textarea{min-height:84px}
 <p>Every candidate who applied to your jobs, stage by stage. Move a candidate forward as your hiring progresses.</p>
 <div id="pipelineBoard" style="margin-top:16px;display:grid;gap:14px"><p>Loading your pipeline…</p></div></div></section>
 
-<section class="panel" id="panel-credits"><div class="card"><span class="badge">COMPANY CREDITS</span><h2>Credits &amp; Candidate Unlock</h2>
-<p>Your first responses are free. After that, one credit unlocks one shared candidate profile with phone, email and resume. Candidates who applied to your jobs are always shown in full.</p>
-<div id="creditBox" style="margin:16px 0"><p>Loading your credits…</p></div>
-<h3>Direct Buy — Credit Packs</h3><div id="packBox" style="display:grid;gap:12px;margin:12px 0"></div>
-<h3>Direct Buy — Hiring Plans</h3><p>Every hiring plan keeps two jobs live at the same time, with candidate unlocks included.</p><div id="planBox" style="display:grid;gap:12px;margin:12px 0"></div>
-<h3>Customise Your Plan</h3><p>Need different days, live jobs or unlocks? Tell us your requirement and our team will confirm a custom hiring plan for your company.</p>
-<div class="grid"><div class="field"><label>Days Needed</label><input id="customDays" type="number" min="1" placeholder="e.g. 45"></div>
-<div class="field"><label>Live Jobs Needed</label><input id="customLiveJobs" type="number" min="1" placeholder="e.g. 5"></div>
-<div class="field"><label>Unlocks Needed</label><input id="customUnlocks" type="number" min="1" placeholder="e.g. 200"></div>
-<div class="field"><label>Your Requirement</label><input id="customPlanReq" placeholder="e.g. Sales hiring, Gurugram"></div></div>
-<button class="btn" id="customPlanBtn" type="button">Request Custom Hiring Plan</button>
-<h3>Custom Credit Pack</h3><p>Need a different number of credits for your hiring requirement? Tell us and our team will confirm a custom pack for your company.</p>
-<div class="grid"><div class="field"><label>Credits Needed</label><input id="customCredits" type="number" min="1" placeholder="e.g. 40"></div>
-<div class="field"><label>Your Requirement</label><input id="customReq" placeholder="e.g. Sales hiring, Gurugram"></div></div>
-<button class="btn" id="customBtn" type="button">Request Custom Pack</button>
-<div class="ok" id="customOk">Your custom pack request is saved. Our team will confirm with you shortly.</div>
-</div></section>
+<section class="panel" id="panel-account-extra"><div class="card" id="extraBox"><p>Loading your account…</p></div></section>
 
 <section class="panel" id="panel-profile"><form class="card" id="profileForm"><h2>Company Profile</h2>
 <p style="margin-bottom:16px">Complete your company details so candidates and our team know your organisation well.</p>
@@ -110,11 +94,11 @@ textarea{min-height:84px}
 <div class="card"><span class="badge">START</span><h2>Hiring Support</h2><ul><li>Share unlimited hiring requirements</li><li>Screened candidate profiles</li><li>Interview coordination</li><li>Joining follow-up</li></ul>
 <a class="btn gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20hiring%20plan%20and%20commercial%20details%20for%20our%20company." target="_blank" rel="noopener">Ask Plan on WhatsApp</a></div>
 <div class="card"><span class="badge">HWP GURU</span><h2>Guru in Your Account</h2><p>Belief-based guidance inside your account. Hiring always on skill and merit.</p>
-<ul><li>Free: 2 minutes every day</li><li>Unlock: <b>all features for 2 months — confirm price with our team</b></li><li>Top-up: <b>1 month unlimited — confirm price with our team</b></li></ul>
+<ul id="guruLines"></ul>
 <a class="btn light" href="https://hrworldprime.github.io/HR-World-Prime-/ai-hub.html" target="_blank" rel="noopener">Open HWP Guru</a></div>
 <div class="card"><span class="badge">HWP BOOKS</span><h2>The Real Side of HR</h2><p>Our book for HR teams and founders — practical hiring and workplace reality.</p>
 <button class="btn gold" id="bookPay" type="button">Pay &amp; Order</button>
-<div class="ok" id="bookPrice"><span class="price">Confirm price with our team</span><br><a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20want%20to%20order%20The%20Real%20Side%20of%20HR." target="_blank" rel="noopener">Order on WhatsApp</a></div></div>
+<div class="ok" id="bookPrice"><span class="price" id="bookPriceText"></span><br><a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20want%20to%20order%20The%20Real%20Side%20of%20HR." target="_blank" rel="noopener">Order on WhatsApp</a></div></div>
 </div></section>
 
 <section class="panel" id="panel-help"><div class="card"><h2>How It Works</h2>
@@ -171,16 +155,16 @@ if(res.profile&&Object.keys(res.profile).length){Object.assign(s,res.profile);se
 fields.forEach(function(f){var el=document.getElementById('p_'+f);if(el&&s[f])el.value=s[f];});
 if(s.name){name=s.name;document.getElementById('welcomeName').textContent=name;}}
 if(res.requirements&&res.requirements.length){reqs=res.requirements;set('hwp_company_requirements',reqs);drawReqs();}
-syncNote('Connected to your company account — your requirements and profile stay saved here.');
+window.__acts=res.actions||{};renderAccountUi(res.accountUi);loadExtra();syncNote('Connected to your company account — your requirements and profile stay saved here.');
 }).catch(function(){});
-HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok||!res.candidates||!res.candidates.length)return;
+HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok)return;window.__acts=Object.assign(window.__acts||{},res.actions||{});window.__candUi=res.ui||{};if(!res.candidates||!res.candidates.length)return;
 var applied=res.candidates.filter(function(c){return c.source==='applied';});
 var shared=res.candidates.filter(function(c){return c.source!=='applied';});
 function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
 +(c.appliedJob?'<span>Applied for: '+esc(c.appliedJob)+(c.appliedAt?' · '+esc(String(c.appliedAt).slice(0,10)):'')+'</span>':'')
 +(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
 +(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
-+((c.source==='shared'&&!c.phone&&c.unlockKey)?'<button class="btn small unlockBtn" data-key="'+esc(c.unlockKey)+'">Unlock Contact</button>':'')
++((c.source==='shared'&&!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'View Contact')+'</button>':'')
 +'</div>';}
 document.getElementById('sharedCands').innerHTML=
 (applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
@@ -202,43 +186,62 @@ if(c)c.status=res.stage;drawPipe();}}).catch(function(){});};});}
 drawPipe();
 }).catch(function(){var pb=document.getElementById('pipelineBoard');if(pb)pb.innerHTML='<p>Pipeline could not load. Please sign in again.</p>';});}
 
-function loadCredits(){if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'))return;
-HWPAuth.portal('company','portalCredits',{}).then(function(res){if(!res||!res.ok)return;
-document.getElementById('creditBox').innerHTML='<div class="role"><b>'+res.creditBalance+' credits available</b><span>Free responses left: '+res.freeResponsesLeft+' of '+res.freeResponsesTotal+' · Total unlocks: '+res.totalUnlocks+'</span><span>'+esc(res.paymentNote||'')+'</span></div>';
-document.getElementById('packBox').innerHTML=(res.packs||[]).map(function(pk){
-return '<div class="role"><b>'+pk.credits+' Credits</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
-+'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-credits="'+pk.credits+'">Buy Now</button></div>';}).join('');
-document.getElementById('planBox').innerHTML=(res.hiringPlans||[]).map(function(pl){
-return '<div class="role"><b>'+pl.days+' Days Hiring Plan</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' jobs live · '+pl.unlocks+' candidate unlocks</span>'
-+'<button class="btn small planBtn" data-plan="'+esc(pl.id)+'">Buy Now</button></div>';}).join('');
+function renderAccountUi(ui){if(!ui)return;
+var gl=document.getElementById('guruLines');
+if(gl)gl.innerHTML=(ui.guruLines||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+var bp=document.getElementById('bookPriceText');if(bp)bp.textContent=ui.bookPrice||'';}
+var __extraUi={};
+function loadExtra(){if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'))return;
+var acts=window.__acts||{};if(!acts.accountExtra)return;
+HWPAuth.portal('company',acts.accountExtra,{}).then(function(res){if(!res||!res.ok)return;
+var ui=res.ui||{};__extraUi=ui;
+var tab=document.getElementById('extraTabLabel');if(tab&&ui.tab)tab.textContent=ui.tab;
+function field(id,label,ph,type){return '<div class="field"><label>'+esc(label)+'</label><input id="'+id+'" type="'+(type||'text')+'"'+(type==='number'?' min="1"':'')+' placeholder="'+esc(ph||'')+'"></div>';}
+var h='<span class="badge">'+esc(ui.badge||'')+'</span><h2>'+esc(ui.title||'')+'</h2><p>'+esc(ui.intro||'')+'</p>'
++'<div style="margin:16px 0"><div class="role"><b>'+res.balance+' '+esc(ui.unitLabel||'')+'</b><span>'+esc(ui.freeLeftLabel||'')+': '+res.freeResponsesLeft+' of '+res.freeResponsesTotal+' · '+esc(ui.totalLabel||'')+': '+res.totalOpened+'</span><span>'+esc(res.paymentNote||'')+'</span></div></div>'
++'<h3>'+esc(ui.packsTitle||'')+'</h3><div style="display:grid;gap:12px;margin:12px 0">'
++(res.packs||[]).map(function(pk){return '<div class="role"><b>'+pk.units+' '+esc(ui.unitTitle||'')+'</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
++'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-units="'+pk.units+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
++'<h3>'+esc(ui.plansTitle||'')+'</h3><p>'+esc(ui.plansIntro||'')+'</p><div style="display:grid;gap:12px;margin:12px 0">'
++(res.hiringPlans||[]).map(function(pl){return '<div class="role"><b>'+pl.days+' '+esc(ui.planSuffix||'')+'</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' '+esc(ui.liveJobsLabel||'')+' · '+pl.units+' '+esc(ui.unitLabel||'')+'</span>'
++'<button class="btn small planBtn" data-plan="'+esc(pl.id)+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
++'<h3>'+esc(ui.customPlanTitle||'')+'</h3><p>'+esc(ui.customPlanIntro||'')+'</p><div class="grid">'
++field('customDays',ui.daysLabel,'e.g. 45','number')+field('customLiveJobs',ui.liveJobsNeededLabel,'e.g. 5','number')
++field('customUnits',ui.unitsNeededLabel,'e.g. 200','number')+field('customPlanReq',ui.requirementLabel,'e.g. Sales hiring, Gurugram')
++'</div><button class="btn" id="customPlanBtn" type="button">'+esc(ui.customPlanBtn||'')+'</button>'
++'<h3>'+esc(ui.customPackTitle||'')+'</h3><p>'+esc(ui.customPackIntro||'')+'</p><div class="grid">'
++field('customUnits2',ui.unitsNeededLabel2,'e.g. 40','number')+field('customReq',ui.requirementLabel,'e.g. Sales hiring, Gurugram')
++'</div><button class="btn" id="customBtn" type="button">'+esc(ui.customPackBtn||'')+'</button>'
++'<div class="ok" id="customOk">'+esc(ui.savedNote||'')+'</div>';
+document.getElementById('extraBox').innerHTML=h;
 document.querySelectorAll('.planBtn').forEach(function(b){b.onclick=function(){
-HWPAuth.portal('company','portalHiringPlanRequest',{planId:b.dataset.plan})
-.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote('Your hiring plan request is saved. Our team will confirm payment with you.');}}).catch(function(){});};});
+HWPAuth.portal('company',(window.__acts||{}).hiringPlan,{planId:b.dataset.plan})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote(r.message||'');}}).catch(function(){});};});
 document.querySelectorAll('.packBtn').forEach(function(b){b.onclick=function(){
-HWPAuth.portal('company','portalCustomPackRequest',{packId:b.dataset.pack,credits:Number(b.dataset.credits),requirement:'Credit pack selected from company account'})
-.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote('Your pack request is saved. Our team will confirm payment with you.');}}).catch(function(){});};});
-}).catch(function(){});}
-loadCredits();
+HWPAuth.portal('company',(window.__acts||{}).customPack,{packId:b.dataset.pack,units:Number(b.dataset.units),requirement:ui.packRequirement||''})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote(r.message||'');}}).catch(function(){});};});
 document.getElementById('customPlanBtn').onclick=function(){
 var dy=Number(document.getElementById('customDays').value||0);
 var lj=Number(document.getElementById('customLiveJobs').value||0);
-var ul=Number(document.getElementById('customUnlocks').value||0);
+var ul=Number(document.getElementById('customUnits').value||0);
 var rq=document.getElementById('customPlanReq').value.trim();
-if(!dy||!lj||!ul||!rq){syncNote('Please add days, live jobs, unlocks and your requirement.');return;}
-if(window.HWPAuth)HWPAuth.portal('company','portalHiringPlanRequest',{days:dy,liveJobs:lj,unlocks:ul,requirement:rq})
+if(!dy||!lj||!ul||!rq){syncNote(ui.customPlanError||'');return;}
+HWPAuth.portal('company',(window.__acts||{}).hiringPlan,{days:dy,liveJobs:lj,units:ul,requirement:rq})
 .then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
 document.getElementById('customBtn').onclick=function(){
-var cr=Number(document.getElementById('customCredits').value||0);
+var cr=Number(document.getElementById('customUnits2').value||0);
 var rq=document.getElementById('customReq').value.trim();
-if(!cr||!rq){syncNote('Please add credits needed and your requirement.');return;}
-if(window.HWPAuth)HWPAuth.portal('company','portalCustomPackRequest',{credits:cr,requirement:rq})
+if(!cr||!rq){syncNote(ui.customPackError||'');return;}
+HWPAuth.portal('company',(window.__acts||{}).customPack,{units:cr,requirement:rq})
 .then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
-document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.unlockBtn'):null;if(!b)return;
-b.disabled=true;b.textContent='Unlocking…';
-HWPAuth.portal('company','portalUnlockCandidate',{unlockKey:b.dataset.key}).then(function(res){
+}).catch(function(){});}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.contactBtn'):null;if(!b)return;
+var ui=window.__candUi||{};var label=b.textContent;
+b.disabled=true;b.textContent=ui.workingLabel||'Please wait…';
+HWPAuth.portal('company',(window.__acts||{}).contactAction,{contactKey:b.dataset.key}).then(function(res){
 if(res&&res.ok){b.outerHTML='<span>'+esc(res.candidate.phone)+' · '+esc(res.candidate.email||'')+'</span>'
 +(res.candidate.resumeLink?'<span><a href="'+esc(res.candidate.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'');
-loadCredits();}
-else{b.disabled=false;b.textContent='Unlock Contact';syncNote((res&&res.error)||'Please add credits to unlock.');show('credits');}
-}).catch(function(){b.disabled=false;b.textContent='Unlock Contact';});});
+loadExtra();}
+else{b.disabled=false;b.textContent=label;syncNote((res&&res.error)||ui.needMore||'');show('account-extra');}
+}).catch(function(){b.disabled=false;b.textContent=label;});});
 </script><script src="assets/activity.js?v=20261229e"></script></body></html>

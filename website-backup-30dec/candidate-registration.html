@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Candidate Registration | Jobs & Careers with HR World Prime</title><meta name="description" content="Register as a candidate with HR World Prime for job opportunities, career guidance and placement support across India."><meta name="keywords" content="register for jobs, candidate profile registration, upload resume, job seeker registration, fresher candidate registration, experienced candidate registration, HR World Prime, HWP, HR consultancy, HR consultancy in India, HR consultant, HR consulting services, recruitment consultancy, recruitment consultant, recruitment agency, recruitment agency in India, recruitment services, recruitment partner, hiring partner, hiring support, talent acquisition, talent acquisition partner, staffing consultancy, staffing services, placement consultancy, placement services, job consultancy, jobs consultancy, employment consultancy, manpower consultancy, manpower services, workforce solutions, HR solutions, HR services, human resources consultancy, human resource services, corporate hiring, bulk hiring, volume hiring, executive search, leadership hiring, IT recruitment, non-IT recruitment, technical recruitment, sales recruitment, real estate recruitment, candidate sourcing, candidate screening, interview coordination, resource outsourcing, hiring partnership, recruitment outsourcing, RPO services, jobs in India, job opportunities in India, career opportunities, candidate registration, company registration for hiring, hire candidates, hire employees, find candidates, fresher jobs, experienced jobs, remote jobs in India, work from home jobs, hybrid jobs, on-site jobs, full-time jobs, part-time jobs, corporate jobs, private jobs, sales jobs, telecaller jobs, customer support jobs, HR jobs, operations jobs, digital marketing jobs, business development jobs, real estate jobs, Delhi NCR jobs, Gurugram jobs, Noida jobs, Delhi jobs, resume support, interview preparation, career guidance, job alerts, apply for jobs, hiring in India, recruitment in Delhi NCR, HR consultancy Delhi NCR, recruitment agency Delhi NCR, jobs across India, hiring across India">
+<title>Candidate Registration | Jobs & Careers with HR World Prime</title><meta name="description" content="Register as a candidate with HR World Prime for job opportunities, career guidance and placement support across India.">
 <meta name="theme-color" content="#F1E8D8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}html{background:#F1E8D8}body{font-family:'DM Sans',system-ui,sans-serif;background:#F1E8D8;color:#143D2E;min-height:100vh;padding:24px 16px 40px}
 .wrap{max-width:520px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.mark{width:44px;height:44px;border-radius:12px;background:#143D2E;color:#EADFC6;border:1.5px solid #B08A4F;display:grid;place-items:center;font-family:Manrope;font-weight:800}
@@ -36,7 +36,7 @@ button:hover{background:#1B4D3A}button:disabled{opacity:.6}
 <body><main class="wrap">
 <a class="back" href="index.html">← HR World Prime</a>
 <div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>ONE PROFESSIONAL PARTNER</small></span></div>
-<h1>Candidate Registration</h1><p class="sub">Register once with HR World Prime. Our team will connect with you for suitable opportunities.</p>
+<h1>Candidate Registration</h1><p class="sub">Register once with HR World Prime. Our team will connect with you for suitable opportunities.</p><h2>Your profile and career details</h2>
 <div class="tabs"><span class="tab-on">New Registration — Sign Up</span><a class="tab-in" id="signInLink" href="candidate-signin.html">Already have an account? Sign In</a></div>
 <form class="card" id="regForm" method="POST" action="https://docs.google.com/forms/d/e/1FAIpQLSdZWmKspkKZQIjheMDL_WO6-ofg3LDSNTXcXUxDETkXeyuKEw/formResponse">
 <div class="field"><label for="entry.1948448350">Full Name *</label><input id="entry.1948448350" name="entry.1948448350" type="text" autocomplete="name" required></div>
@@ -76,7 +76,7 @@ document.getElementById('regForm').addEventListener('submit',function(e){
  if(file&&!validResumeFile(file)){resumeFile.focus();return;}
  if(!file&&!resumeLink){alert('Please upload your resume or add a resume link.');resumeFile.focus();return;}
  var name=document.getElementById('entry.1948448350').value.trim(),phone=document.getElementById('entry.1447995907').value.trim();
- /* Password Google Form/mail me kabhi nahi (koi entry name nahi) — secure backend me salted hash only */
+ 
  var pwValue=document.getElementById('password').value;document.getElementById('password').value='';
  logActivity('Candidate Sign Up Submit');
  var fd=new FormData(f);
