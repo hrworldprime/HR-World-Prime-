@@ -5226,7 +5226,7 @@ const CAPITAL_CATEGORIES = ["Owner Capital"];
 const EXPENSE_CATEGORIES = ["Laptop Rent","Office Rent","Salary","Intern Incentive","Travel","Phone/Internet",
   "Software/Tools","Marketing","Food","Electricity","Stationery","Other Expense"];
 const PAYMENT_MODES = ["Cash","UPI","Bank Transfer","Cheque","Card","Other"];
-let session = JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession")) || "null");
+let session = null; try { session = JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession")) || "null"); } catch (e) { session = null; }
 let candidates = [], clients = [], institutes = [], users = [], accounts = [], accountsSummary = null, acctView = "pl";
 let loginId = "";       // Owner: WhatsApp number; Team: Employee Code
 var $ = id => document.getElementById(id);
@@ -6027,6 +6027,8 @@ $("otpVerifyForm").addEventListener("submit", async e => {
 $("logoutBtn").onclick = async () => {
   try { await api("logout"); } catch (e) {}
   session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession");
+  ["hwpOfflineQueueV1","hwpOfflineFailedV1","hwpOfflineReadCacheV1"].forEach(k => localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k => k.indexOf("hwpStatsCache_") === 0).forEach(k => localStorage.removeItem(k));
   location.reload();
 };
 
