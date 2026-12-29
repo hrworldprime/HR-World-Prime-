@@ -43,7 +43,7 @@ textarea{min-height:84px}
 <p class="sub">Your complete HR World Prime company account — hiring requirements, candidates, company profile, plans and help. Everything is here.</p>
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statReq">0</b><span>Requirements Shared</span></div><div class="stat"><b>10+ Years</b><span>HR Experience</span></div><div class="stat"><b>Screened</b><span>Candidate Profiles</span></div><div class="stat"><b>Direct</b><span>Team Support</span></div></div>
 <div class="tabs" role="tablist">
-<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
+<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
 </div>
 
 <section class="panel on" id="panel-requirement"><form class="card" id="reqForm"><h2>Share Hiring Requirement</h2>
@@ -70,6 +70,10 @@ textarea{min-height:84px}
 <a class="btn light" href="mailto:connect.hrwprime@gmail.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
 <div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
 </div></section>
+
+<section class="panel" id="panel-pipeline"><div class="card"><span class="badge">HIRING PIPELINE</span><h2>Candidate Pipeline</h2>
+<p>Every candidate who applied to your jobs, stage by stage. Move a candidate forward as your hiring progresses.</p>
+<div id="pipelineBoard" style="margin-top:16px;display:grid;gap:14px"><p>Loading your pipeline…</p></div></div></section>
 
 <section class="panel" id="panel-profile"><form class="card" id="profileForm"><h2>Company Profile</h2>
 <p style="margin-bottom:16px">Complete your company details so candidates and our team know your organisation well.</p>
@@ -161,5 +165,20 @@ function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc
 document.getElementById('sharedCands').innerHTML=
 (applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
 +(shared.length?'<h3>Shared With Your Company</h3>'+shared.map(candCard).join(''):'');
-}).catch(function(){});}
+var stages=['Applied','Shortlisted','Interview','Selected','Joined'];
+function pipeCard(c){var idx=stages.indexOf(c.status||'Applied');if(idx<0)idx=0;
+var next=stages[idx+1];
+return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.appliedJob||c.profile||'')+' · '+esc(c.city||'')+'</span>'
++(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
++(next?'<button class="btn small stageBtn" data-phone="'+esc(c.phone||'')+'" data-job="'+esc(c.jobId||'')+'" data-stage="'+next+'">Move to '+next+'</button>'
+:'<span style="font-weight:800;color:#143D2E">Joined ✓</span>')+'</div>';}
+function drawPipe(){document.getElementById('pipelineBoard').innerHTML=stages.map(function(st){
+var list=applied.filter(function(c){return (c.status||'Applied')===st;});
+return '<div><h3>'+st+' ('+list.length+')</h3>'+(list.map(pipeCard).join('')||'<p>No candidate at this stage yet.</p>')+'</div>';}).join('');
+document.querySelectorAll('.stageBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company','portalUpdateStage',{candidatePhone:b.dataset.phone,jobId:b.dataset.job,stage:b.dataset.stage})
+.then(function(res){if(res&&res.ok){var c=applied.filter(function(x){return x.phone===b.dataset.phone&&x.jobId===b.dataset.job;})[0];
+if(c)c.status=res.stage;drawPipe();}}).catch(function(){});};});}
+drawPipe();
+}).catch(function(){var pb=document.getElementById('pipelineBoard');if(pb)pb.innerHTML='<p>Pipeline could not load. Please sign in again.</p>';});}
 </script><script src="assets/activity.js?v=20261229e"></script></body></html>

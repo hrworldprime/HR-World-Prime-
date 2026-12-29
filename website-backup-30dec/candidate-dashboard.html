@@ -43,10 +43,17 @@ textarea{min-height:84px}
 <p class="sub">Your complete HR World Prime account — jobs, applications, profile, alerts, HWP Guru, books and plans. Everything is here, nothing hidden.</p>
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statJobs">–</b><span>Openings on HWP AI HUB</span></div><div class="stat"><b id="statApplied">0</b><span>Jobs Applied</span></div><div class="stat"><b id="statSaved">0</b><span>Saved Jobs</span></div><div class="stat"><b id="statAlerts">OFF</b><span>Job Alerts</span></div></div>
 <div class="tabs" role="tablist">
-<button class="tab on" data-panel="recommended">Recommended Jobs</button><button class="tab" data-panel="jobs">Jobs</button><button class="tab" data-panel="applied">Applied Jobs</button><button class="tab" data-panel="profile">Profile &amp; Resume</button><button class="tab" data-panel="alerts">Job Alerts</button><button class="tab" data-panel="guru">HWP Guru</button><button class="tab" data-panel="books">Books</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">How It Works &amp; Help</button>
+<button class="tab on" data-panel="matching">New Matching Jobs</button><button class="tab" data-panel="recommended">Recommended Jobs</button><button class="tab" data-panel="jobs">Jobs</button><button class="tab" data-panel="applied">Applied Jobs</button><button class="tab" data-panel="profile">Profile &amp; Resume</button><button class="tab" data-panel="alerts">Job Alerts</button><button class="tab" data-panel="guru">HWP Guru</button><button class="tab" data-panel="books">Books</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">How It Works &amp; Help</button>
 </div>
 
-<section class="panel on" id="panel-recommended"><div class="card"><h2>Recommended Jobs for You</h2>
+<section class="panel on" id="panel-matching"><div class="card"><span class="badge">MATCHED FOR YOU</span><h2>New Matching Jobs</h2>
+<p id="matchMeta">Jobs matched with your profile, skills and preferred location appear here first.</p>
+<div id="matchList" style="margin-top:16px;display:grid;gap:14px"></div>
+<p style="margin-top:14px">Turn on Job Alerts and matching jobs will also reach your email.</p>
+<a class="btn light" href="#alerts" onclick="show('alerts');return false;">Job Alert Settings</a>
+<a class="btn" href="#profile" onclick="show('profile');return false;">Complete Your Profile</a></div></section>
+
+<section class="panel" id="panel-recommended"><div class="card"><h2>Recommended Jobs for You</h2>
 <p id="recMeta">Jobs matched with your profile appear here.</p>
 <div id="recList" style="margin-top:16px;display:grid;gap:14px"></div>
 <a class="btn light" href="#profile" onclick="show('profile');return false;">Complete Your Profile</a>
@@ -238,12 +245,21 @@ bind(el);}
 [q,fm,fc,fs].forEach(function(el){el.addEventListener('input',function(){limit=30;draw();});});
 document.getElementById('clearFilters').onclick=function(){q.value='';fm.value='';fc.value='';fs.value='';limit=30;draw();};
 document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};draw();recommend();window.HWPRecommend=recommend;
+function loadMatches(){var el=document.getElementById('matchList'),mm=document.getElementById('matchMeta');
+if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate')){mm.textContent='Please sign in to see your matching jobs.';return;}
+HWPAuth.portal('candidate','portalMatches',{}).then(function(res){
+if(!res||!res.ok){mm.textContent='Matching jobs could not load. Please sign in again.';return;}
+var ms=res.matches||[];
+mm.textContent=ms.length?(ms.length+' job(s) match your profile. Apply early — reason is written on every job.'):'No matching job right now. Complete your profile and turn on Job Alerts.';
+el.innerHTML=ms.map(function(j){return card(j,false).replace('</div>','<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why matched: '+esc((j.reasons||[]).join(' · '))+'</span></div>');}).join('');
+bind(el);}).catch(function(){mm.textContent='Matching jobs could not load. Please try again.';});}
+window.HWPLoadMatches=loadMatches;
 window.HWPSetApplied=function(a){applied=a||{};set('hwp_applied_jobs',applied);draw();};
 if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate'){
 HWPAuth.portal('candidate','portalJobs',{}).then(function(res){
 if(!res||!res.ok){meta.textContent='Please sign in again to see jobs in your candidate account.';return;}
 jobs=res.jobs||[];jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';
-document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();
+document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();loadMatches();
 }).catch(function(){meta.textContent='Jobs could not load. Please sign in again or message us on WhatsApp.';});
 }else{meta.textContent='Please sign in to see jobs in your candidate account.';}
 })();
