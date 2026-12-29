@@ -214,6 +214,7 @@ $("otpRequestForm").addEventListener("submit", async e => {
   const raw = String(new FormData(e.target).get("identifier")||"").trim();
   loginId = mode==="owner" ? normPhone(raw) : raw.toUpperCase();
   if(!loginId){ showMsg($("loginMsg"), mode==="owner" ? "Please enter a valid WhatsApp number." : "Please enter your Employee Code.", false); return; }
+  if(mode==="team" && !/^HWP\d{4}$/.test(loginId)){ showMsg($("loginMsg"), "Sahi Employee Code daalo, jaise HWP0065.", false); return; }
   modeAtRequest = mode;
   $("requestBtn").disabled = true;
   try{
@@ -263,7 +264,7 @@ const PAGES = [
   {id:"workflow", label:"Mail Sent / Discussion", lead:"Mail Sent, Discussion On, Hirings Ongoing, Upcoming Hirings, Closed, Cold Client, Not Verify Companies."},
   {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
   {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
-  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
+  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain.", ownerOnly:true},
   {id:"ats", label:"ATS Resume Builder", lead:"Resume banao, ATS score aur JD keyword match yahi dekho — details sirf browser me rehti hain, upload nahi hoti.", ownerOnly:true},
   {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
   {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
@@ -273,7 +274,7 @@ const PAGES = [
   {id:"bookauthors", label:"Book Authors", lead:"Book Authors — author list, book aur status.", ownerOnly:true},
   {id:"managebooks", label:"Manage Books", lead:"Manage Books — book, price, cover aur live jagah.", ownerOnly:true},
   {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing — taiyaar ho rahi books, owner only.", ownerOnly:true},
-  {id:"reports", label:"Reports", lead:"Reports — CRM counts, meeting report aur approval pending, actual numbers ke saath."},
+  {id:"reports", label:"Reports", lead:"Reports — CRM counts, meeting report aur approval pending, actual numbers ke saath.", ownerOnly:true},
   {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
   {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
@@ -310,6 +311,12 @@ function metaLine(parts){ return parts.filter(Boolean).map(esc).join(" · "); }
 async function openPage(id){
   currentPage = id;
   const page = PAGES.find(p=>p.id===id) || PAGES[0];
+  if(page.ownerOnly && !isOwner()){
+    $("pageTitle").textContent = page.label;
+    $("pageLead").textContent = "";
+    $("pageBody").innerHTML = '<div class="panel"><h3>Sirf Owner ke liye</h3><p>Ye hissa sirf Nidhi Ma\'am ke Owner login par khulta hai. Team workspace me ye nahi dikhta.</p></div>';
+    return;
+  }
   document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
   $("pageTitle").textContent = page.label;
   $("pageLead").textContent = page.lead || "";
@@ -324,7 +331,7 @@ async function openPage(id){
     else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
-    else if(id==="clients") await pageClients(body);
+    else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
       r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
     else if(id==="jobs") await pageList(body,"jobs","listJobs","jobs",
@@ -332,7 +339,7 @@ async function openPage(id){
     else if(id==="workflow") await pageWorkflow(body);
     else if(id==="whatsappClients") await pageWhatsApp(body);
     else if(id==="ats") pageAts(body);
-    else if(id==="tasks") await pageTasks(body);
+    else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="incentives") await pageIncentives(body);
     else if(id==="aioffice") pageAiOffice(body);
@@ -406,9 +413,9 @@ function renderDashboard(body, counts, live){
   }
   html += '</div>';
   if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
-  html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
+  if(isOwner()) html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
-    + '</div>';
+    + (isOwner() ? '</div>' : '');
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
   body.innerHTML = html;
@@ -431,52 +438,6 @@ async function pageCandidates(body){
   }catch(err){
     if(currentPage!=="candidates") return;
     box.innerHTML = '<div class="panel"><h3>Candidates data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Dobara try karo</button></div>'+sheetOption("Candidates")+'</div>';
-  }
-}
-
-const KNOWN_CLIENTS = [
-  {company:"Nomad Yatra", industry:"Travel", city:"Sector 91, Gurgaon", contactPerson:"Varun Sharma", status:"Upcoming Hirings"},
-  {company:"Fuerte Developers", industry:"Real Estate", city:"Sector 47, Gurugram", contactPerson:"Snehil Singh", status:"Discussion On"},
-  {company:"Roof On Top Real Estate", industry:"Real Estate", city:"Sector 18, Noida", contactPerson:"S. Basha", status:"Discussion On"},
-  {company:"Tollyworld / Royal Empire", industry:"Real Estate", city:"Kolkata", contactPerson:"Diptanshu Sekhar Guria", status:"Discussion On"},
-  {company:"Rishi Group / Svarna Infra", industry:"Real Estate", city:"", contactPerson:"", status:"Discussion On"},
-  {company:"Meenak Technologies", industry:"", city:"", contactPerson:"Lokesh", status:"Closed"}
-];
-async function pageClients(body){
-  let rows = KNOWN_CLIENTS, live = false;
-  body.innerHTML = '<div class="panel"><h3>Clients — <span id="clientsCount">'+fmtNum(LAST_VERIFIED.Clients)+'</span> companies</h3>'
-    + '<p id="clientsNote">'+LAST_VERIFIED_NOTE+' Neeche abhi kaam wale asal clients dikh rahe hain; poori CRM list backend se aate hi yahi khud update ho jayegi.</p>'
-    + '<div class="toolbar"><input id="clientsSearch" placeholder="Search company, city, industry, contact…">'
-    + '<button class="btn small" type="button" id="clientsRefresh">Dobara check karo</button>'
-    + '<button class="btn small ghost" type="button" onclick="openPage(\'workflow\')">Workflow</button>'
-    + '<button class="btn small ghost" type="button" onclick="openPage(\'whatsappClients\')">Client (WhatsApp)</button></div>'
-    + '<div class="rows" id="clientsRows"></div>'+sheetOption("Clients")+'</div>';
-  const box = $("clientsRows"), input = $("clientsSearch");
-  function render(){
-    const q = input.value.trim().toLowerCase();
-    const list = rows.filter(r=>!q || JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
-    box.innerHTML = list.length ? list.map(r=>{ const c=clientCard(r); return rowCard(c[0],c[1],c[2]); }).join("")
-      : '<p>Koi client match nahi hua. Search badal kar dekho.</p>';
-    if(live && rows.length>100) box.innerHTML += '<p class="meta">Pehle 100 dikh rahe hain — search se baaki dhundho. Total '+fmtNum(rows.length)+'.</p>';
-  }
-  render();
-  input.addEventListener("input", render);
-  $("clientsRefresh").onclick = ()=>{ delete cache.clients; openPage("clients"); };
-  try{
-    const d = await cached("clients","listClients");
-    if(currentPage!=="clients") return;
-    const got = d.clients || d.rows || d.data || [];
-    if(got.length){
-      rows = got; live = true;
-      $("clientsCount").textContent = fmtNum(rows.length);
-      $("clientsNote").textContent = "Live CRM list backend se aa gayi hai — search company, city, industry ya contact se karo.";
-      render();
-    }else{
-      $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Backend se abhi list khaali aayi hai, isliye abhi kaam wale asal clients dikh rahe hain — fake data nahi.";
-    }
-  }catch(err){
-    if(currentPage!=="clients") return;
-    $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Poori list backend se abhi nahi aayi ("+err.message+") — tab atka nahi hai, search aur baaki tabs chalte rahenge.";
   }
 }
 async function pageList(body,key,action,field,cardFn){
@@ -770,66 +731,6 @@ async function pageMyReport(body){
       + '<div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'myreport\')">Dobara try karo</button></div>';
   }
 }
-
-const VERIFIED_TASKS=[
- {id:"TASK-001",date:"29 Dec 2026",time:"05:39 IST",task:"10,000 new candidate leads — exact filters",status:"In Progress",done:"50",remaining:"9,950"},
- {id:"TASK-002",date:"29 Dec 2026",time:"05:53 IST",task:"LinkedIn hiring posts se companies & clients search",status:"In Progress",done:"",remaining:""},
- {id:"TASK-003",date:"29 Dec 2026",time:"05:53 IST",task:"Client (WhatsApp) tab",status:"In Progress",done:"",remaining:""},
- {id:"TASK-004",date:"29 Dec 2026",time:"06:03 IST",task:"CRM status tabs — Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed",status:"In Progress",done:"",remaining:""},
- {id:"TASK-005",date:"29 Dec 2026",time:"06:09 IST",task:"Hiring start hui, hiring nahi hui — Closed tab me move",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-006",date:"29 Dec 2026",time:"06:16 IST",task:"CRM status tabs correction — confirm nahi to ongoing nahi",status:"Completed",done:"",remaining:""},
- {id:"TASK-007",date:"29 Dec 2026",time:"06:08 IST",task:"Cold Client tab",status:"Completed",done:"42,969",remaining:"0"},
- {id:"TASK-008",date:"29 Dec 2026",time:"06:21 IST",task:"CRM status tabs definition correction — Cold Client aur Closed",status:"Completed",done:"",remaining:"0"},
- {id:"TASK-009",date:"29 Dec 2026",time:"06:25 IST",task:"Instagram post se company add — Marshall Motor Group",status:"Completed",done:"1",remaining:"0"},
- {id:"TASK-010",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce wali companies alag tab me move",status:"In Progress",done:"",remaining:""},
- {id:"TASK-011",date:"29 Dec 2026",time:"06:23 IST",task:"Mail gayi companies ke candidates searching",status:"In Progress",done:"",remaining:""},
- {id:"TASK-009",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce/not verify companies move (346)",status:"Done",done:"346",remaining:"0"},
- {id:"TASK-012",date:"29 Dec 2026",time:"06:37 IST",task:"CRM me Logins tab",status:"Completed",done:"35",remaining:"0"},
- {id:"TASK-013",date:"29 Dec 2026",time:"06:47 IST",task:"Research fast batch — companies + candidates, state agents parallel",status:"In Progress",done:"43",remaining:"9,957"},
- {id:"TASK-014",date:"29 Dec 2026",time:"06:49 IST",task:"8 companies ko mail bhejo",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-014",date:"29 Dec 2026",time:"06:54 IST",task:"LinkedIn main source — companies/clients + candidates verified",status:"In Progress",done:"44",remaining:"9,956"},
- {id:"TASK-015",date:"29 Dec 2026",time:"06:58 IST",task:"Per account 150 mail pura karo",status:"Pending Approval",done:"94",remaining:"183"},
- {id:"TASK-016",date:"29 Dec 2026",time:"08:57 IST",task:"Nidhi Ma'am bheji 8 companies list CRM me add",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-017",date:"29 Dec 2026",time:"08:58 IST",task:"Excel hiring_companies_india.xlsx companies CRM add",status:"Completed",done:"10",remaining:"0"},
- {id:"TASK-018",date:"29 Dec 2026",time:"08:59 IST",task:"Excel hiring_contacts_v2.xlsx companies CRM add",status:"Completed",done:"17",remaining:"0"}
-];
-let taskFilter="All";
-function taskRows(rows){
- return rows.map(r=>rowCard(
-  (pick(r,["id","taskId","taskID"])||"TASK")+" — "+(pick(r,["task","title","name"])||"Task"),
-  metaLine([pick(r,["date"]),pick(r,["time"]),
-   pick(r,["done"])?("Done: "+pick(r,["done"])):"",
-   pick(r,["remaining"])?("Remaining: "+pick(r,["remaining"])):""]),
-  pick(r,["status"])||"")).join("");
-}
-async function pageTasks(body){
- const render=(rows,note)=>{
-  if(currentPage!=="tasks") return;
-  const isDone=r=>/completed|done/i.test(pick(r,["status"]));
-  const isPend=r=>/pending/i.test(pick(r,["status"]));
-  const shown=rows.filter(r=>taskFilter==="All"||(taskFilter==="Completed"?isDone(r):taskFilter==="Pending Approval"?isPend(r):(!isDone(r)&&!isPend(r))));
-  body.innerHTML='<div class="grid">'+tile("Total tasks",fmtNum(rows.length))+
-   tile("In Progress",fmtNum(rows.filter(r=>!isDone(r)&&!isPend(r)).length))+
-   tile("Completed / Done",fmtNum(rows.filter(isDone).length))+
-   tile("Pending Approval",fmtNum(rows.filter(isPend).length))+'</div>'+
-   '<div class="panel"><h3>Tasks — date, time aur asal status ke saath</h3>'+
-   '<div class="toolbar" style="margin-bottom:12px">'+["All","In Progress","Completed","Pending Approval"].map(f=>'<button class="btn small'+(f===taskFilter?" gold":"")+'" type="button" data-taskfilter="'+f+'">'+f+'</button>').join("")+
-   '<button class="btn small" type="button" id="taskRefresh">Tasks refresh karo</button></div>'+
-   '<div class="rows">'+(shown.length?taskRows(shown):"<p>Is filter me koi task nahi hai.</p>")+'</div>'+
-   '<p style="margin-top:12px">'+esc(note)+'</p>'+sheetOption("Tasks")+'</div>';
-  body.querySelectorAll("[data-taskfilter]").forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskfilter;render(rows,note);});
-  const rb=$("taskRefresh"); if(rb) rb.onclick=()=>{delete cache.tasks;openPage("tasks");};
- };
- render(VERIFIED_TASKS,"CRM Tasks tab se last verified 29 Dec 2026, 12:17 IST — Done sirf asal done par likha hai, fake Done nahi. Backend se live tasks aa rahe hain, loading atka nahi hai, baaki tabs chalte rahenge.");
- try{
-  const d=await cached("tasks","listTasks");
-  const rows=d.tasks||d.records||d.rows||[];
-  if(Array.isArray(rows)&&rows.length) render(rows,"Live tasks backend se aaye hain.");
- }catch(e){
-  render(VERIFIED_TASKS,"CRM Tasks tab se last verified 29 Dec 2026, 12:17 IST dikh raha hai. Backend live tasks abhi connect pending hai ("+e.message+") — Done sirf asal done par hai, fake Done nahi, loading atka nahi hai.");
- }
-}
-
 async function pageTeam(body){
   let rows=[];
   try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
