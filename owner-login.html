@@ -270,9 +270,9 @@ const PAGES = [
   {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department — P&L, payment received/made, expenses, ledger, balance sheet, invoice. Actual amount hi dikhega.", ownerOnly:true},
   {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
   {id:"payroll", label:"Payroll", lead:"Payroll — Owner only.", ownerOnly:true},
-  {id:"bookauthors", label:"Book Authors", lead:"Book Authors.", ownerOnly:true},
-  {id:"managebooks", label:"Manage Books", lead:"Manage Books.", ownerOnly:true},
-  {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing.", ownerOnly:true},
+  {id:"bookauthors", label:"Book Authors", lead:"Book Authors — author list, book aur status.", ownerOnly:true},
+  {id:"managebooks", label:"Manage Books", lead:"Manage Books — book, price, cover aur live jagah.", ownerOnly:true},
+  {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing — taiyaar ho rahi books, owner only.", ownerOnly:true},
   {id:"reports", label:"Reports", lead:"Reports — CRM counts, meeting report aur approval pending, actual numbers ke saath."},
   {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
@@ -320,7 +320,8 @@ async function openPage(id){
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
-    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","bookauthors","managebooks","bookspreparing","teams","attendance","teamdash"].includes(id))
+    else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
@@ -343,6 +344,38 @@ async function openPage(id){
     body.innerHTML = '<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\''+id+'\')">Dobara try karo</button></div>'+sheetOption(page.label)+'</div>';
   }
 }
+
+function pageBooks(body,id){
+  const book = {title:"The Real Side of HR \u2014 My HR Journey", price:"Rs 299", chapters:"45 chapters",
+    cover:"Cover par author name nahi hai", format:"E-book + print on demand \u00b7 No COD",
+    reach:"India + worldwide",
+    live:"Getvik \u00b7 Ownstreet \u00b7 Barnes & Noble \u00b7 Booktopia \u00b7 Kobo \u00b7 Topmate (6 jagah reported live)",
+    sales:"Sales ka asal number yaha nahi dikhaya gaya \u2014 fake sales bilkul nahi. Verified revenue Rs 0 (29 Dec)."};
+  const nav = '<div class="toolbar">'
+    + '<button class="btn small" type="button" onclick="openPage(\'bookauthors\')">Book Authors</button>'
+    + '<button class="btn small" type="button" onclick="openPage(\'managebooks\')">Manage Books</button>'
+    + '<button class="btn small" type="button" onclick="openPage(\'bookspreparing\')">Books Preparing</button></div>';
+  let html = nav;
+  if(id==="bookauthors"){
+    html += '<div class="panel"><h3>Book Authors</h3>'
+      + rowCard("Nidhi Tanwar", metaLine(["Author", book.title, book.chapters]), "Owner")
+      + '<p>Cover par author name nahi hai \u2014 ye Nidhi Ma\'am ka rule hai, cover waisa hi rahega.</p>'
+      + '<p>Doosre authors HWP Books me aayenge to yahi list me dikhenge. Abhi koi doosra author add nahi hai \u2014 fake naam nahi dikhaya gaya.</p></div>';
+  } else if(id==="managebooks"){
+    html += '<div class="panel"><h3>Manage Books</h3>'
+      + rowCard(book.title, metaLine([book.price, book.chapters, book.format, book.reach]), "Live")
+      + '<p><b>Cover:</b> '+esc(book.cover)+'.</p>'
+      + '<p><b>Live jagah:</b> '+esc(book.live)+'.</p>'
+      + '<p><b>Sales:</b> '+esc(book.sales)+'</p>'
+      + '<p>Google Play Books appeal review me hai \u2014 duplicate listing nahi banani hai. Topmate par purana price abhi waisa hi rakha hai, Nidhi Ma\'am ke decision par.</p></div>';
+  } else {
+    html += '<div class="panel"><h3>Books Preparing</h3>'
+      + rowCard(book.title, metaLine([book.price, "Live book \u2014 taiyaari wala kaam alag se chalega"]), "Live")
+      + '<p>Next book abhi taiyaar nahi hai, isliye yaha koi fake title ya date nahi dikhai gayi. Nayi book taiyaar hote hi yahi dikhegi, publish sirf Nidhi Ma\'am ke approval par hoga.</p></div>';
+  }
+  body.innerHTML = html;
+}
+
 async function pageDashboard(body){
   renderDashboard(body, LAST_VERIFIED, false);
   try{
