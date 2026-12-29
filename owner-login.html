@@ -2173,7 +2173,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <div class="row"><div><label>Company</label><input name="company" maxlength="120" placeholder="HR World Prime"></div>
           <div><label>Job title *</label><input name="title" required maxlength="120"></div></div>
           <div class="row"><div><label>Job location (city) *</label><input name="location" required maxlength="100"></div>
-          <div><label>Salary range</label><input name="salary" maxlength="80" placeholder="₹20,000–₹30,000/month"></div></div>
+          <div><label>Salary range</label><input name="salary" maxlength="80" placeholder="Monthly salary range"></div></div>
           <div class="row"><div><label>Experience</label><input name="experience" maxlength="80" placeholder="1–3 years / Fresher"></div>
           <div><label>Vacancies</label><input name="vacancies" maxlength="20" inputmode="numeric"></div></div>
           <div class="row"><div><label>Work mode</label><select name="workMode"><option>Office</option><option>Hybrid</option><option>Remote</option></select></div>
@@ -3364,7 +3364,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
     <div id="tab-incentives" class="hidden">
       <div class="toolbar"><h3 id="incentivesTitle">My Incentives</h3>
         <span><button class="small ghost" id="incentivesRefreshBtn">Refresh</button></span></div>
-      <p class="sub"><b>Candidate joining ₹200</b> · <b>Company hiring ₹500</b> <span id="incentivesWho"></span></p>
+      <p class="sub"><b>Candidate joining incentive</b> · <b>Company hiring incentive</b> <span>(amount confirmed by HR World Prime)</span> <span id="incentivesWho"></span></p>
       <div id="incentiveFormPanel" class="panel hidden" style="margin-bottom:18px">
         <h3 id="incentiveFormTitle">Add incentive</h3>
         <form id="incentiveForm">
@@ -3372,10 +3372,10 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <div class="row">
             <div><label>Team member *</label><select name="memberEmail" id="incentiveMember" required></select></div>
             <div><label>Type *</label><select name="type" id="incentiveType">
-              <option value="candidate_joining">Candidate joining — ₹200</option>
-              <option value="company_hiring">Company hiring start — ₹500</option></select></div>
+              <option value="candidate_joining">Candidate joining</option>
+              <option value="company_hiring">Company hiring start</option></select></div>
             <div><label>Candidate / Company name</label><input name="candidateOrCompany" maxlength="160" placeholder="e.g. Raj Singh / Pizza Wings"></div>
-            <div><label>Amount (₹)</label><input name="amount" id="incentiveAmount" type="number" min="1" step="1" value="200"></div>
+            <div><label>Amount (₹)</label><input name="amount" id="incentiveAmount" type="number" min="1" step="1" placeholder="Actual amount" required></div>
             <div><label>Date</label><input name="date" id="incentiveDate" type="date"></div>
             <div><label>Status</label><select name="status"><option>Due</option><option>Paid</option></select></div>
             <div><label>Client name</label><input name="clientName" maxlength="160" placeholder="e.g. Meenak Technologies"></div>
@@ -5189,7 +5189,7 @@ if(q.get('cmd')){$('cmd').value=q.get('cmd');runCommand();}
               <div><label>Working hours</label><input id="loiHours" maxlength="80" value="9:00 AM – 5:00 PM"></div>
             </div>
             <label>Stipend / Incentive terms</label>
-            <textarea id="loiTerms" rows="3" maxlength="600">First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive: ₹500 per successful company hiring; Candidate Placement Incentive: ₹200 per successful candidate placement.</textarea>
+            <textarea id="loiTerms" rows="3" maxlength="600">First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive and Candidate Placement Incentive will apply per successful hiring/placement, at the amount confirmed by HR World Prime.</textarea>
             <label>CC emails (comma separated)</label>
             <input id="loiCc" maxlength="300" value="" placeholder="CC emails load from backend (owner only)">
             <label style="display:flex;gap:8px;align-items:center;margin-top:14px">
@@ -6076,7 +6076,7 @@ $("otpVerifyForm").addEventListener("submit", async e => {
       const pinInput = e.target.querySelector('[name="ownerPin"]'); if (pinInput) pinInput.focus();
       return;
     }
-    session = { token: data.token, email: data.email, loginEmail: data.loginEmail || data.email, accountEmail: data.accountEmail || data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", company: data.company || "", accessId: data.accessId || "", accessRole: data.accessRole || "", isAccountOwner: !!data.isAccountOwner, permissions: data.permissions || null, tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
+    session = { token: data.token, email: data.email, loginEmail: data.loginEmail || data.email, accountEmail: data.accountEmail || data.email, role: data.role, name: data.name || "", empCode: data.empCode || "", phone: data.phone || "", company: data.company || "", accessId: data.accessId || "", accessRole: data.accessRole || "", isAccountOwner: !!data.isAccountOwner, isOwnerUse: !!data.isOwnerUse, permissions: data.permissions || null, tokenMessage: (data.tokenGrant && data.tokenGrant.message) || "" };
     localStorage.setItem("hwpSession", JSON.stringify(session)); sessionStorage.removeItem("hwpSession");
     $("loginDialog").close();
     enterCrm();
@@ -7532,11 +7532,11 @@ function clientMailBody(c) {
 
 function instituteWaMsg(i) {
   const person = i.placementPerson ? ` ${String(i.placementPerson).trim().split(/\s+/)[0]}` : "";
-  return `Hi${person}, hope you are doing well.\n\nI am Nidhi from HR World Prime. We are starting campus placement tie-ups with institutes for fresher hiring — Sales and Internship roles for BA, MBA, BCom and MCom students, with salaries up to ₹15,000 per month.\n\nWe would like to discuss a placement tie-up with ${i.institute || "your institute"}${i.location ? " (" + i.location + ")" : ""} so your students get direct interview opportunities with our client companies.\n\nCould you please connect me with your placement cell / TPO for a short discussion?\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+  return `Hi${person}, hope you are doing well.\n\nI am Nidhi from HR World Prime. We are starting campus placement tie-ups with institutes for fresher hiring — Sales and Internship roles for BA, MBA, BCom and MCom students, with salary as per company norms.\n\nWe would like to discuss a placement tie-up with ${i.institute || "your institute"}${i.location ? " (" + i.location + ")" : ""} so your students get direct interview opportunities with our client companies.\n\nCould you please connect me with your placement cell / TPO for a short discussion?\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
 }
 function instituteMailBody(i) {
   const greet = i.placementPerson ? `Dear ${i.placementPerson},` : "Dear Placement Team,";
-  return `${greet}\n\nHope you are doing well.\n\nI am Nidhi from HR World Prime. We are starting campus placement tie-ups with institutes for fresher hiring — Sales and Internship roles for BA, MBA, BCom and MCom students, with salaries up to ₹15,000 per month.\n\nWe would like to discuss a placement tie-up with ${i.institute || "your institute"}${i.location ? " (" + i.location + ")" : ""} so your students get direct interview opportunities with our client companies. We support the complete process — requirement sharing, student screening, interview coordination and joining follow-up.\n\nCould you please let me know whom I should coordinate with in your placement cell for a short discussion? You can also drop me a WhatsApp message on 8700722831.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
+  return `${greet}\n\nHope you are doing well.\n\nI am Nidhi from HR World Prime. We are starting campus placement tie-ups with institutes for fresher hiring — Sales and Internship roles for BA, MBA, BCom and MCom students, with salary as per company norms.\n\nWe would like to discuss a placement tie-up with ${i.institute || "your institute"}${i.location ? " (" + i.location + ")" : ""} so your students get direct interview opportunities with our client companies. We support the complete process — requirement sharing, student screening, interview coordination and joining follow-up.\n\nCould you please let me know whom I should coordinate with in your placement cell for a short discussion? You can also drop me a WhatsApp message on 8700722831.\n\nThank you,\nNidhi\nHR World Prime\nWhatsApp: 8700722831`;
 }
 function instituteMailCell(i) {
   if (!i.email) return "—";
@@ -7702,7 +7702,7 @@ function statewiseFilters(){
   };
 }
 /* Salary sirf jahan likhi hai wahi parse hoti hai — guess nahi.
-   "₹25,000/month", "20k-25k", "3 LPA" (saal ka -> mahina), "3 lakh" (saal ka mana gaya). */
+   monthly amount, monthly range, annual LPA (saal ka -> mahina), annual lakh (saal ka mana gaya). */
 function statewiseSalaryRange(r){
   const raw = String((r && (r.expectedSalary || r.currentSalary)) || "").trim();
   if(!raw) return null;
@@ -10167,7 +10167,7 @@ $("attendanceMonth").addEventListener("change", loadAttendance);
 /* incentives (owner fill karti hai; team ko sirf apna dikhta hai, read-only) */
 let incentives = [];
 const INCENTIVE_LABELS = { candidate_joining: "Candidate joining", company_hiring: "Company hiring start" };
-const INCENTIVE_AMOUNTS = { candidate_joining: 200, company_hiring: 500 };
+/* Incentive amount source me nahi rakha — actual amount owner form me bharta hai (30 Dec security fix). */
 async function loadIncentives() {
   if (!session || !["owner","hr","freelancer"].includes(session.role)) return;
   try {
@@ -10285,14 +10285,14 @@ function resetIncentiveForm() {
   const f = $("incentiveForm");
   f.reset();
   f.elements.id.value = "";
-  $("incentiveAmount").value = INCENTIVE_AMOUNTS[$("incentiveType").value] || 200;
+  $("incentiveAmount").value = "";
   $("incentiveDate").value = todayIst();
   $("incentiveFormTitle").textContent = "Add incentive";
   $("incentiveSaveBtn").textContent = "Add incentive";
   $("incentiveCancelBtn").classList.add("hidden");
 }
 $("incentiveType").addEventListener("change", () => {
-  $("incentiveAmount").value = INCENTIVE_AMOUNTS[$("incentiveType").value] || 200;
+  $("incentiveAmount").value = "";
 });
 $("incentiveCancelBtn").onclick = resetIncentiveForm;
 $("incentiveForm").addEventListener("submit", async e => {
@@ -10318,7 +10318,7 @@ function editIncentive(id) {
   if (f.elements.invoiceNo) f.elements.invoiceNo.value = r.invoiceNo || "";
   if (f.elements.clientName) f.elements.clientName.value = r.clientName || "";
   if (f.elements.replacementTill) f.elements.replacementTill.value = String(r.replacementTill || "").slice(0, 10);
-  $("incentiveAmount").value = r.amount || INCENTIVE_AMOUNTS[r.type] || 200;
+  $("incentiveAmount").value = r.amount || "";
   $("incentiveDate").value = String(r.date || "").slice(0, 10) || todayIst();
   f.elements.status.value = r.status === "Paid" ? "Paid" : "Due";
   f.elements.notes.value = r.notes || "";
@@ -10392,7 +10392,7 @@ function memberLoiData(m) {
     email: m.email || "", phone: m.phone || "", joining: String(m.joiningDate || "").slice(0,10),
     date: String(m.joiningDate || "").slice(0,10) || todayIst(), mode: "Remote", location: "Remote",
     days: "Monday to Friday (5 days)", hours: "9:00 AM – 5:00 PM",
-    terms: "First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive: ₹500 per successful company hiring; Candidate Placement Incentive: ₹200 per successful candidate placement.",
+    terms: "First 6 Months: Performance-based incentives will be applicable. Performance-based incentives are applicable after 15 days of joining — Company Hiring Incentive and Candidate Placement Incentive will apply per successful hiring/placement, at the amount confirmed by HR World Prime.",
     empCode: m.empCode || "", durationMonths: months, endDate: loiEndDate(m) };
 }
 function downloadMemberLoi(email) {
@@ -10503,8 +10503,8 @@ function memberDashHtml(m) {
       <div style="height:100%;width:${prog.percent ?? 0}%;background:linear-gradient(90deg,#2e7d5b,#d4af37)"></div></div>
     <h4 style="margin:14px 0 10px">My Tasks & Checklist (${prog.taskTotal ?? 0})</h4>
     ${(m.tasks||[]).length ? m.tasks.map(taskHtml).join("") : '<p class="sub">No tasks assigned yet.</p>'}
-    <p class="sub">Calculation: Candidate joining ${inc.candidateJoiningCount ?? 0} × ₹200 = <b>${inr(inc.candidateJoiningAmount ?? 0)}</b>
-      + Company hiring ${inc.companyHiringCount ?? 0} × ₹500 = <b>${inr(inc.companyHiringAmount ?? 0)}</b>
+    <p class="sub">Calculation: Candidate joining ${inc.candidateJoiningCount ?? 0} × ${inr(inc.candidateJoiningCount ? (inc.candidateJoiningAmount||0)/inc.candidateJoiningCount : 0)} = <b>${inr(inc.candidateJoiningAmount ?? 0)}</b>
+      + Company hiring ${inc.companyHiringCount ?? 0} × ${inr(inc.companyHiringCount ? (inc.companyHiringAmount||0)/inc.companyHiringCount : 0)} = <b>${inr(inc.companyHiringAmount ?? 0)}</b>
       = <b>${inr(inc.calculatedTotal ?? 0)}</b>${(inc.recordedTotal ?? 0) !== (inc.calculatedTotal ?? 0) ? ` · Sheet me recorded total: ${inr(inc.recordedTotal)}` : ""}</p>
     <h4 style="margin:14px 0 10px">Placed candidates — Emp wise (${m.placedCount ?? 0})</h4>
     <div class="tablewrap"><table><thead><tr><th>Emp Code</th><th>Candidate</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Invoice No.</th></tr></thead>
@@ -10905,7 +10905,7 @@ async function deleteRecord() {
    Network/server fail par session clear nahi hoga, retry hoga. */
 function restoreSession_(attempt) {
   if (!session || !BACKEND_URL) return;
-  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {}
+  api("me").then(me => { session.role = me.role; session.name = me.name || session.name || ""; session.empCode = me.empCode || session.empCode || ""; session.email = me.email || session.email; session.loginEmail = me.loginEmail || me.email || session.loginEmail || session.email; session.accountEmail = me.accountEmail || session.accountEmail || session.email; session.phone = me.phone || session.phone || ""; session.company = me.company || session.company || ""; session.accessId = me.accessId || ""; session.accessRole = me.accessRole || ""; session.isAccountOwner = !!me.isAccountOwner; session.isOwnerUse = !!me.isOwnerUse; session.permissions = me.permissions || null; try { localStorage.setItem("hwpSession", JSON.stringify(session)); } catch (e) {}
       syncHeaderAuth();
       var h=(location.hash||"").replace("#","");
       var publicHash=["about","books","author","home","firstTabs","contact","jobs","how","jobAlerts","fresherDrive","endDetails"].includes(h);
@@ -11585,9 +11585,9 @@ function clientCan(key){
  return !!(session.permissions&&session.permissions[key]);
 }
 function isMayaviOwnerSession(){
- if(!session)return false;
- var ids=[session.email,session.loginEmail,session.accountEmail].map(function(v){return String(v||"").trim().toLowerCase();});
- return ids.indexOf("mayavi.mee@gmail.com")>=0;
+/* Owner-use check server-side hai: backend session me isOwnerUse flag bhejta hai.
+   Koi email source me hard-code nahi hai (30 Dec security fix). */
+return !!(session&&(session.isOwnerUse===true||session.ownerUse===true));
 }
 function applyClientPermissions(){
  if(!session||session.role!=="client")return;
@@ -13765,7 +13765,7 @@ var TEAM={
   text:"Opening the Attendance tab.\nAttendance is marked automatically when you log in — your first login is your check-in time.\nLogin by 9:30 AM = Present, after 10 AM = Short Day, after 11:30 AM = Half Day.\nTap Check-out at 5 PM. Work is Monday–Friday; Saturday–Sunday are off. You will see only your own attendance.",
   act:{label:"Open my attendance →",tab:"attendance"}},
  incentive:{label:"My incentive",
-  text:"Opening the My Incentives tab — only your own incentives will be shown here.\nYou receive ₹200 for a candidate placement and ₹500 for company hiring. The status becomes Due after Replacement Active, then Paid.",
+  text:"Opening the My Incentives tab — only your own incentives will be shown here.\nYou receive an incentive for a candidate placement and for company hiring, at the amount confirmed by HR World Prime. The status becomes Due after Replacement Active, then Paid.",
   act:{label:"View my incentive →",tab:"incentives"}},
  todayWork:{label:"Today's work",
   text:"Opening My Dashboard — today's tasks, checklist and your work will be shown here.\nMark each completed task as Done so the report is accurate.",
@@ -14040,10 +14040,10 @@ header .brand .ref-brand-sub{display:block;font-size:11.5px;font-weight:800;lett
        number and payment screenshot on WhatsApp. Your unlock is added after our team verifies the payment.</p>
     <div class="unlock-pay-step" id="unlockPayStep">
       <h4 style="margin:0 0 6px;color:#173F35">Pay Step</h4>
-      <div class="unlock-plan"><span><b>Best Starter Plan</b><br>30 credits + 10 resume/number unlocks</span><b>₹299</b></div>
-      <div class="unlock-plan"><span><b>Token Plan</b><br>129 tokens (1 unlock = 100 tokens)</span><b>₹499</b></div>
-      <div class="unlock-plan"><span><b>Token Plan</b><br>299 tokens (1 unlock = 100 tokens)</span><b>₹999</b></div>
-      <div class="unlock-plan"><span><b>Token Plan</b><br>699 tokens (1 unlock = 100 tokens)</span><b>₹1,999</b></div>
+      <div class="unlock-plan"><span><b>Best Starter Plan</b><br>30 credits + 10 resume/number unlocks</span><b data-plan-price>Confirm price with our team</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>129 tokens (1 unlock = 100 tokens)</span><b data-plan-price>Confirm price with our team</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>299 tokens (1 unlock = 100 tokens)</span><b data-plan-price>Confirm price with our team</b></div>
+      <div class="unlock-plan"><span><b>Token Plan</b><br>699 tokens (1 unlock = 100 tokens)</span><b data-plan-price>Confirm price with our team</b></div>
       <p>Pay by UPI to:</p>
       <div class="unlock-upi">8700722831@nyes</div>
       <p>After payment, send your <b>UTR number and payment screenshot on WhatsApp 8700722831</b>.
@@ -14743,7 +14743,7 @@ function advanceReport(o){
 
   /* Access gate (Nidhi 25 Dec): public = basic preview only, no price
      wording on the public screen. Full advance report opens inside the
-     account after registration; Rs 99 unlock card shows only there.
+     account after registration; the unlock card shows only there.
      Only the owner sees the full report free; candidate, client and team unlock inside the account. No fake auto-unlock:
      UTR is submitted for owner verification. */
   var guruRole="";
@@ -14764,7 +14764,7 @@ function advanceReport(o){
   if(guruRole!=="owner" && !guruFull){
     return '<div class="hwp-guru-rep" style="margin-top:14px"><h3>✦ HWP Guru Advance Report</h3>'
       +'<p>Full Kundli (9 planets, houses, nakshatra, dignity, retrograde), D1/D9/D10/D7/D12 divisional charts with drawing, Vimshottari Dasha timeline, Marriage indication and Guna Milan score, Career house and job-vs-business analysis, Panchang, Daily/Weekly/Monthly/Yearly horoscope, Manglik, Kaal Sarp, Pitra and Sade Sati checks, transits, lucky number/colour/day/direction, gemstone guidance and simple remedies.</p>'
-      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>Rs 99 — All Features Unlock (2 Months)</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Rs 49 — Top-Up: 1 Month Unlimited, Then Daily 5 Minutes</b><br>All features unlimited for the first month. After that, 5 minutes every day with all features for the next 2 months.</span></label>'
+      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>All Features Unlock (2 Months) — confirm price with our team</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruPlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Top-Up: 1 Month Unlimited, Then Daily 5 Minutes — confirm price with our team</b><br>All features unlimited for the first month. After that, 5 minutes every day with all features for the next 2 months.</span></label>'
       +'<p><b>Step 1:</b> Pay the selected plan amount on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
       +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
       +'<b>Step 3:</b> Send the payment screenshot on WhatsApp 8700722831. Access is activated after owner verification of your payment.</p>'
@@ -15167,7 +15167,7 @@ document.querySelectorAll(".hwp-guru-quick button").forEach(function(b){
 <script>
 /* HWP Guru daily free trial (Nidhi, 25 Dec): har din sirf 2 minute free.
    2 minute pure hote hi us din ke liye unlock screen; agle din phir
-   2 minute free. Owner full free, Rs 99 paid user ko gate nahi.
+   2 minute free. Owner full free, paid user ko gate nahi.
    Guest ko price nahi dikhta — registration ki taraf jata hai.
    Unlock/price sirf account ke andar, registration ke baad. */
 (function(){
@@ -15239,7 +15239,7 @@ function showGate(){
   }else{
     inner+='<p style="font-size:14.5px;line-height:1.65;margin:0"><b>Your '+(LIMIT>=300?"5":"2")+' minutes for today are complete.</b></p>'
       +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f">Unlock the complete advance report — full Kundli (9 planets), D1/D9/D10/D7/D12 charts, Vimshottari Dasha timeline, marriage and Guna Milan, career house analysis, Panchang, horoscopes, dosha checks, lucky day/colour and remedies. Paid access unlocks every feature.</p>'
-      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>Rs 99 — All Features Unlock (2 Months)</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Rs 49 — Top-Up: 1 Month Unlimited, Then Daily 5 Minutes</b><br>All features unlimited for the first month. After that, 5 minutes every day with all features for the next 2 months.</span></label>'
+      +'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #C5A253;border-radius:12px;padding:12px 13px;margin-top:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="full99" checked style="width:auto;margin-top:2px">'+'<span><b>All Features Unlock (2 Months) — confirm price with our team</b><br>Complete advance report with every feature, no daily time limit, valid for 2 months.</span></label>'+'<label style="display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid #d8c99a;border-radius:12px;padding:12px 13px;margin-top:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13.5px;color:#202923">'+'<input type="radio" name="hwpGuruGatePlan" value="topup49" style="width:auto;margin-top:2px">'+'<span><b>Top-Up: 1 Month Unlimited, Then Daily 5 Minutes — confirm price with our team</b><br>All features unlimited for the first month. After that, 5 minutes every day with all features for the next 2 months.</span></label>'
       +(window.__hwpGuruPending?'<p style="font-size:13.5px;line-height:1.65;color:#174D3A"><b>Your payment is under verification.</b> Access will activate as soon as HR World Prime verifies it. You can check the status below.</p>':'')
       +'<p style="font-size:13.5px;line-height:1.65;color:#3c453f"><b>Step 1:</b> Pay the selected plan amount on UPI ID <b>8700722831@nyes</b> (HR World Prime).<br>'
       +'<b>Step 2:</b> Enter your UTR / transaction reference below and submit.<br>'
