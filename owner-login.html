@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>HWP AI HUB — Owner &amp; Team Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#0b2e24 0%,#123f31 55%,#0b2e24 100%);min-height:100vh;color:#f5efdd;padding:20px 14px 40px}
+.wrap{max-width:520px;margin:0 auto}
+.brand{text-align:center;margin:18px 0 6px;font-size:13px;letter-spacing:3px;color:#e8c66a;font-weight:700}
+h1{text-align:center;font-size:26px;margin-bottom:6px}
+.sub{text-align:center;color:#cfe3d6;font-size:14px;margin-bottom:22px;line-height:1.5}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(232,198,106,.35);border-radius:18px;padding:22px 18px;backdrop-filter:blur(6px)}
+.toggle{display:flex;gap:8px;margin-bottom:18px}
+.toggle button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(232,198,106,.5);background:transparent;color:#f5efdd;font-size:15px;font-weight:600;cursor:pointer}
+.toggle button.active{background:#e8c66a;color:#123f31}
+label{display:block;font-size:13px;color:#cfe3d6;margin:14px 0 6px;font-weight:600}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:17px;outline:none}
+input:focus{border-color:#e8c66a}
+.btn{width:100%;padding:15px;margin-top:20px;border:none;border-radius:12px;background:#e8c66a;color:#123f31;font-size:16px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.55}
+.msg{margin-top:14px;font-size:14px;line-height:1.5;display:none;padding:12px;border-radius:10px}
+.msg.ok{display:block;background:rgba(46,160,90,.18);color:#b9f0cd}
+.msg.bad{display:block;background:rgba(200,60,60,.18);color:#ffc9c9}
+.hidden{display:none!important}
+.note{text-align:center;color:#9db8a8;font-size:12px;margin-top:16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tile{background:rgba(255,255,255,.06);border:1px solid rgba(232,198,106,.3);border-radius:14px;padding:16px 12px;text-align:center}
+.tile b{display:block;font-size:22px;color:#e8c66a}
+.tile span{font-size:12px;color:#cfe3d6}
+.links{margin-top:18px;display:grid;gap:10px}
+.links a{display:block;text-align:center;padding:14px;border-radius:12px;border:1px solid rgba(232,198,106,.5);color:#f5efdd;text-decoration:none;font-weight:600;font-size:15px}
+.who{text-align:center;font-size:15px;color:#cfe3d6;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">HWP AI HUB</div>
+  <h1>Owner &amp; Team Login</h1>
+  <p class="sub">This page is only for the Owner and HR Team workspace.<br>The workspace opens after login.</p>
+
+  <div class="card" id="loginCard">
+    <div class="toggle">
+      <button type="button" id="modeOwner" class="active">Owner Login</button>
+      <button type="button" id="modeTeam">Team Login</button>
+    </div>
+    <form id="otpRequestForm">
+      <label id="loginLabel" for="identifier">WhatsApp Number</label>
+      <input id="identifier" name="identifier" inputmode="tel" autocomplete="username" placeholder="8700722831">
+      <button class="btn" type="submit" id="requestBtn">Send OTP</button>
+    </form>
+    <form id="otpVerifyForm" class="hidden">
+      <label for="otp">OTP (sent to your registered email)</label>
+      <input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="OTP">
+      <div id="ownerPinWrap" class="hidden">
+        <label id="ownerPinLabel" for="ownerPin">Enter your 6-digit Owner PIN</label>
+        <input id="ownerPin" name="ownerPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="6-digit PIN">
+      </div>
+      <button class="btn" type="submit" id="verifyBtn">Login</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+    <p class="note">The OTP is sent to the registered email and expires in 10 minutes.<br>Never share your PIN or OTP with anyone.</p>
+  </div>
+
+  <div class="card hidden" id="workspaceCard">
+    <p class="who" id="whoLine"></p>
+    <div class="grid" id="countGrid"></div>
+    <div class="links" id="workLinks"></div>
+    <button class="btn" type="button" id="logoutBtn">Logout</button>
+    <div class="msg" id="workMsg"></div>
+  </div>
+</div>
+<script>
+const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
+const CRM_SHEET = "https://docs.google.com/spreadsheets/d/1tY3gfQkKj9gwJ7Ax_1PREonrMnY2NncTaL2DLGq5yMk/edit";
+let mode = "owner", modeAtRequest = "", loginId = "", session = null;
+const $ = id => document.getElementById(id);
+function showMsg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
+function normPhone(v){ let d = String(v||"").replace(/\D/g,""); if(d.length===12 && d.startsWith("91")) d=d.slice(2); if(d.length===11 && d.startsWith("0")) d=d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; }
+async function api(action, payload){
+  payload = payload || {};
+  let res;
+  try{
+    res = await fetch(BACKEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(Object.assign({action:action, token: session ? session.token : undefined}, payload))});
+  }catch(e){ throw new Error("Could not connect to the server. Please check your internet and try again."); }
+  let data; try{ data = await res.json(); }catch(e){ throw new Error("The server did not respond properly. Please try again."); }
+  if(!data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+function setMode(m){
+  mode = m;
+  $("modeOwner").classList.toggle("active", m==="owner");
+  $("modeTeam").classList.toggle("active", m==="team");
+  $("loginLabel").textContent = m==="owner" ? "WhatsApp Number" : "Employee Code";
+  $("identifier").placeholder = m==="owner" ? "8700722831" : "HWP0065";
+  $("identifier").inputMode = m==="owner" ? "tel" : "text";
+  $("otpRequestForm").reset(); $("otpVerifyForm").reset();
+  $("otpRequestForm").classList.remove("hidden");
+  $("otpVerifyForm").classList.add("hidden");
+  $("ownerPinWrap").classList.add("hidden");
+  $("loginMsg").className = "msg"; $("loginMsg").textContent = "";
+}
+$("modeOwner").onclick = () => setMode("owner");
+$("modeTeam").onclick = () => setMode("team");
+$("otpRequestForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const raw = String(new FormData(e.target).get("identifier")||"").trim();
+  loginId = mode==="owner" ? normPhone(raw) : raw.toUpperCase();
+  if(!loginId){ showMsg($("loginMsg"), mode==="owner" ? "Please enter a valid WhatsApp number." : "Please enter your Employee Code.", false); return; }
+  modeAtRequest = mode;
+  $("requestBtn").disabled = true;
+  try{
+    await api("requestOtp",{identifier:loginId, loginMode:modeAtRequest, company:"", loginBuild:"client-otp-only-v2"});
+    $("otpRequestForm").classList.add("hidden");
+    $("otpVerifyForm").classList.remove("hidden");
+    showMsg($("loginMsg"), "If this is registered, the OTP has been sent to the registered email. It expires in 10 minutes.", true);
+    $("otp").focus();
+  }catch(err){ showMsg($("loginMsg"), err.message, false); }
+  $("requestBtn").disabled = false;
+});
+$("otpVerifyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  $("verifyBtn").disabled = true;
+  try{
+    const data = await api("verifyOtp",{identifier:loginId, otp:String(fd.get("otp")||"").trim(),
+      ownerPin: modeAtRequest==="owner" ? String(fd.get("ownerPin")||"").trim() : "",
+      loginMode:modeAtRequest, company:"", loginBuild:"client-otp-only-v2"});
+    if(data.pinRequired || data.pinSetupRequired){
+      $("ownerPinWrap").classList.remove("hidden");
+      $("ownerPinLabel").textContent = data.pinSetupRequired ? "Set your 6-digit Owner PIN for the first time" : "Enter your 6-digit Owner PIN";
+      showMsg($("loginMsg"), data.message || "Now enter your Owner PIN.", true);
+      $("ownerPin").focus();
+      $("verifyBtn").disabled = false;
+      return;
+    }
+    session = {token:data.token, role:data.role, name:data.name||"", empCode:data.empCode||"", email:data.email||""};
+    try{ localStorage.setItem("hwpSession", JSON.stringify(session)); }catch(err){}
+    enterWorkspace();
+  }catch(err){ showMsg($("loginMsg"), err.message, false); }
+  $("verifyBtn").disabled = false;
+});
+function tile(label, value){
+  const d = document.createElement("div"); d.className = "tile";
+  const b = document.createElement("b"); b.textContent = value;
+  const s = document.createElement("span"); s.textContent = label;
+  d.appendChild(b); d.appendChild(s); return d;
+}
+async function enterWorkspace(){
+  $("loginCard").classList.add("hidden");
+  $("workspaceCard").classList.remove("hidden");
+  const isOwner = session.role === "owner";
+  $("whoLine").textContent = "Welcome, " + (session.name || (isOwner ? "Nidhi Ma'am" : "Team Member")) +
+    " · " + (isOwner ? "Owner workspace" : "Team workspace" + (session.empCode ? " · " + session.empCode : ""));
+  const grid = $("countGrid"); grid.innerHTML = "";
+  grid.appendChild(tile("Loading…", "…"));
+  const links = $("workLinks"); links.innerHTML = "";
+  const crm = document.createElement("a");
+  crm.href = CRM_SHEET; crm.target = "_blank"; crm.rel = "noopener";
+  crm.textContent = "Open CRM Sheet (Clients · Candidates · Institutes · Tasks)";
+  links.appendChild(crm);
+  const hub = document.createElement("a");
+  hub.href = "ai-hub.html"; hub.textContent = "Open HWP AI HUB";
+  links.appendChild(hub);
+  try{
+    const dash = await api("dashboard");
+    grid.innerHTML = "";
+    const pick = (obj, keys) => { for(const k of keys){ if(obj && obj[k] !== undefined && obj[k] !== null) return obj[k]; } return null; };
+    const src = dash.dashboard || dash.stats || dash;
+    const rows = [
+      ["Candidates", pick(src,["candidates","candidateCount","totalCandidates"])],
+      ["Clients", pick(src,["clients","clientCount","totalClients"])],
+      ["Institutes", pick(src,["institutes","instituteCount","totalInstitutes"])],
+      ["Jobs", pick(src,["jobs","jobCount","totalJobs"])]
+    ];
+    let shown = 0;
+    rows.forEach(r => { if(r[1] !== null){ grid.appendChild(tile(r[0], Number(r[1]).toLocaleString("en-IN"))); shown++; } });
+    if(!shown) grid.appendChild(tile("Open the CRM Sheet to check the account", "CRM"));
+    if(isOwner){
+      try{
+        const sm = await api("accountsSummary");
+        const bal = pick(sm,["balance","totalBalance","netBalance"]) || pick(sm.summary||{},["balance","totalBalance"]);
+        if(bal !== null && bal !== undefined) grid.appendChild(tile("Accounts balance (Rs)", Number(bal).toLocaleString("en-IN")));
+      }catch(err){}
+    }
+  }catch(err){
+    grid.innerHTML = "";
+    grid.appendChild(tile("Counts could not be loaded — please check from the CRM Sheet", "CRM"));
+    showMsg($("workMsg"), err.message, false);
+  }
+}
+$("logoutBtn").onclick = async () => {
+  try{ await api("logout"); }catch(e){}
+  session = null;
+  try{ localStorage.removeItem("hwpSession"); }catch(e){}
+  location.reload();
+};
+try{
+  const saved = JSON.parse(localStorage.getItem("hwpSession") || "null");
+  if(saved && saved.token && (saved.role === "owner" || saved.role === "hr" || saved.role === "freelancer")){
+    session = saved; enterWorkspace();
+  }
+}catch(e){}
+</script>
+</body>
+</html>
