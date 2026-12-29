@@ -324,7 +324,7 @@ async function openPage(id){
     else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
-    else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
+    else if(id==="clients") await pageClients(body);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
       r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
     else if(id==="jobs") await pageList(body,"jobs","listJobs","jobs",
@@ -431,6 +431,52 @@ async function pageCandidates(body){
   }catch(err){
     if(currentPage!=="candidates") return;
     box.innerHTML = '<div class="panel"><h3>Candidates data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Dobara try karo</button></div>'+sheetOption("Candidates")+'</div>';
+  }
+}
+
+const KNOWN_CLIENTS = [
+  {company:"Nomad Yatra", industry:"Travel", city:"Sector 91, Gurgaon", contactPerson:"Varun Sharma", status:"Upcoming Hirings"},
+  {company:"Fuerte Developers", industry:"Real Estate", city:"Sector 47, Gurugram", contactPerson:"Snehil Singh", status:"Discussion On"},
+  {company:"Roof On Top Real Estate", industry:"Real Estate", city:"Sector 18, Noida", contactPerson:"S. Basha", status:"Discussion On"},
+  {company:"Tollyworld / Royal Empire", industry:"Real Estate", city:"Kolkata", contactPerson:"Diptanshu Sekhar Guria", status:"Discussion On"},
+  {company:"Rishi Group / Svarna Infra", industry:"Real Estate", city:"", contactPerson:"", status:"Discussion On"},
+  {company:"Meenak Technologies", industry:"", city:"", contactPerson:"Lokesh", status:"Closed"}
+];
+async function pageClients(body){
+  let rows = KNOWN_CLIENTS, live = false;
+  body.innerHTML = '<div class="panel"><h3>Clients — <span id="clientsCount">'+fmtNum(LAST_VERIFIED.Clients)+'</span> companies</h3>'
+    + '<p id="clientsNote">'+LAST_VERIFIED_NOTE+' Neeche abhi kaam wale asal clients dikh rahe hain; poori CRM list backend se aate hi yahi khud update ho jayegi.</p>'
+    + '<div class="toolbar"><input id="clientsSearch" placeholder="Search company, city, industry, contact…">'
+    + '<button class="btn small" type="button" id="clientsRefresh">Dobara check karo</button>'
+    + '<button class="btn small ghost" type="button" onclick="openPage(\'workflow\')">Workflow</button>'
+    + '<button class="btn small ghost" type="button" onclick="openPage(\'whatsappClients\')">Client (WhatsApp)</button></div>'
+    + '<div class="rows" id="clientsRows"></div>'+sheetOption("Clients")+'</div>';
+  const box = $("clientsRows"), input = $("clientsSearch");
+  function render(){
+    const q = input.value.trim().toLowerCase();
+    const list = rows.filter(r=>!q || JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
+    box.innerHTML = list.length ? list.map(r=>{ const c=clientCard(r); return rowCard(c[0],c[1],c[2]); }).join("")
+      : '<p>Koi client match nahi hua. Search badal kar dekho.</p>';
+    if(live && rows.length>100) box.innerHTML += '<p class="meta">Pehle 100 dikh rahe hain — search se baaki dhundho. Total '+fmtNum(rows.length)+'.</p>';
+  }
+  render();
+  input.addEventListener("input", render);
+  $("clientsRefresh").onclick = ()=>{ delete cache.clients; openPage("clients"); };
+  try{
+    const d = await cached("clients","listClients");
+    if(currentPage!=="clients") return;
+    const got = d.clients || d.rows || d.data || [];
+    if(got.length){
+      rows = got; live = true;
+      $("clientsCount").textContent = fmtNum(rows.length);
+      $("clientsNote").textContent = "Live CRM list backend se aa gayi hai — search company, city, industry ya contact se karo.";
+      render();
+    }else{
+      $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Backend se abhi list khaali aayi hai, isliye abhi kaam wale asal clients dikh rahe hain — fake data nahi.";
+    }
+  }catch(err){
+    if(currentPage!=="clients") return;
+    $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Poori list backend se abhi nahi aayi ("+err.message+") — tab atka nahi hai, search aur baaki tabs chalte rahenge.";
   }
 }
 async function pageList(body,key,action,field,cardFn){
@@ -906,53 +952,21 @@ async function pageAccounts(body){
   body.innerHTML=html;
 }
 async function pageDocuments(body){
-  if(!isOwner()){
-    body.innerHTML='<div class="panel"><h3>Company Documents</h3><p>Ye sirf Owner login ke liye hai. Team login par company documents aur signature nahi dikhega.</p></div>';
-    return;
-  }
-  body.innerHTML='<div class="panel"><h3>Company Documents</h3><div class="rows">'
-    + rowCard("Director & Founder Signature","Invoice, LOI, Offer Letter, Proposal aur Company Letter ke liye","Owner only")
-    + rowCard("Invoices","Company Account & Tax tab me — ek entry final, har screen par auto reflect","Owner only")
-    + '</div><p style="margin-top:12px">Baaki company documents ki list backend se connect pending hai — fake document nahi dikhaya jayega. Signature neeche se asal download hoga.</p></div>'
-    + '<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'
-    + '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'
-    + '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'
-    + '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'
-    + '<div id="sigBox"></div></div>';
-  const sigCache = {};
-  async function fetchSig(variant){
-    if(sigCache[variant]) return sigCache[variant];
-    const d=await api("getOwnerSignature",{variant:variant});
-    if(!d.base64) throw new Error("Signature could not be loaded.");
-    sigCache[variant]=d.base64; return d.base64;
-  }
-  function setBusy(busy){
-    ["sigShow","sigTransparent","sigWhite"].forEach(id=>{ const el=$(id); if(el) el.disabled=busy; });
-  }
-  function sigError(e){
-    $("sigBox").innerHTML="<p>"+esc(e.message)+'</p><div class="toolbar"><button class="btn small" type="button" id="sigRetry">Dobara try karo</button></div>';
-    $("sigRetry").onclick=()=>$("sigShow").click();
-  }
-  $("sigShow").onclick=async()=>{
-    $("sigBox").innerHTML="<p>Loading signature securely… zyada time lage to loading khud ruk jayegi, screen atki nahi rahegi.</p>";
-    setBusy(true);
+  body.innerHTML='<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'+
+    '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'+
+    '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'+
+    '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'+
+    '<div id="sigBox"></div></div>';
+  async function fetchSig(variant){ const d=await api("getOwnerSignature",{variant:variant});
+    if(!d.base64) throw new Error("Signature could not be loaded."); return d.base64; }
+  $("sigShow").onclick=async()=>{ $("sigBox").innerHTML="<p>Loading signature securely…</p>";
     try{ const b=await fetchSig("transparent");
-      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">'
-        +'<p>Director &amp; Founder — Nidhi Tanwar, HR World Prime</p>';
-    }catch(e){ sigError(e); }
-    setBusy(false);
-  };
-  async function download(variant){
-    setBusy(true);
-    showMsg($("workMsg"),"Signature download taiyaar ho raha hai…",true);
-    try{ const b=await fetchSig(variant);
+      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">';
+    }catch(e){ $("sigBox").innerHTML="<p>"+esc(e.message)+"</p>"; } };
+  async function download(variant){ try{ const b=await fetchSig(variant);
       const a=document.createElement("a"); a.href="data:image/png;base64,"+b;
-      a.download="director-founder-signature-"+variant+".png";
-      document.body.appendChild(a); a.click(); a.remove();
-      showMsg($("workMsg"),"Download ho gaya: director-founder-signature-"+variant+".png",true);
-    }catch(e){ showMsg($("workMsg"),e.message,false); sigError(e); }
-    setBusy(false);
-  }
+      a.download="director-founder-signature-"+variant+".png"; a.click();
+    }catch(e){ showMsg($("workMsg"),e.message,false); } }
   $("sigTransparent").onclick=()=>download("transparent");
   $("sigWhite").onclick=()=>download("white");
 }
