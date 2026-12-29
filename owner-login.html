@@ -270,9 +270,9 @@ const PAGES = [
   {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department — P&L, payment received/made, expenses, ledger, balance sheet, invoice. Actual amount hi dikhega.", ownerOnly:true},
   {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
   {id:"payroll", label:"Payroll", lead:"Payroll — Owner only.", ownerOnly:true},
-  {id:"bookauthors", label:"Book Authors", lead:"Book Authors — author list, book aur status.", ownerOnly:true},
-  {id:"managebooks", label:"Manage Books", lead:"Manage Books — book, price, cover aur live jagah.", ownerOnly:true},
-  {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing — taiyaar ho rahi books, owner only.", ownerOnly:true},
+  {id:"bookauthors", label:"Book Authors", lead:"Book Authors.", ownerOnly:true},
+  {id:"managebooks", label:"Manage Books", lead:"Manage Books.", ownerOnly:true},
+  {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing.", ownerOnly:true},
   {id:"reports", label:"Reports", lead:"Reports — CRM counts, meeting report aur approval pending, actual numbers ke saath."},
   {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
@@ -320,8 +320,7 @@ async function openPage(id){
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
-    else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
-    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","bookauthors","managebooks","bookspreparing","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
@@ -332,7 +331,7 @@ async function openPage(id){
     else if(id==="workflow") await pageWorkflow(body);
     else if(id==="whatsappClients") await pageWhatsApp(body);
     else if(id==="ats") pageAts(body);
-    else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
+    else if(id==="tasks") await pageTasks(body);
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="incentives") await pageIncentives(body);
     else if(id==="aioffice") pageAiOffice(body);
@@ -344,38 +343,6 @@ async function openPage(id){
     body.innerHTML = '<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\''+id+'\')">Dobara try karo</button></div>'+sheetOption(page.label)+'</div>';
   }
 }
-
-function pageBooks(body,id){
-  const book = {title:"The Real Side of HR \u2014 My HR Journey", price:"Rs 299", chapters:"45 chapters",
-    cover:"Cover par author name nahi hai", format:"E-book + print on demand \u00b7 No COD",
-    reach:"India + worldwide",
-    live:"Getvik \u00b7 Ownstreet \u00b7 Barnes & Noble \u00b7 Booktopia \u00b7 Kobo \u00b7 Topmate (6 jagah reported live)",
-    sales:"Sales ka asal number yaha nahi dikhaya gaya \u2014 fake sales bilkul nahi. Verified revenue Rs 0 (29 Dec)."};
-  const nav = '<div class="toolbar">'
-    + '<button class="btn small" type="button" onclick="openPage(\'bookauthors\')">Book Authors</button>'
-    + '<button class="btn small" type="button" onclick="openPage(\'managebooks\')">Manage Books</button>'
-    + '<button class="btn small" type="button" onclick="openPage(\'bookspreparing\')">Books Preparing</button></div>';
-  let html = nav;
-  if(id==="bookauthors"){
-    html += '<div class="panel"><h3>Book Authors</h3>'
-      + rowCard("Nidhi Tanwar", metaLine(["Author", book.title, book.chapters]), "Owner")
-      + '<p>Cover par author name nahi hai \u2014 ye Nidhi Ma\'am ka rule hai, cover waisa hi rahega.</p>'
-      + '<p>Doosre authors HWP Books me aayenge to yahi list me dikhenge. Abhi koi doosra author add nahi hai \u2014 fake naam nahi dikhaya gaya.</p></div>';
-  } else if(id==="managebooks"){
-    html += '<div class="panel"><h3>Manage Books</h3>'
-      + rowCard(book.title, metaLine([book.price, book.chapters, book.format, book.reach]), "Live")
-      + '<p><b>Cover:</b> '+esc(book.cover)+'.</p>'
-      + '<p><b>Live jagah:</b> '+esc(book.live)+'.</p>'
-      + '<p><b>Sales:</b> '+esc(book.sales)+'</p>'
-      + '<p>Google Play Books appeal review me hai \u2014 duplicate listing nahi banani hai. Topmate par purana price abhi waisa hi rakha hai, Nidhi Ma\'am ke decision par.</p></div>';
-  } else {
-    html += '<div class="panel"><h3>Books Preparing</h3>'
-      + rowCard(book.title, metaLine([book.price, "Live book \u2014 taiyaari wala kaam alag se chalega"]), "Live")
-      + '<p>Next book abhi taiyaar nahi hai, isliye yaha koi fake title ya date nahi dikhai gayi. Nayi book taiyaar hote hi yahi dikhegi, publish sirf Nidhi Ma\'am ke approval par hoga.</p></div>';
-  }
-  body.innerHTML = html;
-}
-
 async function pageDashboard(body){
   renderDashboard(body, LAST_VERIFIED, false);
   try{
@@ -724,6 +691,66 @@ async function pageMyReport(body){
       + '<div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'myreport\')">Dobara try karo</button></div>';
   }
 }
+
+const VERIFIED_TASKS=[
+ {id:"TASK-001",date:"29 Dec 2026",time:"05:39 IST",task:"10,000 new candidate leads — exact filters",status:"In Progress",done:"50",remaining:"9,950"},
+ {id:"TASK-002",date:"29 Dec 2026",time:"05:53 IST",task:"LinkedIn hiring posts se companies & clients search",status:"In Progress",done:"",remaining:""},
+ {id:"TASK-003",date:"29 Dec 2026",time:"05:53 IST",task:"Client (WhatsApp) tab",status:"In Progress",done:"",remaining:""},
+ {id:"TASK-004",date:"29 Dec 2026",time:"06:03 IST",task:"CRM status tabs — Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed",status:"In Progress",done:"",remaining:""},
+ {id:"TASK-005",date:"29 Dec 2026",time:"06:09 IST",task:"Hiring start hui, hiring nahi hui — Closed tab me move",status:"Completed",done:"8",remaining:"0"},
+ {id:"TASK-006",date:"29 Dec 2026",time:"06:16 IST",task:"CRM status tabs correction — confirm nahi to ongoing nahi",status:"Completed",done:"",remaining:""},
+ {id:"TASK-007",date:"29 Dec 2026",time:"06:08 IST",task:"Cold Client tab",status:"Completed",done:"42,969",remaining:"0"},
+ {id:"TASK-008",date:"29 Dec 2026",time:"06:21 IST",task:"CRM status tabs definition correction — Cold Client aur Closed",status:"Completed",done:"",remaining:"0"},
+ {id:"TASK-009",date:"29 Dec 2026",time:"06:25 IST",task:"Instagram post se company add — Marshall Motor Group",status:"Completed",done:"1",remaining:"0"},
+ {id:"TASK-010",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce wali companies alag tab me move",status:"In Progress",done:"",remaining:""},
+ {id:"TASK-011",date:"29 Dec 2026",time:"06:23 IST",task:"Mail gayi companies ke candidates searching",status:"In Progress",done:"",remaining:""},
+ {id:"TASK-009",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce/not verify companies move (346)",status:"Done",done:"346",remaining:"0"},
+ {id:"TASK-012",date:"29 Dec 2026",time:"06:37 IST",task:"CRM me Logins tab",status:"Completed",done:"35",remaining:"0"},
+ {id:"TASK-013",date:"29 Dec 2026",time:"06:47 IST",task:"Research fast batch — companies + candidates, state agents parallel",status:"In Progress",done:"43",remaining:"9,957"},
+ {id:"TASK-014",date:"29 Dec 2026",time:"06:49 IST",task:"8 companies ko mail bhejo",status:"Completed",done:"8",remaining:"0"},
+ {id:"TASK-014",date:"29 Dec 2026",time:"06:54 IST",task:"LinkedIn main source — companies/clients + candidates verified",status:"In Progress",done:"44",remaining:"9,956"},
+ {id:"TASK-015",date:"29 Dec 2026",time:"06:58 IST",task:"Per account 150 mail pura karo",status:"Pending Approval",done:"94",remaining:"183"},
+ {id:"TASK-016",date:"29 Dec 2026",time:"08:57 IST",task:"Nidhi Ma'am bheji 8 companies list CRM me add",status:"Completed",done:"8",remaining:"0"},
+ {id:"TASK-017",date:"29 Dec 2026",time:"08:58 IST",task:"Excel hiring_companies_india.xlsx companies CRM add",status:"Completed",done:"10",remaining:"0"},
+ {id:"TASK-018",date:"29 Dec 2026",time:"08:59 IST",task:"Excel hiring_contacts_v2.xlsx companies CRM add",status:"Completed",done:"17",remaining:"0"}
+];
+let taskFilter="All";
+function taskRows(rows){
+ return rows.map(r=>rowCard(
+  (pick(r,["id","taskId","taskID"])||"TASK")+" — "+(pick(r,["task","title","name"])||"Task"),
+  metaLine([pick(r,["date"]),pick(r,["time"]),
+   pick(r,["done"])?("Done: "+pick(r,["done"])):"",
+   pick(r,["remaining"])?("Remaining: "+pick(r,["remaining"])):""]),
+  pick(r,["status"])||"")).join("");
+}
+async function pageTasks(body){
+ const render=(rows,note)=>{
+  if(currentPage!=="tasks") return;
+  const isDone=r=>/completed|done/i.test(pick(r,["status"]));
+  const isPend=r=>/pending/i.test(pick(r,["status"]));
+  const shown=rows.filter(r=>taskFilter==="All"||(taskFilter==="Completed"?isDone(r):taskFilter==="Pending Approval"?isPend(r):(!isDone(r)&&!isPend(r))));
+  body.innerHTML='<div class="grid">'+tile("Total tasks",fmtNum(rows.length))+
+   tile("In Progress",fmtNum(rows.filter(r=>!isDone(r)&&!isPend(r)).length))+
+   tile("Completed / Done",fmtNum(rows.filter(isDone).length))+
+   tile("Pending Approval",fmtNum(rows.filter(isPend).length))+'</div>'+
+   '<div class="panel"><h3>Tasks — date, time aur asal status ke saath</h3>'+
+   '<div class="toolbar" style="margin-bottom:12px">'+["All","In Progress","Completed","Pending Approval"].map(f=>'<button class="btn small'+(f===taskFilter?" gold":"")+'" type="button" data-taskfilter="'+f+'">'+f+'</button>').join("")+
+   '<button class="btn small" type="button" id="taskRefresh">Tasks refresh karo</button></div>'+
+   '<div class="rows">'+(shown.length?taskRows(shown):"<p>Is filter me koi task nahi hai.</p>")+'</div>'+
+   '<p style="margin-top:12px">'+esc(note)+'</p>'+sheetOption("Tasks")+'</div>';
+  body.querySelectorAll("[data-taskfilter]").forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskfilter;render(rows,note);});
+  const rb=$("taskRefresh"); if(rb) rb.onclick=()=>{delete cache.tasks;openPage("tasks");};
+ };
+ render(VERIFIED_TASKS,"CRM Tasks tab se last verified 29 Dec 2026, 12:17 IST — Done sirf asal done par likha hai, fake Done nahi. Backend se live tasks aa rahe hain, loading atka nahi hai, baaki tabs chalte rahenge.");
+ try{
+  const d=await cached("tasks","listTasks");
+  const rows=d.tasks||d.records||d.rows||[];
+  if(Array.isArray(rows)&&rows.length) render(rows,"Live tasks backend se aaye hain.");
+ }catch(e){
+  render(VERIFIED_TASKS,"CRM Tasks tab se last verified 29 Dec 2026, 12:17 IST dikh raha hai. Backend live tasks abhi connect pending hai ("+e.message+") — Done sirf asal done par hai, fake Done nahi, loading atka nahi hai.");
+ }
+}
+
 async function pageTeam(body){
   let rows=[];
   try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
