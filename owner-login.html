@@ -2410,7 +2410,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <p class="sub" id="clientFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Type</th><th>Person Name</th><th>Phone / WhatsApp</th><th>Email</th><th>Owner Name</th><th>Industry</th><th>Requirement</th><th>Location</th><th>Mail Sent Date &amp; Time</th><th>Status / Reply Date &amp; Time</th><th>Remarks</th><th>Added</th><th>Actions</th>
+        <th>Company</th><th>Type</th><th>Person Name</th><th>Phone / WhatsApp</th><th>Email</th><th>Owner Name</th><th>Industry</th><th>Requirement</th><th>Location</th><th>Mail Sent Date</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -5270,70 +5270,6 @@ function addedInfo(r, showBy) {
   if (!when && !(showBy && r && r.addedBy)) return "—";
   return "Added: " + (when || "—") + (showBy && r.addedBy ? " \u2022 by " + r.addedBy : "");
 }
-
-/* Workflow date & time (Nidhi Ma'am, 29 Dec 2026 22:10 IST): har status
-   record ke saath mail/reply ki date aur time. Time sirf wahi jo record
-   (mailSentDate / notes "Reply: 29 Dec 2026, 2:07 PM IST") me asal hai —
-   sirf date ho to date hi dikhegi, time guess nahi hoga. */
-const WF_MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
-function wfParseTs(text) {
-  const t = String(text || "");
-  let m = t.match(/(\d{4})-(\d{2})-(\d{2})(?:[T,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
-  if (m) return { ts: Date.UTC(+m[1], +m[2]-1, +m[3], (+(m[4]||0)) - 5, (+(m[5]||0)) - 30), hasTime: !!m[4] };
-  m = t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
-  if (m) { let hh = +(m[4]||0); if (m[6]) { hh = hh % 12; if (/pm/i.test(m[6])) hh += 12; }
-    return { ts: Date.UTC(+m[3], WF_MONTHS[m[2].toLowerCase()], +m[1], hh - 5, (+(m[5]||0)) - 30), hasTime: !!m[4] }; }
-  m = t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
-  if (m) { let hh = +(m[4]||0); if (m[6]) { hh = hh % 12; if (/pm/i.test(m[6])) hh += 12; }
-    return { ts: Date.UTC(+m[3], +m[2]-1, +m[1], hh - 5, (+(m[5]||0)) - 30), hasTime: !!m[4] }; }
-  return null;
-}
-function wfFmt(parsed) {
-  if (!parsed) return "";
-  const opts = { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" };
-  if (parsed.hasTime) { opts.hour = "numeric"; opts.minute = "2-digit"; opts.hour12 = true; }
-  return new Date(parsed.ts).toLocaleString("en-IN", opts) + (parsed.hasTime ? " IST" : "");
-}
-function wfNoteWhen(notes, kind) {
-  const parts = String(notes || "").split(/[|\n]+/).map(x => x.trim()).filter(Boolean);
-  let best = null;
-  for (const part of parts) {
-    const isOur = /^(hamara reply|our reply|hamara mail|reply mail sent|reply bheja|mail bheja)\b/i.test(part);
-    const isBounce = /^(bounce|delivery fail)/i.test(part) || /mail bounce|delivery failure/i.test(part);
-    let match = false;
-    if (kind === "mail") match = isOur || /mail sent|proposal sent|mail gaya|outreach mail/i.test(part);
-    else if (kind === "reply") match = !isOur && !isBounce && (/^(reply|response|feedback)\b/i.test(part) || /reply aaya|replied|response aaya|call aaya|whatsapp par (response|baat|discussion)/i.test(part));
-    else if (kind === "bounce") match = isBounce;
-    if (!match) continue;
-    const parsed = wfParseTs(part);
-    if (parsed && (!best || parsed.ts > best.ts || (parsed.ts === best.ts && parsed.hasTime && !best.hasTime))) best = parsed;
-  }
-  return best;
-}
-function wfMailWhen(r) {
-  const fromField = wfParseTs(r && r.mailSentDate);
-  const fromNotes = wfNoteWhen(r && r.notes, "mail");
-  if (fromField && fromNotes) {
-    /* field me sirf date, notes me usi mail ka time ho to time wala lo */
-    if (!fromField.hasTime && fromNotes.hasTime) return fromNotes;
-    return fromField.ts >= fromNotes.ts ? fromField : fromNotes;
-  }
-  return fromField || fromNotes;
-}
-function wfReplyWhen(r) {
-  return wfNoteWhen(r && r.notes, "reply") || wfParseTs(r && (r.lastDiscussionDate || r.replyDate || ""));
-}
-function wfMailCell(r) {
-  const w = wfMailWhen(r);
-  return w ? esc(wfFmt(w)) : "—";
-}
-function wfStatusCell(r, statusText) {
-  const reply = wfReplyWhen(r), bounce = wfNoteWhen(r && r.notes, "bounce");
-  let line = "";
-  if (reply) line = '<div class="sub" style="margin-top:4px">Reply: ' + esc(wfFmt(reply)) + '</div>';
-  else if (bounce) line = '<div class="sub" style="margin-top:4px">Bounce: ' + esc(wfFmt(bounce)) + '</div>';
-  return '<span class="pill">' + esc(statusText || "—") + '</span>' + line;
-}
 function isOwner() { return !!(session && session.role === "owner"); }
 function isTeam() { return !!(session && (session.role === "hr" || session.role === "freelancer")); }
 function todayIst() {
@@ -6231,7 +6167,13 @@ async function refreshAll() {
   if (session.role !== "owner") loadIncentives();
   if (session.role === "owner") {
     jobs.push(api("listClients").then(r => {
-      clients = r.clients;
+      /* Discussion alias fix (Nidhi Ma'am, 29 Dec 22:09 IST): CRM workflow
+         tab ka naam "Discussion On" hai, main Clients status "Discussion"
+         hai. Kisi record par "Discussion On" status aa jaye to wo Discussion
+         me hi gina/dikhega — sirf 1 client wala galat count nahi aayega. */
+      clients = (r.clients || []).map(c =>
+        c && String(c.status || "").trim().toLowerCase() === "discussion on"
+          ? { ...c, status: "Discussion" } : c);
       if (window.__mbLoad) window.__mbLoad.clients = "ok";
       fillLocationFilters("client", clients);
       fillClientFilters();
@@ -8393,8 +8335,8 @@ function renderClients() {
     <td>${esc(c.ownerName || "—")}</td>
     <td>${esc(c.industry || "—")}</td>
     <td>${esc(c.requirement)}</td><td>${esc(fmtLocation(c.location))}</td>
-    <td>${wfMailCell(c)}</td>
-    <td>${wfStatusCell(c, c.status)}</td>
+    <td>${esc(c.mailSentDate || "—")}</td>
+    <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${clientActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editClient('${c.id}')">Open</button></td></tr>`;
@@ -8431,7 +8373,7 @@ function renderInstitutes() {
     <td>${waCell(i.phone, instituteWaMsg(i), `${i.institute || "Institute"} — ${i.phone || ""}`)}</td>
     <td>${instituteMailCell(i)}</td>
     <td>${esc(i.placementPerson || "—")}</td>
-    <td>${wfStatusCell(i, i.status || "Lead")}</td>
+    <td><span class="pill">${esc(i.status || "Lead")}</span></td>
     <td>${esc(i.notes || "—")}</td>
     <td>${esc(addedInfo(i, true))}</td>
     <td>${instituteActions(i)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editInstitute('${i.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, 10)
@@ -16749,7 +16691,7 @@ td.hwp-extra-td a{color:#33544A;font-weight:600;text-decoration:none;border-bott
 "use strict";
 function escP(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dash(v){v=String(v==null?"":v).trim();return v?escP(v):'<span class="ca-dash">Not stated</span>';}
-function dateOnly(v){var p=(typeof wfParseTs==="function")?wfParseTs(v):null;if(p)return wfFmt(p);v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";}
+function dateOnly(v){v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";}
 window.hwpRecOpen=function(kind,id){
   try{
     if(kind==="candidate"&&typeof editCandidate==="function"){editCandidate(id);return false;}
@@ -16820,7 +16762,7 @@ function renderPremiumClientAccounts(){
     +'<div class="ca-kpi"><b>'+pending+'</b><span>Pending Setup</span></div></div>'
     +'<div class="ca-toolbar"><input class="ca-search" id="caSearchInput" type="search" placeholder="Search company, contact, email, phone, industry, location or profile\u2026" value="'+escP(caQuery)+'">'
     +'<div class="ca-seg">'+["All","Discussion","Active"].map(function(v){return '<button type="button" data-ca-status="'+v+'" class="'+(caStatus===v?"active":"")+'">'+v+'</button>';}).join("")+'</div></div>';
-  var cols=["Company","Company Type","Industry","Location","Website","Owner Name","Contact Person","Designation","Email","Phone / WhatsApp","Status","Requirement / Profiles","Recommends \u2014 Top 10 Candidates","Notes / Discussion","Mail Sent Date & Time","Last Contact Date & Time","Last Discussion / Reply Date & Time","Next Follow-Up Date","Added At (Date & Time)","Added By","Action"];
+  var cols=["Company","Company Type","Industry","Location","Website","Owner Name","Contact Person","Designation","Email","Phone / WhatsApp","Status","Requirement / Profiles","Recommends \u2014 Top 10 Candidates","Notes / Discussion","Mail Sent Date","Last Contact Date","Last Discussion","Next Follow-Up Date","Added At","Added By","Action"];
   var body=rows.length?rows.map(function(c,ri){
     var web=String(c.website||"").trim();
     var webHtml=web?'<span class="ca-web"><a href="'+escP(/^https?:\/\//i.test(web)?web:"https://"+web)+'" target="_blank" rel="noopener noreferrer">'+escP(web.replace(/^https?:\/\//i,""))+'</a></span>':dash("");
@@ -16837,8 +16779,8 @@ function renderPremiumClientAccounts(){
       +"<td>"+reqHtml+"</td>"
       +'<td class="hwp-recommends-td" data-ca-reco="'+escP(c.id)+'"><span class="hwp-recommends-loading">Loading top 10\u2026</span></td>'
       +'<td class="ca-notes" title="'+escP(notes)+'">'+(notes?escP(notes.length>220?notes.slice(0,220)+"\u2026":notes):dash(""))+"</td>"
-      +"<td>"+dash((typeof wfMailWhen==="function"&&wfMailWhen(c))?wfFmt(wfMailWhen(c)):dateOnly(c.mailSentDate))+"</td><td>"+dash(dateOnly(c.lastContactDate))+"</td>"
-      +"<td>"+dash((typeof wfReplyWhen==="function"&&wfReplyWhen(c))?wfFmt(wfReplyWhen(c)):dateOnly(c.updatedAt))+"</td><td>"+dash(dateOnly(c.nextFollowUpDate))+"</td>"
+      +"<td>"+dash(dateOnly(c.mailSentDate))+"</td><td>"+dash(dateOnly(c.lastContactDate))+"</td>"
+      +"<td>"+dash(dateOnly(c.updatedAt))+"</td><td>"+dash(dateOnly(c.nextFollowUpDate))+"</td>"
       +"<td>"+dash(dateOnly(c.addedAt||c.createdAt))+"</td><td>"+dash(c.addedBy)+"</td>"
       +'<td class="ca-action"><button type="button" onclick="openClientAccountEdit(\''+escP(c.id)+'\')">Edit</button></td></tr>';
   }).join(""):'<tr><td colspan="21">No client accounts match the current search.</td></tr>';
@@ -17079,7 +17021,7 @@ td.hwp-remarks-td .hwp-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-bo
 "use strict";
 function escU(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function val(v){if(Array.isArray(v))v=v.join(", ");v=String(v==null?"":v).trim();return v?escU(v):'<span class="hwp-allcol-dash">Not stated</span>';}
-function dateVal(v){var p=(typeof wfParseTs==="function")?wfParseTs(v):null;if(p)return escU(wfFmt(p));v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?escU(v):'<span class="hwp-allcol-dash">Not stated</span>';}
+function dateVal(v){v=String(v||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)?escU(v):'<span class="hwp-allcol-dash">Not stated</span>';}
 function linkVal(v,label){v=String(v||"").trim();if(!v)return'<span class="hwp-allcol-dash">Not stated</span>';
   var href=/^https?:\/\//i.test(v)?v:"https://"+v;
   return '<a href="'+escU(href)+'" target="_blank" rel="noopener noreferrer">'+escU(label||v.replace(/^https?:\/\//i,""))+'</a>';}
@@ -17102,7 +17044,7 @@ var CAND_COLS=[
  ["Joining Date",function(c){return dateVal(c.joiningDate);}],
  ["Placed Salary",function(c){return val(c.placedSalary);}],
  ["Service Till",function(c){return dateVal(c.serviceTillDate);}],
- ["Updated At (Date & Time)",function(c){return dateVal(c.updatedAt);}]
+ ["Updated At",function(c){return dateVal(c.updatedAt);}]
 ];
 /* Client: saari detail columns */
 var CLIENT_COLS=[
@@ -17112,10 +17054,10 @@ var CLIENT_COLS=[
  ["Verification Status",function(c){return val(c.verificationStatus);}],
  ["Sync Status",function(c){return val(c.syncStatus);}],
  ["Assigned Manager",function(c){return val(c.assignedManager);}],
- ["Last Contact Date & Time",function(c){return dateVal(c.lastContactDate);}],
+ ["Last Contact Date",function(c){return dateVal(c.lastContactDate);}],
  ["Next Follow-Up Date",function(c){return dateVal(c.nextFollowUpDate);}],
  ["Registration Source",function(c){return val(c.registrationSource);}],
- ["Updated At (Date & Time)",function(c){return dateVal(c.updatedAt);}]
+ ["Updated At",function(c){return dateVal(c.updatedAt);}]
 ];
 function addCols(tbodyId,rows,cols){
   var tbody=document.getElementById(tbodyId);if(!tbody||!rows||!rows.length)return;
