@@ -4082,6 +4082,20 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
         <tr><td><b>Invoice Format</b></td><td>Original company format</td><td>Generated from Accounts Department &gt; Generate Invoice.</td></tr>
         <tr><td><b>Payment Receipt Format</b></td><td>Original company format</td><td>Number: HWP/2026-27/R-&lt;invoice number&gt;.</td></tr>
       </tbody></table></div>
+      <div class="panel" id="ownerSignaturePanel" style="margin-top:20px">
+        <h3>Director &amp; Founder Signature</h3>
+        <p class="sub">Owner only. This signature is stored securely on the server and is shown only after owner login. It is not part of the public page.</p>
+        <div style="background:#fff;border:1px solid #E7DCC2;border-radius:16px;padding:18px;max-width:560px">
+          <img id="ownerSignatureImg" alt="Director and Founder signature" style="display:none;max-width:320px;width:100%;height:auto">
+          <p class="sub" id="ownerSignatureMsg">Open this section after owner login to view the signature.</p>
+          <div style="margin-top:8px"><b>Nidhi Tanwar</b><br>Founder &amp; Director<br>HR World Prime</div>
+        </div>
+        <p class="sub" style="margin-top:12px">Used for: Invoice, LOI, Offer Letter, Proposal, Company Letter.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+          <button class="small" type="button" id="downloadSignatureTransparentBtn">Download Transparent PNG</button>
+          <button class="small ghost" type="button" id="downloadSignatureWhiteBtn">Download White PNG</button>
+        </div>
+      </div>
     </div>
 
     <div id="tab-teams" class="hidden">
@@ -19545,4 +19559,57 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<script id="owner-signature-29dec">
+/* Director & Founder Signature - Owner tab only (29 Dec 2026).
+   Image data comes only from owner-only backend action getOwnerSignature.
+   No signature image is stored in this public page. */
+(function(){
+"use strict";
+var cache={};
+function $(id){return document.getElementById(id);}
+function isOwnerSession(){try{return typeof session!=="undefined"&&session&&session.role==="owner"&&session.token;}catch(e){return false;}}
+async function fetchSig(variant){
+  if(cache[variant])return cache[variant];
+  var data=await api("getOwnerSignature",{variant:variant});
+  if(!data||!data.base64)throw new Error("Signature could not be loaded. Please try again.");
+  cache[variant]=data;return data;
+}
+async function showSig(){
+  var img=$("ownerSignatureImg"),msg=$("ownerSignatureMsg");
+  if(!img||!msg)return;
+  if(!isOwnerSession()){img.style.display="none";msg.textContent="Owner login is required to view the signature.";return;}
+  try{
+    msg.textContent="Loading signature securely...";
+    var d=await fetchSig("transparent");
+    img.src="data:image/png;base64,"+d.base64;
+    img.style.display="block";msg.textContent="";
+  }catch(e){img.style.display="none";msg.textContent=(e&&e.message)||"Signature could not be loaded. Please try again.";}
+}
+async function downloadSig(variant){
+  var msg=$("ownerSignatureMsg");
+  if(!isOwnerSession()){if(msg)msg.textContent="Owner login is required to download the signature.";return;}
+  try{
+    if(msg)msg.textContent="Preparing download...";
+    var d=await fetchSig(variant);
+    var bin=atob(d.base64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+    var a=document.createElement("a");a.href=url;a.download=d.filename||("nidhi-signature-"+variant+".png");
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    if(msg)msg.textContent="Download started: "+(d.filename||variant);
+  }catch(e){if(msg)msg.textContent=(e&&e.message)||"Download could not be prepared. Please try again.";}
+}
+document.addEventListener("DOMContentLoaded",function(){
+  var tab=$("documentsTab");
+  if(tab)tab.addEventListener("click",function(){setTimeout(showSig,50);});
+  var bt=$("downloadSignatureTransparentBtn"),bw=$("downloadSignatureWhiteBtn");
+  if(bt)bt.addEventListener("click",function(){downloadSig("transparent");});
+  if(bw)bw.addEventListener("click",function(){downloadSig("white");});
+});
+window.hwpShowOwnerSignature=showSig;
+window.hwpDownloadOwnerSignature=downloadSig;
+})();
+</script>
 </body></html>
