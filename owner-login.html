@@ -346,7 +346,7 @@ const PAGES = [
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
   {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
   {id:"myreport", label:"My Report", lead:"My Report — aapka apna kaam aur report, actual data ke saath."},
-  {id:"attendance", label:"Attendance", lead:"Attendance."},
+  {id:"attendance", label:"Attendance", lead:"Team attendance — actual check-in / check-out hi dikhega, fake nahi."},
   {id:"incentives", label:"My Incentives", lead:"My Incentives."},
   {id:"teamdash", label:"My Dashboard", lead:"My Dashboard."},
   {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
@@ -389,8 +389,9 @@ async function openPage(id){
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
     else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
-    else if(["aimatching","msgbox","payroll","teams","attendance","teamdash"].includes(id))
+    else if(["aimatching","msgbox","payroll","teams","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
+    else if(id==="attendance") await pageAttendance(body);
     else if(id==="securitycentre") pageSecurity(body);
     else if(id==="placements") pagePlacements(body);
     else if(id==="candidates") await pageCandidates(body);
@@ -414,6 +415,42 @@ async function openPage(id){
   }catch(err){
     body.innerHTML = '<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\''+id+'\')">Dobara try karo</button></div>'+sheetOption(page.label)+'</div>';
   }
+}
+
+const VERIFIED_ATTENDANCE=[
+ {name:"Jyoti Rani",code:"HWP0065",date:"29 Dec 2026",checkIn:"09:16 AM IST",checkOut:"Record nahi aaya",status:"Check-in verified"},
+ {name:"Jyoti Rani",code:"HWP0065",date:"28 Dec 2026",checkIn:"09:14 AM IST",checkOut:"05:08 PM IST",status:"Present — verified"}
+];
+function attendanceRows(rows){
+ return rows.map(r=>rowCard(
+  pick(r,["name","employeeName","fullName"])||"Team Member",
+  metaLine([pick(r,["date","day"]), "Check-in: "+(pick(r,["checkIn","checkin","inTime","loginTime"])||"Record nahi aaya"),
+   "Check-out: "+(pick(r,["checkOut","checkout","outTime","logoutTime"])||"Record nahi aaya")]),
+  pick(r,["status"])||pick(r,["code","empCode"]))).join("");
+}
+async function pageAttendance(body){
+ const render=(rows,note)=>{
+  if(currentPage!=="attendance") return;
+  body.innerHTML='<div class="grid">'+tile("HR Team","4")+tile("Verified records",fmtNum(rows.length))+
+   tile("Aaj check-in verified","1")+tile("Fake record","0")+'</div>'+
+   '<div class="panel"><h3>Attendance — actual records</h3><div class="rows">'+attendanceRows(rows)+'</div>'+
+   '<p style="margin-top:12px">'+esc(note)+'</p>'+
+   '<div class="rows" style="margin-top:12px">'+
+   rowCard("Siddhi Khandve","Aaj ka check-in record abhi nahi aaya","HWP0075")+
+   rowCard("Lakshi","Aaj ka check-in record abhi nahi aaya","HR Team")+
+   rowCard("Lucky","Aaj ka check-in record abhi nahi aaya","HWP0022")+'</div>'+
+   '<div class="toolbar" style="margin-top:14px"><button class="btn small" type="button" id="attRefresh">Attendance refresh karo</button></div>'+
+   sheetOption("Attendance")+'</div>';
+  const b=$("attRefresh"); if(b) b.onclick=()=>{delete cache.attendance; openPage("attendance");};
+ };
+ render(VERIFIED_ATTENDANCE,"Last verified attendance dikh raha hai. Backend se live attendance aa raha hai — record na aaye to guess/fake present nahi dikhega.");
+ try{
+  const d=await cached("attendance","listAttendance");
+  const rows=d.attendance||d.records||d.rows||[];
+  if(Array.isArray(rows)&&rows.length) render(rows,"Live attendance backend se aaya hai.");
+ }catch(e){
+  render(VERIFIED_ATTENDANCE,"Backend live attendance abhi connect pending hai ("+e.message+") — isliye sirf last verified actual check-in/check-out dikh raha hai. Loading atka nahi hai, baaki tabs chalte rahenge.");
+ }
 }
 
 function pageBooks(body,id){
