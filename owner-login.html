@@ -161,10 +161,18 @@ function normPhone(v){ let d = String(v||"").replace(/\D/g,""); if(d.length===12
 async function api(action, payload){
   payload = payload || {};
   let res;
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 12000) : null;
   try{
     res = await fetch(BACKEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      signal: ctrl ? ctrl.signal : undefined,
       body:JSON.stringify(Object.assign({action:action, token: session ? session.token : undefined}, payload))});
-  }catch(e){ throw new Error("Could not connect to the server. Please check your internet and try again."); }
+  }catch(e){
+    if(timer) clearTimeout(timer);
+    if(e && e.name==="AbortError") throw new Error("Backend se data time par nahi aaya — loading rok diya gaya hai, screen atki nahi hai. Dobara try karo.");
+    throw new Error("Could not connect to the server. Please check your internet and try again.");
+  }
+  if(timer) clearTimeout(timer);
   let data; try{ data = await res.json(); }catch(e){ throw new Error("The server did not respond properly. Please try again."); }
   if(!data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
   return data;
@@ -263,6 +271,8 @@ const PAGES = [
   {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
 ];
 let currentPage = "dashboard";
+const LAST_VERIFIED = {Candidates:59397, Clients:46882, Institutes:24614, Jobs:16400};
+const LAST_VERIFIED_NOTE = "Last verified count 29 Dec 2026, 11:54 IST: Candidates 59,397 \u00b7 Clients 46,882 \u00b7 Institutes 24,614 \u00b7 Jobs 16,400 \u00b7 Total 1,47,293.";
 function buildNav(){
   const nav = $("sideNav"); nav.innerHTML = "";
   PAGES.forEach(p => {
@@ -292,7 +302,7 @@ async function openPage(id){
   $("pageLead").textContent = page.lead || "";
   $("workMsg").className="msg"; $("workMsg").textContent="";
   const body = $("pageBody");
-  body.innerHTML = '<div class="panel"><p>Loading… data backend se aa raha hai.</p></div>';
+  body.innerHTML = '<div class="panel"><p>Loading… data backend se aa raha hai. Zyada time lage to loading khud ruk jayegi, pura screen stuck nahi hoga — baaki tabs chalte rahenge.</p></div>';
   try{
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
@@ -314,22 +324,26 @@ async function openPage(id){
     else if(id==="accounts") await pageAccounts(body);
     else if(id==="documents") await pageDocuments(body);
   }catch(err){
-    body.innerHTML = '<div class="panel"><h3>Data load nahi hua</h3><p>'+esc(err.message)+'</p>'+sheetOption(page.label)+'</div>';
+    body.innerHTML = '<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\''+id+'\')">Dobara try karo</button></div>'+sheetOption(page.label)+'</div>';
   }
 }
 async function pageDashboard(body){
-  let counts = {};
+  renderDashboard(body, LAST_VERIFIED, false);
   try{
     const dash = await cached("dashboard","dashboard");
     const src = dash.dashboard || dash.stats || dash;
-    counts = {
+    const counts = {
       Candidates: pick(src,["candidates","candidateCount","totalCandidates"]),
       Clients: pick(src,["clients","clientCount","totalClients"]),
       Institutes: pick(src,["institutes","instituteCount","totalInstitutes"]),
       Jobs: pick(src,["jobs","jobCount","totalJobs"])
     };
-  }catch(e){}
-  const known = Object.values(counts).some(v=>v!=="");
+    if(Object.values(counts).some(v=>v!=="") && (currentPage==="dashboard" || currentPage==="founderdashboard"))
+      renderDashboard(body, counts, true);
+  }catch(e){ /* fallback screen pehle se dikh rahi hai, loading atka nahi */ }
+}
+function renderDashboard(body, counts, live){
+  const known = true;
   let html = '<div class="panel"><div class="officeTitle">AI Office — All Members</div>'
     + '<div class="zones"><span>HOD Cabin — Baby</span><span>Department Desks</span><span>Meeting / Discussion Area</span><span>Founder Cabin — Nidhi Ma\'am</span></div>'
     + '<p style="text-align:center">Meeting yahi se hogi — AI team aur HR team ke saath.</p><div class="members">'
@@ -342,7 +356,7 @@ async function pageDashboard(body){
     html += tile("Candidates","Pending")+tile("Clients","Pending")+tile("Institutes","Pending")+tile("Jobs","Pending");
   }
   html += '</div>';
-  if(!known) html += '<div class="panel"><h3>Counts pending</h3><p>Backend se counts abhi nahi aaye — guess number nahi dikhaya jayega. Last verified count 29 Dec 11:54 IST: Candidates 59,397 · Clients 46,882 · Institutes 24,614 · Jobs 16,400 · Total 1,47,293.</p></div>';
+  if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
   html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
     + '</div>';
