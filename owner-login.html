@@ -551,31 +551,47 @@ const KNOWN_CLIENTS = [
   {company:"Meenak Technologies", industry:"", city:"", contactPerson:"Lokesh", status:"Closed"}
 ];
 async function pageClients(body){
-  let rows = KNOWN_CLIENTS, live = false;
+  let rows = KNOWN_CLIENTS, live = false, index = [], lastQ = null, frame = 0;
   body.innerHTML = '<div class="panel"><h3>Clients — <span id="clientsCount">'+fmtNum(LAST_VERIFIED.Clients)+'</span> companies</h3>'
     + '<p id="clientsNote">'+LAST_VERIFIED_NOTE+' Neeche abhi kaam wale asal clients dikh rahe hain; poori CRM list backend se aate hi yahi khud update ho jayegi.</p>'
-    + '<div class="toolbar"><input id="clientsSearch" placeholder="Search company, city, industry, contact…">'
+    + '<div class="toolbar"><input id="clientsSearch" type="search" inputmode="search" autocomplete="off" placeholder="Search company, city, industry, contact…">'
     + '<button class="btn small" type="button" id="clientsRefresh">Dobara check karo</button>'
     + '<button class="btn small ghost" type="button" onclick="openPage(\'workflow\')">Workflow</button>'
     + '<button class="btn small ghost" type="button" onclick="openPage(\'whatsappClients\')">Client (WhatsApp)</button></div>'
     + '<div class="rows" id="clientsRows"></div>'+sheetOption("Clients")+'</div>';
   const box = $("clientsRows"), input = $("clientsSearch");
+  // Search index ek baar banta hai — har keystroke par 46k rows dobara
+  // stringify/lowercase nahi hote, isliye typing atki nahi, filter turant.
+  function buildIndex(){ index = rows.map(r=>Object.values(r||{}).join(" ").toLowerCase()); lastQ = null; }
   function render(){
+    if(!document.body.contains(box)) return;
     const q = input.value.trim().toLowerCase();
-    const list = rows.filter(r=>!q || JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
-    box.innerHTML = list.length ? list.map(r=>{ const c=clientCard(r); return rowCard(c[0],c[1],c[2]); }).join("")
+    if(q === lastQ) return;
+    lastQ = q;
+    const terms = q ? q.split(/\s+/) : [];
+    const list = []; let matches = 0;
+    for(let i=0;i<rows.length;i++){
+      if(terms.length && !terms.every(t=>index[i].includes(t))) continue;
+      matches++;
+      if(list.length<100) list.push(rows[i]);
+    }
+    let html = list.length ? list.map(r=>{ const c=clientCard(r); return rowCard(c[0],c[1],c[2]); }).join("")
       : '<p>Koi client match nahi hua. Search badal kar dekho.</p>';
-    if(live && rows.length>100) box.innerHTML += '<p class="meta">Pehle 100 dikh rahe hain — search se baaki dhundho. Total '+fmtNum(rows.length)+'.</p>';
+    if(live && matches>100) html += '<p class="meta">Pehle 100 dikh rahe hain — search se baaki dhundho. Match '+fmtNum(matches)+' / Total '+fmtNum(rows.length)+'.</p>';
+    box.innerHTML = html;
   }
-  render();
-  input.addEventListener("input", render);
+  buildIndex(); render();
+  input.addEventListener("input", ()=>{
+    if(frame) return;
+    frame = requestAnimationFrame(()=>{ frame = 0; render(); });
+  });
   $("clientsRefresh").onclick = ()=>{ delete cache.clients; openPage("clients"); };
   try{
     const d = await cached("clients","listClients");
-    if(currentPage!=="clients") return;
+    if(currentPage!=="clients" || !document.body.contains(box)) return;
     const got = d.clients || d.rows || d.data || [];
     if(got.length){
-      rows = got; live = true;
+      rows = got; live = true; buildIndex();
       $("clientsCount").textContent = fmtNum(rows.length);
       $("clientsNote").textContent = "Live CRM list backend se aa gayi hai — search company, city, industry ya contact se karo.";
       render();
@@ -583,7 +599,7 @@ async function pageClients(body){
       $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Backend se abhi list khaali aayi hai, isliye abhi kaam wale asal clients dikh rahe hain — fake data nahi.";
     }
   }catch(err){
-    if(currentPage!=="clients") return;
+    if(currentPage!=="clients" || !document.body.contains(box)) return;
     $("clientsNote").textContent = LAST_VERIFIED_NOTE+" Poori list backend se abhi nahi aayi ("+err.message+") — tab atka nahi hai, search aur baaki tabs chalte rahenge.";
   }
 }
