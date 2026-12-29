@@ -43,7 +43,7 @@ textarea{min-height:84px}
 <p class="sub">Your complete HR World Prime company account — hiring requirements, candidates, company profile, plans and help. Everything is here.</p>
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statReq">0</b><span>Requirements Shared</span></div><div class="stat"><b>10+ Years</b><span>HR Experience</span></div><div class="stat"><b>Screened</b><span>Candidate Profiles</span></div><div class="stat"><b>Direct</b><span>Team Support</span></div></div>
 <div class="tabs" role="tablist">
-<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
+<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="credits">Credits</button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
 </div>
 
 <section class="panel on" id="panel-requirement"><form class="card" id="reqForm"><h2>Share Hiring Requirement</h2>
@@ -74,6 +74,17 @@ textarea{min-height:84px}
 <section class="panel" id="panel-pipeline"><div class="card"><span class="badge">HIRING PIPELINE</span><h2>Candidate Pipeline</h2>
 <p>Every candidate who applied to your jobs, stage by stage. Move a candidate forward as your hiring progresses.</p>
 <div id="pipelineBoard" style="margin-top:16px;display:grid;gap:14px"><p>Loading your pipeline…</p></div></div></section>
+
+<section class="panel" id="panel-credits"><div class="card"><span class="badge">COMPANY CREDITS</span><h2>Credits &amp; Candidate Unlock</h2>
+<p>Your first responses are free. After that, one credit unlocks one shared candidate profile with phone, email and resume. Candidates who applied to your jobs are always shown in full.</p>
+<div id="creditBox" style="margin:16px 0"><p>Loading your credits…</p></div>
+<h3>Credit Packs</h3><div id="packBox" style="display:grid;gap:12px;margin:12px 0"></div>
+<h3>Custom Pack</h3><p>Need a different number of credits for your hiring requirement? Tell us and our team will confirm a custom pack for your company.</p>
+<div class="grid"><div class="field"><label>Credits Needed</label><input id="customCredits" type="number" min="1" placeholder="e.g. 40"></div>
+<div class="field"><label>Your Requirement</label><input id="customReq" placeholder="e.g. Sales hiring, Gurugram"></div></div>
+<button class="btn" id="customBtn" type="button">Request Custom Pack</button>
+<div class="ok" id="customOk">Your custom pack request is saved. Our team will confirm with you shortly.</div>
+</div></section>
 
 <section class="panel" id="panel-profile"><form class="card" id="profileForm"><h2>Company Profile</h2>
 <p style="margin-bottom:16px">Complete your company details so candidates and our team know your organisation well.</p>
@@ -161,7 +172,9 @@ var shared=res.candidates.filter(function(c){return c.source!=='applied';});
 function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
 +(c.appliedJob?'<span>Applied for: '+esc(c.appliedJob)+(c.appliedAt?' · '+esc(String(c.appliedAt).slice(0,10)):'')+'</span>':'')
 +(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
-+(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')+'</div>';}
++(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
++((c.source==='shared'&&!c.phone&&c.unlockKey)?'<button class="btn small unlockBtn" data-key="'+esc(c.unlockKey)+'">Unlock Contact</button>':'')
++'</div>';}
 document.getElementById('sharedCands').innerHTML=
 (applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
 +(shared.length?'<h3>Shared With Your Company</h3>'+shared.map(candCard).join(''):'');
@@ -181,4 +194,30 @@ HWPAuth.portal('company','portalUpdateStage',{candidatePhone:b.dataset.phone,job
 if(c)c.status=res.stage;drawPipe();}}).catch(function(){});};});}
 drawPipe();
 }).catch(function(){var pb=document.getElementById('pipelineBoard');if(pb)pb.innerHTML='<p>Pipeline could not load. Please sign in again.</p>';});}
+
+function loadCredits(){if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'))return;
+HWPAuth.portal('company','portalCredits',{}).then(function(res){if(!res||!res.ok)return;
+document.getElementById('creditBox').innerHTML='<div class="role"><b>'+res.creditBalance+' credits available</b><span>Free responses left: '+res.freeResponsesLeft+' of '+res.freeResponsesTotal+' · Total unlocks: '+res.totalUnlocks+'</span><span>'+esc(res.paymentNote||'')+'</span></div>';
+document.getElementById('packBox').innerHTML=(res.packs||[]).map(function(pk){
+return '<div class="role"><b>'+pk.credits+' Credits</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
++'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-credits="'+pk.credits+'">Choose This Pack</button></div>';}).join('');
+document.querySelectorAll('.packBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company','portalCustomPackRequest',{packId:b.dataset.pack,credits:Number(b.dataset.credits),requirement:'Credit pack selected from company account'})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote('Your pack request is saved. Our team will confirm payment with you.');}}).catch(function(){});};});
+}).catch(function(){});}
+loadCredits();
+document.getElementById('customBtn').onclick=function(){
+var cr=Number(document.getElementById('customCredits').value||0);
+var rq=document.getElementById('customReq').value.trim();
+if(!cr||!rq){syncNote('Please add credits needed and your requirement.');return;}
+if(window.HWPAuth)HWPAuth.portal('company','portalCustomPackRequest',{credits:cr,requirement:rq})
+.then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.unlockBtn'):null;if(!b)return;
+b.disabled=true;b.textContent='Unlocking…';
+HWPAuth.portal('company','portalUnlockCandidate',{unlockKey:b.dataset.key}).then(function(res){
+if(res&&res.ok){b.outerHTML='<span>'+esc(res.candidate.phone)+' · '+esc(res.candidate.email||'')+'</span>'
++(res.candidate.resumeLink?'<span><a href="'+esc(res.candidate.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'');
+loadCredits();}
+else{b.disabled=false;b.textContent='Unlock Contact';syncNote((res&&res.error)||'Please add credits to unlock.');show('credits');}
+}).catch(function(){b.disabled=false;b.textContent='Unlock Contact';});});
 </script><script src="assets/activity.js?v=20261229e"></script></body></html>
