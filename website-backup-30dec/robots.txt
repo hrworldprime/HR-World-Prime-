@@ -1,0 +1,56 @@
+User-agent: *
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: GPTBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: Bingbot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+User-agent: CCBot
+Allow: /
+Disallow: /candidate-dashboard.html
+Disallow: /company-dashboard.html
+
+Sitemap: https://hrworldprime.kesug.com/sitemap.xml
