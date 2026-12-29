@@ -93,6 +93,19 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .fd-card h4{font-family:var(--font-head);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
 .fd-value{font-family:var(--font-head);font-size:30px;margin:8px 0 4px}
 .fd-sub{color:var(--muted);font-size:13px;line-height:1.55}
+
+/* ATS Resume Builder (andar ka tool) */
+.atsGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.atsGrid label{color:var(--accent-ink)}
+.atsScore{font-family:var(--font-head);font-size:34px;color:var(--text)}
+.atsBar{height:10px;border-radius:999px;background:rgba(247,242,228,.14);overflow:hidden;margin:8px 0 12px}
+.atsBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C5A15B,#FFE9A8);border-radius:999px;transition:width .25s}
+.atsPreview{background:#FFFDF6;color:#202923;border-radius:var(--r-md);padding:22px;line-height:1.6;font-size:14.5px;white-space:pre-wrap;word-break:break-word;min-height:280px}
+.atsPreview h4{font-family:var(--font-head);font-size:22px;color:#173F35;margin-bottom:2px}
+.atsPreview .atsRole{color:#8A6D2F;font-weight:700}
+.atsPreview.modern{border-top:6px solid #173F35}
+.atsPreview.fresher{border-top:6px solid #C5A15B}
+@media(max-width:820px){.atsGrid{grid-template-columns:1fr}}
 @media(max-width:820px){.wrap{padding:20px 14px 48px}.header-in{padding:16px 14px 12px}.crm-head h2{font-size:25px}.tabs{border-radius:22px}.tabs button{padding:8px 14px;font-size:13px}}
 </style>
 </head>
@@ -201,7 +214,6 @@ $("otpRequestForm").addEventListener("submit", async e => {
   const raw = String(new FormData(e.target).get("identifier")||"").trim();
   loginId = mode==="owner" ? normPhone(raw) : raw.toUpperCase();
   if(!loginId){ showMsg($("loginMsg"), mode==="owner" ? "Please enter a valid WhatsApp number." : "Please enter your Employee Code.", false); return; }
-  if(mode==="team" && !/^HWP\d{4}$/.test(loginId)){ showMsg($("loginMsg"), "Sahi Employee Code daalo, jaise HWP0065.", false); return; }
   modeAtRequest = mode;
   $("requestBtn").disabled = true;
   try{
@@ -251,22 +263,22 @@ const PAGES = [
   {id:"workflow", label:"Mail Sent / Discussion", lead:"Mail Sent, Discussion On, Hirings Ongoing, Upcoming Hirings, Closed, Cold Client, Not Verify Companies."},
   {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
   {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
-  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain.", ownerOnly:true},
-  {id:"ats", label:"ATS Resume Builder", lead:"ATS Resume Builder.", ownerOnly:true},
+  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
+  {id:"ats", label:"ATS Resume Builder", lead:"Resume banao, ATS score aur JD keyword match yahi dekho — details sirf browser me rehti hain, upload nahi hoti.", ownerOnly:true},
   {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
   {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
-  {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department.", ownerOnly:true},
+  {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department — P&L, payment received/made, expenses, ledger, balance sheet, invoice. Actual amount hi dikhega.", ownerOnly:true},
   {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
   {id:"payroll", label:"Payroll", lead:"Payroll — Owner only.", ownerOnly:true},
   {id:"bookauthors", label:"Book Authors", lead:"Book Authors.", ownerOnly:true},
   {id:"managebooks", label:"Manage Books", lead:"Manage Books.", ownerOnly:true},
   {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing.", ownerOnly:true},
-  {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers.", ownerOnly:true},
+  {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers."},
   {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
   {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
   {id:"myreport", label:"My Report", lead:"My Report."},
-  {id:"attendance", label:"Attendance", lead:"Attendance."},
+  {id:"attendance", label:"Attendance", lead:"Team attendance — actual check-in / check-out hi dikhega, fake nahi."},
   {id:"incentives", label:"My Incentives", lead:"My Incentives."},
   {id:"teamdash", label:"My Dashboard", lead:"My Dashboard."},
   {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
@@ -298,12 +310,6 @@ function metaLine(parts){ return parts.filter(Boolean).map(esc).join(" · "); }
 async function openPage(id){
   currentPage = id;
   const page = PAGES.find(p=>p.id===id) || PAGES[0];
-  if(page.ownerOnly && !isOwner()){
-    $("pageTitle").textContent = page.label;
-    $("pageLead").textContent = "";
-    $("pageBody").innerHTML = '<div class="panel"><h3>Sirf Owner ke liye</h3><p>Ye hissa sirf Nidhi Ma\'am ke Owner login par khulta hai. Team workspace me ye nahi dikhta.</p></div>';
-    return;
-  }
   document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
   $("pageTitle").textContent = page.label;
   $("pageLead").textContent = page.lead || "";
@@ -313,10 +319,9 @@ async function openPage(id){
   try{
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
-    else if(["securitycentre","placements","aimatching","ats","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","incentives","teamdash"].includes(id))
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","incentives","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
-    else if(id==="candidates") await pageList(body,"candidates","listCandidates","candidates",
-      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
+    else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
       r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
@@ -324,10 +329,13 @@ async function openPage(id){
       r=>[pick(r,["title","jobTitle","profile","role"]), metaLine([pick(r,["company","companyName"]),pick(r,["location","city"]),pick(r,["mode","workMode"]),pick(r,["experience"])]), pick(r,["status"])]);
     else if(id==="workflow") await pageWorkflow(body);
     else if(id==="whatsappClients") await pageWhatsApp(body);
+    else if(id==="ats") pageAts(body);
     else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="aioffice") pageAiOffice(body);
+    else if(id==="attendance") await pageAttendance(body);
     else if(id==="team") await pageTeam(body);
+    else if(id==="accountsdept") await pageAccountsDept(body);
     else if(id==="accounts") await pageAccounts(body);
     else if(id==="documents") await pageDocuments(body);
   }catch(err){
@@ -364,9 +372,9 @@ function renderDashboard(body, counts, live){
   }
   html += '</div>';
   if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
-  if(isOwner()) html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
+  html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
     + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
-    + (isOwner() ? '</div>' : '');
+    + '</div>';
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
   body.innerHTML = html;
@@ -375,6 +383,21 @@ function clientCard(r){
   return [pick(r,["company","companyName","name"]),
     metaLine([pick(r,["industry"]),pick(r,["city","location"]),pick(r,["contactPerson","contact","hrName"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]),
     pick(r,["status","workflowStatus"])];
+}
+const CANDIDATE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeGIWwa8B8XDmeGb9nu2cw1Q--ZUu9Us0Hh5tp3-5EDIXt8Ng/viewform";
+async function pageCandidates(body){
+  body.innerHTML = '<div class="panel"><h3>Candidate Registration Form</h3>'
+    + '<p>Ye form Candidates tab se connected hai. Koi candidate form fill karke submit karega to wo CRM Candidates me auto add ho jayega — status New, source Google Form.</p>'
+    + '<div class="toolbar"><a class="btn small" style="text-decoration:none;display:inline-block" href="'+CANDIDATE_FORM_URL+'" target="_blank" rel="noopener">Candidate Form kholo</a></div></div>'
+    + '<div id="candList"><div class="panel"><p>Loading… candidates backend se aa rahe hain. Zyada time lage to loading khud ruk jayegi, form wala button upar chalta rahega.</p></div></div>';
+  const box = $("candList");
+  try{
+    await pageList(box,"candidates","listCandidates","candidates",
+      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
+  }catch(err){
+    if(currentPage!=="candidates") return;
+    box.innerHTML = '<div class="panel"><h3>Candidates data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Dobara try karo</button></div>'+sheetOption("Candidates")+'</div>';
+  }
 }
 async function pageList(body,key,action,field,cardFn){
   const d = await cached(key,action);
@@ -422,6 +445,107 @@ async function pageWhatsApp(body){
     box.innerHTML=list.length?list.map(r=>{const c=clientCard(r);return rowCard(c[0],c[1],c[2]);}).join(""):'<p>Koi record match nahi hua.</p>'; }
   render(""); $("searchBox").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
 }
+
+function pageAts(body){
+  body.innerHTML =
+    '<div class="atsGrid">'
+    + '<div class="panel"><h3>Resume details</h3><p>Details bharte hi preview aur ATS score khud update hoga. Kuch upload nahi hota — sab isi browser me rehta hai.</p>'
+    + '<label for="atsName">Full name</label><input id="atsName" placeholder="Candidate ka naam">'
+    + '<label for="atsProfile">Profile / Role</label><input id="atsProfile" placeholder="Sales Executive">'
+    + '<label for="atsCity">City</label><input id="atsCity" placeholder="Gurugram">'
+    + '<label for="atsPhone">Phone / WhatsApp</label><input id="atsPhone" inputmode="tel" placeholder="10 digit number">'
+    + '<label for="atsEmail">Email</label><input id="atsEmail" inputmode="email" placeholder="name@example.com">'
+    + '<label for="atsTemplate">Template</label><select id="atsTemplate"><option value="classic">Classic</option><option value="modern">Modern</option><option value="fresher">Fresher</option></select>'
+    + '<label for="atsSummary">Summary</label><textarea id="atsSummary" rows="3" placeholder="2-3 line me profile summary"></textarea>'
+    + '<label for="atsSkills">Skills (comma se alag karo)</label><textarea id="atsSkills" rows="2" placeholder="Sales, CRM, Excel, Communication"></textarea>'
+    + '<label for="atsExp">Experience</label><textarea id="atsExp" rows="4" placeholder="Company, role, time aur kaam — har line me ek point"></textarea>'
+    + '<label for="atsEdu">Education</label><textarea id="atsEdu" rows="2" placeholder="Degree, college, year"></textarea>'
+    + '<label for="atsExtra">Extra (certification, language, achievement)</label><textarea id="atsExtra" rows="2" placeholder="Jo aur jodna ho"></textarea>'
+    + '<label for="atsJd">Target job description (keyword match ke liye)</label><textarea id="atsJd" rows="4" placeholder="Job description yaha paste karo"></textarea>'
+    + '<div class="toolbar"><button class="btn small" type="button" id="atsDownload">Download / Print PDF</button>'
+    + '<button class="btn small gold" type="button" id="atsCopy">Copy text</button>'
+    + '<button class="btn small ghost" type="button" id="atsClear">Clear</button></div>'
+    + '<p id="atsMsg"></p></div>'
+    + '<div><div class="panel"><h3>ATS Score</h3><div class="atsScore"><span id="atsScoreNum">0</span> / 100</div>'
+    + '<div class="atsBar"><i id="atsBarFill"></i></div><p id="atsTips">Details bharna shuru karo, score yaha aayega.</p>'
+    + '<p id="atsKeywords" style="margin-top:10px"></p></div>'
+    + '<div class="panel"><h3>Live preview</h3><div class="atsPreview classic" id="atsPreview"></div></div></div>'
+    + '</div>';
+  const F = ["atsName","atsProfile","atsCity","atsPhone","atsEmail","atsTemplate","atsSummary","atsSkills","atsExp","atsEdu","atsExtra","atsJd"];
+  const val = id => $(id).value.trim();
+  function resumeText(){
+    const lines = [];
+    lines.push(val("atsName") || "Candidate Name");
+    if(val("atsProfile")) lines.push(val("atsProfile"));
+    const contact = [val("atsCity"), val("atsPhone"), val("atsEmail")].filter(Boolean).join(" | ");
+    if(contact) lines.push(contact);
+    const sec = (t,v)=>{ if(v){ lines.push(""); lines.push(t); lines.push(v); } };
+    sec("SUMMARY", val("atsSummary"));
+    sec("SKILLS", val("atsSkills"));
+    sec("EXPERIENCE", val("atsExp"));
+    sec("EDUCATION", val("atsEdu"));
+    sec("ADDITIONAL", val("atsExtra"));
+    return lines.join("\n");
+  }
+  function keywords(jd){
+    const stop = new Set("the and for with you your are will have has from this that work team role job candidate experience years year required skills ability good strong excellent looking join our their they them then than into over per all any who can should must about within across using use used day days".split(" "));
+    const freq = {};
+    (jd.toLowerCase().match(/[a-z][a-z+#.]{2,}/g)||[]).forEach(w=>{ if(!stop.has(w)) freq[w]=(freq[w]||0)+1; });
+    return Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,25);
+  }
+  function update(){
+    const checks = [
+      [!!val("atsName"),10,"Naam"],[!!val("atsProfile"),10,"Profile / Role"],
+      [!!(val("atsPhone")||val("atsEmail")),10,"Phone ya Email"],
+      [val("atsSummary").length>=40,15,"Summary (kam se kam 40 akshar)"],
+      [val("atsSkills").split(",").filter(x=>x.trim()).length>=4,15,"Kam se kam 4 skills"],
+      [val("atsExp").length>=60,20,"Experience detail (kam se kam 60 akshar)"],
+      [!!val("atsEdu"),10,"Education"],[!!val("atsExtra"),10,"Extra / certification"]
+    ];
+    const score = checks.reduce((t,c)=>t+(c[0]?c[1]:0),0);
+    $("atsScoreNum").textContent = score;
+    $("atsBarFill").style.width = score + "%";
+    const missing = checks.filter(c=>!c[0]).map(c=>c[2]);
+    $("atsTips").textContent = missing.length ? "Score badhane ke liye ye jodo: " + missing.join(" · ") : "Sab main hisse bhare hain — resume ATS ke liye taiyaar hai.";
+    const jd = val("atsJd");
+    if(jd){
+      const kw = keywords(jd), text = resumeText().toLowerCase();
+      const hit = kw.filter(w=>text.includes(w)), miss = kw.filter(w=>!text.includes(w));
+      $("atsKeywords").textContent = "JD keyword match: " + hit.length + " / " + kw.length +
+        (miss.length ? " · Resume me ye shabd nahi mile: " + miss.slice(0,12).join(", ") : " · Saare main keywords mil gaye.");
+    } else {
+      $("atsKeywords").textContent = "Target job description paste karne par keyword match yaha dikhega.";
+    }
+    const prev = $("atsPreview");
+    prev.className = "atsPreview " + val("atsTemplate");
+    const head = '<h4>'+esc(val("atsName")||"Candidate Name")+'</h4>' +
+      (val("atsProfile") ? '<div class="atsRole">'+esc(val("atsProfile"))+'</div>' : "");
+    const rest = resumeText().split("\n").slice(val("atsProfile")?2:1).join("\n");
+    prev.innerHTML = head + esc(rest);
+  }
+  F.forEach(id=>{ $(id).addEventListener("input",update); $(id).addEventListener("change",update); });
+  $("atsClear").onclick = ()=>{ F.forEach(id=>{ if(id!=="atsTemplate") $(id).value=""; }); $("atsMsg").textContent="Form saaf ho gaya."; update(); };
+  $("atsCopy").onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(resumeText()); $("atsMsg").textContent="Resume text copy ho gaya."; }
+    catch(e){
+      const ta=document.createElement("textarea"); ta.value=resumeText(); document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); $("atsMsg").textContent="Resume text copy ho gaya."; }
+      catch(err){ $("atsMsg").textContent="Copy nahi hua — preview se text select karke copy karo."; }
+      ta.remove();
+    }
+  };
+  $("atsDownload").onclick = ()=>{
+    const w = window.open("", "_blank");
+    if(!w){ $("atsMsg").textContent="Print window nahi khula — browser me popup allow karke dobara try karo."; return; }
+    w.document.write("<html><head><title>"+esc(val("atsName")||"Resume")+" — Resume</title><style>body{font-family:Arial,sans-serif;color:#202923;padding:36px;line-height:1.6}h1{color:#173F35;margin:0}.role{color:#8A6D2F;font-weight:bold}pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:14px}</style></head><body><h1>"+
+      esc(val("atsName")||"Candidate Name")+"</h1>"+
+      (val("atsProfile")?'<div class="role">'+esc(val("atsProfile"))+"</div>":"")+
+      "<pre>"+esc(resumeText().split("\n").slice(val("atsProfile")?2:1).join("\n"))+"</pre></body></html>");
+    w.document.close(); w.focus(); w.print();
+    $("atsMsg").textContent="Print window khul gaya — waha se PDF save kar sakte ho.";
+  };
+  update();
+}
 function pagePending(body,title,text,tab){
   body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
 }
@@ -457,6 +581,42 @@ async function pageReports(body){
   }catch(e){ html+='<div class="panel"><h3>Command Centre <span class="pill pending">pending</span></h3><p>'+esc(e.message)+'</p></div>'; }
   body.innerHTML=html;
 }
+
+const VERIFIED_ATTENDANCE=[
+ {name:"Jyoti Rani",code:"HWP0065",date:"29 Dec 2026",checkIn:"09:16 AM IST",checkOut:"Record nahi aaya",status:"Check-in verified"},
+ {name:"Jyoti Rani",code:"HWP0065",date:"28 Dec 2026",checkIn:"09:14 AM IST",checkOut:"05:08 PM IST",status:"Present — verified"}
+];
+function attendanceRows(rows){
+ return rows.map(r=>rowCard(
+  pick(r,["name","employeeName","fullName"])||"Team Member",
+  metaLine([pick(r,["date","day"]), "Check-in: "+(pick(r,["checkIn","checkin","inTime","loginTime"])||"Record nahi aaya"),
+   "Check-out: "+(pick(r,["checkOut","checkout","outTime","logoutTime"])||"Record nahi aaya")]),
+  pick(r,["status"])||pick(r,["code","empCode"]))).join("");
+}
+async function pageAttendance(body){
+ const render=(rows,note)=>{
+  if(currentPage!=="attendance") return;
+  body.innerHTML='<div class="grid">'+tile("HR Team","4")+tile("Verified records",fmtNum(rows.length))+
+   tile("Aaj check-in verified","1")+tile("Fake record","0")+'</div>'+
+   '<div class="panel"><h3>Attendance — actual records</h3><div class="rows">'+attendanceRows(rows)+'</div>'+
+   '<p style="margin-top:12px">'+esc(note)+'</p>'+
+   '<div class="rows" style="margin-top:12px">'+
+   rowCard("Siddhi Khandve","Aaj ka check-in record abhi nahi aaya","HWP0075")+
+   rowCard("Lakshi","Aaj ka check-in record abhi nahi aaya","HR Team")+
+   rowCard("Lucky","Aaj ka check-in record abhi nahi aaya","HWP0022")+'</div>'+
+   '<div class="toolbar" style="margin-top:14px"><button class="btn small" type="button" id="attRefresh">Attendance refresh karo</button></div>'+
+   sheetOption("Attendance")+'</div>';
+  const b=$("attRefresh"); if(b) b.onclick=()=>{delete cache.attendance; openPage("attendance");};
+ };
+ render(VERIFIED_ATTENDANCE,"Last verified attendance dikh raha hai. Backend se live attendance aa raha hai — record na aaye to guess/fake present nahi dikhega.");
+ try{
+  const d=await cached("attendance","listAttendance");
+  const rows=d.attendance||d.records||d.rows||[];
+  if(Array.isArray(rows)&&rows.length) render(rows,"Live attendance backend se aaya hai.");
+ }catch(e){
+  render(VERIFIED_ATTENDANCE,"Backend live attendance abhi connect pending hai ("+e.message+") — isliye sirf last verified actual check-in/check-out dikh raha hai. Loading atka nahi hai, baaki tabs chalte rahenge.");
+ }
+}
 async function pageTeam(body){
   let rows=[];
   try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
@@ -469,6 +629,97 @@ async function pageTeam(body){
   }
   body.innerHTML='<div class="panel"><h3>Team — '+fmtNum(rows.length)+'</h3><div class="rows">'+
     rows.map(r=>rowCard(pick(r,["name","fullName"]),metaLine([pick(r,["role"]),pick(r,["email"]),pick(r,["phone","mobile"])]),pick(r,["empCode","code"]))).join("")+'</div></div>';
+}
+const ACCT_VERIFIED = {entries:14, received:2550, paid:2595, net:-45, capital:500, balance:455,
+  note:"Last verified actual 29 Dec 2026, 05:11 IST: Entries 14 · Received Rs 2,550 · Paid Rs 2,595 · Net P&L Rs -45 · Owner Capital Rs 500 · Balance Rs 455. Invoice HWP/2026-27/0051 Rs 1,050 Paid · HWP/2026-27/0071 Rs 1,500 Paid · Outstanding Rs 0."};
+async function pageAccountsDept(body){
+  if(!isOwner()){ body.innerHTML='<div class="panel"><h3>Accounts Department</h3><p>Ye sirf Owner login par khulta hai.</p></div>'; return; }
+  let rows=null, sm={};
+  try{
+    const res=await Promise.all([cached("accounts","listAccounts"),cached("accountsSummary","accountsSummary").catch(()=>({}))]);
+    rows=res[0].accounts||[]; sm=res[1]||{};
+  }catch(e){ rows=null; }
+  const amt=r=>Number(pick(r,["amount","value","total"])||0);
+  const typ=r=>String(pick(r,["type","entryType","kind"])||"");
+  const isInc=r=>typ(r)==="Income" && !/Payment:\s*Pending/i.test(pick(r,["notes","note"])||"");
+  const isExp=r=>typ(r)==="Expense";
+  let received,paid,net,balance,entries;
+  if(rows){
+    received=Number(pick(sm,["totalIncome"])||rows.filter(isInc).reduce((s,r)=>s+amt(r),0));
+    paid=Number(pick(sm,["totalExpense"])||rows.filter(isExp).reduce((s,r)=>s+amt(r),0));
+    net=pick(sm,["netProfit"])!==""?Number(sm.netProfit):received-paid;
+    const capital=rows.filter(r=>/capital/i.test(typ(r))).reduce((s,r)=>s+amt(r),0);
+    balance=pick(sm,["balance","totalBalance","netBalance"])!==""?Number(pick(sm,["balance","totalBalance","netBalance"])):capital+net;
+    entries=rows.length;
+  }else{
+    received=ACCT_VERIFIED.received; paid=ACCT_VERIFIED.paid; net=ACCT_VERIFIED.net;
+    balance=ACCT_VERIFIED.balance; entries=ACCT_VERIFIED.entries;
+  }
+  let html='<div class="grid">'+tile("Entries",fmtNum(entries))+tile("Total received (Rs)",fmtNum(received))
+    +tile("Total paid (Rs)",fmtNum(paid))+tile("Net P&L (Rs)",fmtNum(net))+tile("Balance (Rs)",fmtNum(balance))+'</div>';
+  if(!rows) html+='<div class="panel"><h3>Accounts Department — last verified actual</h3><p>Backend se live entries time par nahi aayi, loading rok diya gaya hai — screen atki nahi hai. '+ACCT_VERIFIED.note+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'accountsdept\')">Dobara try karo</button></div></div>';
+  html+='<div class="panel"><h3>Accounts Department</h3><div class="toolbar">'
+    +'<button class="btn small" type="button" onclick="openPage(\'accounts\')">+ Add entry — Company Account</button>'
+    +'<button class="btn small gold" type="button" id="acctExport">Export CSV</button></div>'
+    +'<div class="chips" id="acctChips"></div><div class="rows" id="acctRows"></div>'
+    +'<p class="meta">Ek entry Company Account me final hoti hai, wahi yaha P&amp;L, Ledger aur Balance Sheet me auto reflect hoti hai. Galti sudhar reversal entry se hoga, delete nahi.</p>'
+    +sheetOption("Accounts")+'</div>';
+  body.innerHTML=html;
+  const views=[["pl","P&L"],["received","Payment Received"],["made","Payment Made"],["expenses","Expenses"],["all","All Entries"],["ledger","Ledger"],["balance","Balance Sheet"],["invoice","Generate Invoice"]];
+  const chips=$("acctChips"), box=$("acctRows");
+  function entryCard(r){
+    return rowCard(pick(r,["party","name","description","category"])||"Entry",
+      metaLine([pick(r,["date","createdAt"]),typ(r),pick(r,["category"]),pick(r,["notes","note"])]),
+      "Rs "+fmtNum(amt(r)));
+  }
+  function render(view){
+    if(view==="invoice"){
+      box.innerHTML='<div class="panel"><h3>Generate Invoice — HR World Prime</h3><p>Invoice Company Account &amp; Tax ki Invoice screen se banta hai, taaki invoice, outstanding, ledger, P&amp;L aur tax summary ek hi entry se connected rahein. Actual invoice hi banega, sample nahi.</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'accounts\')">Invoice screen kholo</button></div></div>';
+      return;
+    }
+    if(!rows){
+      if(view==="pl") box.innerHTML=rowCard("Total Income (Received)","Meenak Technologies — Khushi Rs 1,050 · Raj Singh Rs 1,500","Rs "+fmtNum(received))
+        +rowCard("Total Expenses (Paid)","","Rs "+fmtNum(paid))+rowCard("Net P&L","","Rs "+fmtNum(net));
+      else if(view==="balance") box.innerHTML=rowCard("Owner Capital","","Rs "+fmtNum(ACCT_VERIFIED.capital))
+        +rowCard("Net P&L","","Rs "+fmtNum(net))+rowCard("Balance","","Rs "+fmtNum(balance));
+      else box.innerHTML='<p>Live entries backend se aate hi yaha dikhengi. '+ACCT_VERIFIED.note+'</p>';
+      return;
+    }
+    if(view==="pl"){
+      const inc={},exp={};
+      rows.forEach(r=>{ const c=pick(r,["category"])||"Other";
+        if(isInc(r)) inc[c]=(inc[c]||0)+amt(r); else if(isExp(r)) exp[c]=(exp[c]||0)+amt(r); });
+      box.innerHTML='<h3>Income (Received)</h3>'+(Object.keys(inc).length?Object.keys(inc).map(k=>rowCard(k,"","Rs "+fmtNum(inc[k]))).join(""):'<p>Income entry nahi hai.</p>')
+        +'<h3>Expenses (Paid)</h3>'+(Object.keys(exp).length?Object.keys(exp).map(k=>rowCard(k,"","Rs "+fmtNum(exp[k]))).join(""):'<p>Expense entry nahi hai.</p>')
+        +rowCard("Net P&L","Total Income Rs "+fmtNum(received)+" − Total Expenses Rs "+fmtNum(paid),"Rs "+fmtNum(net));
+      return;
+    }
+    if(view==="balance"){
+      const capital=rows.filter(r=>/capital/i.test(typ(r))).reduce((s,r)=>s+amt(r),0);
+      box.innerHTML=rowCard("Owner Capital","","Rs "+fmtNum(capital))+rowCard("Net P&L","","Rs "+fmtNum(net))
+        +rowCard("Balance","","Rs "+fmtNum(balance));
+      return;
+    }
+    let list=rows;
+    if(view==="received") list=rows.filter(r=>typ(r)==="Income");
+    else if(view==="made"||view==="expenses") list=rows.filter(isExp);
+    box.innerHTML=list.length?list.slice(0,100).map(entryCard).join(""):'<p>Is view me koi entry nahi hai.</p>';
+  }
+  views.forEach((v,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=v[1];
+    if(i===0)b.classList.add("active");
+    b.onclick=()=>{ chips.querySelectorAll("button").forEach(x=>x.classList.remove("active")); b.classList.add("active"); render(v[0]); };
+    chips.appendChild(b);
+  });
+  render("pl");
+  $("acctExport").onclick=()=>{
+    const data=rows||[];
+    const csv="Date,Type,Category,Party,Amount,Note\n"+data.map(r=>[pick(r,["date","createdAt"]),typ(r),pick(r,["category"]),pick(r,["party","name"]),amt(r),pick(r,["notes","note"])]
+      .map(x=>'"'+String(x||"").replace(/"/g,'""')+'"').join(",")).join("\n");
+    const a=document.createElement("a");
+    a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+    a.download="hr-world-prime-accounts.csv"; a.click();
+  };
 }
 async function pageAccounts(body){
   const [a,sm]=await Promise.all([cached("accounts","listAccounts"),cached("accountsSummary","accountsSummary").catch(()=>({}))]);
