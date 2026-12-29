@@ -337,6 +337,7 @@ const PAGES = [
   {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
   {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department — P&L, payment received/made, expenses, ledger, balance sheet, invoice. Actual amount hi dikhega.", ownerOnly:true},
   {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
+  {id:"directorchecklist", label:"Director Compliance Checklist", lead:"Director responsibilities — practice abhi se, Pvt Ltd par yahi data move hoga. Sab calculation auto.", ownerOnly:true},
   {id:"payroll", label:"Payroll", lead:"Payroll — Owner only.", ownerOnly:true},
   {id:"bookauthors", label:"Book Authors", lead:"Book Authors — author list, book aur status.", ownerOnly:true},
   {id:"managebooks", label:"Manage Books", lead:"Manage Books — book, price, cover aur live jagah.", ownerOnly:true},
@@ -411,6 +412,7 @@ async function openPage(id){
     else if(id==="team") await pageTeam(body);
     else if(id==="accountsdept") await pageAccountsDept(body);
     else if(id==="accounts") await pageAccounts(body);
+    else if(id==="directorchecklist"){ if(!isOwner()) throw new Error("Ye screen sirf Owner login par khulti hai."); pageDirectorChecklist(body); }
     else if(id==="documents") await pageDocuments(body);
   }catch(err){
     body.innerHTML = '<div class="panel"><h3>Data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\''+id+'\')">Dobara try karo</button></div>'+sheetOption(page.label)+'</div>';
@@ -1209,6 +1211,48 @@ try{
     session = saved; enterWorkspace();
   }
 }catch(e){}
+
+const DCL_SECTIONS=[
+ {title:"1. Financial Reporting",items:["Books of accounts sahi aur time par maintain karna","Har entry actual aur connected, sample/fake entry nahi","Bank, invoice, payment aur outstanding match karna","Financial statements time par taiyaar aur approve karna","Tax audit applicable ho to time par karwana"]},
+ {title:"2. Board Governance",items:["Board meetings time par bulana aur karna","Meeting minutes sahi likhna aur safe rakhna","Bade decisions board approval se lena","Director duties aur company rules follow karna","Annual filing / ROC compliance time par karna"]},
+ {title:"3. Legal Compliance",items:["GST compliance time par (agar applicable)","TDS compliance time par (agar applicable)","TCS compliance check karna (agar applicable)","Income Tax filing time par","Companies Act ke rules follow karna","Har due date ka calendar rakhna, koi date miss nahi"]},
+ {title:"4. Company Interest + Personal Liability",items:["Hamesha company ke interest me kaam karna","Galat kaam / fraud / galat filing se door rehna","Penalty ka risk samajhna","Director disqualification ka risk samajhna","Document sign karne se pehle pura padhna aur samajhna"]}
+];
+function dclLoad(){ try{ return JSON.parse(localStorage.getItem("hwpDirectorChecklist")||"{}"); }catch(e){ return {}; } }
+function dclSave(st){ localStorage.setItem("hwpDirectorChecklist",JSON.stringify(st)); }
+function pageDirectorChecklist(body){
+  let st=dclLoad(); st.mode=st.mode||"practice"; st.entity=st.entity||"Udyam Assist"; st.practice=st.practice||{}; st.actual=st.actual||{}; st.due=st.due||{};
+  const total=DCL_SECTIONS.reduce((a,s)=>a+s.items.length,0);
+  const done=m=>Object.values(st[m]).filter(Boolean).length;
+  const today=new Date(); today.setHours(0,0,0,0);
+  let overdue=0,dueSoon=0;
+  Object.entries(st.due).forEach(([k,v])=>{ if(!v||st.actual[k])return; const d=new Date(v+"T00:00:00"); const diff=(d-today)/86400000; if(diff<0)overdue++; else if(diff<=7)dueSoon++; });
+  let h='<div class="panel"><h3>Director Compliance Checklist</h3>'
+   +'<p>Practice Mode me tick practice ke liye hai, asal filing nahi. Actual Compliance me tick asal kaam par hi lagana.</p>'
+   +'<div class="toolbar"><button class="btn small" type="button" data-dcl-mode="practice">Practice Mode</button>'
+   +'<button class="btn small" type="button" data-dcl-mode="actual">Actual Compliance</button></div>'
+   +'<p><b>Abhi mode: '+esc(st.mode==="practice"?"Practice":"Actual")+'</b> · Company entity: '
+   +'<select id="dclEntity"><option'+(st.entity==="Udyam Assist"?" selected":"")+'>Udyam Assist</option><option'+(st.entity==="Private Limited"?" selected":"")+'>Private Limited</option></select></p>'
+   +'<p>Entity badalne par yahi ticks, due dates aur history carry forward honge — reset nahi hoga.</p>'
+   +'<div class="tiles">'+tile("Practice progress",done("practice")+"/"+total+" ("+Math.round(done("practice")*100/total)+"%)")
+   +tile("Actual progress",done("actual")+"/"+total+" ("+Math.round(done("actual")*100/total)+"%)")
+   +tile("Overdue (actual)",overdue)+tile("Due in 7 days",dueSoon)+'</div>'
+   +'<p class="note">Ticks is device par save hote hain. Backend save connect hona baki hai — dusre device par yahi ticks abhi nahi dikhenge.</p></div>';
+  DCL_SECTIONS.forEach((sec,si)=>{
+    const sd=m=>sec.items.filter((_,ii)=>st[m][si+"-"+ii]).length;
+    h+='<div class="panel"><h3>'+esc(sec.title)+'</h3><p>Practice '+sd("practice")+'/'+sec.items.length+' · Actual '+sd("actual")+'/'+sec.items.length+'</p>';
+    sec.items.forEach((item,ii)=>{ const k=si+"-"+ii;
+      h+='<div class="row"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-dcl-item="'+k+'"'+(st[st.mode][k]?" checked":"")+' style="width:auto;margin-top:4px"><span>'+esc(item)+'</span></label>'
+       +'<div class="meta">Due date: <input type="date" data-dcl-due="'+k+'" value="'+esc(st.due[k]||"")+'" style="width:auto;padding:6px"></div></div>';
+    });
+    h+='</div>';
+  });
+  body.innerHTML=h;
+  body.querySelectorAll("[data-dcl-mode]").forEach(b=>b.onclick=()=>{st.mode=b.dataset.dclMode;dclSave(st);pageDirectorChecklist(body);});
+  body.querySelectorAll("[data-dcl-item]").forEach(c=>c.onchange=()=>{st[st.mode][c.dataset.dclItem]=c.checked;dclSave(st);pageDirectorChecklist(body);});
+  body.querySelectorAll("[data-dcl-due]").forEach(c=>c.onchange=()=>{st.due[c.dataset.dclDue]=c.value;dclSave(st);pageDirectorChecklist(body);});
+  const sel=body.querySelector("#dclEntity"); if(sel) sel.onchange=()=>{st.entity=sel.value;dclSave(st);pageDirectorChecklist(body);};
+}
 </script>
 </body>
 </html>
