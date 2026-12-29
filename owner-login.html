@@ -1046,8 +1046,8 @@ async function pageTeam(body){
   body.innerHTML='<div class="panel"><h3>Team — '+fmtNum(rows.length)+'</h3><div class="rows">'+
     rows.map(r=>rowCard(pick(r,["name","fullName"]),metaLine([pick(r,["role"]),pick(r,["email"]),pick(r,["phone","mobile"])]),pick(r,["empCode","code"]))).join("")+'</div></div>';
 }
-const ACCT_VERIFIED = {entries:14, received:2550, paid:2595, net:-45, capital:500, balance:455,
-  note:"Last verified actual 29 Dec 2026, 05:11 IST: Entries 14 · Received Rs 2,550 · Paid Rs 2,595 · Net P&L Rs -45 · Owner Capital Rs 500 · Balance Rs 455. Invoice HWP/2026-27/0051 Rs 1,050 Paid · HWP/2026-27/0071 Rs 1,500 Paid · Outstanding Rs 0."};
+const ACCT_VERIFIED = {entries:16, received:2550, paid:3594, net:-1044, capital:500, balance:-544,
+  note:"Last verified actual 29 Dec 2026, 12:23 IST: Entries 16 · Received Rs 2,550 · Paid Rs 3,594 (Wi-Fi & Internet Rs 899 + Laptop Rent Rs 100, 29 Dec) · Net P&L Rs -1,044 · Owner Capital Rs 500 · Balance Rs -544. Invoice HWP/2026-27/0051 Rs 1,050 Paid · HWP/2026-27/0071 Rs 1,500 Paid · Outstanding Rs 0."};
 async function pageAccountsDept(body){
   if(!isOwner()){ body.innerHTML='<div class="panel"><h3>Accounts Department</h3><p>Ye sirf Owner login par khulta hai.</p></div>'; return; }
   let rows=null, sm={};
