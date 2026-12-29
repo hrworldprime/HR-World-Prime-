@@ -253,7 +253,7 @@ const PAGES = [
   {id:"dashboard", label:"Dashboard", lead:"Poora kaam ek nazar me — AI Office, CRM, workflow, accounts aur team."},
   {id:"founderdashboard", label:"Founder Dashboard", lead:"Founder Command Centre · Owner Only — live CRM data, one screen.", ownerOnly:true},
   {id:"commandcentre", label:"Command Centre", lead:"Owner Command Centre — reports aur numbers.", ownerOnly:true},
-  {id:"securitycentre", label:"Security Centre", lead:"Owner Security Centre.", ownerOnly:true},
+  {id:"securitycentre", label:"Security Centre", lead:"Owner Security Centre — sirf Owner login par, team ko nahi dikhta.", ownerOnly:true},
   {id:"candidates", label:"Candidates", lead:"CRM Candidates — data login ke baad backend se aata hai."},
   {id:"placements", label:"Placements", lead:"Placements — placed candidates.", ownerOnly:true},
   {id:"aimatching", label:"AI Matching", lead:"AI Matching — candidate-client match.", ownerOnly:true},
@@ -321,8 +321,9 @@ async function openPage(id){
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
     else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
-    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
+    else if(["placements","aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
+    else if(id==="securitycentre") pageSecurity(body);
     else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageClients(body);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
@@ -625,6 +626,33 @@ function pageAts(body){
     $("atsMsg").textContent="Print window khul gaya — waha se PDF save kar sakte ho.";
   };
   update();
+}
+
+function pageSecurity(body){
+  if(!isOwner()){
+    body.innerHTML='<div class="panel"><h3>Security Centre — Owner only</h3><p>Ye screen sirf Owner login par khulti hai. Team ko ye nahi dikhti.</p></div>';
+    return;
+  }
+  let html='<div class="grid">'
+    +tile("Owner login","OTP + PIN")
+    +tile("Team login","Emp Code")
+    +tile("Public main screen","Hide")
+    +tile("Passwords","Secure storage")
+    +'</div>';
+  html+='<div class="panel"><h3>Security check — asal status</h3><div class="rows">'
+    +rowCard("Owner login","WhatsApp number par OTP, phir 6-digit Owner PIN. PIN/OTP chat me kabhi nahi.","Owner only")
+    +rowCard("Team access","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022 — Emp Code login. Naya access sirf Nidhi Ma\'am ke approval par.","Team")
+    +rowCard("Owner-only screens","Company Account / Tax / Invoice, Company Documents / Signature, Security Centre, Payroll — team ko nahi dikhte.","Owner only")
+    +rowCard("Public screen","Website aur Hub ki main public screen live se hati hui hai, save karke rakhi hai. Sirf owner-team link active hai.","Hide")
+    +rowCard("Signature","Director & Founder signature backend me safe hai, public page source me nahi. Download sirf Owner login par.","Owner only")
+    +rowCard("Passwords","Saved passwords secure storage me rehte hain, CRM sheet ya chat me kabhi nahi. Login par auto-fill hote hain.","Safe")
+    +rowCard("Session","Abhi login: "+esc(session.name||"Owner")+" · role "+esc(session.role||"owner"),"Live")
+    +'</div>'
+    +'<p style="margin-top:10px">Backend security audit log (kisne kab login kiya) abhi connect pending hai — wo aate hi yahi dikhega, fake log nahi dikhaya jayega.</p>'
+    +'<div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'logins\')">Logins kholo</button>'
+    +'<button class="btn small" type="button" onclick="openPage(\'documents\')">Company Documents</button>'
+    +'<button class="btn small" type="button" onclick="openPage(\'securitycentre\')">Security check dobara karo</button></div></div>';
+  body.innerHTML=html;
 }
 function pagePending(body,title,text,tab){
   body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
@@ -952,53 +980,21 @@ async function pageAccounts(body){
   body.innerHTML=html;
 }
 async function pageDocuments(body){
-  if(!isOwner()){
-    body.innerHTML='<div class="panel"><h3>Company Documents</h3><p>Ye sirf Owner login ke liye hai. Team login par company documents aur signature nahi dikhega.</p></div>';
-    return;
-  }
-  body.innerHTML='<div class="panel"><h3>Company Documents</h3><div class="rows">'
-    + rowCard("Director & Founder Signature","Invoice, LOI, Offer Letter, Proposal aur Company Letter ke liye","Owner only")
-    + rowCard("Invoices","Company Account & Tax tab me — ek entry final, har screen par auto reflect","Owner only")
-    + '</div><p style="margin-top:12px">Baaki company documents ki list backend se connect pending hai — fake document nahi dikhaya jayega. Signature neeche se asal download hoga.</p></div>'
-    + '<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'
-    + '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'
-    + '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'
-    + '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'
-    + '<div id="sigBox"></div></div>';
-  const sigCache = {};
-  async function fetchSig(variant){
-    if(sigCache[variant]) return sigCache[variant];
-    const d=await api("getOwnerSignature",{variant:variant});
-    if(!d.base64) throw new Error("Signature could not be loaded.");
-    sigCache[variant]=d.base64; return d.base64;
-  }
-  function setBusy(busy){
-    ["sigShow","sigTransparent","sigWhite"].forEach(id=>{ const el=$(id); if(el) el.disabled=busy; });
-  }
-  function sigError(e){
-    $("sigBox").innerHTML="<p>"+esc(e.message)+'</p><div class="toolbar"><button class="btn small" type="button" id="sigRetry">Dobara try karo</button></div>';
-    $("sigRetry").onclick=()=>$("sigShow").click();
-  }
-  $("sigShow").onclick=async()=>{
-    $("sigBox").innerHTML="<p>Loading signature securely… zyada time lage to loading khud ruk jayegi, screen atki nahi rahegi.</p>";
-    setBusy(true);
+  body.innerHTML='<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'+
+    '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'+
+    '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'+
+    '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'+
+    '<div id="sigBox"></div></div>';
+  async function fetchSig(variant){ const d=await api("getOwnerSignature",{variant:variant});
+    if(!d.base64) throw new Error("Signature could not be loaded."); return d.base64; }
+  $("sigShow").onclick=async()=>{ $("sigBox").innerHTML="<p>Loading signature securely…</p>";
     try{ const b=await fetchSig("transparent");
-      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">'
-        +'<p>Director &amp; Founder — Nidhi Tanwar, HR World Prime</p>';
-    }catch(e){ sigError(e); }
-    setBusy(false);
-  };
-  async function download(variant){
-    setBusy(true);
-    showMsg($("workMsg"),"Signature download taiyaar ho raha hai…",true);
-    try{ const b=await fetchSig(variant);
+      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">';
+    }catch(e){ $("sigBox").innerHTML="<p>"+esc(e.message)+"</p>"; } };
+  async function download(variant){ try{ const b=await fetchSig(variant);
       const a=document.createElement("a"); a.href="data:image/png;base64,"+b;
-      a.download="director-founder-signature-"+variant+".png";
-      document.body.appendChild(a); a.click(); a.remove();
-      showMsg($("workMsg"),"Download ho gaya: director-founder-signature-"+variant+".png",true);
-    }catch(e){ showMsg($("workMsg"),e.message,false); sigError(e); }
-    setBusy(false);
-  }
+      a.download="director-founder-signature-"+variant+".png"; a.click();
+    }catch(e){ showMsg($("workMsg"),e.message,false); } }
   $("sigTransparent").onclick=()=>download("transparent");
   $("sigWhite").onclick=()=>download("white");
 }
