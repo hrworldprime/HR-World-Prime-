@@ -11915,7 +11915,7 @@ function renderPayroll(){
    '</td><td><button type="button" class="small ghost" onclick="printPayslip('+i+')">Payslip</button> '+
    '<button type="button" class="small ghost" onclick="editPayrollRow('+i+')">Edit</button> '+
    '<button type="button" class="small ghost" onclick="deletePayrollRow(\''+pEsc(x.id)+'\')">Delete</button></td></tr>';}).join("")
-  :'<tr><td colspan="9">No payroll records for this selection yet.</td></tr>';
+  :'<tr><td colspan="9">Backend connected hai — abhi koi payroll record nahi hai. Upar wale form se pehla record add karo, wo yahi Salary Register me dikhega.</td></tr>';
   var jr=document.getElementById("payrollJournalRows");
   if(jr){
     var empPf=0,empEsi=0;rows.forEach(function(x){empPf+=prNum(x.employerPf);empEsi+=prNum(x.employerEsi);});
@@ -11954,12 +11954,18 @@ function renderPayroll(){
 function payrollMsg(text,ok){var el=document.getElementById("payrollMsg");if(el&&typeof showMsg==="function")showMsg(el,text,ok);}
 async function loadPayroll(){
   var tb=document.getElementById("payrollRows");
+  /* Payroll owner-only hai — team session me backend call hi nahi jayegi. */
+  if(typeof session==="undefined"||!session||session.role!=="owner"){
+    if(tb)tb.innerHTML='<tr><td colspan="9">Payroll sirf Owner ke liye hai.</td></tr>';
+    return;
+  }
+  if(tb)tb.innerHTML='<tr><td colspan="9">Loading payroll… backend se asal records aa rahe hain.</td></tr>';
   try{
     var r=await api("listPayroll",{});
     _payrollRows=Array.isArray(r.payroll)?r.payroll:[];
     renderPayroll();
   }catch(err){
-    if(tb)tb.innerHTML='<tr><td colspan="9">'+pEsc(err.message||"Payroll could not load. Please retry.")+'</td></tr>';
+    if(tb)tb.innerHTML='<tr><td colspan="9">'+pEsc(err.message||"Payroll could not load. Please retry.")+' <button type="button" class="small ghost" onclick="loadPayroll()">Dobara try karo</button></td></tr>';
     payrollMsg(err.message||"Payroll could not load.",false);
   }
 }
