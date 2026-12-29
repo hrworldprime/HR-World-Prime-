@@ -308,8 +308,7 @@ async function openPage(id){
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(["securitycentre","placements","aimatching","ats","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","incentives","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
-    else if(id==="candidates") await pageList(body,"candidates","listCandidates","candidates",
-      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
+    else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
     else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
       r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
@@ -368,6 +367,21 @@ function clientCard(r){
   return [pick(r,["company","companyName","name"]),
     metaLine([pick(r,["industry"]),pick(r,["city","location"]),pick(r,["contactPerson","contact","hrName"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]),
     pick(r,["status","workflowStatus"])];
+}
+const CANDIDATE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeGIWwa8B8XDmeGb9nu2cw1Q--ZUu9Us0Hh5tp3-5EDIXt8Ng/viewform";
+async function pageCandidates(body){
+  body.innerHTML = '<div class="panel"><h3>Candidate Registration Form</h3>'
+    + '<p>Ye form Candidates tab se connected hai. Koi candidate form fill karke submit karega to wo CRM Candidates me auto add ho jayega — status New, source Google Form.</p>'
+    + '<div class="toolbar"><a class="btn small" style="text-decoration:none;display:inline-block" href="'+CANDIDATE_FORM_URL+'" target="_blank" rel="noopener">Candidate Form kholo</a></div></div>'
+    + '<div id="candList"><div class="panel"><p>Loading… candidates backend se aa rahe hain. Zyada time lage to loading khud ruk jayegi, form wala button upar chalta rahega.</p></div></div>';
+  const box = $("candList");
+  try{
+    await pageList(box,"candidates","listCandidates","candidates",
+      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
+  }catch(err){
+    if(currentPage!=="candidates") return;
+    box.innerHTML = '<div class="panel"><h3>Candidates data abhi load nahi hua</h3><p>'+esc(err.message)+'</p><p>'+LAST_VERIFIED_NOTE+'</p><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'candidates\')">Dobara try karo</button></div>'+sheetOption("Candidates")+'</div>';
+  }
 }
 async function pageList(body,key,action,field,cardFn){
   const d = await cached(key,action);
