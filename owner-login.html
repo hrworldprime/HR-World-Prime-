@@ -321,7 +321,7 @@ async function openPage(id){
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
     else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
-    else if(["aimatching","statewise","msgbox","payroll","teams","attendance","teamdash"].includes(id))
+    else if(["aimatching","msgbox","payroll","teams","attendance","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="securitycentre") pageSecurity(body);
     else if(id==="placements") pagePlacements(body);
@@ -333,6 +333,7 @@ async function openPage(id){
       r=>[pick(r,["title","jobTitle","profile","role"]), metaLine([pick(r,["company","companyName"]),pick(r,["location","city"]),pick(r,["mode","workMode"]),pick(r,["experience"])]), pick(r,["status"])]);
     else if(id==="workflow") await pageWorkflow(body);
     else if(id==="whatsappClients") await pageWhatsApp(body);
+    else if(id==="statewise") pageStatewise(body);
     else if(id==="ats") pageAts(body);
     else if(id==="tasks") await pageTasks(body);
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
@@ -704,6 +705,24 @@ function pagePlacements(body){
   }
   renderAll(false);
   checkLive();
+}
+
+function pageStatewise(body){
+  const DATA=[["Maharashtra", 5074, 8420, 2260, 15754], ["Uttar Pradesh", 3760, 5315, 2620, 11695], ["Delhi", 4863, 3723, 970, 9556], ["Karnataka", 3530, 4590, 880, 9000], ["Haryana", 4845, 2349, 1156, 8350], ["Gujarat", 2029, 4444, 1135, 7608], ["Location not listed", 289, 6779, 0, 7068], ["Tamil Nadu", 2656, 2773, 1024, 6453], ["Other / not identified", 2672, 3042, 353, 6067], ["West Bengal", 2225, 2397, 1364, 5986], ["Rajasthan", 1418, 2631, 1524, 5573], ["Telangana", 1644, 2541, 1236, 5421], ["Madhya Pradesh", 1207, 1701, 1059, 3967], ["Bihar", 1279, 1179, 1134, 3592], ["Kerala", 920, 1116, 1087, 3123], ["Punjab", 668, 785, 1106, 2559], ["Odisha", 594, 1051, 840, 2485], ["Assam", 393, 716, 642, 1751], ["Jharkhand", 716, 430, 604, 1750], ["Uttarakhand", 449, 745, 532, 1726], ["Andhra Pradesh", 382, 962, 350, 1694], ["Meghalaya", 1075, 19, 204, 1298], ["Mizoram", 1047, 42, 102, 1191], ["Himachal Pradesh", 293, 433, 424, 1150], ["Chhattisgarh", 360, 302, 457, 1119], ["Sikkim", 732, 18, 355, 1105], ["Goa", 439, 132, 137, 708], ["Jammu and Kashmir", 243, 199, 243, 685], ["Chandigarh", 168, 319, 134, 621], ["Tripura", 270, 57, 260, 587], ["Nagaland", 260, 10, 154, 424], ["Arunachal Pradesh", 203, 8, 96, 307], ["Manipur", 125, 5, 115, 245], ["Dadra and Nagar Haveli and Daman and Diu", 8, 127, 5, 140], ["Puducherry", 17, 29, 39, 85], ["Ladakh", 5, 3, 9, 17], ["Andaman and Nicobar", 0, 5, 4, 9]];
+  const identified=DATA.filter(r=>r[0]!=="Other / not identified"&&r[0]!=="Location not listed");
+  let html='<div class="grid">'+tile("States / UT",identified.length)+tile("Clients counted","46,858")+tile("Candidates counted","59,397")+tile("Institutes counted","24,614")+'</div>';
+  html+='<div class="panel"><h3>State-wise CRM data</h3><p>Actual count 29 Dec 2026, 12:17 IST — CRM Sheet ke location column se gina gaya hai (Clients, Candidates, Institutes). Jiski location saaf nahi mili wo "Other / not identified" aur jaha location khali hai wo "Location not listed" me hai — guess nahi kiya gaya. Dubai/UAE jaisi bahar ki location bhi Other me hai.</p>'
+    +'<div class="toolbar"><input id="stateSearch" placeholder="State search karo — jaise Delhi, Maharashtra"><button class="btn small" type="button" onclick="openPage(\'statewise\')">Refresh karo</button></div>'
+    +'<div class="rows" id="stateRows"></div>'+sheetOption("State-wise")+'</div>';
+  body.innerHTML=html;
+  const box=$("stateRows");
+  function render(q){
+    const list=DATA.filter(r=>!q||r[0].toLowerCase().includes(q));
+    box.innerHTML=list.length?list.map(r=>rowCard(r[0],metaLine(["Clients "+fmtNum(r[1]),"Candidates "+fmtNum(r[2]),"Institutes "+fmtNum(r[3])]),"Total "+fmtNum(r[4]))).join("")
+      :'<div class="row"><b>Koi state nahi mila</b><div class="meta">Search badal kar dekho.</div></div>';
+  }
+  render("");
+  $("stateSearch").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
 }
 function pagePending(body,title,text,tab){
   body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
