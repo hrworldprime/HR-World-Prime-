@@ -2003,7 +2003,6 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <button data-tab="aimatching" id="aiMatchingTab" class="hidden">AI Matching</button>
       <button data-tab="jobs" id="jobsTab" class="hidden">Job Postings</button>
       <button data-tab="clients" id="clientsTab" class="hidden">Clients</button>
-      <button data-tab="clientaccounts" id="clientAccountsTab" class="hidden">Client Accounts</button>
       <button data-tab="institutes" id="institutesTab" class="hidden">Campus Placement Institutes</button>
       <button data-tab="ats" id="atsTab" class="hidden">ATS Resume Builder</button>
       <button data-tab="statewise" id="statewiseTab" class="hidden">State-wise</button>
@@ -2356,6 +2355,36 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="toolbar"><h3>Clients</h3>
         <span><button class="small ghost" id="exportClientsBtn">Export CSV</button>
         <button class="small" id="addClientBtn">+ Add client</button></span></div>
+      <style id="client-accounts-premium-27dec">
+      #clientAccountsPanel{margin:18px 0;padding:22px 22px 14px;border:1px solid rgba(197,161,91,.6);border-top:4px solid #C5A15B;border-radius:18px;background:linear-gradient(180deg,#FFFDF6,#FBF3DE);box-shadow:0 10px 28px rgba(23,63,53,.10)}
+      #clientAccountsPanel .ca-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+      #clientAccountsPanel h4{margin:0;color:#173F35;font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:.2px}
+      #clientAccountsPanel .ca-sub{margin:6px 0 14px;color:#5b6b62;font-size:13.5px}
+      #clientAccountsPanel .ca-wrap{overflow-x:auto;border:1px solid rgba(197,161,91,.45);border-radius:14px;background:#fff}
+      #clientAccountsPanel table{width:100%;min-width:980px;border-collapse:collapse}
+      #clientAccountsPanel thead th{background:#173F35;color:#F3E7C8;text-align:left;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;padding:12px 16px;white-space:nowrap}
+      #clientAccountsPanel tbody td{padding:14px 16px;border-top:1px solid #EFE3C4;vertical-align:middle;color:#24352e;font-size:14px}
+      #clientAccountsPanel tbody tr:nth-child(even){background:#FFF9EA}
+      #clientAccountsPanel tbody tr:hover{background:#F7ECCB}
+      #clientAccountsPanel .ca-company{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:16px;color:#173F35;min-width:220px}
+      #clientAccountsPanel .ca-person{min-width:190px;font-weight:600}
+      #clientAccountsPanel .ca-email{min-width:240px;white-space:nowrap}
+      #clientAccountsPanel .ca-phone{min-width:150px;white-space:nowrap;font-weight:600}
+      #clientAccountsPanel .ca-status{white-space:nowrap}
+      #clientAccountsPanel .ca-status .pill{background:#173F35;color:#F3E7C8;border:1px solid #C5A15B;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px}
+      #clientAccountsPanel .ca-action{text-align:right;white-space:nowrap}
+      #clientAccountsPanel .ca-action button{border:1px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:7px 18px;font-weight:700;cursor:pointer}
+      #clientAccountsPanel .ca-action button:hover{background:#173F35;color:#F3E7C8}
+      </style>
+      <div id="clientAccountsPanel" class="hidden">
+        <div class="ca-head">
+          <h4>Client Accounts</h4>
+          <button type="button" class="small" id="addClientAccountBtn">+ Add Account</button>
+        </div>
+        <p class="ca-sub">Discussion clients. Add or edit an account here; saved details sync to CRM immediately.</p>
+        <div class="msg" id="clientAccountMsg" role="status"></div>
+        <div id="clientAccountRows"></div>
+      </div>
 
       <style id="new-add-sections-29dec">
       .na-panel{margin:18px 0;padding:22px 22px 14px;border:1px solid rgba(197,161,91,.6);border-top:4px solid #C5A15B;border-radius:18px;background:linear-gradient(180deg,#FFFDF6,#FBF3DE);box-shadow:0 10px 28px rgba(23,63,53,.10)}
@@ -2419,40 +2448,6 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       <div class="tablewrap"><table><thead><tr>
         <th>Company</th><th>Type</th><th>Person Name</th><th>Phone / WhatsApp</th><th>Email</th><th>Owner Name</th><th>Industry</th><th>Requirement</th><th>Location</th><th>Mail Sent Date &amp; Time</th><th>Status / Reply Date &amp; Time</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
-    </div>
-
-    <!-- client-accounts-tab-29dec: Nidhi Ma'am 29 Dec 22:49 IST, Client Accounts alag dusra tab -->
-    <div id="tab-clientaccounts" class="hidden">
-      <style id="client-accounts-premium-27dec">
-      #clientAccountsPanel{margin:18px 0;padding:22px 22px 14px;border:1px solid rgba(197,161,91,.6);border-top:4px solid #C5A15B;border-radius:18px;background:linear-gradient(180deg,#FFFDF6,#FBF3DE);box-shadow:0 10px 28px rgba(23,63,53,.10)}
-      #clientAccountsPanel .ca-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-      #clientAccountsPanel h4{margin:0;color:#173F35;font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:.2px}
-      #clientAccountsPanel .ca-sub{margin:6px 0 14px;color:#5b6b62;font-size:13.5px}
-      #clientAccountsPanel .ca-wrap{overflow-x:auto;border:1px solid rgba(197,161,91,.45);border-radius:14px;background:#fff}
-      #clientAccountsPanel table{width:100%;min-width:980px;border-collapse:collapse}
-      #clientAccountsPanel thead th{background:#173F35;color:#F3E7C8;text-align:left;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;padding:12px 16px;white-space:nowrap}
-      #clientAccountsPanel tbody td{padding:14px 16px;border-top:1px solid #EFE3C4;vertical-align:middle;color:#24352e;font-size:14px}
-      #clientAccountsPanel tbody tr:nth-child(even){background:#FFF9EA}
-      #clientAccountsPanel tbody tr:hover{background:#F7ECCB}
-      #clientAccountsPanel .ca-company{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:16px;color:#173F35;min-width:220px}
-      #clientAccountsPanel .ca-person{min-width:190px;font-weight:600}
-      #clientAccountsPanel .ca-email{min-width:240px;white-space:nowrap}
-      #clientAccountsPanel .ca-phone{min-width:150px;white-space:nowrap;font-weight:600}
-      #clientAccountsPanel .ca-status{white-space:nowrap}
-      #clientAccountsPanel .ca-status .pill{background:#173F35;color:#F3E7C8;border:1px solid #C5A15B;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px}
-      #clientAccountsPanel .ca-action{text-align:right;white-space:nowrap}
-      #clientAccountsPanel .ca-action button{border:1px solid #C5A15B;background:#FFFDF6;color:#173F35;border-radius:999px;padding:7px 18px;font-weight:700;cursor:pointer}
-      #clientAccountsPanel .ca-action button:hover{background:#173F35;color:#F3E7C8}
-      </style>
-      <div id="clientAccountsPanel">
-        <div class="ca-head">
-          <h4>Client Accounts</h4>
-          <button type="button" class="small" id="addClientAccountBtn">+ Add Account</button>
-        </div>
-        <p class="ca-sub">Discussion clients. Add or edit an account here; saved details sync to CRM immediately.</p>
-        <div class="msg" id="clientAccountMsg" role="status"></div>
-        <div id="clientAccountRows"></div>
-      </div>
     </div>
 
     <div id="tab-institutes" class="hidden">
@@ -6086,6 +6081,7 @@ $("logoutBtn").onclick = async () => {
   try { await api("logout"); } catch (e) {}
   session = null; localStorage.removeItem("hwpSession"); sessionStorage.removeItem("hwpSession");
   ["hwpOfflineQueueV1","hwpOfflineFailedV1","hwpOfflineReadCacheV1"].forEach(k => localStorage.removeItem(k));
+  try { indexedDB.deleteDatabase("hwpClientsCacheV1"); } catch (e) {}
   Object.keys(localStorage).filter(k => k.indexOf("hwpStatsCache_") === 0).forEach(k => localStorage.removeItem(k));
   location.reload();
 };
@@ -6147,7 +6143,6 @@ async function enterCrm() {
   if($("securityCentreTab"))$("securityCentreTab").classList.toggle("hidden", !isOwner);
   $("jobsTab").classList.remove("hidden");
   $("clientsTab").classList.toggle("hidden", !isOwner);
-  if($("clientAccountsTab"))$("clientAccountsTab").classList.toggle("hidden", !isOwner);
   $("institutesTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   if($("atsTab"))$("atsTab").classList.toggle("hidden", !(isOwner || session.role === "hr"));
   if($("aiMatchingTab"))$("aiMatchingTab").classList.toggle("hidden", !(isOwner || session.role === "hr" || session.role === "freelancer"));
@@ -6268,9 +6263,119 @@ function renderVisible_() {
     if (__currentTab === "msgbox") renderMsgbox();
     if (__currentTab === "statewise") renderStatewise();
     if (__currentTab === "placements") renderPlacements();
-    if (__currentTab === "clientaccounts") renderClientAccountsPanel();
   }
 }
+
+/* clients-loading-fix-29dec (Nidhi Ma'am, 29 Dec 22:48 IST): Clients tab
+   0 rows par atka rehta tha. Ab clients sabse pehle parallel load hote
+   hain, last successful list device cache (IndexedDB) se turant dikhti
+   hai, loading/error state saaf dikhta hai aur ek auto-retry hota hai.
+   Logout par cache clear ho jata hai. */
+function hwpClientsCacheDb_() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("no idb"));
+    const req = indexedDB.open("hwpClientsCacheV1", 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore("kv"); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function hwpClientsCacheGet_() {
+  try {
+    const db = await hwpClientsCacheDb_();
+    const val = await new Promise((resolve, reject) => {
+      const rq = db.transaction("kv").objectStore("kv").get("clients");
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    db.close();
+    return (val && Array.isArray(val.rows) && val.rows.length) ? val : null;
+  } catch (e) { return null; }
+}
+function hwpClientsCachePut_(rows) {
+  /* Background me save — screen kabhi atke nahi */
+  setTimeout(async () => {
+    try {
+      const db = await hwpClientsCacheDb_();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put({ at: Date.now(), rows }, "clients");
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (e) {}
+  }, 800);
+}
+function paintClientsState_() {
+  const tbody = $("clientRows"); if (!tbody) return;
+  const st = (window.__mbLoad && window.__mbLoad.clients) || "loading";
+  if (st === "error") {
+    const err = (window.__mbLoad && window.__mbLoad.clientsErr) || "";
+    tbody.innerHTML = '<tr><td colspan="14" style="padding:26px;text-align:center">' +
+      '<b>Clients load nahi ho paye.</b><br><span class="sub">' + esc(err) +
+      '</span><br><button type="button" class="small" style="margin-top:12px" ' +
+      'onclick="hwpRetryClients()">Dobara try karo</button></td></tr>';
+    if ($("clientFilterCount")) $("clientFilterCount").textContent = "Clients load nahi ho paye — Dobara try karo";
+  } else {
+    tbody.innerHTML = '<tr><td colspan="14" style="padding:26px;text-align:center">' +
+      '<b>Clients load ho rahe hain…</b><br><span class="sub">' +
+      'Data backend se aa raha hai, screen atki nahi hai — baaki tabs chalte rahenge.</span></td></tr>';
+    if ($("clientFilterCount")) $("clientFilterCount").textContent = "Clients load ho rahe hain…";
+  }
+  const pagerInfo = document.querySelector('.hwp-pager[data-for="clientRows"] .hwp-page-info');
+  if (pagerInfo) pagerInfo.textContent = st === "error" ? "Clients — load nahi ho paye" : "Clients — load ho rahe hain…";
+}
+async function loadClients_() {
+  window.__mbLoad = window.__mbLoad || {};
+  window.__mbLoad.clients = clients.length ? "ok" : "loading";
+  if (!clients.length && __currentTab === "clients") paintClientsState_();
+  /* Cache se turant paint, fresh network background me */
+  if (!clients.length) {
+    const cached = await hwpClientsCacheGet_();
+    if (cached && !clients.length) {
+      clients = cached.rows;
+      window.__mbLoad.clients = "cache";
+      fillLocationFilters("client", clients);
+      fillClientFilters();
+      if (__currentTab === "clients") renderClients();
+      renderVisible_();
+    }
+  }
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await api("listClients", { timeoutMs: 120000 });
+      clients = (r.clients || []).map(c =>
+        c && String(c.status || "").trim().toLowerCase() === "discussion on"
+          ? { ...c, status: "Discussion" } : c);
+      window.__mbLoad.clients = "ok";
+      hwpClientsCachePut_(clients);
+      fillLocationFilters("client", clients);
+      fillClientFilters();
+      if (__currentTab === "clients") renderClients();
+      renderVisible_();
+      return true;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) await new Promise(res => setTimeout(res, 2000));
+    }
+  }
+  if (!clients.length) {
+    window.__mbLoad.clients = "error";
+    window.__mbLoad.clientsErr = (lastErr && lastErr.message) || "load failed";
+    if (__currentTab === "clients") paintClientsState_();
+  } else {
+    window.__mbLoad.clients = "cache";
+  }
+  renderVisible_();
+  return false;
+}
+window.hwpRetryClients = function () {
+  window.__mbLoad = window.__mbLoad || {};
+  window.__mbLoad.clients = "loading";
+  paintClientsState_();
+  loadClients_();
+};
 function refreshAll() {
   if (__refreshPromise) return __refreshPromise;
   __refreshPromise = (async () => {
@@ -6278,31 +6383,17 @@ function refreshAll() {
     window.__mbLoad = { candidates: "loading", institutes: "loading", clients: "loading" };
     if (session.role === "owner" && __currentTab === "msgbox") renderMsgbox();
     const step = async (fn) => { try { await fn(); } catch (e) {} };
-    /* Dashboard numbers sabse pehle — screen turant bharti hai */
-    await step(async () => {
+    /* clients-loading-fix-29dec: dashboard ke peeche clients nahi rukenge —
+       dono parallel, clients priority. Dashboard slow ho to bhi Clients
+       tab turant bharega. */
+    const dashP = step(async () => {
       try { renderStats(await api("dashboard", { timeoutMs: 60000 })); }
       catch (err) { showMsg($("crmMsg"), err.message, false); }
     });
     if (session.role === "owner") {
-      await step(async () => {
-        try {
-          const r = await api("listClients", { timeoutMs: 90000 });
-          clients = (r.clients || []).map(c =>
-            c && String(c.status || "").trim().toLowerCase() === "discussion on"
-              ? { ...c, status: "Discussion" } : c);
-          window.__mbLoad.clients = "ok";
-          fillLocationFilters("client", clients);
-          fillClientFilters();
-          if (__currentTab === "clients") renderClients();
-          if (__currentTab === "clientaccounts") renderClientAccountsPanel();
-          renderVisible_();
-        } catch (err) {
-          window.__mbLoad.clients = "error";
-          window.__mbLoad.clientsErr = (err && err.message) || "load failed";
-          renderVisible_();
-        }
-      });
-    }
+      await step(loadClients_);
+    } else if (window.__mbLoad) window.__mbLoad.clients = "ok";
+    await dashP;
     await step(async () => {
       try {
         const r = await api("listCandidates", { timeoutMs: 90000 });
@@ -6896,7 +6987,7 @@ function renderStats(d, fromCache) {
     try { localStorage.setItem("hwpStatsCache_" + (session && session.role), JSON.stringify({ at: Date.now(), d })); } catch (e) {}
   }
 }
-const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","clientaccounts","institutes","ats","statewise","msgbox","accounts","companyaccount","payroll","bookauthors","managebooks","bookspreparing","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
+const OWNER_TABS = ["dashboard","founderdashboard","commandcentre","securitycentre","candidates","placements","aimatching","jobs","clients","institutes","ats","statewise","msgbox","accounts","companyaccount","payroll","bookauthors","managebooks","bookspreparing","reports","documents","team","teams","report","attendance","incentives","teamdash","aiteam"];
 function allowedTabs() {
   if (!session) return [];
   if (session.role === "owner") return OWNER_TABS;
@@ -6940,14 +7031,13 @@ function showTab(tab) {
        clients, institutes, jobs, accounts, users, statewise, msgbox).
        Ek hi sync chal raha ho to dobara nahi; 10 second ke andar ka
        sync fresh mana jata hai taaki screen slow na ho. */
-    if (["dashboard","candidates","placements","clients","clientaccounts","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
+    if (["dashboard","candidates","placements","clients","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
       /* Cache data se turant render — loading hang nahi */
       if (tab === "statewise") renderStatewise();
       if (tab === "msgbox") renderMsgbox();
       if (tab === "candidates") renderCandidates();
       if (tab === "placements") renderPlacements();
-      if (tab === "clients" && clients.length) renderClients();
-      if (tab === "clientaccounts") renderClientAccountsPanel();
+      if (tab === "clients") renderClients(); /* clients-loading-fix-29dec */
       if (tab === "institutes" && institutes.length) renderInstitutes();
       if (tab === "accounts" && accounts.length) renderAccounts();
       if (tab === "team" && users.length) renderUsers();
@@ -8639,9 +8729,17 @@ function renderNewMails() {
 }
 
 function renderClients() {
-  /* client-accounts-tab-29dec: Client Accounts ab alag tab hai,
-     yaha hidden render nahi hoga */
-  renderNewClients();
+  /* clients-loading-fix-29dec: data aane tak loading/error state dikhao,
+     "No clients yet" / 0 rows nahi */
+  if (!clients.length && window.__mbLoad &&
+      (window.__mbLoad.clients === "loading" || window.__mbLoad.clients === "error")) {
+    paintClientsState_();
+    return;
+  }
+  renderClientAccountsPanel();
+  /* New Clients panel (47k sort) main table ke baad idle me — table turant */
+  clearTimeout(window.__naRenderTimer);
+  window.__naRenderTimer = setTimeout(renderNewClients, 60);
   const q = $("clientSearch").value.toLowerCase(),
         st = $("clientStatus").value, ty = $("clientType").value,
         industry = $("clientIndustry").value, requirement = $("clientRequirement").value,
@@ -8682,6 +8780,8 @@ function renderClients() {
     <td>${clientActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editClient('${c.id}')">Open</button></td></tr>`;
   }).join("") + capNote_(rows.length, 14)
     : '<tr><td colspan="14">No clients yet.</td></tr>';
+  /* clients-loading-fix-29dec: pager turant sahi count dikhaye */
+  if (window.hwpPerfV4) setTimeout(window.hwpPerfV4, 0);
 }
 ["clientSearch","clientStatus","clientType","clientIndustry","clientRequirement","clientAdded","clientSort"]
   .forEach(id => $(id).addEventListener("input", debounce_(renderClients, 180)));
@@ -17624,7 +17724,7 @@ var DEFS={
     searchText:function(c){return [c.name,c.profile,c.location,c.skills,c.status].join(" ").toLowerCase();}
   },
   clientrecommends:{
-    btnId:"clientRecommendsTab",btnLabel:"Client Recommends",afterTab:"clientaccounts",
+    btnId:"clientRecommendsTab",btnLabel:"Client Recommends",afterTab:"clients",
     kicker:"Recommends",title:"Client Recommends",
     sub:"Top 10 recommended candidates for every client \u2014 higher match first, 5 in the first line and 5 in the second. Click a candidate name to open the profile / connect. Consent and availability are verified before sharing.",
     entityLabel:"Client",recLabel:"Top 10 Recommended Candidates",
