@@ -6243,74 +6243,123 @@ function fillClientFilters() {
   fillCountSelect("clientType", "All types",
     CLIENT_TYPES.map(ty => [ty, clients.filter(c => (c.companyType || "Company") === ty).length]));
 }
-async function refreshAll() {
-  /* Numbers pehle (cached turant, fresh background me sirf stats card update),
-     baaki lists parallel background me — main screen/tab navigation block nahi hota. */
-  paintCachedStats_();
-  window.__mbLoad = { candidates: "loading", institutes: "loading", clients: "loading" };
-  if (session.role === "owner" && typeof renderMsgbox === "function") renderMsgbox();
-  const jobs = [];
-  jobs.push(api("dashboard").then(dash => renderStats(dash)).catch(err => showMsg($("crmMsg"), err.message, false)));
-  jobs.push(api("listCandidates").then(r => {
-    candidates = r.candidates;
-    if (window.__mbLoad) window.__mbLoad.candidates = "ok";
-    /* placements-screen-24dec: last synced time Candidates + Placements dono par */
-    window.__candSyncAt = new Date().toLocaleTimeString("en-IN",
-      { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
-    fillLocationFilters("cand", candidates);
-    fillCandidateFilters();
-    renderCandidates();
-    if (session.role === "owner") { renderPlacements(); renderStatewise(); renderMsgbox(); }
-  }).catch(err => { if (window.__mbLoad) { window.__mbLoad.candidates = "error";
-    window.__mbLoad.candidatesErr = (err && err.message) || "load failed"; }
-    renderCandidates();
-    if (session.role === "owner") { renderPlacements(); renderMsgbox(); } }));
-  if (session.role === "hr" || session.role === "owner") {
-    jobs.push(api("listInstitutes").then(r => {
-      institutes = r.institutes;
-      if (window.__mbLoad) window.__mbLoad.institutes = "ok";
-      fillLocationFilters("inst", institutes);
-      fillInstituteFilters();
-      renderInstitutes();
-      if (session.role === "owner") { renderStatewise(); renderMsgbox(); }
-    }).catch(err => { institutes = institutes || [];
-      if (window.__mbLoad) { window.__mbLoad.institutes = "error";
-        window.__mbLoad.institutesErr = (err && err.message) || "load failed"; }
-      if (session.role === "owner") renderMsgbox(); }));
+/* loading-hang-fix-29dec (Nidhi Ma'am, 29 Dec 22:20 IST): loading hang
+   band. Ek samay par ek hi sync; heavy lists ek-ek karke background me;
+   sirf visible tab render hota hai, hidden tabs khulne par render honge;
+   tab switch par 5 minute tak cache data turant dikhta hai. */
+let __refreshPromise = null, __listsLoadedAt = 0, __currentTab = "";
+const __qCache = new WeakMap();
+function qOf_(r, fields) {
+  let q = __qCache.get(r);
+  if (q === undefined) {
+    q = fields.map(f => r[f] || "").join(" ").toLowerCase();
+    __qCache.set(r, q);
   }
-  loadReport();
-  loadAttendance();
-  loadOwnerJobs();
-  loadTeamDashboard();
-  if (session.role !== "owner") loadIncentives();
+  return q;
+}
+function renderVisible_() {
   if (session.role === "owner") {
-    jobs.push(api("listClients").then(r => {
-      /* Discussion alias fix (Nidhi Ma'am, 29 Dec 22:09 IST): CRM workflow
-         tab ka naam "Discussion On" hai, main Clients status "Discussion"
-         hai. Kisi record par "Discussion On" status aa jaye to wo Discussion
-         me hi gina/dikhega — sirf 1 client wala galat count nahi aayega. */
-      clients = (r.clients || []).map(c =>
-        c && String(c.status || "").trim().toLowerCase() === "discussion on"
-          ? { ...c, status: "Discussion" } : c);
-      if (window.__mbLoad) window.__mbLoad.clients = "ok";
-      fillLocationFilters("client", clients);
-      fillClientFilters();
-      renderClients();
-      renderStatewise();
-      renderMsgbox();
-    }).catch(err => { if (window.__mbLoad) { window.__mbLoad.clients = "error";
-      window.__mbLoad.clientsErr = (err && err.message) || "load failed"; }
-      renderMsgbox(); }));
-    jobs.push(api("listUsers").then(r => { users = r.users; renderUsers(); }).catch(() => {}));
-    loadTeams();
-    loadIncentives();
-    jobs.push(Promise.all([api("listAccounts"), api("accountsSummary")]).then(([a, sm]) => {
-      accounts = a.accounts; accountsSummary = sm; renderAccounts();
-    }).catch(() => {}));
-    loadOwnerTokenPayments();
-    loadInternalWallet();
+    if (__currentTab === "msgbox") renderMsgbox();
+    if (__currentTab === "statewise") renderStatewise();
+    if (__currentTab === "placements") renderPlacements();
   }
-  await Promise.allSettled(jobs);
+}
+function refreshAll() {
+  if (__refreshPromise) return __refreshPromise;
+  __refreshPromise = (async () => {
+    paintCachedStats_();
+    window.__mbLoad = { candidates: "loading", institutes: "loading", clients: "loading" };
+    if (session.role === "owner" && __currentTab === "msgbox") renderMsgbox();
+    const step = async (fn) => { try { await fn(); } catch (e) {} };
+    /* Dashboard numbers sabse pehle — screen turant bharti hai */
+    await step(async () => {
+      try { renderStats(await api("dashboard", { timeoutMs: 60000 })); }
+      catch (err) { showMsg($("crmMsg"), err.message, false); }
+    });
+    if (session.role === "owner") {
+      await step(async () => {
+        try {
+          const r = await api("listClients", { timeoutMs: 90000 });
+          clients = (r.clients || []).map(c =>
+            c && String(c.status || "").trim().toLowerCase() === "discussion on"
+              ? { ...c, status: "Discussion" } : c);
+          window.__mbLoad.clients = "ok";
+          fillLocationFilters("client", clients);
+          fillClientFilters();
+          if (__currentTab === "clients") renderClients();
+          renderVisible_();
+        } catch (err) {
+          window.__mbLoad.clients = "error";
+          window.__mbLoad.clientsErr = (err && err.message) || "load failed";
+          renderVisible_();
+        }
+      });
+    }
+    await step(async () => {
+      try {
+        const r = await api("listCandidates", { timeoutMs: 90000 });
+        candidates = r.candidates || [];
+        window.__mbLoad.candidates = "ok";
+        window.__candSyncAt = new Date().toLocaleTimeString("en-IN",
+          { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
+        fillLocationFilters("cand", candidates);
+        fillCandidateFilters();
+        if (__currentTab === "candidates") renderCandidates();
+        renderVisible_();
+      } catch (err) {
+        window.__mbLoad.candidates = "error";
+        window.__mbLoad.candidatesErr = (err && err.message) || "load failed";
+        if (__currentTab === "candidates") renderCandidates();
+        renderVisible_();
+      }
+    });
+    if (session.role === "hr" || session.role === "owner") {
+      await step(async () => {
+        try {
+          const r = await api("listInstitutes", { timeoutMs: 90000 });
+          institutes = r.institutes || [];
+          window.__mbLoad.institutes = "ok";
+          fillLocationFilters("inst", institutes);
+          fillInstituteFilters();
+          if (__currentTab === "institutes") renderInstitutes();
+          renderVisible_();
+        } catch (err) {
+          institutes = institutes || [];
+          window.__mbLoad.institutes = "error";
+          window.__mbLoad.institutesErr = (err && err.message) || "load failed";
+          renderVisible_();
+        }
+      });
+    } else if (window.__mbLoad) window.__mbLoad.institutes = "ok";
+    if (session.role === "owner") {
+      await step(async () => {
+        const r = await api("listUsers", { timeoutMs: 60000 });
+        users = r.users || [];
+        if (__currentTab === "team") renderUsers();
+      });
+      await step(async () => {
+        const [a, sm] = await Promise.all([
+          api("listAccounts", { timeoutMs: 60000 }),
+          api("accountsSummary", { timeoutMs: 60000 })]);
+        accounts = a.accounts || []; accountsSummary = sm;
+        if (__currentTab === "accounts" || __currentTab === "reports") renderAccounts();
+      });
+    }
+    __listsLoadedAt = Date.now();
+    window.__hwpLastSync = __listsLoadedAt;
+    /* Chhote loads lists ke baad idle me — pehle screen smooth rahe.
+       Inke tabs khulne par showTab waise bhi fresh load karta hai. */
+    setTimeout(() => {
+      try {
+        loadReport(); loadAttendance(); loadOwnerJobs(); loadTeamDashboard();
+        loadIncentives();
+        if (session.role === "owner") {
+          loadTeams(); loadOwnerTokenPayments(); loadInternalWallet();
+        }
+      } catch (e) {}
+    }, 1200);
+  })().finally(() => { __refreshPromise = null; });
+  return __refreshPromise;
 }
 
 async function loadOwnerTokenPayments(){
@@ -6855,6 +6904,7 @@ function showTab(tab) {
     return;
   }
   if (!allowed.includes(tab)) tab = allowed[0];
+  __currentTab = tab;
   document.querySelectorAll(".tabs button").forEach(x =>
     x.classList.toggle("active", x.dataset.tab === tab));
   OWNER_TABS.forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
@@ -6883,14 +6933,21 @@ function showTab(tab) {
        Ek hi sync chal raha ho to dobara nahi; 10 second ke andar ka
        sync fresh mana jata hai taaki screen slow na ho. */
     if (["dashboard","candidates","placements","clients","institutes","jobs","statewise","msgbox","accounts","team","documents"].includes(tab)) {
+      /* Cache data se turant render — loading hang nahi */
       if (tab === "statewise") renderStatewise();
       if (tab === "msgbox") renderMsgbox();
       if (tab === "candidates") renderCandidates();
       if (tab === "placements") renderPlacements();
+      if (tab === "clients" && clients.length) renderClients();
+      if (tab === "institutes" && institutes.length) renderInstitutes();
+      if (tab === "accounts" && accounts.length) renderAccounts();
+      if (tab === "team" && users.length) renderUsers();
+      /* Full sync sirf pehli baar ya 5 minute purana data ho tab —
+         har tab switch par 1.3 lakh record dobara load nahi honge.
+         Refresh button dabane par hamesha fresh sync hoga. */
       const now = Date.now();
-      if (!window.__hwpSyncing && now - (window.__hwpLastSync || 0) > 10000) {
-        window.__hwpSyncing = true; window.__hwpLastSync = now;
-        Promise.resolve(refreshAll()).catch(() => {}).finally(() => { window.__hwpSyncing = false; });
+      if (!__refreshPromise && (!__listsLoadedAt || now - __listsLoadedAt > 300000)) {
+        Promise.resolve(refreshAll()).catch(() => {});
       }
     }
   }, 0);
@@ -7829,7 +7886,7 @@ function renderCandidates() {
         source = $("candSource").value;
   const placedView = st === "Placed";
   const rows = candidates.filter(c =>
-    (!q || [c.name,c.phone,c.email,c.profile,c.location,c.experience,c.source,c.placedCompany,c.notes].join(" ").toLowerCase().includes(q)) &&
+    (!q || qOf_(c, ["name","phone","email","profile","location","experience","source","placedCompany","notes"]).includes(q)) &&
     locMatch(c.location, $("candState").value, $("candCity").value) &&
     (!profile || String(c.profile || "").trim() === profile) &&
     (!salary || statewiseSalaryMatch(c, salary)) &&
@@ -8059,20 +8116,23 @@ async function mbLoadActivity() {
   mbActLoading = true;
   const acts = [];
   try {
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(Date.now() - i * 86400000)
-        .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-      const data = await api("teamReport", { date: d });
-      (data.members || []).forEach(m => (m.activities || []).forEach(a => {
+    const days = Array.from({ length: 7 }, (_, i) =>
+      new Date(Date.now() - i * 86400000)
+        .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }));
+    const results = await Promise.allSettled(days.map(d =>
+      api("teamReport", { date: d, timeoutMs: 30000 })));
+    results.forEach((res, i) => {
+      if (res.status !== "fulfilled") return;
+      (res.value.members || []).forEach(m => (m.activities || []).forEach(a => {
         if (!["candidate_add","institute_add","whatsapp_click","call_click"].includes(a.type)) return;
-        acts.push({ type: a.type, detail: a.detail || "", ts: mbActTs(d, a.time),
+        acts.push({ type: a.type, detail: a.detail || "", ts: mbActTs(days[i], a.time),
           actor: m.name + (m.empCode ? " (" + m.empCode + ")" : "") });
       }));
-    }
+    });
     mbActivity = acts;
   } catch (e) { mbActivity = []; }
   mbActLoaded = true; mbActLoading = false;
-  renderMsgbox();
+  if (__currentTab === "msgbox") renderMsgbox();
 }
 function mbActivityFor(name, phone, deep) {
   const digits = String(phone || "").replace(/\D/g, "").slice(-10);
@@ -8377,16 +8437,23 @@ const CLIENT_STATUS_PRIORITY = { "Discussion": 0, "Active": 1, "Active Client": 
 const INSTITUTE_STATUS_PRIORITY = { "Discussion": 0, "Tie-up Done": 1,
   "WhatsApp Sent": 2, "Mail Sent": 2, "Lead": 3, "Closed": 5 };
 function sortByStatusPriority(rows, priority) {
-  const rank = r => (r.status in priority ? priority[r.status] : 4);
-  const when = r => String(r.updatedAt || r.mailSentDate || r.createdAt || "");
-  return rows.slice().sort((a, b) => (rank(a) - rank(b)) || when(b).localeCompare(when(a)));
+  /* decorate-sort: rank/when har row par ek baar, comparison me dobara nahi */
+  return rows.map(r => [r.status in priority ? priority[r.status] : 4,
+      String(r.updatedAt || r.mailSentDate || r.createdAt || ""), r])
+    .sort((a, b) => (a[0] - b[0]) || (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0))
+    .map(x => x[2]);
 }
 
 /* Client Accounts owner panel (27 Dec): simple add/edit, save syncs to CRM via saveClient */
 let clientAccountEditId = "";
+let __caCacheFor = null;
 function renderClientAccountsPanel() {
   const panel = $("clientAccountsPanel");
   if (!panel) return;
+  if (__caCacheFor === clients && $("clientAccountRows").innerHTML) {
+    panel.classList.remove("hidden"); return;
+  }
+  __caCacheFor = clients;
   if (!session || session.role !== "owner") { panel.classList.add("hidden"); return; }
   panel.classList.remove("hidden");
   const rows = sortByStatusPriority(clients.filter(c =>
@@ -8445,9 +8512,14 @@ function naDraftWhen(r) {
   }
   return { when: best, held };
 }
+let __naClientsFor = null, __naClientsPeriod = "";
 function renderNewClients() {
   const panel = $("newClientsPanel");
   if (!panel) return;
+  const __p = ($("newClientPeriod") || {}).value || "latest";
+  if (__naClientsFor === clients && __naClientsPeriod === __p &&
+      $("newClientRows").innerHTML) { panel.classList.remove("hidden"); return; }
+  __naClientsFor = clients; __naClientsPeriod = __p;
   if (!session || session.role !== "owner") { panel.classList.add("hidden"); return; }
   panel.classList.remove("hidden");
   const period = ($("newClientPeriod") || {}).value || "latest";
@@ -8478,10 +8550,33 @@ function renderNewClients() {
       <td>${esc(mailLine)}</td></tr>`;
   }).join("") : '<tr><td colspan="7">Is period me naya client add nahi hua.</td></tr>';
 }
+let __naMailCache = null;
 function renderNewMails() {
   const panel = $("newMailsPanel");
   if (!panel || !isOwner()) return;
   const period = ($("newMailPeriod") || {}).value || "latest";
+  /* Events ek baar bante hain; data na badle to 1.3 lakh notes dobara
+     parse nahi hote — period badalne par sirf filter chalta hai. */
+  if (__naMailCache && __naMailCache.c === clients &&
+      __naMailCache.i === institutes && __naMailCache.d === candidates) {
+    const events = __naMailCache.events;
+    const todayN = events.filter(e => naInPeriod(e.ts, "today")).length;
+    const weekN = events.filter(e => naInPeriod(e.ts, "7")).length;
+    const rows = events.filter(e => naInPeriod(e.ts, period)).slice(0, 50);
+    $("newMailCount").textContent =
+      "Aaj ke mail events: " + todayN.toLocaleString("en-IN") +
+      " · Last 7 days: " + weekN.toLocaleString("en-IN") +
+      " · Yaha dikh rahe: " + rows.length.toLocaleString("en-IN") +
+      " (latest pehle)";
+    $("newMailRows").innerHTML = rows.length ? rows.map(e => `<tr>
+      <td class="na-when">${esc(mbFmtTs(e.ts))}</td>
+      <td><span class="pill">${esc(e.type)}</span></td>
+      <td class="na-name">${esc(e.name || "—")}${e.person ? "<br>" + esc(e.person) : ""}</td>
+      <td>${esc(e.email || "—")}</td>
+      <td>${esc(String(e.detail || "—").slice(0, 220))}</td></tr>`).join("")
+      : '<tr><td colspan="5">Is period me naya mail event nahi hai.</td></tr>';
+    return;
+  }
   const events = [];
   const push = (ts, type, name, person, email, detail) => {
     if (ts) events.push({ ts, type, name, person, email, detail });
@@ -8516,6 +8611,7 @@ function renderNewMails() {
       c.name, c.profile, c.email, sg.text));
   });
   events.sort((a, b) => b.ts - a.ts);
+  __naMailCache = { c: clients, i: institutes, d: candidates, events };
   const todayN = events.filter(e => naInPeriod(e.ts, "today")).length;
   const weekN = events.filter(e => naInPeriod(e.ts, "7")).length;
   const rows = events.filter(e => naInPeriod(e.ts, period)).slice(0, 50);
@@ -8541,7 +8637,7 @@ function renderClients() {
         industry = $("clientIndustry").value, requirement = $("clientRequirement").value,
         added = $("clientAdded").value, sort = $("clientSort").value;
   let rows = clients.filter(c =>
-    (!q || [c.company,c.companyType,c.contactPerson,c.ownerName,c.industry,c.requirement,c.location,c.phone,c.email,c.notes].join(" ").toLowerCase().includes(q)) &&
+    (!q || qOf_(c, ["company","companyType","contactPerson","ownerName","industry","requirement","location","phone","email","notes"]).includes(q)) &&
     locMatch(c.location, $("clientState").value, $("clientCity").value) &&
     (!industry || String(c.industry || "").trim() === industry) &&
     (!requirement || String(c.requirement || "").trim() === requirement) &&
@@ -8592,7 +8688,7 @@ function renderInstitutes() {
   const q = $("instSearch").value.toLowerCase(),
         course = $("instCourse").value, st = $("instStatus").value;
   const rows = sortByStatusPriority(institutes.filter(i =>
-    (!q || [i.institute,i.courses,i.location,i.phone,i.email,i.placementPerson,i.notes].join(" ").toLowerCase().includes(q)) &&
+    (!q || qOf_(i, ["institute","courses","location","phone","email","placementPerson","notes"]).includes(q)) &&
     locMatch(i.location, $("instState").value, $("instCity").value) &&
     (!course || instituteCourseTokens(i).some(v => v.toLowerCase() === course.toLowerCase())) &&
     (!st || (i.status || "Lead") === st)), INSTITUTE_STATUS_PRIORITY);
