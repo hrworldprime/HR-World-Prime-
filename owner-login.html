@@ -4,84 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>HWP AI HUB — Owner Workspace</title>
+<title>HWP AI HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:ital,wght@0,600;0,700;1,600&family=Manrope:wght@600;700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--forest:#123f31;--deep:#0b2e24;--gold:#c9a227;--gold2:#e8c66a;--cream:#faf6ea;--paper:#fffdf6;--ink:#1d2b24;--muted:#5c6f64;--line:#e5dcc3}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+:root{color-scheme:dark;--primary:#BFA05A;--secondary:#0C251B;--bg:#081B14;--surface:#0F2A20;--accent:#BFA05A;--text:#F7F2E4;--muted:#AFC2B4;--border:#2C4A3B;--accent-ink:#D3B978;--primary-tint:#17362A;--cream-deep:#123024;--on-primary:#0E1F16;--input:#0B231A;--good:#7FD6A4;--bad:#F0A08F;--r-lg:20px;--r-md:16px;--r-sm:10px;--shadow-sm:0 1px 2px rgba(0,0,0,.28),0 6px 18px rgba(0,0,0,.20);--shadow-md:0 2px 6px rgba(0,0,0,.28),0 18px 44px rgba(0,0,0,.30);--font-head:'Poppins',system-ui,sans-serif;--font-body:'Inter',system-ui,sans-serif;--wrap:1160px}
+body{font-family:var(--font-body);color:#202923;min-height:100vh;background:#F7F3E8}
+h1,h2,h3{font-family:var(--font-head)}
 .hidden{display:none!important}
+header.top{background:#F7F3E8;border-bottom:1px solid rgba(197,161,91,.35);position:sticky;top:0;z-index:20}
+.header-in{max-width:var(--wrap);margin:0 auto;padding:20px 24px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ref-h{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#173F35;color:#F7F3E8;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-weight:600}
+.brand{font-size:17px;font-weight:700;letter-spacing:.15em;line-height:1.3}
+.brand-sub{display:block;font-size:11px;font-weight:600;letter-spacing:.34em;color:#BFA05A;margin-top:5px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:28px 24px 64px}
+.kicker{letter-spacing:.32em;font-size:11px;font-weight:600;color:var(--accent-ink);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:34px;height:2px;background:var(--accent);flex:none}
 /* login */
-.loginWrap{max-width:520px;margin:0 auto;padding:28px 16px 48px}
-.brand{text-align:center;font-size:13px;letter-spacing:3px;color:var(--gold);font-weight:800;margin:14px 0 6px}
-.loginWrap h1{text-align:center;font-size:27px;color:var(--forest)}
+.loginWrap{max-width:520px;margin:0 auto;padding:10px 0 48px}
+.loginWrap h1{text-align:center;font-size:27px;margin-top:10px}
 .sub{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 22px;line-height:1.55}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 18px 45px rgba(18,63,49,.12)}
+.card{background:#FFFDF6;border:1px solid rgba(197,161,91,.5);border-radius:var(--r-lg);padding:24px 20px;box-shadow:0 18px 45px rgba(18,63,49,.14)}
 .toggle{display:flex;gap:8px;margin-bottom:18px}
-.toggle button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--forest);font-size:15px;font-weight:700;cursor:pointer}
-.toggle button.active{background:var(--forest);color:var(--gold2)}
-label{display:block;font-size:13px;color:var(--forest);margin:14px 0 6px;font-weight:700}
-input,textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #d8cfae;background:#fff;color:var(--ink);font-size:16px;outline:none}
-input:focus,textarea:focus{border-color:var(--gold)}
-.btn{width:100%;padding:15px;margin-top:18px;border:none;border-radius:12px;background:var(--forest);color:var(--gold2);font-size:16px;font-weight:800;cursor:pointer}
+.toggle button{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(197,161,91,.6);background:transparent;color:#173F35;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-head)}
+.toggle button.active{background:#173F35;color:#E3CD96;border-color:#173F35}
+label{display:block;font-size:13px;color:#173F35;margin:14px 0 6px;font-weight:700}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:var(--r-sm);border:1px solid rgba(197,161,91,.55);background:#fff;color:#202923;font-size:16px;outline:none;font-family:var(--font-body)}
+input:focus,textarea:focus{border-color:var(--accent)}
+.btn{width:100%;padding:15px;margin-top:18px;border:none;border-radius:999px;background:#173F35;color:#E3CD96;font-size:16px;font-weight:800;cursor:pointer;font-family:var(--font-head)}
+.btn:hover{background:#D3B26A}
 .btn:disabled{opacity:.55}
-.btn.gold{background:var(--gold);color:var(--deep)}
-.btn.small{width:auto;padding:10px 16px;margin-top:0;font-size:14px}
-.msg{margin-top:14px;font-size:14px;line-height:1.5;display:none;padding:12px;border-radius:10px}
-.msg.ok{display:block;background:#e3f4e8;color:#14532d}
-.msg.bad{display:block;background:#fde8e8;color:#7f1d1d}
+.btn.gold{background:var(--primary);color:var(--on-primary)}
+.btn.small{width:auto;padding:10px 20px;margin-top:0;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid rgba(191,160,90,.65);color:var(--accent-ink)}
+.msg{margin-top:14px;font-size:14px;line-height:1.5;display:none;padding:12px;border-radius:var(--r-sm)}
+.msg.ok{display:block;background:var(--primary-tint);color:var(--good);border:1px solid var(--border)}
+.msg.bad{display:block;background:#3A1F1A;color:var(--bad);border:1px solid #7A4638}
 .note{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;line-height:1.6}
-/* workspace layout */
-.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
-.side{background:linear-gradient(180deg,var(--deep),var(--forest));color:#f5efdd;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
-.side .brand{text-align:left;margin:0 0 4px}
-.side h2{font-size:20px;line-height:1.25}
-.who{font-size:13px;color:#cfe3d6;line-height:1.55;margin:10px 0 18px}
-.nav{display:grid;gap:6px}
-.nav button{text-align:left;padding:11px 13px;border-radius:11px;border:1px solid transparent;background:transparent;color:#f5efdd;font-size:14.5px;font-weight:600;cursor:pointer}
-.nav button:hover{border-color:rgba(232,198,106,.5)}
-.nav button.active{background:var(--gold2);color:var(--deep)}
-.nav .grp{font-size:11px;letter-spacing:2px;color:var(--gold2);margin:14px 4px 4px;font-weight:800}
-.main{padding:26px 26px 60px;min-width:0}
-.main h1{font-size:28px;color:var(--forest)}
+/* internal workspace — purana structure */
+.crmBox{position:relative;padding:30px 28px 36px;border-radius:22px;border:1px solid rgba(197,161,91,.42);background:radial-gradient(760px 420px at 88% -6%,rgba(197,161,91,.14),transparent 60%),radial-gradient(640px 520px at -8% 24%,rgba(40,86,71,.5),transparent 62%),linear-gradient(160deg,#12392C 0%,#0C251B 52%,#081B14 100%);box-shadow:0 30px 72px rgba(0,0,0,.42),inset 0 1px 0 rgba(227,205,150,.2);color:#F7F2E4}
+.crmBox::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,transparent,#C5A15B 22%,#FFF0BE 50%,#C5A15B 78%,transparent);pointer-events:none}
+.crm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.crm-head h2{margin:14px 0 6px;font-size:32px}
+.who{font-size:13.5px;color:var(--muted);line-height:1.55}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 20px;padding:6px;background:rgba(8,27,20,.72);border:1px solid rgba(197,161,91,.4);border-radius:28px;box-shadow:0 14px 34px rgba(0,0,0,.3);width:fit-content;max-width:100%;box-shadow:var(--shadow-sm)}
+.tabs button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:999px;padding:9px 20px;font-family:var(--font-head);font-size:14px;font-weight:600;cursor:pointer}
+.tabs button:hover{background:var(--primary-tint);color:var(--text)}
+.tabs button.active{background:linear-gradient(180deg,#E9D9AE,#C5A15B);color:#173F35;border-color:#C5A15B;box-shadow:0 10px 26px rgba(197,161,91,.35)}
+.tabs button.active:hover{background:#D3B26A}
+.main h1{font-size:26px}
 .lead{color:var(--muted);margin:6px 0 20px;line-height:1.55;font-size:14.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
-.tile{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;padding:18px 14px;box-shadow:0 8px 24px rgba(18,63,49,.07)}
-.tile b{display:block;font-size:26px;color:var(--forest)}
-.tile span{font-size:12.5px;color:var(--muted);font-weight:600}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(18,63,49,.06)}
-.panel h3{color:var(--forest);font-size:18px;margin-bottom:6px}
+.stats,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
+.stat,.tile{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-top:3px solid #C5A15B;border-radius:var(--r-md);padding:24px 20px;box-shadow:var(--shadow-sm);text-align:left}
+.tile b{display:block;font-size:28px;font-family:var(--font-head);color:var(--text)}
+.tile span{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.panel{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-radius:var(--r-lg);padding:22px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.panel h3{font-size:19px;margin-bottom:6px}
 .panel p{color:var(--muted);font-size:14px;line-height:1.6}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .toolbar input{flex:1;min-width:180px}
 .rows{display:grid;gap:10px}
-.row{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
-.row b{color:var(--forest);font-size:15.5px}
+.row{border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px;background:var(--cream-deep)}
+.row:hover{background:var(--primary-tint)}
+.row b{font-size:15.5px}
 .row .meta{color:var(--muted);font-size:13px;line-height:1.65;margin-top:3px;word-break:break-word}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#f1e7c8;color:var(--forest);font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
-.pill.pending{background:#fde8e8;color:#7f1d1d}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--primary-tint);color:var(--accent-ink);border:1px solid rgba(191,160,90,.45);font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
+.pill.pending{background:#3A1F1A;color:var(--bad);border-color:#7A4638}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.chips button{padding:9px 14px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--forest);font-weight:700;font-size:13.5px;cursor:pointer}
-.chips button.active{background:var(--forest);color:var(--gold2)}
-.sheetOpt{margin-top:16px;font-size:13.5px}
-.sheetOpt a{color:var(--forest);font-weight:700}
-.chatOut{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.65;font-size:14.5px;min-height:70px;margin-top:12px}
-.sigImg{max-width:320px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.chips button{padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;font-family:var(--font-head)}
+.chips button.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.sheetOpt{margin-top:16px;font-size:13.5px;color:var(--muted)}
+.sheetOpt a{color:var(--accent-ink);font-weight:700}
+.chatOut{white-space:pre-wrap;background:var(--input);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;line-height:1.65;font-size:14.5px;min-height:70px;margin-top:12px}
+.sigImg{max-width:320px;width:100%;background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:12px;margin-top:12px}
 .topbar{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-@media(max-width:820px){
- .shell{grid-template-columns:1fr}
- .side{position:static;height:auto;padding:18px 14px 12px}
- .nav{display:flex;overflow-x:auto;padding-bottom:8px}
- .nav button{white-space:nowrap}
- .nav .grp{display:none}
- .main{padding:20px 14px 48px}
- .main h1{font-size:24px}
-}
+/* AI Office V5 zones + member circle (purana) */
+.zones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.zones span{background:#173F35;color:#FFE9A8;border:1px solid rgba(232,200,115,.55);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800}
+.officeTitle{text-align:center;font-family:Georgia,serif;letter-spacing:.05em;color:#FFE9A8;font-size:clamp(20px,3vw,30px);margin:6px 0 4px}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+.member{background:linear-gradient(180deg,#FFFDF4,#F7EFD8);border:1px solid rgba(197,161,91,.55);border-top:4px solid #C5A15B;color:#173F35;border-radius:var(--r-md);padding:18px 14px;text-align:center}
+.member .ava{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;border:2px dashed rgba(197,161,91,.8);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:700;color:#173F35;background:radial-gradient(circle at 35% 30%,#FFE9A8,#C5A15B 70%)}
+.member b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:21px}
+.member span{color:#66716A;font-size:12.5px;line-height:1.5;display:block;margin-top:4px}
+/* Founder Command Centre cards (purana fd-grid) */
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:20px}
+.fd-card{background:linear-gradient(155deg,#17493A 0%,#103729 58%,#0B241B 100%);border:1px solid rgba(197,161,91,.38);border-top:3px solid #C5A15B;border-radius:var(--r-md);padding:20px;box-shadow:var(--shadow-sm)}
+.fd-card h4{font-family:var(--font-head);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+.fd-value{font-family:var(--font-head);font-size:30px;margin:8px 0 4px}
+.fd-sub{color:var(--muted);font-size:13px;line-height:1.55}
+@media(max-width:820px){.wrap{padding:20px 14px 48px}.header-in{padding:16px 14px 12px}.crm-head h2{font-size:25px}.tabs{border-radius:22px}.tabs button{padding:8px 14px;font-size:13px}}
 </style>
 </head>
 <body>
 
-<div class="loginWrap" id="loginView">
-  <div class="brand">HWP AI HUB</div>
+<header class="top"><div class="header-in"><div class="ref-h">H</div><div class="brand">HWP AI HUB<span class="brand-sub">INTERNAL WORKSPACE</span></div></div></header>
+<div class="wrap"><div class="loginWrap" id="loginView">
   <h1>Owner &amp; Team Login</h1>
   <p class="sub">This is the internal workspace of HR World Prime.<br>It opens only after Owner or Team login.</p>
   <div class="card" id="loginCard">
@@ -106,21 +124,29 @@ input:focus,textarea:focus{border-color:var(--gold)}
     <div class="msg" id="loginMsg"></div>
     <p class="note">The OTP is sent to the registered email and expires in 10 minutes.<br>Never share your PIN or OTP with anyone.</p>
   </div>
-</div>
+</div></div>
 
-<div class="shell hidden" id="workspaceView">
-  <aside class="side">
-    <div class="brand">HWP AI HUB</div>
-    <h2>Owner Workspace</h2>
-    <p class="who" id="whoLine"></p>
-    <nav class="nav" id="sideNav"></nav>
-    <button class="btn gold" type="button" id="logoutBtn" style="margin-top:22px">Logout</button>
-  </aside>
-  <main class="main">
-    <div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p class="lead" id="pageLead"></p></div></div>
-    <div id="pageBody"></div>
-    <div class="msg" id="workMsg"></div>
-  </main>
+<div class="hidden" id="workspaceView">
+  <header class="top"><div class="header-in">
+    <div class="ref-h">H</div>
+    <div class="brand">HWP AI HUB<span class="brand-sub">INTERNAL WORKSPACE</span></div>
+    <div style="margin-left:auto"><button class="btn small ghost" type="button" id="logoutBtn">Logout</button></div>
+  </div></header>
+  <div class="wrap"><div class="crmBox">
+    <div class="crm-head">
+      <div>
+        <div class="kicker">Internal workspace</div>
+        <h2 id="crmTitle">AI Hub CRM</h2>
+        <p class="who" id="whoLine"></p>
+      </div>
+    </div>
+    <div class="tabs" id="sideNav"></div>
+    <main class="main">
+      <div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p class="lead" id="pageLead"></p></div></div>
+      <div id="pageBody"></div>
+      <div class="msg" id="workMsg"></div>
+    </main>
+  </div></div>
 </div>
 
 <script>
@@ -203,32 +229,44 @@ $("otpVerifyForm").addEventListener("submit", async e => {
 
 const isOwner = () => session && session.role === "owner";
 const PAGES = [
-  {grp:"WORKSPACE"},
-  {id:"dashboard", label:"Dashboard", lead:"Poora kaam ek nazar me — CRM, workflow, accounts aur team."},
-  {id:"aioffice", label:"AI Office / Meeting", lead:"Office yahi hai — AI team aur HR team ke saath meeting."},
-  {grp:"CRM"},
+  {id:"dashboard", label:"Dashboard", lead:"Poora kaam ek nazar me — AI Office, CRM, workflow, accounts aur team."},
+  {id:"founderdashboard", label:"Founder Dashboard", lead:"Founder Command Centre · Owner Only — live CRM data, one screen.", ownerOnly:true},
+  {id:"commandcentre", label:"Command Centre", lead:"Owner Command Centre — reports aur numbers.", ownerOnly:true},
+  {id:"securitycentre", label:"Security Centre", lead:"Owner Security Centre.", ownerOnly:true},
   {id:"candidates", label:"Candidates", lead:"CRM Candidates — data login ke baad backend se aata hai."},
-  {id:"clients", label:"Client Companies", lead:"CRM Clients — saari companies, rough data ke saath."},
-  {id:"institutes", label:"Institutes", lead:"CRM Institutes — data only, mail paused hai."},
-  {id:"jobs", label:"Jobs", lead:"CRM Jobs — jobs kaam abhi paused hai, data yahi dikhega."},
-  {grp:"WORKFLOW"},
+  {id:"placements", label:"Placements", lead:"Placements — placed candidates.", ownerOnly:true},
+  {id:"aimatching", label:"AI Matching", lead:"AI Matching — candidate-client match.", ownerOnly:true},
+  {id:"jobs", label:"Job Postings", lead:"CRM Jobs — jobs kaam abhi paused hai, data yahi dikhega."},
+  {id:"clients", label:"Clients", lead:"CRM Clients — saari companies, rough data ke saath."},
+  {id:"institutes", label:"Campus Placement Institutes", lead:"CRM Institutes — data only, mail paused hai."},
   {id:"workflow", label:"Mail Sent / Discussion", lead:"Mail Sent, Discussion On, Hirings Ongoing, Upcoming Hirings, Closed, Cold Client, Not Verify Companies."},
   {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
   {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
   {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
-  {grp:"OFFICE"},
+  {id:"ats", label:"ATS Resume Builder", lead:"ATS Resume Builder.", ownerOnly:true},
+  {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
+  {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
+  {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department.", ownerOnly:true},
+  {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
+  {id:"payroll", label:"Payroll", lead:"Payroll — Owner only.", ownerOnly:true},
+  {id:"bookauthors", label:"Book Authors", lead:"Book Authors.", ownerOnly:true},
+  {id:"managebooks", label:"Manage Books", lead:"Manage Books.", ownerOnly:true},
+  {id:"bookspreparing", label:"Books Preparing", lead:"Books Preparing.", ownerOnly:true},
   {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers."},
-  {id:"team", label:"Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
-  {grp:"OWNER ONLY", ownerOnly:true},
-  {id:"accounts", label:"Company Account / Tax / Invoice", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
-  {id:"documents", label:"Company Documents / Signature", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true}
+  {id:"documents", label:"Company Documents", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true},
+  {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
+  {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
+  {id:"myreport", label:"My Report", lead:"My Report."},
+  {id:"attendance", label:"Attendance", lead:"Attendance."},
+  {id:"incentives", label:"My Incentives", lead:"My Incentives."},
+  {id:"teamdash", label:"My Dashboard", lead:"My Dashboard."},
+  {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
 ];
 let currentPage = "dashboard";
 function buildNav(){
   const nav = $("sideNav"); nav.innerHTML = "";
   PAGES.forEach(p => {
     if(p.ownerOnly && !isOwner()) return;
-    if(p.grp){ const d=document.createElement("div"); d.className="grp"; d.textContent=p.grp; nav.appendChild(d); return; }
     const b=document.createElement("button"); b.type="button"; b.textContent=p.label; b.dataset.page=p.id;
     if(p.id===currentPage) b.classList.add("active");
     b.onclick=()=>openPage(p.id);
@@ -248,7 +286,7 @@ function rowCard(title, meta, pill){
 function metaLine(parts){ return parts.filter(Boolean).map(esc).join(" · "); }
 async function openPage(id){
   currentPage = id;
-  const page = PAGES.find(p=>p.id===id) || PAGES[1];
+  const page = PAGES.find(p=>p.id===id) || PAGES[0];
   document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
   $("pageTitle").textContent = page.label;
   $("pageLead").textContent = page.lead || "";
@@ -256,7 +294,10 @@ async function openPage(id){
   const body = $("pageBody");
   body.innerHTML = '<div class="panel"><p>Loading… data backend se aa raha hai.</p></div>';
   try{
-    if(id==="dashboard") await pageDashboard(body);
+    if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
+    else if(id==="commandcentre"||id==="reports") await pageReports(body);
+    else if(["securitycentre","placements","aimatching","ats","statewise","msgbox","accountsdept","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","incentives","teamdash"].includes(id))
+      pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageList(body,"candidates","listCandidates","candidates",
       r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
@@ -269,7 +310,6 @@ async function openPage(id){
     else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="aioffice") pageAiOffice(body);
-    else if(id==="reports") await pageReports(body);
     else if(id==="team") await pageTeam(body);
     else if(id==="accounts") await pageAccounts(body);
     else if(id==="documents") await pageDocuments(body);
@@ -290,15 +330,11 @@ async function pageDashboard(body){
     };
   }catch(e){}
   const known = Object.values(counts).some(v=>v!=="");
-  let html = '<div class="panel" style="border-top:5px solid var(--gold)"><h3>AI Office — Meeting yahi se</h3><p>Office nazar aa raha hai, Nidhi Ma\'am. Meeting AI team aur HR team ke saath yahi se hogi.</p><div class="rows" style="margin-top:12px">'
-    + rowCard("Baby","Co-Founder & HOD — sab agents pehle Baby ko report karte hain","Meeting lead")
-    + rowCard("Scout (HWP-AI-01)","Client Acquisition + Outreach","AI Team")
-    + rowCard("Rishi (HWP-AI-02)","Verified Job Openings","AI Team")
-    + rowCard("Damon (HWP-AI-03)","Candidates + Shortlist","AI Team")
-    + rowCard("Nishu (HWP-AI-04)","Content + Social","AI Team")
-    + rowCard("Param (HWP-AI-05)","Hub / CRM + Monitoring + Accounts","AI Team")
-    + rowCard("HR Team","Jyoti Rani HWP0065 · Siddhi Khandve HWP0075 · Lakshi · Lucky HWP0022","Team")
-    + '</div><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
+  let html = '<div class="panel"><div class="officeTitle">AI Office — All Members</div>'
+    + '<div class="zones"><span>HOD Cabin — Baby</span><span>Department Desks</span><span>Meeting / Discussion Area</span><span>Founder Cabin — Nidhi Ma\'am</span></div>'
+    + '<p style="text-align:center">Meeting yahi se hogi — AI team aur HR team ke saath.</p><div class="members">'
+    + [["B","Baby","Co-Founder & HOD · Meeting lead"],["S","Scout","HWP-AI-01 · Client Acquisition"],["R","Rishi","HWP-AI-02 · Job Openings"],["D","Damon","HWP-AI-03 · Candidates"],["N","Nishu","HWP-AI-04 · Content + Social"],["P","Param","HWP-AI-05 · Hub / CRM / Accounts"],["H","HR Team","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022"]].map(m=>'<div class="member"><div class="ava">'+m[0]+'</div><b>'+m[1]+'</b><span>'+m[2]+'</span></div>').join("")
+    + '</div><div class="toolbar" style="justify-content:center"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
   html += '<div class="grid">';
   if(known){
     Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k])); });
@@ -307,6 +343,9 @@ async function pageDashboard(body){
   }
   html += '</div>';
   if(!known) html += '<div class="panel"><h3>Counts pending</h3><p>Backend se counts abhi nahi aaye — guess number nahi dikhaya jayega. Last verified count 29 Dec 11:54 IST: Candidates 59,397 · Clients 46,882 · Institutes 24,614 · Jobs 16,400 · Total 1,47,293.</p></div>';
+  html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
+    + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
+    + '</div>';
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
   body.innerHTML = html;
