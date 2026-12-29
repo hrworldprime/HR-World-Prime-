@@ -174,6 +174,32 @@ thead th{background:#0E3B2C;color:#F0DFAE;border-bottom:2px solid #C5A253}
 tbody td{border-bottom:1px solid #F0EAD8;color:#26332B}
 tbody tr:nth-child(even){background:#FCFAF3}
 tbody tr:hover{background:#F3EEDF}
+
+/* Message Box fix 29Dec — phone par box bahar na jaye, list/thread saaf */
+.msg{width:100%;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.chatOut{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.mb-wrap{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.mb-list{background:#fff;border:1px solid #E7DFC9;border-radius:16px;overflow:hidden;max-height:640px;overflow-y:auto;min-width:0}
+.mb-item{display:block;width:100%;max-width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid #F0EAD8;border-radius:0;padding:14px 16px;cursor:pointer;color:#26332B;font-family:'Manrope',sans-serif}
+.mb-item:hover{background:#FBF8F0}.mb-item.active{background:#F3EEDF;box-shadow:inset 3px 0 0 #C5A15B}
+.mb-item-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-width:0}
+.mb-item-name{font-weight:800;font-size:15px;color:#173F35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mb-item-time{color:#9A7B3F;font-size:12px;font-weight:700;white-space:nowrap}
+.mb-item-sub{color:#66716A;font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-item-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mb-thread{background:#fff;border:1px solid #E7DFC9;border-radius:16px;overflow:hidden;min-width:0}
+.mb-thread-head{padding:16px 20px;border-bottom:1px solid #E7DFC9;background:#FBF8F0;overflow-wrap:anywhere}
+.mb-thread-head h4{font-size:17px;color:#0E3B2C}.mb-thread-head .sub{margin:4px 0 0;text-align:left}
+.mb-msgs{padding:18px;display:flex;flex-direction:column;gap:12px;max-height:560px;overflow-y:auto}
+.mb-row{display:flex;min-width:0}.mb-row.out{justify-content:flex-end}.mb-row.in{justify-content:flex-start}.mb-row.sys{justify-content:center}
+.mb-bubble{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.mb-row.out .mb-bubble{background:#0E3B2C;color:#FFF8E9;border-bottom-right-radius:4px}
+.mb-row.in .mb-bubble{background:#FCFAF3;color:#26332B;border:1px solid #E7DFC9;border-bottom-left-radius:4px}
+.mb-row.sys .mb-bubble{background:#FBEDEA;border:1px solid #D89A8E;color:#8F2F22;font-size:13px;text-align:center;border-radius:999px;padding:6px 16px}
+.mb-who{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;opacity:.85}
+.mb-when{font-size:12px;margin-top:6px;opacity:.75;text-align:right}.mb-row.in .mb-when{text-align:left}
+.mb-empty{padding:24px 18px;color:#66716A;font-size:14.5px;line-height:1.6}
+@media(max-width:860px){.mb-wrap{grid-template-columns:minmax(0,1fr)}.mb-list{max-height:320px}.mb-bubble{max-width:94%}.mb-msgs{padding:14px;max-height:480px}}
 @media(max-width:820px){.crmBox{padding:22px 16px 28px;border-radius:18px}.tabs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding:8px;border-radius:16px}.tabs button{font-size:13px;min-height:44px;padding:9px 8px}}
 </style>
 </head>
@@ -334,7 +360,7 @@ const PAGES = [
   {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
   {id:"ats", label:"ATS Resume Builder", lead:"Resume banao, ATS score aur JD keyword match yahi dekho — details sirf browser me rehti hain, upload nahi hoti.", ownerOnly:true},
   {id:"statewise", label:"State-wise", lead:"State-wise data.", ownerOnly:true},
-  {id:"msgbox", label:"Message Box", lead:"Message Box.", ownerOnly:true},
+  {id:"msgbox", label:"Message Box", lead:"Company, Institute aur Candidate ke replies — chat ki tarah, owner only.", ownerOnly:true},
   {id:"accountsdept", label:"Accounts Department", lead:"Accounts Department — P&L, payment received/made, expenses, ledger, balance sheet, invoice. Actual amount hi dikhega.", ownerOnly:true},
   {id:"accounts", label:"Company Account & Tax", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
   {id:"directorchecklist", label:"Director Compliance Checklist", lead:"Director responsibilities — practice abhi se, Pvt Ltd par yahi data move hoga. Sab calculation auto.", ownerOnly:true},
@@ -390,7 +416,8 @@ async function openPage(id){
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
     else if(id==="myreport") await pageMyReport(body);
     else if(["bookauthors","managebooks","bookspreparing"].includes(id)) pageBooks(body,id);
-    else if(["aimatching","msgbox","payroll","teams","teamdash"].includes(id))
+    else if(id==="msgbox") await pageMsgbox(body);
+    else if(["aimatching","payroll","teams","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="attendance") await pageAttendance(body);
     else if(id==="securitycentre") pageSecurity(body);
@@ -834,6 +861,112 @@ function pageStatewise(body){
   render("");
   $("stateSearch").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
 }
+
+/* Message Box — purana internal chat box, CRM notes/reply se banta hai.
+   Backend se clients/candidates/institutes aate hain; jo record me
+   reply/mail note hai wahi bubble banta hai, fake message nahi. */
+function mbParseWhen(text){
+  const t=String(text||""); let m=t.match(/(\d{4})-(\d{2})-(\d{2})(?:[,T\s]+(\d{1,2}):(\d{2}))?/);
+  const M={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  function ts(d,mo,y,h,mi,ap){h=h||0;mi=mi||0;if(ap){h=h%12;if(/pm/i.test(ap))h+=12;}return Date.UTC(y,mo,d,h-5,mi-30);}
+  if(m)return ts(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),null);
+  m=t.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
+  if(m)return ts(+m[1],M[m[2].toLowerCase()],+m[3],+(m[4]||0),+(m[5]||0),m[6]);
+  m=t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/);
+  if(m)return ts(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),m[6]);
+  return null;
+}
+function mbFmt(ts){return ts?new Date(ts).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})+" IST":"";}
+function mbSegments(notes){
+  const parts=String(notes||"").split(/\r?\n|\s\|\s/)
+    .flatMap(x=>x.split(/(?<!hamara )(?<!our )(?=(?:hamara reply|our reply|reply|bounce|delivery fail(?:ure)?)\s*:)/i))
+    .map(x=>x.trim()).filter(Boolean); const out=[];
+  parts.forEach(part=>{
+    if(/^(source|jd|signal|published|page text|hiring mode|batch)\b/i.test(part))return;
+    const bounce=/\bbounce\b|delivery fail|undeliver|address not found|do not resend/i.test(part);
+    const isOut=/^(hamara reply|our reply|reply mail sent|mail bheja|proposal sent|mail sent)\b/i.test(part)||/reply mail sent|hamara reply/i.test(part);
+    const auto=/auto[- ]?reply|out[- ]of[- ]office|acknowledg/i.test(part);
+    const isIn=/^reply\b/i.test(part)||/^\d{4}-\d{2}-\d{2}\s+reply\b/i.test(part)||/reply aaya|replied|response aaya|whatsapp par (response|baat|discussion|reply)|call aaya/i.test(part);
+    if(!bounce&&!isOut&&!auto&&!isIn)return;
+    out.push({dir:bounce?"sys":isOut?"out":"in",
+      kind:bounce?"Bounce":auto?"Auto-reply":isOut?"Hamara reply":"Reply",
+      channel:/whatsapp/i.test(part)?"WhatsApp":/\bcall\b/i.test(part)?"Call":"Mail",
+      text:part.replace(/^(hamara reply|our reply|reply|bounce|delivery failure?)\s*:\s*/i,"").trim(),
+      ts:mbParseWhen(part)});
+  });
+  return out;
+}
+async function pageMsgbox(body){
+  if(!isOwner()){body.innerHTML='<div class="panel"><h3>Message Box — Owner only</h3><p>Ye screen sirf Owner login par khulti hai.</p></div>';return;}
+  body.innerHTML='<div class="panel"><h3>Message Box</h3><p>Replies backend se aa rahe hain — loading sirf is hisse me hai, baaki tabs chalte rahenge.</p></div>';
+  const settled=await Promise.allSettled([cached("clients","listClients"),cached("candidates","listCandidates"),cached("institutes","listInstitutes")]);
+  if(currentPage!=="msgbox")return;
+  const rowsOf=(r,f)=>r.status==="fulfilled"?(r.value[f]||r.value.rows||r.value.data||[]):[];
+  const sources=[
+    {type:"Company",rows:rowsOf(settled[0],"clients"),name:r=>pick(r,["company","companyName","name"]),sub:r=>metaLine([pick(r,["contactPerson","contact","hrName"]),pick(r,["city","location"]),pick(r,["industry"])])},
+    {type:"Candidate",rows:rowsOf(settled[1],"candidates"),name:r=>pick(r,["name","candidateName","fullName"]),sub:r=>metaLine([pick(r,["profile","role","jobProfile"]),pick(r,["location","city"])])},
+    {type:"Institute",rows:rowsOf(settled[2],"institutes"),name:r=>pick(r,["name","instituteName","company"]),sub:r=>metaLine([pick(r,["city","location"]),pick(r,["type","category"])])}
+  ];
+  let chats=[];
+  sources.forEach(src=>src.rows.forEach((r,i)=>{
+    const notes=[pick(r,["notes","note","remarks","remark"]),pick(r,["lastReply","reply","response"])].filter(Boolean).join("\n");
+    let msgs=mbSegments(notes);
+    const sent=pick(r,["mailSentDate","mailSent","lastMailDate"]);
+    if(sent&&!msgs.some(m=>m.dir==="out"))msgs.push({dir:"out",kind:"Mail sent",channel:"Mail",text:"Mail bheja gaya — "+sent,ts:mbParseWhen(sent)});
+    if(!msgs.length)return;
+    msgs.sort((a,b)=>(a.ts||0)-(b.ts||0));
+    const last=msgs[msgs.length-1];
+    chats.push({key:src.type+"-"+i,type:src.type,name:src.name(r)||src.type,sub:src.sub(r),
+      status:pick(r,["status","workflowStatus","stage"]),msgs:msgs,lastTs:last.ts||0,
+      search:(src.name(r)+" "+src.sub(r)+" "+pick(r,["status"])+" "+msgs.map(m=>m.text).join(" ")).toLowerCase()});
+  }));
+  chats.sort((a,b)=>b.lastTs-a.lastTs);
+  const failed=settled.filter(x=>x.status==="rejected").length;
+  let filter="All",selected=chats.length?chats[0].key:"";
+  body.innerHTML='<div class="grid">'+tile("Total chats",fmtNum(chats.length))
+    +tile("Company",fmtNum(chats.filter(c=>c.type==="Company").length))
+    +tile("Candidate",fmtNum(chats.filter(c=>c.type==="Candidate").length))
+    +tile("Institute",fmtNum(chats.filter(c=>c.type==="Institute").length))+'</div>'
+    +'<div class="panel"><h3>Message Box</h3><p>Company, Institute aur Candidate ke asal replies. Search ya filter se chat kholo.</p>'
+    +(failed?'<p style="margin-top:8px">Kuch data backend se abhi nahi aaya — jo aaya hai wahi dikh raha hai, fake nahi.</p>':"")
+    +'<div class="chips" id="mbChips"></div>'
+    +'<div class="toolbar"><input id="mbSearch" type="search" placeholder="Search company, candidate, institute, reply…">'
+    +'<button class="btn small" type="button" id="mbRefresh">Refresh</button>'
+    +'<button class="btn small ghost" type="button" id="mbClear">Clear</button></div>'
+    +'<p class="lead" id="mbCount"></p><div class="mb-wrap"><div class="mb-list" id="mbList"></div><div class="mb-thread" id="mbThread"></div></div></div>';
+  const chips=$("mbChips"),listBox=$("mbList"),thread=$("mbThread"),search=$("mbSearch");
+  ["All","Company","Candidate","Institute","Discussion"].forEach(f=>{
+    const b=document.createElement("button");b.type="button";b.textContent=f;if(f===filter)b.classList.add("active");
+    b.onclick=()=>{filter=f;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));render();};chips.appendChild(b);
+  });
+  function visible(){
+    const q=search.value.trim().toLowerCase();
+    return chats.filter(c=>(filter==="All"||c.type===filter||(filter==="Discussion"&&/discussion/i.test(c.status||"")))&&(!q||c.search.includes(q)));
+  }
+  function render(){
+    const rows=visible();
+    $("mbCount").textContent=fmtNum(rows.length)+" / "+fmtNum(chats.length)+" chats";
+    if(!rows.some(c=>c.key===selected))selected=rows.length?rows[0].key:"";
+    listBox.innerHTML=rows.length?rows.slice(0,100).map(c=>{
+      const last=c.msgs[c.msgs.length-1];
+      return '<button type="button" class="mb-item'+(c.key===selected?" active":"")+'" data-mb-key="'+esc(c.key)+'">'
+        +'<span class="mb-item-top"><span class="mb-item-name">'+esc(c.name)+'</span><span class="mb-item-time">'+esc(mbFmt(last.ts))+'</span></span>'
+        +'<span class="mb-item-sub">'+esc(last.text)+'</span>'
+        +'<span class="mb-item-meta"><span class="pill">'+esc(c.type)+'</span>'+(c.status?'<span class="pill">'+esc(c.status)+'</span>':"")+'</span></button>';
+    }).join(""):'<div class="mb-empty">Koi chat match nahi hui. Search badal kar dekho, ya Refresh karo.</div>';
+    const chat=rows.find(c=>c.key===selected);
+    thread.innerHTML=!chat?'<div class="mb-empty">Chat chuno — poora reply yaha dikhega.</div>'
+      :'<div class="mb-thread-head"><h4>'+esc(chat.name)+'</h4><p class="sub">'+esc(metaLine([chat.type,chat.sub,chat.status]))+'</p></div>'
+      +'<div class="mb-msgs">'+chat.msgs.map(m=>'<div class="mb-row '+m.dir+'"><div class="mb-bubble"><div class="mb-who">'+esc(m.kind+" · "+m.channel)+'</div>'+esc(m.text)+(m.ts?'<div class="mb-when">'+esc(mbFmt(m.ts))+'</div>':"")+'</div></div>').join("")+'</div>';
+    const box=thread.querySelector(".mb-msgs");if(box)box.scrollTop=box.scrollHeight;
+  }
+  search.addEventListener("input",render);
+  $("mbClear").onclick=()=>{search.value="";filter="All";chips.querySelectorAll("button").forEach((x,i)=>x.classList.toggle("active",i===0));render();};
+  $("mbRefresh").onclick=()=>{delete cache.clients;delete cache.candidates;delete cache.institutes;openPage("msgbox");};
+  listBox.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mb-key]");if(b){selected=b.dataset.mbKey;render();}});
+  render();
+}
+
 function pagePending(body,title,text,tab){
   body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
 }
