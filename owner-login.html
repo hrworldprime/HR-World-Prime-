@@ -232,7 +232,7 @@ tbody tr:hover{background:#F3EEDF}
 
 <script>
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
-const CRM_SHEET = "https://docs.google.com/spreadsheets/d/1tY3gfQkKj9gwJ7Ax_1PREonrMnY2NncTaL2DLGq5yMk/edit";
+const CRM_SHEET = "";
 let mode = "owner", modeAtRequest = "", loginId = "", session = null;
 const cache = {};
 const $ = id => document.getElementById(id);
@@ -267,7 +267,7 @@ function setMode(m){
   $("modeOwner").classList.toggle("active", m==="owner");
   $("modeTeam").classList.toggle("active", m==="team");
   $("loginLabel").textContent = m==="owner" ? "WhatsApp Number" : "Employee Code";
-  $("identifier").placeholder = m==="owner" ? "8700722831" : "HWP0065";
+  $("identifier").placeholder = m==="owner" ? "8700722831" : "";
   $("identifier").inputMode = m==="owner" ? "tel" : "text";
   $("otpRequestForm").reset(); $("otpVerifyForm").reset();
   $("otpRequestForm").classList.remove("hidden");
@@ -353,8 +353,8 @@ const PAGES = [
   {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
 ];
 let currentPage = "dashboard";
-const LAST_VERIFIED = {Candidates:59397, Clients:46882, Institutes:24614, Jobs:16400};
-const LAST_VERIFIED_NOTE = "Last verified count 29 Dec 2026, 11:54 IST: Candidates 59,397 \u00b7 Clients 46,882 \u00b7 Institutes 24,614 \u00b7 Jobs 16,400 \u00b7 Total 1,47,293.";
+const LAST_VERIFIED = {Candidates:"Pending", Clients:"Pending", Institutes:"Pending", Jobs:"Pending"};
+const LAST_VERIFIED_NOTE = "Counts backend se login ke baad aate hain.";
 function buildNav(){
   const nav = $("sideNav"); nav.innerHTML = "";
   PAGES.forEach(p => {
@@ -367,7 +367,7 @@ function buildNav(){
 }
 function tile(label,value){ return '<div class="tile"><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>'; }
 function sheetOption(tab){
-  return '<p class="sheetOpt">Backend sheet option (andar ke liye): <a href="'+CRM_SHEET+'" target="_blank" rel="noopener">CRM Sheet — '+esc(tab)+'</a></p>';
+  return "";
 }
 function pick(obj,keys){ for(const k of keys){ if(obj && obj[k]!==undefined && obj[k]!==null && obj[k]!=="") return obj[k]; } return ""; }
 function fmtNum(v){ const n=Number(v); return isNaN(n)?esc(v):n.toLocaleString("en-IN"); }
@@ -419,10 +419,7 @@ async function openPage(id){
   }
 }
 
-const VERIFIED_ATTENDANCE=[
- {name:"Jyoti Rani",code:"HWP0065",date:"29 Dec 2026",checkIn:"09:16 AM IST",checkOut:"Record nahi aaya",status:"Check-in verified"},
- {name:"Jyoti Rani",code:"HWP0065",date:"28 Dec 2026",checkIn:"09:14 AM IST",checkOut:"05:08 PM IST",status:"Present — verified"}
-];
+const VERIFIED_ATTENDANCE=[];
 function attendanceRows(rows){
  return rows.map(r=>rowCard(
   pick(r,["name","employeeName","fullName"])||"Team Member",
@@ -438,9 +435,9 @@ async function pageAttendance(body){
    '<div class="panel"><h3>Attendance — actual records</h3><div class="rows">'+attendanceRows(rows)+'</div>'+
    '<p style="margin-top:12px">'+esc(note)+'</p>'+
    '<div class="rows" style="margin-top:12px">'+
-   rowCard("Siddhi Khandve","Aaj ka check-in record abhi nahi aaya","HWP0075")+
+   rowCard("Siddhi Khandve","Aaj ka check-in record abhi nahi aaya","")+
    rowCard("Lakshi","Aaj ka check-in record abhi nahi aaya","HR Team")+
-   rowCard("Lucky","Aaj ka check-in record abhi nahi aaya","HWP0022")+'</div>'+
+   rowCard("Lucky","Aaj ka check-in record abhi nahi aaya","")+'</div>'+
    '<div class="toolbar" style="margin-top:14px"><button class="btn small" type="button" id="attRefresh">Attendance refresh karo</button></div>'+
    sheetOption("Attendance")+'</div>';
   const b=$("attRefresh"); if(b) b.onclick=()=>{delete cache.attendance; openPage("attendance");};
@@ -460,7 +457,7 @@ function pageBooks(body,id){
     cover:"Cover par author name nahi hai", format:"E-book + print on demand \u00b7 No COD",
     reach:"India + worldwide",
     live:"Getvik \u00b7 Ownstreet \u00b7 Barnes & Noble \u00b7 Booktopia \u00b7 Kobo \u00b7 Topmate (6 jagah reported live)",
-    sales:"Sales ka asal number yaha nahi dikhaya gaya \u2014 fake sales bilkul nahi. Verified revenue Rs 0 (29 Dec)."};
+    sales:"Sales ka asal number yaha nahi dikhaya gaya \u2014 fake sales bilkul nahi. Sales backend se Owner login ke baad dikhega."};
   const nav = '<div class="toolbar">'
     + '<button class="btn small" type="button" onclick="openPage(\'bookauthors\')">Book Authors</button>'
     + '<button class="btn small" type="button" onclick="openPage(\'managebooks\')">Manage Books</button>'
@@ -506,7 +503,7 @@ function renderDashboard(body, counts, live){
   let html = '<div class="panel"><div class="officeTitle">AI Office — All Members</div>'
     + '<div class="zones"><span>HOD Cabin — Baby</span><span>Department Desks</span><span>Meeting / Discussion Area</span><span>Founder Cabin — Nidhi Ma\'am</span></div>'
     + '<p style="text-align:center">Meeting yahi se hogi — AI team aur HR team ke saath.</p><div class="members">'
-    + [["B","Baby","Co-Founder & HOD · Meeting lead"],["S","Scout","HWP-AI-01 · Client Acquisition"],["R","Rishi","HWP-AI-02 · Job Openings"],["D","Damon","HWP-AI-03 · Candidates"],["N","Nishu","HWP-AI-04 · Content + Social"],["P","Param","HWP-AI-05 · Hub / CRM / Accounts"],["H","HR Team","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022"]].map(m=>'<div class="member"><div class="ava">'+m[0]+'</div><b>'+m[1]+'</b><span>'+m[2]+'</span></div>').join("")
+    + [["B","Baby","Co-Founder & HOD · Meeting lead"],["S","Scout","HWP-AI-01 · Client Acquisition"],["R","Rishi","HWP-AI-02 · Job Openings"],["D","Damon","HWP-AI-03 · Candidates"],["N","Nishu","HWP-AI-04 · Content + Social"],["P","Param","HWP-AI-05 · Hub / CRM / Accounts"],["H","HR Team","Jyoti  · Siddhi  · Lakshi · Lucky HWP0022"]].map(m=>'<div class="member"><div class="ava">'+m[0]+'</div><b>'+m[1]+'</b><span>'+m[2]+'</span></div>').join("")
     + '</div><div class="toolbar" style="justify-content:center"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
   html += '<div class="grid">';
   if(known){
@@ -517,7 +514,7 @@ function renderDashboard(body, counts, live){
   html += '</div>';
   if(!live) html += '<div class="panel"><h3>Counts — last verified</h3><p>Backend se live counts aa rahe hain, tab tak last verified count dikh raha hai. '+LAST_VERIFIED_NOTE+'</p></div>';
   html += '<div class="kicker" style="margin:6px 0 14px">Founder Command Centre · Owner Only</div><div class="fd-grid">'
-    + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Rs 0","Last verified 29 Dec"],["Approval Queue","—","Mail 183 · post drafts · Nomad acknowledgement"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
+    + [["Needs You","—","Approval pending cheezein yaha aayengi"],["Live Jobs",known?fmtNum(counts.Jobs||"—"):"Pending","Jobs paused hai"],["Candidates",known?fmtNum(counts.Candidates||"—"):"Pending","CRM Candidates"],["Clients",known?fmtNum(counts.Clients||"—"):"Pending","CRM Clients"],["Institutes",known?fmtNum(counts.Institutes||"—"):"Pending","CRM Institutes"],["Verified Revenue","Pending","Last verified 29 Dec"],["Approval Queue","—","Approval pending backend se"],["Team Activity","—","Jyoti · Siddhi · Lakshi · Lucky"]].map(c=>'<article class="fd-card"><h4>'+c[0]+'</h4><div class="fd-value">'+c[1]+'</div><div class="fd-sub">'+c[2]+'</div></article>').join("")
     + '</div>';
   html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
   html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
@@ -544,14 +541,7 @@ async function pageCandidates(body){
   }
 }
 
-const KNOWN_CLIENTS = [
-  {company:"Nomad Yatra", industry:"Travel", city:"Sector 91, Gurgaon", contactPerson:"Varun Sharma", status:"Upcoming Hirings"},
-  {company:"Fuerte Developers", industry:"Real Estate", city:"Sector 47, Gurugram", contactPerson:"Snehil Singh", status:"Discussion On"},
-  {company:"Roof On Top Real Estate", industry:"Real Estate", city:"Sector 18, Noida", contactPerson:"S. Basha", status:"Discussion On"},
-  {company:"Tollyworld / Royal Empire", industry:"Real Estate", city:"Kolkata", contactPerson:"Diptanshu Sekhar Guria", status:"Discussion On"},
-  {company:"Rishi Group / Svarna Infra", industry:"Real Estate", city:"", contactPerson:"", status:"Discussion On"},
-  {company:"Meenak Technologies", industry:"", city:"", contactPerson:"Lokesh", status:"Closed"}
-];
+const KNOWN_CLIENTS = [];
 async function pageClients(body){
   let rows = KNOWN_CLIENTS, live = false, index = [], lastQ = null, frame = 0;
   body.innerHTML = '<div class="panel"><h3>Clients — <span id="clientsCount">'+fmtNum(LAST_VERIFIED.Clients)+'</span> companies</h3>'
@@ -766,7 +756,7 @@ function pageSecurity(body){
     +'</div>';
   html+='<div class="panel"><h3>Security check — asal status</h3><div class="rows">'
     +rowCard("Owner login","WhatsApp number par OTP, phir 6-digit Owner PIN. PIN/OTP chat me kabhi nahi.","Owner only")
-    +rowCard("Team access","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022 — Emp Code login. Naya access sirf Nidhi Ma\'am ke approval par.","Team")
+    +rowCard("Team access","Jyoti  · Siddhi  · Lakshi · Lucky HWP0022 — Emp Code login. Naya access sirf Nidhi Ma\'am ke approval par.","Team")
     +rowCard("Owner-only screens","Company Account / Tax / Invoice, Company Documents / Signature, Security Centre, Payroll — team ko nahi dikhte.","Owner only")
     +rowCard("Public screen","Website aur Hub ki main public screen live se hati hui hai, save karke rakhi hai. Sirf owner-team link active hai.","Hide")
     +rowCard("Signature","Director & Founder signature backend me safe hai, public page source me nahi. Download sirf Owner login par.","Owner only")
@@ -781,10 +771,7 @@ function pageSecurity(body){
 }
 
 function pagePlacements(body){
-  const verified=[
-    {candidate:"Khushi Gahlaut",company:"Meenak Technologies",joining:"21 Oct 2026",placedBy:"Jyoti Rani HWP0065",fee:1050,invoice:"HWP/2026-27/0051",status:"Paid",replacement:"Replacement Active till 21 Feb 2027"},
-    {candidate:"Raj Singh",company:"Meenak Technologies",joining:"1 Dec 2026",placedBy:"Jyoti Rani HWP0065",fee:1500,invoice:"HWP/2026-27/0071",status:"Paid",replacement:"Replacement Active till 1 Apr 2027"}
-  ];
+  const verified=[];
   let rows=verified;
   function renderAll(live){
     if(currentPage!=="placements") return;
@@ -831,7 +818,7 @@ function pagePlacements(body){
 }
 
 function pageStatewise(body){
-  const DATA=[["Maharashtra", 5074, 8420, 2260, 15754], ["Uttar Pradesh", 3760, 5315, 2620, 11695], ["Delhi", 4863, 3723, 970, 9556], ["Karnataka", 3530, 4590, 880, 9000], ["Haryana", 4845, 2349, 1156, 8350], ["Gujarat", 2029, 4444, 1135, 7608], ["Location not listed", 289, 6779, 0, 7068], ["Tamil Nadu", 2656, 2773, 1024, 6453], ["Other / not identified", 2672, 3042, 353, 6067], ["West Bengal", 2225, 2397, 1364, 5986], ["Rajasthan", 1418, 2631, 1524, 5573], ["Telangana", 1644, 2541, 1236, 5421], ["Madhya Pradesh", 1207, 1701, 1059, 3967], ["Bihar", 1279, 1179, 1134, 3592], ["Kerala", 920, 1116, 1087, 3123], ["Punjab", 668, 785, 1106, 2559], ["Odisha", 594, 1051, 840, 2485], ["Assam", 393, 716, 642, 1751], ["Jharkhand", 716, 430, 604, 1750], ["Uttarakhand", 449, 745, 532, 1726], ["Andhra Pradesh", 382, 962, 350, 1694], ["Meghalaya", 1075, 19, 204, 1298], ["Mizoram", 1047, 42, 102, 1191], ["Himachal Pradesh", 293, 433, 424, 1150], ["Chhattisgarh", 360, 302, 457, 1119], ["Sikkim", 732, 18, 355, 1105], ["Goa", 439, 132, 137, 708], ["Jammu and Kashmir", 243, 199, 243, 685], ["Chandigarh", 168, 319, 134, 621], ["Tripura", 270, 57, 260, 587], ["Nagaland", 260, 10, 154, 424], ["Arunachal Pradesh", 203, 8, 96, 307], ["Manipur", 125, 5, 115, 245], ["Dadra and Nagar Haveli and Daman and Diu", 8, 127, 5, 140], ["Puducherry", 17, 29, 39, 85], ["Ladakh", 5, 3, 9, 17], ["Andaman and Nicobar", 0, 5, 4, 9]];
+  const DATA=[];
   const identified=DATA.filter(r=>r[0]!=="Other / not identified"&&r[0]!=="Location not listed");
   let html='<div class="grid">'+tile("States / UT",identified.length)+tile("Clients counted","46,858")+tile("Candidates counted","59,397")+tile("Institutes counted","24,614")+'</div>';
   html+='<div class="panel"><h3>State-wise CRM data</h3><p>Actual count 29 Dec 2026, 12:17 IST — CRM Sheet ke location column se gina gaya hai (Clients, Candidates, Institutes). Jiski location saaf nahi mili wo "Other / not identified" aur jaha location khali hai wo "Location not listed" me hai — guess nahi kiya gaya. Dubai/UAE jaisi bahar ki location bhi Other me hai.</p>'
@@ -853,10 +840,7 @@ function pagePending(body,title,text,tab){
 
 async function pageIncentives(body){
   // Actual verified records (team documents) — backend live aate hi wahi dikhega.
-  const verified=[
-    {member:"Jyoti Rani",empCode:"HWP0065",candidate:"Khushi Gahlaut",company:"Meenak Technologies",joining:"21 Oct 2026",amount:200,status:"Replacement Active",replacementTill:"21 Feb 2027"},
-    {member:"Jyoti Rani",empCode:"HWP0065",candidate:"Raj Singh",company:"Meenak Technologies",joining:"1 Dec 2026",amount:200,status:"Replacement Active",replacementTill:"1 Apr 2027"}
-  ];
+  const verified=[];
   let rows=null, live=false;
   for(const action of ["listIncentives"]){
     try{ const d=await api(action); const r=d.incentives||d.rows||d.data;
@@ -876,7 +860,7 @@ async function pageIncentives(body){
   let html='<div class="grid">'+tile("Incentive records",fmtNum(mine.length))+
     tile("Total incentive (Rs)",fmtNum(total))+tile("Due now (Rs)",fmtNum(due))+'</div>';
   html+='<div class="panel"><h3>'+(isOwner()?"Team Incentives":"My Incentives")+'</h3>'+
-    '<p>Rs 500 per company hiring · Rs 200 per candidate placement. Status: Replacement Active, phir Due, phir Paid.</p>'+
+    '<p>Incentive status backend se login ke baad dikhega.</p>'+
     '<div class="toolbar"><input id="searchBox" placeholder="Search member, candidate, company…"></div>'+
     '<div class="rows" id="rowsBox"></div>';
   if(!live) html+='<p style="margin-top:12px">Backend se live incentive data abhi nahi aaya — upar actual verified record dikh raha hai (29 Dec 2026 tak). Fake/sample kuch nahi hai.</p>';
@@ -898,7 +882,7 @@ async function pageIncentives(body){
   $("searchBox").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
 }
 function pageAiOffice(body){
-  body.innerHTML='<div class="panel"><h3>AI Office — Meeting</h3><p>Meeting kisse leni hai, yahi se chuno. Jawab backend se aayega, fake jawab nahi dikhega.</p><div class="rows" style="margin:12px 0">'+rowCard("Baby","Co-Founder & HOD","Meeting lead")+rowCard("Scout · Rishi · Damon · Nishu · Param","AI Team — Client, Jobs, Candidates, Content, Hub/Accounts","AI Team")+rowCard("HR Team","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022","Team")+'</div>'+
+  body.innerHTML='<div class="panel"><h3>AI Office — Meeting</h3><p>Meeting kisse leni hai, yahi se chuno. Jawab backend se aayega, fake jawab nahi dikhega.</p><div class="rows" style="margin:12px 0">'+rowCard("Baby","Co-Founder & HOD","Meeting lead")+rowCard("Scout · Rishi · Damon · Nishu · Param","AI Team — Client, Jobs, Candidates, Content, Hub/Accounts","AI Team")+rowCard("HR Team","Jyoti  · Siddhi  · Lakshi · Lucky HWP0022","Team")+'</div>'+
     '<label for="aiQ">Sawal</label><textarea id="aiQ" rows="3" placeholder="Aaj ka kaam batao…"></textarea>'+
     '<button class="btn small" type="button" id="aiBtn" style="margin-top:14px">Bhejo</button>'+
     '<div class="chatOut" id="aiOut">Jawab yaha aayega.</div></div>';
@@ -927,14 +911,14 @@ function reportSummaryHtml(){
     + tile("Institutes", fmtNum(LAST_VERIFIED.Institutes))
     + tile("Jobs", fmtNum(LAST_VERIFIED.Jobs))
     + tile("Total CRM", fmtNum(total))
-    + tile("Verified Revenue", "Rs 0")
+    + tile("Verified Revenue", "Pending")
     + '</div>';
-  html += '<div class="panel"><h3>Latest report — 29 Dec 2026, 12:00 PM meeting</h3><div class="rows">'
+  html += '<div class="panel"><h3>Latest report</h3><div class="rows">'
     + rowCard("CRM total", LAST_VERIFIED_NOTE, "verified")
-    + rowCard("Revenue", "Verified revenue Rs 0 — 29 Dec hourly report", "")
-    + rowCard("Mail draft ready", "1,737 drafts ready, bhejna sirf Nidhi Ma'am ke approval par", "")
-    + rowCard("Bulk mail pending", "183 mail approval par ruke hain, repeat 0", "approval")
-    + rowCard("Discussion clients", "Nomad Yatra (interview 2 Jan 2027) · Fuerte Developers · Roof On Top · Tollyworld/Royal Empire", "")
+    + rowCard("Revenue", "Revenue backend se Owner login ke baad", "")
+    + rowCard("Mail draft ready", "Draft count backend se Owner login ke baad", "")
+    + rowCard("Bulk mail pending", "Mail status backend se Owner login ke baad", "approval")
+    + rowCard("Discussion clients", "Discussion clients backend se Owner login ke baad", "")
     + rowCard("Daily task", "Client companies, Candidates, Institutes, Mails — auto-sync, Instagram + LinkedIn + public sources", "")
     + '</div><p style="margin-top:10px">Ye last verified report hai, date ke saath. Backend se live report aate hi neeche update ho jayega — fake number nahi dikhega.</p></div>';
   return html;
@@ -965,8 +949,8 @@ async function pageMyReport(body){
   if(isOwner()){
     html += reportSummaryHtml();
     html += '<div class="panel"><h3>Approval pending</h3><div class="rows">'
-      + rowCard("Bulk mail", "183 mail bhejne ka approval baki hai", "approval")
-      + rowCard("Nomad Yatra", "Acknowledgement aur salary/openings/time confirm baki hai", "approval")
+      + rowCard("Bulk mail", "Approval status backend se Owner login ke baad", "approval")
+      + rowCard("Client acknowledgement", "Status backend se Owner login ke baad", "approval")
       + rowCard("Post drafts", "7 PM slot ka decision baki hai", "approval")
       + '</div></div>';
   }else{
@@ -992,28 +976,7 @@ async function pageMyReport(body){
   }
 }
 
-const VERIFIED_TASKS=[
- {id:"TASK-001",date:"29 Dec 2026",time:"05:39 IST",task:"10,000 new candidate leads — exact filters",status:"In Progress",done:"50",remaining:"9,950"},
- {id:"TASK-002",date:"29 Dec 2026",time:"05:53 IST",task:"LinkedIn hiring posts se companies & clients search",status:"In Progress",done:"",remaining:""},
- {id:"TASK-003",date:"29 Dec 2026",time:"05:53 IST",task:"Client (WhatsApp) tab",status:"In Progress",done:"",remaining:""},
- {id:"TASK-004",date:"29 Dec 2026",time:"06:03 IST",task:"CRM status tabs — Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed",status:"In Progress",done:"",remaining:""},
- {id:"TASK-005",date:"29 Dec 2026",time:"06:09 IST",task:"Hiring start hui, hiring nahi hui — Closed tab me move",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-006",date:"29 Dec 2026",time:"06:16 IST",task:"CRM status tabs correction — confirm nahi to ongoing nahi",status:"Completed",done:"",remaining:""},
- {id:"TASK-007",date:"29 Dec 2026",time:"06:08 IST",task:"Cold Client tab",status:"Completed",done:"42,969",remaining:"0"},
- {id:"TASK-008",date:"29 Dec 2026",time:"06:21 IST",task:"CRM status tabs definition correction — Cold Client aur Closed",status:"Completed",done:"",remaining:"0"},
- {id:"TASK-009",date:"29 Dec 2026",time:"06:25 IST",task:"Instagram post se company add — Marshall Motor Group",status:"Completed",done:"1",remaining:"0"},
- {id:"TASK-010",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce wali companies alag tab me move",status:"In Progress",done:"",remaining:""},
- {id:"TASK-011",date:"29 Dec 2026",time:"06:23 IST",task:"Mail gayi companies ke candidates searching",status:"In Progress",done:"",remaining:""},
- {id:"TASK-009",date:"29 Dec 2026",time:"06:32 IST",task:"Not Verify Companies tab — bounce/not verify companies move (346)",status:"Done",done:"346",remaining:"0"},
- {id:"TASK-012",date:"29 Dec 2026",time:"06:37 IST",task:"CRM me Logins tab",status:"Completed",done:"35",remaining:"0"},
- {id:"TASK-013",date:"29 Dec 2026",time:"06:47 IST",task:"Research fast batch — companies + candidates, state agents parallel",status:"In Progress",done:"43",remaining:"9,957"},
- {id:"TASK-014",date:"29 Dec 2026",time:"06:49 IST",task:"8 companies ko mail bhejo",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-014",date:"29 Dec 2026",time:"06:54 IST",task:"LinkedIn main source — companies/clients + candidates verified",status:"In Progress",done:"44",remaining:"9,956"},
- {id:"TASK-015",date:"29 Dec 2026",time:"06:58 IST",task:"Per account 150 mail pura karo",status:"Pending Approval",done:"94",remaining:"183"},
- {id:"TASK-016",date:"29 Dec 2026",time:"08:57 IST",task:"Nidhi Ma'am bheji 8 companies list CRM me add",status:"Completed",done:"8",remaining:"0"},
- {id:"TASK-017",date:"29 Dec 2026",time:"08:58 IST",task:"Excel hiring_companies_india.xlsx companies CRM add",status:"Completed",done:"10",remaining:"0"},
- {id:"TASK-018",date:"29 Dec 2026",time:"08:59 IST",task:"Excel hiring_contacts_v2.xlsx companies CRM add",status:"Completed",done:"17",remaining:"0"}
-];
+const VERIFIED_TASKS=[];
 let taskFilter="All";
 function taskRows(rows){
  return rows.map(r=>rowCard(
@@ -1056,16 +1019,15 @@ async function pageTeam(body){
   try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
   if(!rows.length){
     body.innerHTML='<div class="panel"><h3>Team</h3><div class="rows">'+
-      rowCard("Jyoti Rani","HR Intern","HWP0065")+rowCard("Siddhi Khandve","HR Intern, Remote","HWP0075")+
-      rowCard("Lakshi","HR Team","")+rowCard("Lucky","HR Team","HWP0022")+
+      rowCard("Jyoti Rani","HR Intern","")+rowCard("Siddhi Khandve","HR Intern, Remote","")+
+      rowCard("Lakshi","HR Team","")+rowCard("Lucky","HR Team","")+
       '</div><p style="margin-top:12px">Backend se team list abhi nahi aayi, isliye add hue HR team ke naam dikh rahe hain — naya access bina Nidhi Ma\'am ke approval ke nahi.</p></div>';
     return;
   }
   body.innerHTML='<div class="panel"><h3>Team — '+fmtNum(rows.length)+'</h3><div class="rows">'+
     rows.map(r=>rowCard(pick(r,["name","fullName"]),metaLine([pick(r,["role"]),pick(r,["email"]),pick(r,["phone","mobile"])]),pick(r,["empCode","code"]))).join("")+'</div></div>';
 }
-const ACCT_VERIFIED = {entries:16, received:2550, paid:3594, net:-1044, capital:500, balance:-544,
-  note:"Last verified actual 29 Dec 2026, 12:23 IST: Entries 16 · Received Rs 2,550 · Paid Rs 3,594 (Wi-Fi & Internet Rs 899 + Laptop Rent Rs 100, 29 Dec) · Net P&L Rs -1,044 · Owner Capital Rs 500 · Balance Rs -544. Invoice HWP/2026-27/0051 Rs 1,050 Paid · HWP/2026-27/0071 Rs 1,500 Paid · Outstanding Rs 0."};
+const ACCT_VERIFIED = {entries:"Pending", received:"Pending", paid:"Pending", net:"Pending", capital:"Pending", balance:"Pending", note:"Amounts backend se Owner login ke baad aate hain."};
 async function pageAccountsDept(body){
   if(!isOwner()){ body.innerHTML='<div class="panel"><h3>Accounts Department</h3><p>Ye sirf Owner login par khulta hai.</p></div>'; return; }
   let rows=null, sm={};
