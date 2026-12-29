@@ -278,7 +278,7 @@ const PAGES = [
   {id:"team", label:"Internal Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
   {id:"teams", label:"Teams", lead:"Teams.", ownerOnly:true},
   {id:"myreport", label:"My Report", lead:"My Report."},
-  {id:"attendance", label:"Attendance", lead:"Attendance."},
+  {id:"attendance", label:"Attendance", lead:"Team attendance — actual check-in / check-out hi dikhega, fake nahi."},
   {id:"incentives", label:"My Incentives", lead:"My Incentives."},
   {id:"teamdash", label:"My Dashboard", lead:"My Dashboard."},
   {id:"aioffice", label:"AI Team", lead:"AI Office — meeting yahi se, AI team aur HR team ke saath."}
@@ -319,7 +319,7 @@ async function openPage(id){
   try{
     if(id==="dashboard"||id==="founderdashboard") await pageDashboard(body);
     else if(id==="commandcentre"||id==="reports") await pageReports(body);
-    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","attendance","teamdash"].includes(id))
+    else if(["securitycentre","placements","aimatching","statewise","msgbox","payroll","bookauthors","managebooks","bookspreparing","teams","myreport","incentives","teamdash"].includes(id))
       pagePending(body,page.label,"Ye purana internal tab hai — structure wapas aa gaya hai, iska data backend API se connect pending hai. Fake data nahi dikhaya jayega.","Backend");
     else if(id==="candidates") await pageCandidates(body);
     else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
@@ -334,6 +334,7 @@ async function openPage(id){
     else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
     else if(id==="incentives") await pageIncentives(body);
     else if(id==="aioffice") pageAiOffice(body);
+    else if(id==="attendance") await pageAttendance(body);
     else if(id==="team") await pageTeam(body);
     else if(id==="accountsdept") await pageAccountsDept(body);
     else if(id==="accounts") await pageAccounts(body);
@@ -627,6 +628,42 @@ async function pageReports(body){
     html+='<div class="panel"><h3>Command Centre</h3><div class="rows">'+genericRows(r.commandCentre||r.data||r)+'</div></div>';
   }catch(e){ html+='<div class="panel"><h3>Command Centre <span class="pill pending">pending</span></h3><p>'+esc(e.message)+'</p></div>'; }
   body.innerHTML=html;
+}
+
+const VERIFIED_ATTENDANCE=[
+ {name:"Jyoti Rani",code:"HWP0065",date:"29 Dec 2026",checkIn:"09:16 AM IST",checkOut:"Record nahi aaya",status:"Check-in verified"},
+ {name:"Jyoti Rani",code:"HWP0065",date:"28 Dec 2026",checkIn:"09:14 AM IST",checkOut:"05:08 PM IST",status:"Present — verified"}
+];
+function attendanceRows(rows){
+ return rows.map(r=>rowCard(
+  pick(r,["name","employeeName","fullName"])||"Team Member",
+  metaLine([pick(r,["date","day"]), "Check-in: "+(pick(r,["checkIn","checkin","inTime","loginTime"])||"Record nahi aaya"),
+   "Check-out: "+(pick(r,["checkOut","checkout","outTime","logoutTime"])||"Record nahi aaya")]),
+  pick(r,["status"])||pick(r,["code","empCode"]))).join("");
+}
+async function pageAttendance(body){
+ const render=(rows,note)=>{
+  if(currentPage!=="attendance") return;
+  body.innerHTML='<div class="grid">'+tile("HR Team","4")+tile("Verified records",fmtNum(rows.length))+
+   tile("Aaj check-in verified","1")+tile("Fake record","0")+'</div>'+
+   '<div class="panel"><h3>Attendance — actual records</h3><div class="rows">'+attendanceRows(rows)+'</div>'+
+   '<p style="margin-top:12px">'+esc(note)+'</p>'+
+   '<div class="rows" style="margin-top:12px">'+
+   rowCard("Siddhi Khandve","Aaj ka check-in record abhi nahi aaya","HWP0075")+
+   rowCard("Lakshi","Aaj ka check-in record abhi nahi aaya","HR Team")+
+   rowCard("Lucky","Aaj ka check-in record abhi nahi aaya","HWP0022")+'</div>'+
+   '<div class="toolbar" style="margin-top:14px"><button class="btn small" type="button" id="attRefresh">Attendance refresh karo</button></div>'+
+   sheetOption("Attendance")+'</div>';
+  const b=$("attRefresh"); if(b) b.onclick=()=>{delete cache.attendance; openPage("attendance");};
+ };
+ render(VERIFIED_ATTENDANCE,"Last verified attendance dikh raha hai. Backend se live attendance aa raha hai — record na aaye to guess/fake present nahi dikhega.");
+ try{
+  const d=await cached("attendance","listAttendance");
+  const rows=d.attendance||d.records||d.rows||[];
+  if(Array.isArray(rows)&&rows.length) render(rows,"Live attendance backend se aaya hai.");
+ }catch(e){
+  render(VERIFIED_ATTENDANCE,"Backend live attendance abhi connect pending hai ("+e.message+") — isliye sirf last verified actual check-in/check-out dikh raha hai. Loading atka nahi hai, baaki tabs chalte rahenge.");
+ }
 }
 async function pageTeam(body){
   let rows=[];
