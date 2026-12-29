@@ -4,43 +4,86 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>HWP AI HUB — Owner &amp; Team Login</title>
+<title>HWP AI HUB — Owner Workspace</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#0b2e24 0%,#123f31 55%,#0b2e24 100%);min-height:100vh;color:#f5efdd;padding:20px 14px 40px}
-.wrap{max-width:520px;margin:0 auto}
-.brand{text-align:center;margin:18px 0 6px;font-size:13px;letter-spacing:3px;color:#e8c66a;font-weight:700}
-h1{text-align:center;font-size:26px;margin-bottom:6px}
-.sub{text-align:center;color:#cfe3d6;font-size:14px;margin-bottom:22px;line-height:1.5}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(232,198,106,.35);border-radius:18px;padding:22px 18px;backdrop-filter:blur(6px)}
-.toggle{display:flex;gap:8px;margin-bottom:18px}
-.toggle button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(232,198,106,.5);background:transparent;color:#f5efdd;font-size:15px;font-weight:600;cursor:pointer}
-.toggle button.active{background:#e8c66a;color:#123f31}
-label{display:block;font-size:13px;color:#cfe3d6;margin:14px 0 6px;font-weight:600}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font-size:17px;outline:none}
-input:focus{border-color:#e8c66a}
-.btn{width:100%;padding:15px;margin-top:20px;border:none;border-radius:12px;background:#e8c66a;color:#123f31;font-size:16px;font-weight:700;cursor:pointer}
-.btn:disabled{opacity:.55}
-.msg{margin-top:14px;font-size:14px;line-height:1.5;display:none;padding:12px;border-radius:10px}
-.msg.ok{display:block;background:rgba(46,160,90,.18);color:#b9f0cd}
-.msg.bad{display:block;background:rgba(200,60,60,.18);color:#ffc9c9}
+:root{--forest:#123f31;--deep:#0b2e24;--gold:#c9a227;--gold2:#e8c66a;--cream:#faf6ea;--paper:#fffdf6;--ink:#1d2b24;--muted:#5c6f64;--line:#e5dcc3}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
 .hidden{display:none!important}
-.note{text-align:center;color:#9db8a8;font-size:12px;margin-top:16px;line-height:1.6}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.tile{background:rgba(255,255,255,.06);border:1px solid rgba(232,198,106,.3);border-radius:14px;padding:16px 12px;text-align:center}
-.tile b{display:block;font-size:22px;color:#e8c66a}
-.tile span{font-size:12px;color:#cfe3d6}
-.links{margin-top:18px;display:grid;gap:10px}
-.links a{display:block;text-align:center;padding:14px;border-radius:12px;border:1px solid rgba(232,198,106,.5);color:#f5efdd;text-decoration:none;font-weight:600;font-size:15px}
-.who{text-align:center;font-size:15px;color:#cfe3d6;line-height:1.6}
+/* login */
+.loginWrap{max-width:520px;margin:0 auto;padding:28px 16px 48px}
+.brand{text-align:center;font-size:13px;letter-spacing:3px;color:var(--gold);font-weight:800;margin:14px 0 6px}
+.loginWrap h1{text-align:center;font-size:27px;color:var(--forest)}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 22px;line-height:1.55}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 18px 45px rgba(18,63,49,.12)}
+.toggle{display:flex;gap:8px;margin-bottom:18px}
+.toggle button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--forest);font-size:15px;font-weight:700;cursor:pointer}
+.toggle button.active{background:var(--forest);color:var(--gold2)}
+label{display:block;font-size:13px;color:var(--forest);margin:14px 0 6px;font-weight:700}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #d8cfae;background:#fff;color:var(--ink);font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+.btn{width:100%;padding:15px;margin-top:18px;border:none;border-radius:12px;background:var(--forest);color:var(--gold2);font-size:16px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn.gold{background:var(--gold);color:var(--deep)}
+.btn.small{width:auto;padding:10px 16px;margin-top:0;font-size:14px}
+.msg{margin-top:14px;font-size:14px;line-height:1.5;display:none;padding:12px;border-radius:10px}
+.msg.ok{display:block;background:#e3f4e8;color:#14532d}
+.msg.bad{display:block;background:#fde8e8;color:#7f1d1d}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;line-height:1.6}
+/* workspace layout */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,var(--deep),var(--forest));color:#f5efdd;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{text-align:left;margin:0 0 4px}
+.side h2{font-size:20px;line-height:1.25}
+.who{font-size:13px;color:#cfe3d6;line-height:1.55;margin:10px 0 18px}
+.nav{display:grid;gap:6px}
+.nav button{text-align:left;padding:11px 13px;border-radius:11px;border:1px solid transparent;background:transparent;color:#f5efdd;font-size:14.5px;font-weight:600;cursor:pointer}
+.nav button:hover{border-color:rgba(232,198,106,.5)}
+.nav button.active{background:var(--gold2);color:var(--deep)}
+.nav .grp{font-size:11px;letter-spacing:2px;color:var(--gold2);margin:14px 4px 4px;font-weight:800}
+.main{padding:26px 26px 60px;min-width:0}
+.main h1{font-size:28px;color:var(--forest)}
+.lead{color:var(--muted);margin:6px 0 20px;line-height:1.55;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.tile{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;padding:18px 14px;box-shadow:0 8px 24px rgba(18,63,49,.07)}
+.tile b{display:block;font-size:26px;color:var(--forest)}
+.tile span{font-size:12.5px;color:var(--muted);font-weight:600}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(18,63,49,.06)}
+.panel h3{color:var(--forest);font-size:18px;margin-bottom:6px}
+.panel p{color:var(--muted);font-size:14px;line-height:1.6}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.toolbar input{flex:1;min-width:180px}
+.rows{display:grid;gap:10px}
+.row{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.row b{color:var(--forest);font-size:15.5px}
+.row .meta{color:var(--muted);font-size:13px;line-height:1.65;margin-top:3px;word-break:break-word}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#f1e7c8;color:var(--forest);font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
+.pill.pending{background:#fde8e8;color:#7f1d1d}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{padding:9px 14px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--forest);font-weight:700;font-size:13.5px;cursor:pointer}
+.chips button.active{background:var(--forest);color:var(--gold2)}
+.sheetOpt{margin-top:16px;font-size:13.5px}
+.sheetOpt a{color:var(--forest);font-weight:700}
+.chatOut{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.65;font-size:14.5px;min-height:70px;margin-top:12px}
+.sigImg{max-width:320px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+@media(max-width:820px){
+ .shell{grid-template-columns:1fr}
+ .side{position:static;height:auto;padding:18px 14px 12px}
+ .nav{display:flex;overflow-x:auto;padding-bottom:8px}
+ .nav button{white-space:nowrap}
+ .nav .grp{display:none}
+ .main{padding:20px 14px 48px}
+ .main h1{font-size:24px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<div class="loginWrap" id="loginView">
   <div class="brand">HWP AI HUB</div>
   <h1>Owner &amp; Team Login</h1>
-  <p class="sub">This page is only for the Owner and HR Team workspace.<br>The workspace opens after login.</p>
-
+  <p class="sub">This is the internal workspace of HR World Prime.<br>It opens only after Owner or Team login.</p>
   <div class="card" id="loginCard">
     <div class="toggle">
       <button type="button" id="modeOwner" class="active">Owner Login</button>
@@ -58,25 +101,35 @@ input:focus{border-color:#e8c66a}
         <label id="ownerPinLabel" for="ownerPin">Enter your 6-digit Owner PIN</label>
         <input id="ownerPin" name="ownerPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="6-digit PIN">
       </div>
-      <button class="btn" type="submit" id="verifyBtn">Login</button>
+      <button class="btn" type="submit" id="verifyBtn">Open Workspace</button>
     </form>
     <div class="msg" id="loginMsg"></div>
     <p class="note">The OTP is sent to the registered email and expires in 10 minutes.<br>Never share your PIN or OTP with anyone.</p>
   </div>
-
-  <div class="card hidden" id="workspaceCard">
-    <p class="who" id="whoLine"></p>
-    <div class="grid" id="countGrid"></div>
-    <div class="links" id="workLinks"></div>
-    <button class="btn" type="button" id="logoutBtn">Logout</button>
-    <div class="msg" id="workMsg"></div>
-  </div>
 </div>
+
+<div class="shell hidden" id="workspaceView">
+  <aside class="side">
+    <div class="brand">HWP AI HUB</div>
+    <h2>Owner Workspace</h2>
+    <p class="who" id="whoLine"></p>
+    <nav class="nav" id="sideNav"></nav>
+    <button class="btn gold" type="button" id="logoutBtn" style="margin-top:22px">Logout</button>
+  </aside>
+  <main class="main">
+    <div class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p class="lead" id="pageLead"></p></div></div>
+    <div id="pageBody"></div>
+    <div class="msg" id="workMsg"></div>
+  </main>
+</div>
+
 <script>
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwFs_bFQqJLeh5pvPVftIS5lmm0uDytIJxU2z4fuc1Dr-j8uDb2yEdF0stuKe9agVBRzQ/exec";
 const CRM_SHEET = "https://docs.google.com/spreadsheets/d/1tY3gfQkKj9gwJ7Ax_1PREonrMnY2NncTaL2DLGq5yMk/edit";
 let mode = "owner", modeAtRequest = "", loginId = "", session = null;
+const cache = {};
 const $ = id => document.getElementById(id);
+function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function showMsg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
 function normPhone(v){ let d = String(v||"").replace(/\D/g,""); if(d.length===12 && d.startsWith("91")) d=d.slice(2); if(d.length===11 && d.startsWith("0")) d=d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; }
 async function api(action, payload){
@@ -89,6 +142,10 @@ async function api(action, payload){
   let data; try{ data = await res.json(); }catch(e){ throw new Error("The server did not respond properly. Please try again."); }
   if(!data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
   return data;
+}
+async function cached(key, action, payload){
+  if(cache[key]) return cache[key];
+  const d = await api(action, payload); cache[key] = d; return d;
 }
 function setMode(m){
   mode = m;
@@ -143,54 +200,259 @@ $("otpVerifyForm").addEventListener("submit", async e => {
   }catch(err){ showMsg($("loginMsg"), err.message, false); }
   $("verifyBtn").disabled = false;
 });
-function tile(label, value){
-  const d = document.createElement("div"); d.className = "tile";
-  const b = document.createElement("b"); b.textContent = value;
-  const s = document.createElement("span"); s.textContent = label;
-  d.appendChild(b); d.appendChild(s); return d;
+
+const isOwner = () => session && session.role === "owner";
+const PAGES = [
+  {grp:"WORKSPACE"},
+  {id:"dashboard", label:"Dashboard", lead:"Poora kaam ek nazar me — CRM, workflow, accounts aur team."},
+  {id:"aioffice", label:"AI Office / Meeting", lead:"Office yahi hai — AI team aur HR team ke saath meeting."},
+  {grp:"CRM"},
+  {id:"candidates", label:"Candidates", lead:"CRM Candidates — data login ke baad backend se aata hai."},
+  {id:"clients", label:"Client Companies", lead:"CRM Clients — saari companies, rough data ke saath."},
+  {id:"institutes", label:"Institutes", lead:"CRM Institutes — data only, mail paused hai."},
+  {id:"jobs", label:"Jobs", lead:"CRM Jobs — jobs kaam abhi paused hai, data yahi dikhega."},
+  {grp:"WORKFLOW"},
+  {id:"workflow", label:"Mail Sent / Discussion", lead:"Mail Sent, Discussion On, Hirings Ongoing, Upcoming Hirings, Closed, Cold Client, Not Verify Companies."},
+  {id:"whatsappClients", label:"Client (WhatsApp)", lead:"Sirf WhatsApp number wale clients."},
+  {id:"tasks", label:"Tasks", lead:"Har command date aur time ke saath, Done sirf asal done par."},
+  {id:"logins", label:"Logins", lead:"Saved logins ki list — password kabhi nahi, secure storage me rehte hain."},
+  {grp:"OFFICE"},
+  {id:"reports", label:"Reports", lead:"Owner reports aur command centre numbers."},
+  {id:"team", label:"Team", lead:"Jo HR team add hue the — Jyoti, Siddhi, Lakshi, Lucky."},
+  {grp:"OWNER ONLY", ownerOnly:true},
+  {id:"accounts", label:"Company Account / Tax / Invoice", lead:"Ek entry final, har screen par auto reflect. Actual amount hi dikhega.", ownerOnly:true},
+  {id:"documents", label:"Company Documents / Signature", lead:"Director & Founder signature — sirf Owner login par.", ownerOnly:true}
+];
+let currentPage = "dashboard";
+function buildNav(){
+  const nav = $("sideNav"); nav.innerHTML = "";
+  PAGES.forEach(p => {
+    if(p.ownerOnly && !isOwner()) return;
+    if(p.grp){ const d=document.createElement("div"); d.className="grp"; d.textContent=p.grp; nav.appendChild(d); return; }
+    const b=document.createElement("button"); b.type="button"; b.textContent=p.label; b.dataset.page=p.id;
+    if(p.id===currentPage) b.classList.add("active");
+    b.onclick=()=>openPage(p.id);
+    nav.appendChild(b);
+  });
 }
-async function enterWorkspace(){
-  $("loginCard").classList.add("hidden");
-  $("workspaceCard").classList.remove("hidden");
-  const isOwner = session.role === "owner";
-  $("whoLine").textContent = "Welcome, " + (session.name || (isOwner ? "Nidhi Ma'am" : "Team Member")) +
-    " · " + (isOwner ? "Owner workspace" : "Team workspace" + (session.empCode ? " · " + session.empCode : ""));
-  const grid = $("countGrid"); grid.innerHTML = "";
-  grid.appendChild(tile("Loading…", "…"));
-  const links = $("workLinks"); links.innerHTML = "";
-  const crm = document.createElement("a");
-  crm.href = CRM_SHEET; crm.target = "_blank"; crm.rel = "noopener";
-  crm.textContent = "Open CRM Sheet (Clients · Candidates · Institutes · Tasks)";
-  links.appendChild(crm);
-  const hub = document.createElement("a");
-  hub.href = "ai-hub.html"; hub.textContent = "Open HWP AI HUB";
-  links.appendChild(hub);
+function tile(label,value){ return '<div class="tile"><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>'; }
+function sheetOption(tab){
+  return '<p class="sheetOpt">Backend sheet option (andar ke liye): <a href="'+CRM_SHEET+'" target="_blank" rel="noopener">CRM Sheet — '+esc(tab)+'</a></p>';
+}
+function pick(obj,keys){ for(const k of keys){ if(obj && obj[k]!==undefined && obj[k]!==null && obj[k]!=="") return obj[k]; } return ""; }
+function fmtNum(v){ const n=Number(v); return isNaN(n)?esc(v):n.toLocaleString("en-IN"); }
+function rowCard(title, meta, pill){
+  return '<div class="row"><b>'+esc(title||"—")+'</b>'+(pill?'<span class="pill">'+esc(pill)+'</span>':'')+
+    (meta?'<div class="meta">'+meta+'</div>':'')+'</div>';
+}
+function metaLine(parts){ return parts.filter(Boolean).map(esc).join(" · "); }
+async function openPage(id){
+  currentPage = id;
+  const page = PAGES.find(p=>p.id===id) || PAGES[1];
+  document.querySelectorAll("#sideNav button").forEach(b=>b.classList.toggle("active", b.dataset.page===id));
+  $("pageTitle").textContent = page.label;
+  $("pageLead").textContent = page.lead || "";
+  $("workMsg").className="msg"; $("workMsg").textContent="";
+  const body = $("pageBody");
+  body.innerHTML = '<div class="panel"><p>Loading… data backend se aa raha hai.</p></div>';
   try{
-    const dash = await api("dashboard");
-    grid.innerHTML = "";
-    const pick = (obj, keys) => { for(const k of keys){ if(obj && obj[k] !== undefined && obj[k] !== null) return obj[k]; } return null; };
-    const src = dash.dashboard || dash.stats || dash;
-    const rows = [
-      ["Candidates", pick(src,["candidates","candidateCount","totalCandidates"])],
-      ["Clients", pick(src,["clients","clientCount","totalClients"])],
-      ["Institutes", pick(src,["institutes","instituteCount","totalInstitutes"])],
-      ["Jobs", pick(src,["jobs","jobCount","totalJobs"])]
-    ];
-    let shown = 0;
-    rows.forEach(r => { if(r[1] !== null){ grid.appendChild(tile(r[0], Number(r[1]).toLocaleString("en-IN"))); shown++; } });
-    if(!shown) grid.appendChild(tile("Open the CRM Sheet to check the account", "CRM"));
-    if(isOwner){
-      try{
-        const sm = await api("accountsSummary");
-        const bal = pick(sm,["balance","totalBalance","netBalance"]) || pick(sm.summary||{},["balance","totalBalance"]);
-        if(bal !== null && bal !== undefined) grid.appendChild(tile("Accounts balance (Rs)", Number(bal).toLocaleString("en-IN")));
-      }catch(err){}
-    }
+    if(id==="dashboard") await pageDashboard(body);
+    else if(id==="candidates") await pageList(body,"candidates","listCandidates","candidates",
+      r=>[pick(r,["name","candidateName","fullName"]), metaLine([pick(r,["profile","role","jobProfile","title"]),pick(r,["location","city"]),pick(r,["experience","exp"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]), pick(r,["status"])]);
+    else if(id==="clients") await pageList(body,"clients","listClients","clients", clientCard);
+    else if(id==="institutes") await pageList(body,"institutes","listInstitutes","institutes",
+      r=>[pick(r,["name","instituteName","company"]), metaLine([pick(r,["city","location"]),pick(r,["type","category"]),pick(r,["phone","mobile"]),pick(r,["email"])]), pick(r,["status"])]);
+    else if(id==="jobs") await pageList(body,"jobs","listJobs","jobs",
+      r=>[pick(r,["title","jobTitle","profile","role"]), metaLine([pick(r,["company","companyName"]),pick(r,["location","city"]),pick(r,["mode","workMode"]),pick(r,["experience"])]), pick(r,["status"])]);
+    else if(id==="workflow") await pageWorkflow(body);
+    else if(id==="whatsappClients") await pageWhatsApp(body);
+    else if(id==="tasks") pagePending(body,"Tasks","Tasks tab ka data abhi backend API se connect pending hai. Structure yahi hai — har command date/time ke saath, Done sirf asal done par. Tab tak Tasks CRM Sheet ke andar hai.","Tasks");
+    else if(id==="logins") pagePending(body,"Logins","Logins list abhi backend API se connect pending hai. Password yaha kabhi nahi dikhega — secure storage me rehta hai, login par auto-fill hota hai.","Logins");
+    else if(id==="aioffice") pageAiOffice(body);
+    else if(id==="reports") await pageReports(body);
+    else if(id==="team") await pageTeam(body);
+    else if(id==="accounts") await pageAccounts(body);
+    else if(id==="documents") await pageDocuments(body);
   }catch(err){
-    grid.innerHTML = "";
-    grid.appendChild(tile("Counts could not be loaded — please check from the CRM Sheet", "CRM"));
-    showMsg($("workMsg"), err.message, false);
+    body.innerHTML = '<div class="panel"><h3>Data load nahi hua</h3><p>'+esc(err.message)+'</p>'+sheetOption(page.label)+'</div>';
   }
+}
+async function pageDashboard(body){
+  let counts = {};
+  try{
+    const dash = await cached("dashboard","dashboard");
+    const src = dash.dashboard || dash.stats || dash;
+    counts = {
+      Candidates: pick(src,["candidates","candidateCount","totalCandidates"]),
+      Clients: pick(src,["clients","clientCount","totalClients"]),
+      Institutes: pick(src,["institutes","instituteCount","totalInstitutes"]),
+      Jobs: pick(src,["jobs","jobCount","totalJobs"])
+    };
+  }catch(e){}
+  const known = Object.values(counts).some(v=>v!=="");
+  let html = '<div class="panel" style="border-top:5px solid var(--gold)"><h3>AI Office — Meeting yahi se</h3><p>Office nazar aa raha hai, Nidhi Ma\'am. Meeting AI team aur HR team ke saath yahi se hogi.</p><div class="rows" style="margin-top:12px">'
+    + rowCard("Baby","Co-Founder & HOD — sab agents pehle Baby ko report karte hain","Meeting lead")
+    + rowCard("Scout (HWP-AI-01)","Client Acquisition + Outreach","AI Team")
+    + rowCard("Rishi (HWP-AI-02)","Verified Job Openings","AI Team")
+    + rowCard("Damon (HWP-AI-03)","Candidates + Shortlist","AI Team")
+    + rowCard("Nishu (HWP-AI-04)","Content + Social","AI Team")
+    + rowCard("Param (HWP-AI-05)","Hub / CRM + Monitoring + Accounts","AI Team")
+    + rowCard("HR Team","Jyoti Rani HWP0065 · Siddhi Khandve HWP0075 · Lakshi · Lucky HWP0022","Team")
+    + '</div><div class="toolbar"><button class="btn small" type="button" onclick="openPage(\'aioffice\')">AI Office kholo — Meeting shuru karo</button></div></div>';
+  html += '<div class="grid">';
+  if(known){
+    Object.keys(counts).forEach(k=>{ html += tile(k, counts[k]===""?"—":fmtNum(counts[k])); });
+  }else{
+    html += tile("Candidates","Pending")+tile("Clients","Pending")+tile("Institutes","Pending")+tile("Jobs","Pending");
+  }
+  html += '</div>';
+  if(!known) html += '<div class="panel"><h3>Counts pending</h3><p>Backend se counts abhi nahi aaye — guess number nahi dikhaya jayega. Last verified count 29 Dec 11:54 IST: Candidates 59,397 · Clients 46,882 · Institutes 24,614 · Jobs 16,400 · Total 1,47,293.</p></div>';
+  html += '<div class="panel"><h3>Aaj ka kaam</h3><p>Daily sirf 4 task: Client companies, Candidates, Institutes aur Mails — auto-sync par, Instagram, LinkedIn aur baaki public sources se. Mail draft auto banta hai, bhejna sirf Nidhi Ma\'am ke approval par. Jobs paused hai.</p></div>';
+  html += '<div class="panel"><h3>Structure</h3><p>CRM (Candidates / Clients / Institutes / Jobs) · Workflow (Mail Sent / Discussion On / Hirings Ongoing / Upcoming Hirings / Closed / Cold / Not Verify) · Client (WhatsApp) · Tasks · Logins · AI Office · Reports · Team'+(isOwner()?' · Company Account / Tax / Invoice · Company Documents / Signature':'')+'</p>'+sheetOption("Backend")+'</div>';
+  body.innerHTML = html;
+}
+function clientCard(r){
+  return [pick(r,["company","companyName","name"]),
+    metaLine([pick(r,["industry"]),pick(r,["city","location"]),pick(r,["contactPerson","contact","hrName"]),pick(r,["phone","mobile","whatsapp"]),pick(r,["email"])]),
+    pick(r,["status","workflowStatus"])];
+}
+async function pageList(body,key,action,field,cardFn){
+  const d = await cached(key,action);
+  const rows = d[field] || d.rows || d.data || [];
+  body.innerHTML = '<div class="panel"><h3>'+esc(PAGES.find(p=>p.id===currentPage).label)+' — '+fmtNum(rows.length)+' records</h3>'+
+    '<div class="toolbar"><input id="searchBox" placeholder="Search naam, city, profile…"></div>'+
+    '<div class="rows" id="rowsBox"></div>'+sheetOption(field)+'</div>';
+  const box = $("rowsBox");
+  function render(q){
+    const list = rows.filter(r=>!q || JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
+    box.innerHTML = list.length ? list.map(r=>{ const c=cardFn(r); return rowCard(c[0],c[1],c[2]); }).join("")
+      : '<p>Koi record match nahi hua.</p>';
+    if(rows.length>100) box.innerHTML += '<p class="meta">Pehle 100 dikh rahe hain — search se baaki dhundho. Total '+fmtNum(rows.length)+'.</p>';
+  }
+  render("");
+  $("searchBox").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
+}
+const WORKFLOW = ["Mail Sent","Discussion On","Hirings Ongoing","Upcoming Hirings","Closed","Cold Client","Not Verify Companies"];
+async function pageWorkflow(body){
+  const d = await cached("clients","listClients");
+  const rows = d.clients || [];
+  body.innerHTML = '<div class="panel"><h3>Workflow</h3><p>Status ke hisaab se clients. Jiska status backend me nahi hai wo yaha nahi gina jayega — guess nahi.</p>'+
+    '<div class="chips" id="wfChips"></div><div class="rows" id="wfRows"></div>'+sheetOption("Mail Sent / Discussion On / Closed")+'</div>';
+  const chips=$("wfChips"), box=$("wfRows");
+  function statusOf(r){ return String(pick(r,["status","workflowStatus","stage"])||"").trim(); }
+  WORKFLOW.forEach((w,i)=>{
+    const n = rows.filter(r=>statusOf(r).toLowerCase()===w.toLowerCase()).length;
+    const b=document.createElement("button"); b.type="button"; b.textContent=w+" ("+n+")";
+    if(i===0)b.classList.add("active");
+    b.onclick=()=>{ chips.querySelectorAll("button").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+      const list=rows.filter(r=>statusOf(r).toLowerCase()===w.toLowerCase()).slice(0,100);
+      box.innerHTML=list.length?list.map(r=>{const c=clientCard(r);return rowCard(c[0],c[1],c[2]);}).join("")
+        :'<p>Is status me backend se koi client nahi aaya — ye tab CRM Sheet me hai, API connect pending hai.</p>'; };
+    chips.appendChild(b);
+  });
+  chips.querySelector("button").click();
+}
+async function pageWhatsApp(body){
+  const d = await cached("clients","listClients");
+  const rows=(d.clients||[]).filter(r=>pick(r,["whatsapp","whatsappNumber","phone","mobile"]));
+  body.innerHTML='<div class="panel"><h3>Client (WhatsApp) — '+fmtNum(rows.length)+' records</h3>'+
+    '<div class="toolbar"><input id="searchBox" placeholder="Search company ya number…"></div><div class="rows" id="rowsBox"></div>'+sheetOption("Client (WhatsApp)")+'</div>';
+  const box=$("rowsBox");
+  function render(q){ const list=rows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
+    box.innerHTML=list.length?list.map(r=>{const c=clientCard(r);return rowCard(c[0],c[1],c[2]);}).join(""):'<p>Koi record match nahi hua.</p>'; }
+  render(""); $("searchBox").addEventListener("input",e=>render(e.target.value.trim().toLowerCase()));
+}
+function pagePending(body,title,text,tab){
+  body.innerHTML='<div class="panel"><h3>'+esc(title)+' <span class="pill pending">API connect pending</span></h3><p>'+esc(text)+'</p>'+sheetOption(tab)+'</div>';
+}
+function pageAiOffice(body){
+  body.innerHTML='<div class="panel"><h3>AI Office — Meeting</h3><p>Meeting kisse leni hai, yahi se chuno. Jawab backend se aayega, fake jawab nahi dikhega.</p><div class="rows" style="margin:12px 0">'+rowCard("Baby","Co-Founder & HOD","Meeting lead")+rowCard("Scout · Rishi · Damon · Nishu · Param","AI Team — Client, Jobs, Candidates, Content, Hub/Accounts","AI Team")+rowCard("HR Team","Jyoti HWP0065 · Siddhi HWP0075 · Lakshi · Lucky HWP0022","Team")+'</div>'+
+    '<label for="aiQ">Sawal</label><textarea id="aiQ" rows="3" placeholder="Aaj ka kaam batao…"></textarea>'+
+    '<button class="btn small" type="button" id="aiBtn" style="margin-top:14px">Bhejo</button>'+
+    '<div class="chatOut" id="aiOut">Jawab yaha aayega.</div></div>';
+  $("aiBtn").onclick=async()=>{
+    const q=$("aiQ").value.trim(); if(!q)return;
+    $("aiOut").textContent="AI soch raha hai…"; $("aiBtn").disabled=true;
+    try{ const r=await api("assistantChat",{data:{question:q,topic:"owner-workspace",page:"owner-login"}});
+      $("aiOut").textContent=r.answer||"AI se jawab nahi aaya — dobara try karo.";
+    }catch(e){ $("aiOut").textContent="AI backend abhi respond nahi kar raha — connect pending. ("+e.message+")"; }
+    $("aiBtn").disabled=false;
+  };
+}
+function genericRows(obj){
+  if(Array.isArray(obj)) return obj.slice(0,50).map(r=>rowCard(
+    pick(r,["name","title","label","company","date"])||"Record",
+    metaLine(Object.keys(r).slice(0,6).map(k=>k+": "+(typeof r[k]==="object"?"…":r[k]))),"")).join("");
+  if(obj && typeof obj==="object") return Object.keys(obj).slice(0,40).map(k=>
+    rowCard(k, typeof obj[k]==="object" ? esc(JSON.stringify(obj[k]).slice(0,220)) : esc(obj[k]),"")).join("");
+  return "<p>"+esc(obj)+"</p>";
+}
+async function pageReports(body){
+  let html="";
+  try{ const r=await cached("ownerReports","ownerReports");
+    html+='<div class="panel"><h3>Owner Reports</h3><div class="rows">'+genericRows(r.ownerReports||r)+'</div></div>';
+  }catch(e){ html+='<div class="panel"><h3>Owner Reports <span class="pill pending">pending</span></h3><p>'+esc(e.message)+'</p></div>'; }
+  try{ const r=await cached("commandCentre","commandCentre",{data:{from:"",to:""}});
+    html+='<div class="panel"><h3>Command Centre</h3><div class="rows">'+genericRows(r.commandCentre||r.data||r)+'</div></div>';
+  }catch(e){ html+='<div class="panel"><h3>Command Centre <span class="pill pending">pending</span></h3><p>'+esc(e.message)+'</p></div>'; }
+  body.innerHTML=html;
+}
+async function pageTeam(body){
+  let rows=[];
+  try{ const d=await cached("users","listUsers"); rows=d.users||[]; }catch(e){}
+  if(!rows.length){
+    body.innerHTML='<div class="panel"><h3>Team</h3><div class="rows">'+
+      rowCard("Jyoti Rani","HR Intern","HWP0065")+rowCard("Siddhi Khandve","HR Intern, Remote","HWP0075")+
+      rowCard("Lakshi","HR Team","")+rowCard("Lucky","HR Team","HWP0022")+
+      '</div><p style="margin-top:12px">Backend se team list abhi nahi aayi, isliye add hue HR team ke naam dikh rahe hain — naya access bina Nidhi Ma\'am ke approval ke nahi.</p></div>';
+    return;
+  }
+  body.innerHTML='<div class="panel"><h3>Team — '+fmtNum(rows.length)+'</h3><div class="rows">'+
+    rows.map(r=>rowCard(pick(r,["name","fullName"]),metaLine([pick(r,["role"]),pick(r,["email"]),pick(r,["phone","mobile"])]),pick(r,["empCode","code"]))).join("")+'</div></div>';
+}
+async function pageAccounts(body){
+  const [a,sm]=await Promise.all([cached("accounts","listAccounts"),cached("accountsSummary","accountsSummary").catch(()=>({}))]);
+  const rows=a.accounts||[];
+  const amt=r=>Number(pick(r,["amount","value","total"])||0);
+  const type=r=>String(pick(r,["type","entryType","kind"])||"").toLowerCase();
+  const income=rows.filter(r=>/income|credit|received/.test(type(r))).reduce((s,r)=>s+amt(r),0);
+  const expense=rows.filter(r=>/expense|debit|paid/.test(type(r))).reduce((s,r)=>s+amt(r),0);
+  const bal=pick(sm,["balance","totalBalance","netBalance"])||pick(sm.summary||{},["balance","totalBalance"]);
+  let html='<div class="grid">'+tile("Entries",fmtNum(rows.length))+tile("Total received (Rs)",fmtNum(income))+
+    tile("Total paid (Rs)",fmtNum(expense))+tile("Balance (Rs)",bal===""?fmtNum(income-expense):fmtNum(bal))+'</div>';
+  html+='<div class="panel"><h3>Ledger</h3><div class="rows">'+(rows.length?rows.slice(0,100).map(r=>
+    rowCard(pick(r,["party","name","description","note"])||"Entry",
+      metaLine([pick(r,["date","createdAt"]),pick(r,["type","entryType"]),pick(r,["source"]),pick(r,["invoiceNo","invoice"])]),
+      "Rs "+fmtNum(amt(r)))).join(""):'<p>Backend se entries nahi aayi — pending.</p>')+'</div></div>';
+  html+='<div class="panel"><h3>P&amp;L / Balance Sheet / Tax Summary / Invoice</h3><p>Ye screens isi ledger se banti hain — ek entry final, har jagah auto reflect. Tax ka asal hisaab backend entries par hoga; entries na aaye to number guess nahi dikhega. Invoice aur tax ki poori screen connect pending hai.</p>'+sheetOption("Accounts")+'</div>';
+  body.innerHTML=html;
+}
+async function pageDocuments(body){
+  body.innerHTML='<div class="panel"><h3>Director &amp; Founder Signature</h3><p>Signature sirf Owner login par backend se aata hai, page me embedded nahi hai.</p>'+
+    '<div class="toolbar"><button class="btn small" type="button" id="sigShow">Signature dekho</button>'+
+    '<button class="btn small gold" type="button" id="sigTransparent">Download Transparent PNG</button>'+
+    '<button class="btn small gold" type="button" id="sigWhite">Download White PNG</button></div>'+
+    '<div id="sigBox"></div></div>';
+  async function fetchSig(variant){ const d=await api("getOwnerSignature",{variant:variant});
+    if(!d.base64) throw new Error("Signature could not be loaded."); return d.base64; }
+  $("sigShow").onclick=async()=>{ $("sigBox").innerHTML="<p>Loading signature securely…</p>";
+    try{ const b=await fetchSig("transparent");
+      $("sigBox").innerHTML='<img class="sigImg" alt="Director and Founder signature" src="data:image/png;base64,'+b+'">';
+    }catch(e){ $("sigBox").innerHTML="<p>"+esc(e.message)+"</p>"; } };
+  async function download(variant){ try{ const b=await fetchSig(variant);
+      const a=document.createElement("a"); a.href="data:image/png;base64,"+b;
+      a.download="director-founder-signature-"+variant+".png"; a.click();
+    }catch(e){ showMsg($("workMsg"),e.message,false); } }
+  $("sigTransparent").onclick=()=>download("transparent");
+  $("sigWhite").onclick=()=>download("white");
+}
+function enterWorkspace(){
+  $("loginView").classList.add("hidden");
+  $("workspaceView").classList.remove("hidden");
+  $("whoLine").textContent="Welcome, "+(session.name||(isOwner()?"Nidhi Ma'am":"Team Member"))+" · "+
+    (isOwner()?"Owner workspace":"Team workspace"+(session.empCode?" · "+session.empCode:""));
+  buildNav();
+  openPage("dashboard");
 }
 $("logoutBtn").onclick = async () => {
   try{ await api("logout"); }catch(e){}
