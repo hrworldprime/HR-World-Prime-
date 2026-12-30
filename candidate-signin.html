@@ -56,13 +56,13 @@ button:hover{background:#1B4D3A}button:disabled{opacity:.6}
 <div id="stepPassword" style="display:none">
 <div class="field"><label for="password">Password *</label><div class="pwrow"><input id="password" type="password" autocomplete="current-password" placeholder="Your account password" required><button type="button" class="showpw" id="showPw">Show</button></div></div>
 <button type="button" id="pwBtn">Sign In with Password</button>
-<p class="alt" style="margin-top:14px"><a href="#" id="forgotLink">Forgot password? Sign in with OTP</a></p>
+<p class="alt" style="margin-top:14px"><a href="#stepPhone" id="forgotLink">Forgot password? Sign in with OTP</a></p>
 </div>
 <div id="stepOtp" style="display:none">
 <p class="hint" id="otpSentMsg" style="font-size:16px;color:#143D2E;font-weight:700;margin-bottom:14px"></p>
 <div class="field"><label for="otp">Enter 6-Digit OTP *</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP" style="letter-spacing:.35em;font-size:22px;text-align:center;font-weight:800"></div>
 <button type="button" id="verifyBtn">Verify OTP &amp; Sign In</button>
-<p class="alt" style="margin-top:14px"><a href="#" id="resendLink">Resend OTP</a> &nbsp;·&nbsp; <a href="#" id="changeLink">Change mobile number</a></p>
+<p class="alt" style="margin-top:14px"><a href="#stepOtp" id="resendLink">Resend OTP</a> &nbsp;·&nbsp; <a href="#stepPhone" id="changeLink">Change mobile number</a></p>
 </div>
 <div class="next" id="msgBox" role="alert"></div>
 <div class="ok" id="okMsg">Welcome back. Taking you to your dashboard.<br><a href="candidate-dashboard.html">Continue to Candidate Dashboard →</a></div>
