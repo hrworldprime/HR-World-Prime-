@@ -46,6 +46,42 @@ textarea{min-height:84px}
 .tips{display:none;background:#FFFAF0;border:1px dashed #B08A4F;border-radius:14px;padding:14px;margin-top:10px;line-height:1.6;color:#5C6658}
 .tips.on{display:block}.rate{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tab:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #B08A4F;outline-offset:2px}
+
+/* HWP AI HUB ultra luxury — Jobs + Recommendations premium view (30 Dec 2026) */
+:root{--hwp-emerald:#0B2E23;--hwp-emerald2:#143D2E;--hwp-gold:#C6A15B;--hwp-gold2:#EADFC6;--hwp-cream:#FFFAF0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 480px at 85% -80px,rgba(198,161,91,.28),transparent 60%),radial-gradient(800px 520px at -10% 240px,rgba(20,61,46,.20),transparent 60%),linear-gradient(180deg,#F6EEDC,#F1E8D8 340px,#EFE3CC)}
+.top{background:linear-gradient(135deg,var(--hwp-emerald),var(--hwp-emerald2) 60%,#1D5240);border:1px solid rgba(198,161,91,.55);border-radius:22px;padding:14px 16px;box-shadow:0 22px 48px rgba(11,46,35,.28),inset 0 1px 0 rgba(234,223,198,.35)}
+.top .brand b{color:#FAF4E8;font-size:19px;letter-spacing:.08em}
+.top .brand small{color:var(--hwp-gold)}
+.top .mark{border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A6B52,var(--hwp-emerald));border:1.5px solid var(--hwp-gold);color:var(--hwp-gold2);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.top .signout{background:rgba(255,250,240,.10);color:#FAF4E8;border:1.5px solid rgba(198,161,91,.7);transition:transform .18s ease,background .18s ease}
+.top .signout:active{transform:scale(.97)}
+h1{color:var(--hwp-emerald)}
+.stats .stat{background:linear-gradient(150deg,var(--hwp-emerald2),var(--hwp-emerald));border:1px solid rgba(198,161,91,.5);box-shadow:0 16px 34px rgba(11,46,35,.22),inset 0 1px 0 rgba(234,223,198,.3)}
+.stats .stat b{color:var(--hwp-gold2)}
+.tabs{background:rgba(241,232,216,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:10px 8px;box-shadow:0 10px 26px rgba(20,61,46,.10)}
+.tab{transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease}
+.tab:active{transform:scale(.96)}
+.tab.on{background:linear-gradient(135deg,var(--hwp-emerald2),var(--hwp-emerald));color:var(--hwp-gold2);border-color:var(--hwp-gold);box-shadow:0 10px 22px rgba(11,46,35,.30)}
+#panel-matching .card,#panel-recommended .card,#panel-jobs .card{background:linear-gradient(165deg,rgba(255,252,244,.96),rgba(250,244,232,.92));border:1px solid rgba(198,161,91,.55);border-radius:28px;box-shadow:0 30px 70px rgba(11,46,35,.16),inset 0 1px 0 #fff}
+#panel-matching .card h2,#panel-recommended .card h2,#panel-jobs .card h2{font-size:26px;color:var(--hwp-emerald)}
+.badge{background:linear-gradient(135deg,var(--hwp-emerald2),var(--hwp-emerald));color:var(--hwp-gold2);border:1px solid var(--hwp-gold);letter-spacing:.14em;padding:6px 13px}
+.filters input,.filters select{background:rgba(255,253,248,.95);border:1.5px solid rgba(198,161,91,.65);border-radius:16px;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(20,61,46,.06);transition:border-color .18s ease,box-shadow .18s ease}
+.filters input:focus,.filters select:focus{border-color:var(--hwp-gold);box-shadow:0 0 0 3px rgba(198,161,91,.25)}
+#panel-matching .role,#panel-recommended .role,#panel-jobs .role,#panel-applied .role{position:relative;background:linear-gradient(155deg,#FFFDF8,#FAF1DE);border:1px solid rgba(198,161,91,.6);border-radius:22px;padding:20px;box-shadow:0 16px 36px rgba(11,46,35,.12),inset 0 1px 0 #fff;content-visibility:auto;contain-intrinsic-size:auto 150px;transition:transform .2s ease,box-shadow .2s ease;animation:hwpRise .45s ease both}
+#panel-matching .role::before,#panel-recommended .role::before,#panel-jobs .role::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--hwp-gold),var(--hwp-emerald2))}
+#panel-matching .role b,#panel-recommended .role b,#panel-jobs .role b{font-size:19px;color:var(--hwp-emerald);line-height:1.3}
+#panel-matching .role span,#panel-recommended .role span,#panel-jobs .role span{color:#4E5A4E;font-size:15px;margin-top:3px}
+@keyframes hwpRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{transition:transform .18s ease,box-shadow .18s ease;background:linear-gradient(135deg,var(--hwp-emerald2),var(--hwp-emerald));color:var(--hwp-gold2);border:1px solid rgba(198,161,91,.6);box-shadow:0 12px 24px rgba(11,46,35,.25)}
+.btn:active{transform:scale(.96)}
+.btn.light{background:linear-gradient(135deg,#F3E7CC,var(--hwp-gold2));color:var(--hwp-emerald)}
+.btn.gold{background:linear-gradient(135deg,#D8B878,var(--hwp-gold));color:#fff}
+#matchList:empty::after,#recList:empty::after,#jobList:empty::after{content:"Loading your jobs…";display:block;padding:22px;text-align:center;font-family:Manrope;font-weight:700;color:#8F6B35;background:linear-gradient(100deg,#FAF4E8 40%,#FFFDF8 50%,#FAF4E8 60%);background-size:200% 100%;border:1px dashed rgba(198,161,91,.7);border-radius:18px;animation:hwpShimmer 1.4s linear infinite}
+@keyframes hwpShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+@media(hover:hover){#panel-matching .role:hover,#panel-recommended .role:hover,#panel-jobs .role:hover{transform:translateY(-3px);box-shadow:0 24px 48px rgba(11,46,35,.18),inset 0 1px 0 #fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style><script src="assets/auth.js?v=20261229otp"></script><script>if(window.HWPAuth)HWPAuth.guard("candidate");</script><link rel="icon" href="favicon.svg" type="image/svg+xml"></head><body><main class="wrap">
 <div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>CANDIDATE DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
