@@ -60,3 +60,47 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('pageshow',()=>document.body.classList.remove('leaving'));
  }
 });
+
+
+// HWP motion layer: scroll progress, reveal choreography and sticky-header state.
+(function(){
+  function initHwpMotion(){
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var header=document.querySelector('header');
+    var bar=document.createElement('div');
+    bar.className='hwp-motion-progress';
+    bar.setAttribute('aria-hidden','true');
+    bar.innerHTML='<span></span>';
+    if(document.body)document.body.appendChild(bar);
+    var fill=bar.firstElementChild;
+    function update(){
+      var max=document.documentElement.scrollHeight-window.innerHeight;
+      var progress=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+      if(fill)fill.style.transform='scaleX('+progress+')';
+      if(header)header.classList.toggle('hwp-scrolled',window.scrollY>12);
+    }
+    update();
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',update,{passive:true});
+    if(reduce||!('IntersectionObserver' in window)){
+      document.querySelectorAll('.hwp-reveal').forEach(function(el){el.classList.add('hwp-visible');});
+      return;
+    }
+    var targets=document.querySelectorAll('.hero-copy,.network-card,section .eyebrow,section h2,section .sub,.card,.panel,.step,.row,.contact,.cta-band,.faq-item,footer .footer-grid>div');
+    targets.forEach(function(el,i){
+      if(el.closest('.hero')){return;}
+      el.classList.add('hwp-reveal');
+      if(el.classList.contains('card')||el.classList.contains('panel')||el.classList.contains('contact'))el.setAttribute('data-hwp-delay',String((i%3)+1));
+    });
+    document.documentElement.classList.add('hwp-motion-ready');
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){entry.target.classList.add('hwp-visible');observer.unobserve(entry.target);}
+      });
+    },{threshold:.08,rootMargin:'0px 0px -36px 0px'});
+    targets.forEach(function(el){if(!el.closest('.hero'))observer.observe(el);else el.classList.add('hwp-visible');});
+    window.setTimeout(function(){targets.forEach(function(el){if(el.getBoundingClientRect().top<window.innerHeight)el.classList.add('hwp-visible');});},900);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initHwpMotion,{once:true});
+  else initHwpMotion();
+})();
