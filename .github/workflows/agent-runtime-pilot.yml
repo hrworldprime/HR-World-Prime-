@@ -1,0 +1,38 @@
+name: HWP Agent Runtime Pilot
+
+on:
+  push:
+    branches:
+      - agent-runtime-pilot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  execute-synthetic-agent-task:
+    name: Execute one isolated agent task
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pilot branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the runtime
+        run: python -m unittest discover -s agent-runtime-pilot/tests -v
+      - name: Execute a real definition-audit task
+        run: >-
+          python agent-runtime-pilot/run_agent.py
+          --agent marketing-marketing-video-optimization-specialist
+          --task-type audit-definition
+          --task-id github-actions-pilot-001
+      - name: Upload execution receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: hwp-agent-runtime-pilot-receipt
+          path: agent-runtime-pilot/output/github-actions-pilot-001.json
+          if-no-files-found: error
+          retention-days: 7
