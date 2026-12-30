@@ -47,3 +47,13 @@ the live owner-login page. The public main screen is not restored from here.
   by the homepage design update; the backup copy is aligned with the
   approved v9 website package.
 - The binary social-share image remains excluded from this text backup.
+
+## Update — 30 December 2026, morning backup refresh
+
+- Candidate dashboard refreshed to the live version with Chat Job Search
+  and Interview Prep tabs (49,237 bytes), uploaded live earlier today.
+- Added to this backup: connect.html, 404.html, robots.txt, favicon.svg
+  and assets/styles.css, aligned with the live website package.
+- Main domain hrworldprime.com is connected to the same website files;
+  the kesug address remains the backup site. Nothing was deleted.
+- The binary social-share image remains excluded from this text backup.

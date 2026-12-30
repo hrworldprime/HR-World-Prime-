@@ -36,6 +36,16 @@ textarea{min-height:84px}
 .foot{text-align:center;color:#5C6658;margin-top:24px;font-size:14px}.foot a{color:#8F6B35;font-weight:700}
 .chatlog{background:#FAF4E8;border-radius:16px;padding:14px;min-height:90px;margin:12px 0;line-height:1.6;color:#24352D}
 @media(max-width:640px){.card{padding:20px 17px}.tab{padding:10px 13px;font-size:14px}}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{border:1.5px solid rgba(20,61,46,.35);background:#FAF4E8;color:#143D2E;font-family:Manrope;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip:hover{background:#EADFC6}.bubble{max-width:88%;padding:12px 16px;border-radius:18px;margin:8px 0;line-height:1.55}
+.bubble.me{background:#143D2E;color:#FAF4E8;margin-left:auto;border-bottom-right-radius:6px}
+.bubble.bot{background:#FAF4E8;color:#24352D;border:1px solid rgba(176,138,79,.5);border-bottom-left-radius:6px}
+.qcard{background:#FAF4E8;border:1px solid rgba(176,138,79,.5);border-radius:18px;padding:18px;margin-bottom:14px}
+.qcard b{font-family:Manrope;color:#143D2E;display:block;margin-bottom:6px}
+.tips{display:none;background:#FFFAF0;border:1px dashed #B08A4F;border-radius:14px;padding:14px;margin-top:10px;line-height:1.6;color:#5C6658}
+.tips.on{display:block}.rate{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tab:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #B08A4F;outline-offset:2px}
 </style><script src="assets/auth.js?v=20261229otp"></script><script>if(window.HWPAuth)HWPAuth.guard("candidate");</script><link rel="icon" href="favicon.svg" type="image/svg+xml"></head><body><main class="wrap">
 <div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>CANDIDATE DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
@@ -43,7 +53,7 @@ textarea{min-height:84px}
 <p class="sub">Your complete HR World Prime account — jobs, applications, profile, alerts, HWP Guru, books and plans. Everything is here, nothing hidden.</p>
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statJobs">–</b><span>Openings on HWP AI HUB</span></div><div class="stat"><b id="statApplied">0</b><span>Jobs Applied</span></div><div class="stat"><b id="statSaved">0</b><span>Saved Jobs</span></div><div class="stat"><b id="statAlerts">OFF</b><span>Job Alerts</span></div></div>
 <div class="tabs" role="tablist">
-<button class="tab on" data-panel="matching">New Matching Jobs</button><button class="tab" data-panel="recommended">Recommended Jobs</button><button class="tab" data-panel="jobs">Jobs</button><button class="tab" data-panel="applied">Applied Jobs</button><button class="tab" data-panel="profile">Profile &amp; Resume</button><button class="tab" data-panel="alerts">Job Alerts</button><button class="tab" data-panel="guru">HWP Guru</button><button class="tab" data-panel="books">Books</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">How It Works &amp; Help</button>
+<button class="tab on" data-panel="matching">New Matching Jobs</button><button class="tab" data-panel="recommended">Recommended Jobs</button><button class="tab" data-panel="jobs">Jobs</button><button class="tab" data-panel="chatsearch">Chat Job Search</button><button class="tab" data-panel="applied">Applied Jobs</button><button class="tab" data-panel="interview">Interview Prep</button><button class="tab" data-panel="profile">Profile &amp; Resume</button><button class="tab" data-panel="alerts">Job Alerts</button><button class="tab" data-panel="guru">HWP Guru</button><button class="tab" data-panel="books">Books</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">How It Works &amp; Help</button>
 </div>
 
 <section class="panel on" id="panel-matching"><div class="card"><span class="badge">MATCHED FOR YOU</span><h2>New Matching Jobs</h2>
@@ -72,6 +82,28 @@ textarea{min-height:84px}
 <section class="panel" id="panel-applied"><div class="card"><h2>My Applied Jobs</h2><p>Every job you apply for from this account appears here with its date.</p>
 <div id="appliedList" style="margin-top:14px;display:grid;gap:14px"></div>
 <a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20the%20status%20of%20my%20job%20applications." target="_blank" rel="noopener">Ask Application Status on WhatsApp</a></div></section>
+
+
+<section class="panel" id="panel-chatsearch"><div class="card"><span class="badge">CHAT JOB SEARCH</span><h2>Find Jobs by Chatting</h2>
+<p>Tell us in simple words — role, city, work mode or experience. Example: <b>Sales job in Gurgaon</b>, <b>Remote HR job</b>, <b>Telecaller fresher Delhi</b>. Search runs only on the jobs inside your candidate account.</p>
+<div class="chips" id="chatChips"></div>
+<div class="chatlog" id="jobChatLog" aria-live="polite"><div class="bubble bot">Hello! Which job are you looking for? Type your role and city, and I will find matching jobs from your account.</div></div>
+<div class="filters"><input id="jobChatInput" placeholder="e.g. Sales Executive in Gurgaon, 1 year experience" aria-label="Describe the job you want"><button class="btn" id="jobChatSend" type="button">Find Jobs</button></div>
+<div id="jobChatResults" style="display:grid;gap:14px;margin-top:14px"></div>
+<p style="margin-top:14px">No match? Turn on Job Alerts and we will inform you when a suitable job comes.</p>
+<a class="btn light" href="#alerts" onclick="show('alerts');return false;">Job Alert Settings</a></div></section>
+
+<section class="panel" id="panel-interview"><div class="card"><span class="badge">INTERVIEW PREP</span><h2>Practice Interview Questions</h2>
+<p>Choose your role and experience level. Practice real interview-style questions, write your answer, then open the answer tips to improve. Your practice is saved in this account on this device.</p>
+<div class="filters"><select id="prepRole" aria-label="Interview role">
+<option>Sales Executive</option><option>Telecaller</option><option>Real Estate Sales</option><option>HR Executive</option>
+<option>Customer Support</option><option>Accounts Executive</option><option>Digital Marketing</option><option>Operations Executive</option>
+</select>
+<select id="prepLevel" aria-label="Experience level"><option>Fresher</option><option>1-2 Years Experience</option><option>3+ Years Experience</option></select>
+<button class="btn" id="prepStart" type="button">Start Practice</button></div>
+<p id="prepMeta" style="font-weight:700;color:#143D2E"></p>
+<div id="prepList" style="margin-top:14px"></div>
+<a class="btn light" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20help%20me%20prepare%20for%20my%20interview." target="_blank" rel="noopener">Ask Our Team on WhatsApp</a></div></section>
 
 <section class="panel" id="panel-profile"><form class="card" id="profileForm"><h2>My Profile</h2>
 <p style="margin-bottom:16px">Keep your profile updated so our team can match you with the right opportunities.</p>
@@ -244,7 +276,7 @@ el.innerHTML=scored.map(function(x){return card(x.j,false).replace('</div>',
 bind(el);}
 [q,fm,fc,fs].forEach(function(el){el.addEventListener('input',function(){limit=30;draw();});});
 document.getElementById('clearFilters').onclick=function(){q.value='';fm.value='';fc.value='';fs.value='';limit=30;draw();};
-document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};draw();recommend();window.HWPRecommend=recommend;
+document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};draw();recommend();window.HWPRecommend=recommend;window.HWPJobCard=card;window.HWPBindJobs=bind;
 function loadMatches(){var el=document.getElementById('matchList'),mm=document.getElementById('matchMeta');
 if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate')){mm.textContent='Please sign in to see your matching jobs.';return;}
 HWPAuth.portal('candidate','portalMatches',{}).then(function(res){
@@ -258,7 +290,7 @@ window.HWPSetApplied=function(a){applied=a||{};set('hwp_applied_jobs',applied);d
 if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate'){
 HWPAuth.portal('candidate','portalJobs',{}).then(function(res){
 if(!res||!res.ok){meta.textContent='Please sign in again to see jobs in your candidate account.';return;}
-jobs=res.jobs||[];jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';
+jobs=res.jobs||[];window.HWPJobs=jobs;jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';
 document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();loadMatches();
 }).catch(function(){meta.textContent='Jobs could not load. Please sign in again or message us on WhatsApp.';});
 }else{meta.textContent='Please sign in to see jobs in your candidate account.';}
@@ -283,4 +315,134 @@ if(res.profile.alertFreq)document.getElementById('alertFreq').value=res.profile.
 if(res.applications&&Object.keys(res.applications).length&&window.HWPSetApplied){window.HWPSetApplied(res.applications);}
 renderAccountUi(res.accountUi);syncNote('Connected to your candidate account — your profile and applications stay saved here.');if(window.HWPRecommend)HWPRecommend();
 }).catch(function(){});}
-</script><script src="assets/activity.js?v=20261229e"></script></body></html>
+</script>
+<script>
+/* Chat Job Search + Interview Prep (zero-cost, rule-based, existing account jobs only) */
+(function(){
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+var SYN={wfh:'remote','work from home':'remote',telecalling:'telecaller',telesales:'telecaller',calling:'telecaller',bd:'business development',bde:'business development',bdm:'business development',hr:'human resource',recruiter:'recruitment',fresher:'fresher'};
+function norm(q){q=' '+String(q||'').toLowerCase()+' ';Object.keys(SYN).forEach(function(k){q=q.split(k).join(SYN[k]);});return q;}
+function parseQuery(q){
+ var t=norm(q),jobs=window.HWPJobs||[];
+ var cities=[...new Set(jobs.map(function(j){return String(j.location||'').split(',')[0].trim();}).filter(Boolean))];
+ var city=cities.filter(function(c){return t.indexOf(c.toLowerCase())>-1;})[0]||'';
+ var mode=t.indexOf('remote')>-1?'Remote':(t.indexOf('hybrid')>-1?'Hybrid':(t.indexOf('on-site')>-1||t.indexOf('onsite')>-1||t.indexOf('office')>-1?'On-site':''));
+ var expM=t.match(/(\d+)\s*(?:\+)?\s*(?:year|yr)/);var exp=expM?parseInt(expM[1],10):null;
+ var fresher=t.indexOf('fresher')>-1;
+ var stop='job jobs in at for a an the i want need looking find show me please with and or experience year years fresher remote hybrid onsite on-site office'.split(' ');
+ var words=t.split(/[^a-z0-9]+/).filter(function(w){return w.length>2&&stop.indexOf(w)<0&&(!city||city.toLowerCase().indexOf(w)<0);});
+ return {city:city,mode:mode,exp:exp,fresher:fresher,words:words};}
+function searchJobs(q){
+ var jobs=window.HWPJobs||[],p=parseQuery(q);
+ if(!jobs.length)return {p:p,out:[],noJobs:true};
+ var out=jobs.map(function(j){var score=0,reasons=[];
+  var title=String(j.title||'').toLowerCase(),cat=String(j.category||'').toLowerCase(),loc=String(j.location||'').toLowerCase(),mode=String(j.mode||'').toLowerCase(),exp=String(j.experience||'').toLowerCase();
+  p.words.forEach(function(w){if(title.indexOf(w)>-1){score+=3;reasons.push('Role matches: '+j.title);}else if(cat.indexOf(w)>-1){score+=2;reasons.push('Category matches: '+j.category);}});
+  if(p.city&&loc.indexOf(p.city.toLowerCase())>-1){score+=3;reasons.push('Location: '+j.location);}
+  if(p.mode&&mode.indexOf(p.mode.toLowerCase())>-1){score+=2;reasons.push('Work mode: '+j.mode);}
+  if(p.fresher&&(exp.indexOf('fresher')>-1||exp.indexOf('0')>-1)){score+=2;reasons.push('Fresher friendly: '+j.experience);}
+  if(p.exp!==null&&exp.indexOf(String(p.exp))>-1){score+=1;reasons.push('Experience fits: '+j.experience);}
+  return {j:j,score:score,reasons:[...new Set(reasons)]};})
+ .filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,10);
+ return {p:p,out:out};}
+var log=document.getElementById('jobChatLog'),input=document.getElementById('jobChatInput'),results=document.getElementById('jobChatResults');
+function bubble(text,me){var d=document.createElement('div');d.className='bubble '+(me?'me':'bot');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function runChat(q){
+ q=String(q||'').trim();if(!q)return;bubble(q,true);input.value='';
+ var r=searchJobs(q);
+ if(r.noJobs){bubble('Jobs are still loading in your account. Please wait a moment and try again, or open the Jobs tab.');results.innerHTML='';return;}
+ if(!r.out.length){bubble('No matching job found in your account right now for that search. Try another role or city, or turn on Job Alerts.');results.innerHTML='';return;}
+ var bits=[];if(r.p.words.length)bits.push(r.p.words.join(' '));if(r.p.city)bits.push('in '+r.p.city);if(r.p.mode)bits.push(r.p.mode);if(r.p.fresher)bits.push('fresher');
+ bubble(r.out.length+' matching job(s) found'+(bits.length?' for '+bits.join(' · '):'')+'. Reason is written on every job. Tap Apply Now to apply.');
+ results.innerHTML=r.out.map(function(x){
+   var html=window.HWPJobCard?window.HWPJobCard(x.j,false):'<div class="role"><b>'+esc(x.j.title)+'</b><span>'+esc(x.j.company)+' · '+esc(x.j.location)+'</span></div>';
+   return html.replace(/<\/div>$/,'<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why matched: '+esc(x.reasons.join(' · '))+'</span></div>');
+ }).join('');
+ if(window.HWPBindJobs)window.HWPBindJobs(results);}
+document.getElementById('jobChatSend').onclick=function(){runChat(input.value);};
+input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();runChat(input.value);}});
+var chips=['Sales job in Gurgaon','Remote job','Telecaller fresher','HR job in Delhi','Real estate sales'];
+document.getElementById('chatChips').innerHTML=chips.map(function(c){return '<button class="chip" type="button">'+esc(c)+'</button>';}).join('');
+document.querySelectorAll('#chatChips .chip').forEach(function(c){c.onclick=function(){runChat(c.textContent);};});
+window.HWPChatSearch=searchJobs;
+
+/* Interview Prep */
+var BANK={
+'Sales Executive':[
+ ['How will you achieve your monthly sales target?','Break the target into daily calls, meetings and follow-ups. Give one real example with numbers from your past work or training.'],
+ ['A customer says the price is too high. What will you say?','First understand the concern, then explain value and benefits, offer options if available. Never argue and never promise a discount you cannot give.'],
+ ['How do you handle rejection in sales?','Stay polite, note the reason, improve the pitch and move to the next lead. Share how you keep your daily activity consistent.'],
+ ['Why should we hire you for this sales role?','Connect your skills, energy and past results to this company and product. Keep it specific, not general.']],
+'Telecaller':[
+ ['How will you start a call with a new customer?','Greet politely, introduce yourself and the company, state the reason in one line and ask if it is a good time to talk.'],
+ ['The customer is busy and wants to disconnect. What will you do?','Respect their time, ask for a better time, note it and call back exactly then.'],
+ ['How many calls can you make in a day with quality?','Give a realistic number and explain how you maintain notes and follow-ups after every call.'],
+ ['How do you handle an angry customer on call?','Listen fully, apologise for the inconvenience, solve or escalate as per process. Stay calm and professional.']],
+'Real Estate Sales':[
+ ['How will you convince a client to visit a property site?','Understand budget, location and family needs first, then match the right option and fix a clear visit time.'],
+ ['What do you check before recommending a property?','Location, connectivity, budget fit, possession status and documents shared by the company. Never share unverified information.'],
+ ['A client compares your project with a cheaper one. Your reply?','Compare location, quality, amenities and long-term value honestly. Do not speak badly about competitors.'],
+ ['How do you follow up after a site visit?','Call within 24 hours, answer doubts, share clear next steps and keep every update recorded.']],
+'HR Executive':[
+ ['How do you screen a candidate for a role?','Match experience, skills, location, notice period and salary expectation with the job requirement, then schedule the interview.'],
+ ['How will you reduce candidate dropouts before joining?','Stay in touch after selection, confirm joining date, share clear joining details and resolve doubts early.'],
+ ['What HR records should always stay updated?','Candidate status, interview feedback, offer and joining records, attendance and employee documents as per company process.'],
+ ['How do you handle a conflict between two employees?','Listen to both sides separately, stay neutral, follow company policy and involve the manager when needed.']],
+'Customer Support':[
+ ['A customer is unhappy with the service. How will you respond?','Listen, apologise, understand the exact problem, give a clear solution or timeline and follow up till closure.'],
+ ['How do you explain a difficult process in simple words?','Break it into small steps, confirm understanding and share it in writing when needed.'],
+ ['How do you manage many tickets in one day?','Prioritise urgent cases, update every ticket with status and never close a ticket without resolution.'],
+ ['Why is customer satisfaction important?','Happy customers stay longer, buy again and recommend the company to others.']],
+'Accounts Executive':[
+ ['Which accounting software have you worked on?','Name the software you truly know and the entries you handled — sales, purchase, payments, GST or TDS support.'],
+ ['How do you ensure entries are error-free?','Match bills, check amounts and dates, reconcile regularly and keep supporting documents filed.'],
+ ['What is the difference between debit and credit?','Explain with one simple business example instead of only a definition.'],
+ ['How do you handle month-end closing pressure?','Keep daily entries updated, prepare a checklist and reconcile accounts before the last day.']],
+'Digital Marketing':[
+ ['How will you generate leads with a small budget?','Start with the right audience, clear offer, landing page or WhatsApp CTA and track cost per lead daily.'],
+ ['Which metrics do you check in a campaign?','Reach, clicks, cost per lead, conversion rate and quality of leads — not only likes.'],
+ ['How do you write a good ad headline?','Speak to one clear customer problem or benefit in simple words, with a clear call to action.'],
+ ['What will you do if a campaign is not performing?','Check audience, creative and landing page, change one thing at a time and measure again.']],
+'Operations Executive':[
+ ['How do you plan your daily work?','List tasks by priority and deadline, update status through the day and escalate blockers early.'],
+ ['A process is delayed because another team has not responded. What will you do?','Follow up politely with a clear deadline, inform your manager and keep a written record.'],
+ ['How do you maintain accuracy in reports?','Use one source of data, double-check totals and keep formats consistent every time.'],
+ ['Tell us about a problem you solved at work.','Use Situation, Task, Action, Result. Keep it real and specific.']]};
+var COMMON=[
+ ['Tell me about yourself.','Keep it under two minutes: education, experience, key skills and why this role fits you.'],
+ ['What are your strengths?','Give two strengths with real work examples, not only adjectives.'],
+ ['Why do you want to join our company?','Show you know what the company does and connect it to your career goal.'],
+ ['What is your expected salary and notice period?','Answer clearly and honestly. Keep your expectation realistic for the role and your experience.'],
+ ['Do you have any questions for us?','Ask about the role, team, training and growth. Never say you have no questions.']];
+function prepQuestions(role,level){
+ var qs=(BANK[role]||[]).concat(COMMON);
+ if(level==='Fresher')qs=qs.concat([['You have no experience. Why should we select you?','Talk about your training, projects, internship or practical skills and your willingness to learn fast.']]);
+ if(level==='3+ Years Experience')qs=qs.concat([['What is your biggest achievement in your career so far?','Give numbers and results, and explain your personal contribution clearly.']]);
+ var skills=String((window.s&&s.skills)||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+ if(skills.length)qs=qs.concat([['You have mentioned '+skills[0]+' in your profile. Where have you used it practically?','Give one real example of work done with this skill and the result.']]);
+ return qs;}
+var prepList=document.getElementById('prepList'),prepMeta=document.getElementById('prepMeta');
+function savedPrep(){try{return JSON.parse(localStorage.getItem('hwp_interview_prep')||'{}');}catch(e){return {};}}
+function renderPrep(){
+ var role=document.getElementById('prepRole').value,level=document.getElementById('prepLevel').value;
+ var qs=prepQuestions(role,level),saved=savedPrep(),done=0;
+ prepList.innerHTML=qs.map(function(q,i){
+  var key=role+'|'+level+'|'+i,sv=saved[key]||{};if(sv.answer)done++;
+  return '<div class="qcard"><b>Q'+(i+1)+'. '+esc(q[0])+'</b>'
+  +'<textarea data-prep="'+i+'" placeholder="Write your answer here..." aria-label="Your answer for question '+(i+1)+'">'+esc(sv.answer||'')+'</textarea>'
+  +'<div class="rate"><button class="btn light small" type="button" data-tips="'+i+'">Show Answer Tips</button>'
+  +'<button class="btn small" type="button" data-save="'+i+'">Save Answer</button>'
+  +(sv.rating?'<span style="font-weight:800;color:#143D2E;align-self:center">Self rating: '+esc(sv.rating)+'</span>':'')
+  +'</div><div class="tips" id="tips-'+i+'"><b>Answer tips:</b> '+esc(q[1])+'</div></div>';}).join('');
+ prepMeta.textContent=role+' · '+level+' · '+qs.length+' questions · '+done+' answered';
+ prepList.querySelectorAll('[data-tips]').forEach(function(b){b.onclick=function(){var t=document.getElementById('tips-'+b.dataset.tips);t.classList.toggle('on');b.textContent=t.classList.contains('on')?'Hide Answer Tips':'Show Answer Tips';};});
+ prepList.querySelectorAll('[data-save]').forEach(function(b){b.onclick=function(){
+  var i=b.dataset.save,ta=prepList.querySelector('[data-prep="'+i+'"]'),sv=savedPrep(),key=role+'|'+level+'|'+i;
+  sv[key]={answer:ta.value.trim(),rating:ta.value.trim().length>120?'Good detail':(ta.value.trim()?'Add more detail':'Not answered')};
+  try{localStorage.setItem('hwp_interview_prep',JSON.stringify(sv));}catch(e){}
+  renderPrep();};});}
+document.getElementById('prepStart').onclick=renderPrep;
+window.HWPPrepQuestions=prepQuestions;
+})();
+</script>
+<script src="assets/activity.js?v=20261229e"></script></body></html>
