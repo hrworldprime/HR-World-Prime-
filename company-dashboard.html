@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Company Dashboard | HR World Prime</title><meta name="description" content="Your HR World Prime company account — requirements, candidates, profile, plans and help."><meta name="theme-color" content="#F1E8D8"><meta name="robots" content="noindex, follow">
+<style>@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}html{background:#F1E8D8}body{font-family:'DM Sans',system-ui,sans-serif;background:#F1E8D8;color:#143D2E;min-height:100vh;padding:22px 14px 110px}
+.wrap{max-width:860px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:13px;background:#143D2E;color:#EADFC6;border:1.5px solid #B08A4F;display:grid;place-items:center;font-family:Manrope;font-weight:800}
+.brand b{font-family:Manrope;letter-spacing:.06em;display:block}.brand small{color:#8F6B35;letter-spacing:.18em;font-size:10px;font-weight:700}
+.signout{border:1.5px solid rgba(20,61,46,.35);background:#FFFAF0;color:#143D2E;font-family:Manrope;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer}
+h1{font-family:Manrope;font-size:clamp(30px,6vw,44px);line-height:1.08;margin-bottom:8px}h1 .gold{color:#8F6B35}
+.sub{color:#5C6658;margin-bottom:16px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#143D2E;color:#FAF4E8;border-radius:18px;padding:16px}.stat b{font-family:Manrope;font-size:24px;display:block;color:#EADFC6}.stat span{font-size:13px;opacity:.9}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:0;background:#F1E8D8;padding:10px 0;z-index:5}
+.tab{border:1.5px solid rgba(20,61,46,.35);background:#FFFAF0;color:#143D2E;font-family:Manrope;font-weight:800;padding:11px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+.tab.on{background:#143D2E;color:#FAF4E8}
+.panel{display:none}.panel.on{display:block}
+.card{background:#FFFAF0;color:#24352D;border:1px solid rgba(20,61,46,.18);border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(20,61,46,.12);margin-bottom:16px}
+.card h2{font-family:Manrope;font-size:23px;color:#143D2E;margin-bottom:8px}.card h3{font-family:Manrope;color:#143D2E;margin:14px 0 6px}.card p,.card li{color:#5C6658;line-height:1.6}.card ul{padding-left:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.role{background:#FAF4E8;border:1px solid rgba(176,138,79,.5);border-radius:18px;padding:18px}.role b{font-family:Manrope;color:#143D2E;display:block;margin-bottom:6px;font-size:17px}.role span{color:#5C6658;font-size:14px;line-height:1.5;display:block}
+.btn{display:inline-block;margin-top:14px;padding:13px 22px;border-radius:999px;background:#143D2E;color:#FAF4E8;text-decoration:none;font-family:Manrope;font-weight:800;border:0;cursor:pointer;font-size:15px}
+.btn.light{background:#EADFC6;color:#143D2E}.btn.gold{background:#B08A4F;color:#fff}.btn.small{padding:10px 16px;margin-top:10px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.field{margin-bottom:14px}label{display:block;font-family:Manrope;font-weight:700;font-size:14px;margin-bottom:6px;color:#143D2E}
+input,select,textarea{width:100%;padding:13px 15px;border:1.5px solid rgba(20,61,46,.28);border-radius:14px;font:inherit;font-size:16px;background:#FFFDF8;color:#24352D}
+textarea{min-height:84px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(20,61,46,.12);flex-wrap:wrap}.row b{font-family:Manrope;color:#143D2E}.row span{color:#5C6658;word-break:break-word}
+.switch{display:flex;align-items:center;gap:12px;margin:14px 0;font-weight:600}.switch input{width:22px;height:22px;accent-color:#143D2E}
+.ok{display:none;background:#EADFC6;border:1.5px solid #B08A4F;border-radius:16px;padding:16px;margin-top:16px;font-weight:600;line-height:1.55;color:#143D2E}
+.badge{display:inline-block;background:#EADFC6;color:#8F6B35;border:1px solid #B08A4F;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px}
+.price{font-family:Manrope;font-size:30px;color:#143D2E;font-weight:800}
+.fab{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:9px;z-index:9}
+.fab a{background:#143D2E;color:#FAF4E8;text-decoration:none;font-family:Manrope;font-weight:800;padding:12px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(20,61,46,.3);font-size:14px;text-align:center}
+.fab a:nth-child(2){background:#B08A4F}
+.foot{text-align:center;color:#5C6658;margin-top:24px;font-size:14px}.foot a{color:#8F6B35;font-weight:700}
+.chatlog{background:#FAF4E8;border-radius:16px;padding:14px;min-height:90px;margin:12px 0;line-height:1.6;color:#24352D}
+@media(max-width:640px){.card{padding:20px 17px}.tab{padding:10px 13px;font-size:14px}}
+</style><script src="assets/auth.js?v=20261229otp"></script><script>if(window.HWPAuth)HWPAuth.guard("company");</script><link rel="icon" href="favicon.svg" type="image/svg+xml"></head><body><main class="wrap">
+<div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>COMPANY DASHBOARD</small></span></div>
+<button class="signout" id="signOut">Sign Out</button></div>
+<h1>Welcome, <span class="gold" id="welcomeName">Company</span></h1>
+<p class="sub">Your complete HR World Prime company account — hiring requirements, candidates, company profile, plans and help. Everything is here.</p>
+<p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statReq">0</b><span>Requirements Shared</span></div><div class="stat"><b>10+ Years</b><span>HR Experience</span></div><div class="stat"><b>Screened</b><span>Candidate Profiles</span></div><div class="stat"><b>Direct</b><span>Team Support</span></div></div>
+<div class="tabs" role="tablist">
+<button class="tab on" data-panel="requirement">Hiring Requirement</button><button class="tab" data-panel="candidates">Candidates</button><button class="tab" data-panel="pipeline">Pipeline</button><button class="tab" data-panel="account-extra"><span id="extraTabLabel">Account</span></button><button class="tab" data-panel="profile">Company Profile</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">Help &amp; Contact</button>
+</div>
+
+<section class="panel on" id="panel-requirement"><form class="card" id="reqForm"><h2>Share Hiring Requirement</h2>
+<p style="margin-bottom:16px">Tell us the role and our team will start working on suitable candidates.</p>
+<div class="grid">
+<div class="field"><label>Job Profile / Role *</label><input id="role" placeholder="e.g. Sales Executive" required></div>
+<div class="field"><label>Job Location *</label><input id="location" placeholder="e.g. Gurugram" required></div>
+<div class="field"><label>Number of Openings *</label><input id="openings" type="number" min="1" placeholder="e.g. 5" required></div>
+<div class="field"><label>Experience Required</label><select id="experience"><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
+<div class="field"><label>Work Mode</label><select id="mode"><option>On-site</option><option>Hybrid</option><option>Remote</option></select></div>
+<div class="field"><label>Joining Timeline</label><input id="timeline" placeholder="e.g. Immediate / 15 days"></div>
+</div>
+<div class="field"><label>Requirement Details</label><textarea id="notes" placeholder="Skills or anything important"></textarea></div>
+<button class="btn" type="submit">Submit Requirement</button>
+<div class="ok" id="okMsg">Thank you. Your requirement is saved in your account. Send it to HR World Prime and our team will connect with you shortly.<br>
+<a class="btn" id="reqWhatsApp" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+<a class="btn light" id="reqEmail" href="#">Send by Email</a></div></form>
+<div class="card"><h2>My Requirements</h2><div id="reqList" style="display:grid;gap:12px;margin-top:12px"></div></div></section>
+
+<section class="panel" id="panel-candidates"><div class="card"><h2>Candidates for Your Team</h2>
+<p>Screened candidate profiles are shared by our team after your requirement is confirmed, matched to your role, location and experience needs. Candidate contact details are shared only with consent.</p>
+<div class="filters"><input id="cRole" placeholder="Candidate profile needed"><input id="cCity" placeholder="City"><select id="cExp"><option value="">Any Experience</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
+<a class="btn" id="candWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Request Screened Candidates on WhatsApp</a>
+<a class="btn light" href="mailto:info@hrworldprime.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
+<div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
+</div></section>
+
+<section class="panel" id="panel-pipeline"><div class="card"><span class="badge">HIRING PIPELINE</span><h2>Candidate Pipeline</h2>
+<p>Every candidate who applied to your jobs, stage by stage. Move a candidate forward as your hiring progresses.</p>
+<div id="pipelineBoard" style="margin-top:16px;display:grid;gap:14px"><p>Loading your pipeline…</p></div></div></section>
+
+<section class="panel" id="panel-account-extra"><div class="card" id="extraBox"><p>Loading your account…</p></div></section>
+
+<section class="panel" id="panel-profile"><form class="card" id="profileForm"><h2>Company Profile</h2>
+<p style="margin-bottom:16px">Complete your company details so candidates and our team know your organisation well.</p>
+<div class="grid">
+<div class="field"><label>Company Name</label><input id="p_name"></div><div class="field"><label>Mobile Number</label><input id="p_phone"></div>
+<div class="field"><label>Email Address</label><input id="p_email" type="email"></div><div class="field"><label>Industry</label><input id="p_industry"></div>
+<div class="field"><label>City / Location</label><input id="p_city"></div><div class="field"><label>Company Website</label><input id="p_website"></div>
+<div class="field"><label>Contact Person</label><input id="p_contact"></div><div class="field"><label>Company Size</label><input id="p_size" placeholder="e.g. 11-50"></div>
+</div>
+<div class="field"><label>About Company</label><textarea id="p_about" placeholder="What your company does"></textarea></div>
+<button class="btn" type="submit">Save Company Profile</button>
+<a class="btn light" id="profileWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Send Update on WhatsApp</a>
+<div class="ok" id="profileOk">Company profile saved in your account.</div></form></section>
+
+<section class="panel" id="panel-plans"><div class="grid">
+<div class="card"><span class="badge">START</span><h2>Hiring Support</h2><ul><li>Share unlimited hiring requirements</li><li>Screened candidate profiles</li><li>Interview coordination</li><li>Joining follow-up</li></ul>
+<a class="btn gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20hiring%20plan%20and%20commercial%20details%20for%20our%20company." target="_blank" rel="noopener">Ask Plan on WhatsApp</a></div>
+<div class="card"><span class="badge">HWP GURU</span><h2>Guru in Your Account</h2><p>Belief-based guidance inside your account. Hiring always on skill and merit.</p>
+<ul id="guruLines"></ul>
+<a class="btn light" href="ai-hub.html" target="_blank" rel="noopener">Open HWP Guru</a></div>
+<div class="card"><span class="badge">HWP BOOKS</span><h2>The Real Side of HR</h2><p>Our book for HR teams and founders — practical hiring and workplace reality.</p>
+<button class="btn gold" id="bookPay" type="button">Pay &amp; Order</button>
+<div class="ok" id="bookPrice"><span class="price" id="bookPriceText"></span><br><a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20want%20to%20order%20The%20Real%20Side%20of%20HR." target="_blank" rel="noopener">Order on WhatsApp</a></div></div>
+</div></section>
+
+<section class="panel" id="panel-help"><div class="card"><h2>How It Works</h2>
+<ul><li><b>Step 1:</b> Register your company and complete the profile.</li><li><b>Step 2:</b> Share your hiring requirement.</li>
+<li><b>Step 3:</b> Review screened candidates shared by our team.</li><li><b>Step 4:</b> Interview, select and onboard with our follow-up support.</li></ul>
+<h3>Contact HR World Prime</h3>
+<a class="btn" href="https://wa.me/918700722831" target="_blank" rel="noopener">Chat on WhatsApp</a>
+<a class="btn light" href="tel:+918700722831">Call 8700722831</a>
+<a class="btn light" href="mailto:info@hrworldprime.com">Email Us</a>
+<a class="btn light" href="connect.html">Connect With Us</a></div></section>
+
+<p class="foot">HR World Prime · One Professional Partner. All Solutions. · <a href="index.html">Home</a> · <a href="connect.html">Connect With Us</a></p></main>
+<div class="fab"><a href="#guru" data-goto="guru">HWP Guru</a><a href="https://wa.me/918700722831" target="_blank" rel="noopener">WhatsApp</a><a href="#help" data-goto="help">Assistant</a></div>
+<script>
+function S(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var s=S('hwp_company',{});if(!s.name){try{s=JSON.parse(sessionStorage.getItem('hwp_company')||'{}');}catch(e){}}
+var name=(s.name||'').trim();if(name)document.getElementById('welcomeName').textContent=name;
+function show(id){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.dataset.panel===id);});
+document.querySelectorAll('.panel').forEach(function(x){x.classList.toggle('on',x.id==='panel-'+id);});window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){show(t.dataset.panel);};});
+document.querySelectorAll('[data-goto]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.goto==='guru'?'plans':'help');});});
+if(location.hash){var h=location.hash.slice(1);if(document.getElementById('panel-'+h))show(h);}
+document.getElementById('signOut').onclick=function(){if(window.HWPAuth){HWPAuth.signOut('company');}else{location.href='company-signin.html';}};
+var reqs=S('hwp_company_requirements',[]);var old=S('hwp_company_requirement',null);if(old&&!reqs.length)reqs=[old];
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+function drawReqs(){document.getElementById('statReq').textContent=reqs.length;
+document.getElementById('reqList').innerHTML=reqs.slice().reverse().map(function(r){return '<div class="role"><b>'+esc(r.role)+'</b><span>'+esc(r.location)+' · '+esc(r.openings)+' opening(s) · '+esc(r.experience)+(r.mode?' · '+esc(r.mode):'')+'</span>'+(r.notes?'<span>'+esc(r.notes)+'</span>':'')+'</div>';}).join('')||'<p>No requirement shared yet.</p>';}
+drawReqs();
+document.getElementById('reqForm').addEventListener('submit',function(e){e.preventDefault();
+var r={role:roleEl('role'),location:roleEl('location'),openings:roleEl('openings'),experience:roleEl('experience'),mode:roleEl('mode'),timeline:roleEl('timeline'),notes:roleEl('notes'),date:new Date().toISOString()};
+function roleEl(id){return document.getElementById(id).value.trim();}
+reqs.push(r);set('hwp_company_requirements',reqs);set('hwp_company_requirement',r);
+if(window.HWPAuth)HWPAuth.portal('company','portalSaveRequirement',r).then(function(res){if(res&&res.ok&&res.requirement){r.id=res.requirement.id;set('hwp_company_requirements',reqs);syncNote('Your requirement is saved in your company account.');}}).catch(function(){});
+var msg='Hello HR World Prime, '+(name?'we are '+name+'. ':'')+'Our hiring requirement: '+r.role+', Location: '+r.location+', Openings: '+r.openings+', Experience: '+r.experience+', Mode: '+r.mode+(r.timeline?', Joining: '+r.timeline:'')+(r.notes?'. Details: '+r.notes:'')+'. Please share suitable candidates.';
+document.getElementById('reqWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent(msg);
+document.getElementById('reqEmail').href='mailto:info@hrworldprime.com?subject='+encodeURIComponent('Hiring Requirement — '+(name||r.role))+'&body='+encodeURIComponent(msg);
+document.getElementById('okMsg').style.display='block';drawReqs();});
+function candLink(){var msg='Hello HR World Prime, '+(name?'we are '+name+'. ':'')+'Please share screened candidates. Profile: '+(document.getElementById('cRole').value||'as per our requirement')+', City: '+(document.getElementById('cCity').value||'')+', Experience: '+(document.getElementById('cExp').value||'Any')+'.';
+document.getElementById('candWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent(msg);}
+['cRole','cCity','cExp'].forEach(function(id){document.getElementById(id).addEventListener('input',candLink);});candLink();
+var fields=['name','phone','email','industry','city','website','contact','size','about'];
+fields.forEach(function(f){var el=document.getElementById('p_'+f);if(el&&s[f])el.value=s[f];});
+document.getElementById('profileForm').addEventListener('submit',function(e){e.preventDefault();
+fields.forEach(function(f){s[f]=document.getElementById('p_'+f).value.trim();});set('hwp_company',s);name=s.name;
+if(window.HWPAuth)HWPAuth.portal('company','portalSaveProfile',s).then(function(res){if(res&&res.ok)syncNote('Company profile saved in your account.');}).catch(function(){});
+document.getElementById('welcomeName').textContent=name||'Company';document.getElementById('profileOk').style.display='block';
+document.getElementById('profileWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, we have updated our company profile. Company: '+(name||'')+', City: '+(s.city||'')+', Industry: '+(s.industry||'')+'.');});
+document.getElementById('bookPay').onclick=function(){document.getElementById('bookPrice').style.display='block';};
+function syncNote(m){var el=document.getElementById('syncNote');if(el)el.textContent=m;}
+if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'){
+HWPAuth.portal('company','portalGet',{}).then(function(res){if(!res||!res.ok)return;
+if(res.profile&&Object.keys(res.profile).length){Object.assign(s,res.profile);set('hwp_company',s);
+fields.forEach(function(f){var el=document.getElementById('p_'+f);if(el&&s[f])el.value=s[f];});
+if(s.name){name=s.name;document.getElementById('welcomeName').textContent=name;}}
+if(res.requirements&&res.requirements.length){reqs=res.requirements;set('hwp_company_requirements',reqs);drawReqs();}
+window.__acts=res.actions||{};renderAccountUi(res.accountUi);loadExtra();syncNote('Connected to your company account — your requirements and profile stay saved here.');
+}).catch(function(){});
+HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok)return;window.__acts=Object.assign(window.__acts||{},res.actions||{});window.__candUi=res.ui||{};if(!res.candidates||!res.candidates.length)return;
+var applied=res.candidates.filter(function(c){return c.source==='applied';});
+var shared=res.candidates.filter(function(c){return c.source!=='applied';});
+function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
++(c.appliedJob?'<span>Applied for: '+esc(c.appliedJob)+(c.appliedAt?' · '+esc(String(c.appliedAt).slice(0,10)):'')+'</span>':'')
++(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
++(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
++((c.source==='shared'&&!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'View Contact')+'</button>':'')
++'</div>';}
+document.getElementById('sharedCands').innerHTML=
+(applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
++(shared.length?'<h3>Shared With Your Company</h3>'+shared.map(candCard).join(''):'');
+var stages=['Applied','Shortlisted','Interview','Selected','Joined'];
+function pipeCard(c){var idx=stages.indexOf(c.status||'Applied');if(idx<0)idx=0;
+var next=stages[idx+1];
+return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.appliedJob||c.profile||'')+' · '+esc(c.city||'')+'</span>'
++(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
++(next?'<button class="btn small stageBtn" data-phone="'+esc(c.phone||'')+'" data-job="'+esc(c.jobId||'')+'" data-stage="'+next+'">Move to '+next+'</button>'
+:'<span style="font-weight:800;color:#143D2E">Joined ✓</span>')+'</div>';}
+function drawPipe(){document.getElementById('pipelineBoard').innerHTML=stages.map(function(st){
+var list=applied.filter(function(c){return (c.status||'Applied')===st;});
+return '<div><h3>'+st+' ('+list.length+')</h3>'+(list.map(pipeCard).join('')||'<p>No candidate at this stage yet.</p>')+'</div>';}).join('');
+document.querySelectorAll('.stageBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company','portalUpdateStage',{candidatePhone:b.dataset.phone,jobId:b.dataset.job,stage:b.dataset.stage})
+.then(function(res){if(res&&res.ok){var c=applied.filter(function(x){return x.phone===b.dataset.phone&&x.jobId===b.dataset.job;})[0];
+if(c)c.status=res.stage;drawPipe();}}).catch(function(){});};});}
+drawPipe();
+}).catch(function(){var pb=document.getElementById('pipelineBoard');if(pb)pb.innerHTML='<p>Pipeline could not load. Please sign in again.</p>';});}
+
+function renderAccountUi(ui){if(!ui)return;
+var gl=document.getElementById('guruLines');
+if(gl)gl.innerHTML=(ui.guruLines||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join('');
+var bp=document.getElementById('bookPriceText');if(bp)bp.textContent=ui.bookPrice||'';}
+var __extraUi={};
+function loadExtra(){if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'))return;
+var acts=window.__acts||{};if(!acts.accountExtra)return;
+HWPAuth.portal('company',acts.accountExtra,{}).then(function(res){if(!res||!res.ok)return;
+var ui=res.ui||{};__extraUi=ui;
+var tab=document.getElementById('extraTabLabel');if(tab&&ui.tab)tab.textContent=ui.tab;
+function field(id,label,ph,type){return '<div class="field"><label>'+esc(label)+'</label><input id="'+id+'" type="'+(type||'text')+'"'+(type==='number'?' min="1"':'')+' placeholder="'+esc(ph||'')+'"></div>';}
+var h='<span class="badge">'+esc(ui.badge||'')+'</span><h2>'+esc(ui.title||'')+'</h2><p>'+esc(ui.intro||'')+'</p>'
++'<div style="margin:16px 0"><div class="role"><b>'+res.balance+' '+esc(ui.unitLabel||'')+'</b><span>'+esc(ui.freeLeftLabel||'')+': '+res.freeResponsesLeft+' of '+res.freeResponsesTotal+' · '+esc(ui.totalLabel||'')+': '+res.totalOpened+'</span><span>'+esc(res.paymentNote||'')+'</span></div></div>'
++'<h3>'+esc(ui.packsTitle||'')+'</h3><div style="display:grid;gap:12px;margin:12px 0">'
++(res.packs||[]).map(function(pk){return '<div class="role"><b>'+pk.units+' '+esc(ui.unitTitle||'')+'</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
++'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-units="'+pk.units+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
++'<h3>'+esc(ui.plansTitle||'')+'</h3><p>'+esc(ui.plansIntro||'')+'</p><div style="display:grid;gap:12px;margin:12px 0">'
++(res.hiringPlans||[]).map(function(pl){return '<div class="role"><b>'+pl.days+' '+esc(ui.planSuffix||'')+'</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' '+esc(ui.liveJobsLabel||'')+' · '+pl.units+' '+esc(ui.unitLabel||'')+'</span>'
++'<button class="btn small planBtn" data-plan="'+esc(pl.id)+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
++'<h3>'+esc(ui.customPlanTitle||'')+'</h3><p>'+esc(ui.customPlanIntro||'')+'</p><div class="grid">'
++field('customDays',ui.daysLabel,'e.g. 45','number')+field('customLiveJobs',ui.liveJobsNeededLabel,'e.g. 5','number')
++field('customUnits',ui.unitsNeededLabel,'e.g. 200','number')+field('customPlanReq',ui.requirementLabel,'e.g. Sales hiring, Gurugram')
++'</div><button class="btn" id="customPlanBtn" type="button">'+esc(ui.customPlanBtn||'')+'</button>'
++'<h3>'+esc(ui.customPackTitle||'')+'</h3><p>'+esc(ui.customPackIntro||'')+'</p><div class="grid">'
++field('customUnits2',ui.unitsNeededLabel2,'e.g. 40','number')+field('customReq',ui.requirementLabel,'e.g. Sales hiring, Gurugram')
++'</div><button class="btn" id="customBtn" type="button">'+esc(ui.customPackBtn||'')+'</button>'
++'<div class="ok" id="customOk">'+esc(ui.savedNote||'')+'</div>';
+document.getElementById('extraBox').innerHTML=h;
+document.querySelectorAll('.planBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company',(window.__acts||{}).hiringPlan,{planId:b.dataset.plan})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote(r.message||'');}}).catch(function(){});};});
+document.querySelectorAll('.packBtn').forEach(function(b){b.onclick=function(){
+HWPAuth.portal('company',(window.__acts||{}).customPack,{packId:b.dataset.pack,units:Number(b.dataset.units),requirement:ui.packRequirement||''})
+.then(function(r){if(r&&r.ok){document.getElementById('customOk').style.display='block';syncNote(r.message||'');}}).catch(function(){});};});
+document.getElementById('customPlanBtn').onclick=function(){
+var dy=Number(document.getElementById('customDays').value||0);
+var lj=Number(document.getElementById('customLiveJobs').value||0);
+var ul=Number(document.getElementById('customUnits').value||0);
+var rq=document.getElementById('customPlanReq').value.trim();
+if(!dy||!lj||!ul||!rq){syncNote(ui.customPlanError||'');return;}
+HWPAuth.portal('company',(window.__acts||{}).hiringPlan,{days:dy,liveJobs:lj,units:ul,requirement:rq})
+.then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
+document.getElementById('customBtn').onclick=function(){
+var cr=Number(document.getElementById('customUnits2').value||0);
+var rq=document.getElementById('customReq').value.trim();
+if(!cr||!rq){syncNote(ui.customPackError||'');return;}
+HWPAuth.portal('company',(window.__acts||{}).customPack,{units:cr,requirement:rq})
+.then(function(r){if(r&&r.ok)document.getElementById('customOk').style.display='block';}).catch(function(){});};
+}).catch(function(){});}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.contactBtn'):null;if(!b)return;
+var ui=window.__candUi||{};var label=b.textContent;
+b.disabled=true;b.textContent=ui.workingLabel||'Please wait…';
+HWPAuth.portal('company',(window.__acts||{}).contactAction,{contactKey:b.dataset.key}).then(function(res){
+if(res&&res.ok){b.outerHTML='<span>'+esc(res.candidate.phone)+' · '+esc(res.candidate.email||'')+'</span>'
++(res.candidate.resumeLink?'<span><a href="'+esc(res.candidate.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'');
+loadExtra();}
+else{b.disabled=false;b.textContent=label;syncNote((res&&res.error)||ui.needMore||'');show('account-extra');}
+}).catch(function(){b.disabled=false;b.textContent=label;});});
+</script><script src="assets/activity.js?v=20261229e"></script></body></html>
