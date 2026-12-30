@@ -1,80 +1,104 @@
 User-agent: *
 Allow: /
+Disallow: /jobs/
 
 # AI search crawlers are welcome to read public pages
 User-agent: GPTBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /jobs/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /jobs/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /jobs/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: CCBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Applebot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /jobs/
 
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /jobs/
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /jobs/
 
 User-agent: cohere-ai
 Allow: /
+Disallow: /jobs/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /jobs/
 
 User-agent: YouBot
 Allow: /
+Disallow: /jobs/
 
 User-agent: AI2Bot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Diffbot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Timpibot
 Allow: /
+Disallow: /jobs/
 
 User-agent: Meta-ExternalFetcher
 Allow: /
+Disallow: /jobs/
 
 User-agent: FacebookBot
 Allow: /
+Disallow: /jobs/
 
 Sitemap: https://hrworldprime.com/sitemap.xml
-Sitemap: https://hrworldprime.com/sitemap-jobs.xml
 Sitemap: https://hrworldprime.com/sitemap-index.xml
 Sitemap: https://hrworldprime.com/sitemap-pages.xml
