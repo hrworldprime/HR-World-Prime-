@@ -78,8 +78,8 @@ h1{color:var(--hwp-emerald)}
 .btn:active{transform:scale(.96)}
 .btn.light{background:linear-gradient(135deg,#F3E7CC,var(--hwp-gold2));color:var(--hwp-emerald)}
 .btn.gold{background:linear-gradient(135deg,#D8B878,var(--hwp-gold));color:#fff}
-#matchList:empty::after,#recList:empty::after,#jobList:empty::after{content:"Loading your jobs…";display:block;padding:22px;text-align:center;font-family:Manrope;font-weight:700;color:#8F6B35;background:linear-gradient(100deg,#FAF4E8 40%,#FFFDF8 50%,#FAF4E8 60%);background-size:200% 100%;border:1px dashed rgba(198,161,91,.7);border-radius:18px;animation:hwpShimmer 1.4s linear infinite}
-@keyframes hwpShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+
+to{background-position:-20% 0}}
 @media(hover:hover){#panel-matching .role:hover,#panel-recommended .role:hover,#panel-jobs .role:hover{transform:translateY(-3px);box-shadow:0 24px 48px rgba(11,46,35,.18),inset 0 1px 0 #fff}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style><script src="assets/auth.js?v=20261229otp"></script><script>if(window.HWPAuth)HWPAuth.guard("candidate");</script><link rel="icon" href="favicon.svg" type="image/svg+xml"></head><body><main class="wrap">
@@ -105,7 +105,7 @@ h1{color:var(--hwp-emerald)}
 <a class="btn light" href="#profile" onclick="show('profile');return false;">Complete Your Profile</a>
 <a class="btn" href="#jobs" onclick="show('jobs');return false;">See All Jobs</a></div></section>
 
-<section class="panel" id="panel-jobs"><div class="card"><h2>Jobs for You</h2><p id="jobsMeta">Loading jobs...</p>
+<section class="panel" id="panel-jobs"><div class="card"><h2>Jobs for You</h2><p id="jobsMeta">Openings on HWP AI HUB</p>
 <div class="filters"><input id="jobSearch" type="search" placeholder="Search job, company or city" aria-label="Search jobs">
 <select id="fMode" aria-label="Work mode"><option value="">All Modes</option></select>
 <select id="fCat" aria-label="Category"><option value="">All Categories</option></select>
@@ -261,10 +261,11 @@ if(name)document.getElementById('jobWhatsApp').href='https://wa.me/918700722831?
 (function(){var jobs=[],jobsTotal=0,jobsDate='',list=document.getElementById('jobList'),meta=document.getElementById('jobsMeta');
 var q=document.getElementById('jobSearch'),fm=document.getElementById('fMode'),fc=document.getElementById('fCat'),fs=document.getElementById('fSort'),limit=30;
 var applied=S('hwp_applied_jobs',{}),saved=S('hwp_saved_jobs',{});
-document.getElementById('statJobs').textContent='—';
+var __jc=S('hwp_jobs_cache_v1',null);if(__jc&&__jc.jobs&&__jc.jobs.length){jobs=__jc.jobs;jobsTotal=__jc.total||jobs.length;jobsDate=__jc.date||'';window.HWPJobs=jobs;}
+document.getElementById('statJobs').textContent=jobsTotal||'—';
 function stats(){document.getElementById('statApplied').textContent=Object.keys(applied).length;document.getElementById('statSaved').textContent=Object.keys(saved).length;}
 function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-function fillFilters(){[...new Set(jobs.map(function(j){return j.mode;}))].sort().forEach(function(m){fm.innerHTML+='<option>'+esc(m)+'</option>';});
+function fillFilters(){fm.innerHTML='<option value="">All Modes</option>';fc.innerHTML='<option value="">All Categories</option>';[...new Set(jobs.map(function(j){return j.mode;}))].sort().forEach(function(m){fm.innerHTML+='<option>'+esc(m)+'</option>';});
 [...new Set(jobs.map(function(j){return j.category;}))].sort().forEach(function(c){fc.innerHTML+='<option>'+esc(c)+'</option>';});}
 function filtered(){var term=q.value.toLowerCase();var out=jobs.filter(function(j){
 return (!term||(j.title+' '+j.company+' '+j.location+' '+j.category+' '+j.experience).toLowerCase().indexOf(term)>-1)
@@ -282,8 +283,8 @@ root.querySelectorAll('.saveBtn').forEach(function(b){b.onclick=function(){if(sa
 root.querySelectorAll('.withdrawBtn').forEach(function(b){b.onclick=function(){delete applied[b.dataset.id];set('hwp_applied_jobs',applied);
 if(window.HWPAuth)HWPAuth.portal('candidate','portalWithdraw',{jobId:b.dataset.id}).catch(function(){});draw();};});}
 function draw(){var all=filtered(),show=all.slice(0,limit);
-meta.textContent=jobs.length?(show.length+' of '+all.length+' matching jobs shown · '+(jobsTotal||jobs.length)+' openings on HWP AI HUB · Updated '+jobsDate):'Loading jobs from your candidate account…';
-list.innerHTML=show.map(function(j){return card(j,false);}).join('')||'<p>No jobs found. Clear filters or ask us on WhatsApp.</p>';bind(list);
+meta.textContent=jobs.length?(show.length+' of '+all.length+' matching jobs shown · '+(jobsTotal||jobs.length)+' openings on HWP AI HUB · Updated '+jobsDate):'Openings on HWP AI HUB';
+list.innerHTML=show.map(function(j){return card(j,false);}).join('')||(jobs.length?'<p>No jobs found. Clear filters or ask us on WhatsApp.</p>':'<p>Your openings are being prepared for your profile.</p>');bind(list);
 var ap=jobs.filter(function(j){return applied[j.id];});
 document.getElementById('appliedList').innerHTML=ap.map(function(j){return card(j,true);}).join('')||'<p>No applications yet. Open Jobs and tap Apply Now.</p>';
 bind(document.getElementById('appliedList'));stats();
@@ -314,21 +315,22 @@ bind(el);}
 document.getElementById('clearFilters').onclick=function(){q.value='';fm.value='';fc.value='';fs.value='';limit=30;draw();};
 document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};draw();recommend();window.HWPRecommend=recommend;window.HWPJobCard=card;window.HWPBindJobs=bind;
 function loadMatches(){var el=document.getElementById('matchList'),mm=document.getElementById('matchMeta');
+var __mc=S('hwp_matches_cache_v1',null);if(__mc&&__mc.matches&&__mc.matches.length){mm.textContent=__mc.matches.length+' job(s) match your profile. Apply early — reason is written on every job.';el.innerHTML=__mc.matches.map(function(j){return card(j,false).replace('</div>','<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why matched: '+esc((j.reasons||[]).join(' · '))+'</span></div>');}).join('');bind(el);}
 if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate')){mm.textContent='Please sign in to see your matching jobs.';return;}
 HWPAuth.portal('candidate','portalMatches',{}).then(function(res){
-if(!res||!res.ok){mm.textContent='Matching jobs could not load. Please sign in again.';return;}
-var ms=res.matches||[];
+if(!res||!res.ok){if(!el.innerHTML)mm.textContent='Please sign in again to see matching jobs.';return;}
+var ms=res.matches||[];set('hwp_matches_cache_v1',{matches:ms,at:Date.now()});
 mm.textContent=ms.length?(ms.length+' job(s) match your profile. Apply early — reason is written on every job.'):'No matching job right now. Complete your profile and turn on Job Alerts.';
 el.innerHTML=ms.map(function(j){return card(j,false).replace('</div>','<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why matched: '+esc((j.reasons||[]).join(' · '))+'</span></div>');}).join('');
-bind(el);}).catch(function(){mm.textContent='Matching jobs could not load. Please try again.';});}
+bind(el);}).catch(function(){});}
 window.HWPLoadMatches=loadMatches;
 window.HWPSetApplied=function(a){applied=a||{};set('hwp_applied_jobs',applied);draw();};
 if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate'){
 HWPAuth.portal('candidate','portalJobs',{}).then(function(res){
-if(!res||!res.ok){meta.textContent='Please sign in again to see jobs in your candidate account.';return;}
-jobs=res.jobs||[];window.HWPJobs=jobs;jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';
+if(!res||!res.ok){if(!jobs.length)meta.textContent='Please sign in again to see jobs in your candidate account.';return;}
+jobs=res.jobs||[];window.HWPJobs=jobs;jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';set('hwp_jobs_cache_v1',{jobs:jobs,total:jobsTotal,date:jobsDate,at:Date.now()});
 document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();loadMatches();
-}).catch(function(){meta.textContent='Jobs could not load. Please sign in again or message us on WhatsApp.';});
+}).catch(function(){if(!jobs.length)meta.textContent='Please sign in again or message us on WhatsApp.';});
 }else{meta.textContent='Please sign in to see jobs in your candidate account.';}
 })();
 function syncNote(m){var el=document.getElementById('syncNote');if(el)el.textContent=m;}
@@ -386,7 +388,7 @@ function bubble(text,me){var d=document.createElement('div');d.className='bubble
 function runChat(q){
  q=String(q||'').trim();if(!q)return;bubble(q,true);input.value='';
  var r=searchJobs(q);
- if(r.noJobs){bubble('Jobs are still loading in your account. Please wait a moment and try again, or open the Jobs tab.');results.innerHTML='';return;}
+ if(r.noJobs){bubble('Open the Jobs tab to see openings for your profile.');results.innerHTML='';return;}
  if(!r.out.length){bubble('No matching job found in your account right now for that search. Try another role or city, or turn on Job Alerts.');results.innerHTML='';return;}
  var bits=[];if(r.p.words.length)bits.push(r.p.words.join(' '));if(r.p.city)bits.push('in '+r.p.city);if(r.p.mode)bits.push(r.p.mode);if(r.p.fresher)bits.push('fresher');
  bubble(r.out.length+' matching job(s) found'+(bits.length?' for '+bits.join(' · '):'')+'. Reason is written on every job. Tap Apply Now to apply.');

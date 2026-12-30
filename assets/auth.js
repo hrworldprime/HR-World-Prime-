@@ -41,6 +41,23 @@ if (window.HWP_OTP_ENDPOINT) window.HWP_ACTIVITY_ENDPOINT = window.HWP_OTP_ENDPO
     } catch (e) { return false; }
   }
 
+
+  function prefetchCandidateJobs() {
+    try {
+      var s = getSession(); if (!s || s.type !== 'candidate') return;
+      api({ action: 'portalJobs', type: 'candidate', token: s.token, data: {} }).then(function (res) {
+        if (res && res.ok && res.jobs && res.jobs.length) {
+          try { localStorage.setItem('hwp_jobs_cache_v1', JSON.stringify({ jobs: res.jobs, total: res.total || res.jobs.length, date: res.snapshotDate || '', at: Date.now() })); } catch (e) {}
+        }
+      }).catch(function () {});
+      api({ action: 'portalMatches', type: 'candidate', token: s.token, data: {} }).then(function (res) {
+        if (res && res.ok && res.matches) {
+          try { localStorage.setItem('hwp_matches_cache_v1', JSON.stringify({ matches: res.matches, at: Date.now() })); } catch (e) {}
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   window.HWPAuth = {
     endpointReady: function () { return !!window.HWP_OTP_ENDPOINT; },
     requestOtp: function (type, phone) {
@@ -61,6 +78,7 @@ if (window.HWP_OTP_ENDPOINT) window.HWP_ACTIVITY_ENDPOINT = window.HWP_OTP_ENDPO
               expiresAt: res.expiresAt || 0
             });
           }
+          prefetchCandidateJobs();
           return res;
         });
     },
@@ -74,6 +92,7 @@ if (window.HWP_OTP_ENDPOINT) window.HWP_ACTIVITY_ENDPOINT = window.HWP_OTP_ENDPO
               expiresAt: res.expiresAt || 0
             });
           }
+          prefetchCandidateJobs();
           return res;
         });
     },
