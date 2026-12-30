@@ -67,7 +67,7 @@ textarea{min-height:84px}
 <p>Screened candidate profiles are shared by our team after your requirement is confirmed, matched to your role, location and experience needs. Candidate contact details are shared only with consent.</p>
 <div class="filters"><input id="cRole" placeholder="Candidate profile needed"><input id="cCity" placeholder="City"><select id="cExp"><option value="">Any Experience</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
 <a class="btn" id="candWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Request Screened Candidates on WhatsApp</a>
-<a class="btn light" href="mailto:connect.hrwprime@gmail.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
+<a class="btn light" href="mailto:info@hrworldprime.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
 <div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
 </div></section>
 
@@ -107,7 +107,7 @@ textarea{min-height:84px}
 <h3>Contact HR World Prime</h3>
 <a class="btn" href="https://wa.me/918700722831" target="_blank" rel="noopener">Chat on WhatsApp</a>
 <a class="btn light" href="tel:+918700722831">Call 8700722831</a>
-<a class="btn light" href="mailto:connect.hrwprime@gmail.com">Email Us</a>
+<a class="btn light" href="mailto:info@hrworldprime.com">Email Us</a>
 <a class="btn light" href="connect.html">Connect With Us</a></div></section>
 
 <p class="foot">HR World Prime · One Professional Partner. All Solutions. · <a href="index.html">Home</a> · <a href="connect.html">Connect With Us</a></p></main>
@@ -135,7 +135,7 @@ reqs.push(r);set('hwp_company_requirements',reqs);set('hwp_company_requirement',
 if(window.HWPAuth)HWPAuth.portal('company','portalSaveRequirement',r).then(function(res){if(res&&res.ok&&res.requirement){r.id=res.requirement.id;set('hwp_company_requirements',reqs);syncNote('Your requirement is saved in your company account.');}}).catch(function(){});
 var msg='Hello HR World Prime, '+(name?'we are '+name+'. ':'')+'Our hiring requirement: '+r.role+', Location: '+r.location+', Openings: '+r.openings+', Experience: '+r.experience+', Mode: '+r.mode+(r.timeline?', Joining: '+r.timeline:'')+(r.notes?'. Details: '+r.notes:'')+'. Please share suitable candidates.';
 document.getElementById('reqWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent(msg);
-document.getElementById('reqEmail').href='mailto:connect.hrwprime@gmail.com?subject='+encodeURIComponent('Hiring Requirement — '+(name||r.role))+'&body='+encodeURIComponent(msg);
+document.getElementById('reqEmail').href='mailto:info@hrworldprime.com?subject='+encodeURIComponent('Hiring Requirement — '+(name||r.role))+'&body='+encodeURIComponent(msg);
 document.getElementById('okMsg').style.display='block';drawReqs();});
 function candLink(){var msg='Hello HR World Prime, '+(name?'we are '+name+'. ':'')+'Please share screened candidates. Profile: '+(document.getElementById('cRole').value||'as per our requirement')+', City: '+(document.getElementById('cCity').value||'')+', Experience: '+(document.getElementById('cExp').value||'Any')+'.';
 document.getElementById('candWhatsApp').href='https://wa.me/918700722831?text='+encodeURIComponent(msg);}
