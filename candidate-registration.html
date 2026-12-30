@@ -63,7 +63,7 @@ button:hover{background:#1B4D3A}button:disabled{opacity:.6}
 <p class="alt">Prefer WhatsApp? <a href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20I%20would%20like%20to%20register%20as%20a%20candidate." target="_blank" rel="noopener">Message HR World Prime</a></p>
 <script src="assets/auth.js?v=20261229pw"></script>
 <script>
-var HWP_ACTIVITY_ENDPOINT='';
+var HWP_ACTIVITY_ENDPOINT=window.HWP_ACTIVITY_ENDPOINT||'';
 function istNow(){try{return new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})+' IST';}catch(e){return new Date().toISOString();}}
 function logActivity(action){var d={timestamp_ist:istNow(),action:action,source:'hrworldprime.com/candidate-registration.html',name:document.getElementById('entry.1948448350').value||'',email:document.getElementById('entry.2060518896').value||'',phone:document.getElementById('entry.1447995907').value||''};if(HWP_ACTIVITY_ENDPOINT){try{navigator.sendBeacon(HWP_ACTIVITY_ENDPOINT,new Blob([JSON.stringify(d)],{type:'text/plain'}));}catch(e){}}return d;}
 document.getElementById('signInLink').addEventListener('click',function(){logActivity('Candidate Sign In Click');});
