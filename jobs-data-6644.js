@@ -1,8 +1,2 @@
-const DATA_AD0338=[["Sales Manager-Real estate Sourcing and Closing Profile", "Nagpur", "On-site", "Not disclosed / Not stated"]];DATA.push(...DATA_AD0338);
-const CATS_AD0338=["Sales & Business Development"];CATS.push(...CATS_AD0338);
-const REVIEW_AD0338=["Active"];REVIEW.push(...REVIEW_AD0338);
-const COMPANIES_AD0338=[["Buildsmore", ""]];COMPANIES.push(...COMPANIES_AD0338);
-const WEBSITES_AD0338=["https://www.buildsmore.in"];WEBSITES.push(...WEBSITES_AD0338);
-const JD_AD0338=[["Buildsmore is a Nagpur based real estate services firm that uses a technology platform to support marketing and sales across residential, commercial, land and investment transactions.", "Not stated", "Full-time", "Not stated", "A bachelor's degree in business, commerce, marketing or a related field", "Not disclosed / Not stated", ["This is a full time, onsite sales manager role in Nagpur focused on sourcing and closing real estate deals across residential, commercial and land properties. Identify and source properties through research, networking and channel partners; manage full sales cycle from lead generation to deal closure; run client meetings, property presentations, site visits and negotiations; maintain relationships with property owners, developers and clients; ensure documentation and compliance; align sales strategy with marketing and financial advisory; track sales performance and prepare reports."], "A bachelor's degree in business, commerce, marketing or a related field", "Not stated", "Posted 2026-12-17"]];JD.push(...JD_AD0338);
-const JOB_IDS_AD0338=["HWP00042718"];JOB_IDS.push(...JOB_IDS_AD0338);
-const JOB_CODES_AD0338=["HWP00042718"];JOB_CODES.push(...JOB_CODES_AD0338);
+/* HR World Prime: job listings are available after candidate registration/login. No job data is served publicly. */
+window.__HWP_JOBS_LOGIN_REQUIRED__=true;
