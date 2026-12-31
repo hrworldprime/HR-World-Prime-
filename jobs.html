@@ -54,24 +54,16 @@ footer{margin-top:0}
 @media(max-width:900px){.frontline-grid{grid-template-columns:1fr 1fr}.brand img{width:200px}}
 @media(max-width:600px){.frontline-grid{grid-template-columns:1fr}section{padding:36px 0}.hero{padding:40px 0 34px}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="hwp-font-correction-01jan27">
-*{font-family:'Manrope',system-ui,sans-serif!important}
-button,.btn,.nav-cta,input[type=submit]{font-size:15px!important}
-</style><style id="hwp-jobs-font-sizes-01jan27">
-#live-jobs h2{font-size:24px!important}
-#live-jobs article h3{font-size:19px!important}
-#live-jobs article div{font-size:14px}
-#live-jobs article a{font-size:15px!important}
-</style></head>
+</head>
 <body>
 <div class="topbar"><div class="wrap"><span>Recruitment, campus placement and career opportunities across India</span><span>WhatsApp <a href="https://wa.me/918700722831">8700722831</a></span></div></div>
 <header><div class="wrap header-in"><a class="brand" href="ai-hub.html" aria-label="HR World Prime AI Hub"><img src="logo.svg" alt="HR World Prime" width="686" height="125" decoding="async" fetchpriority="high"></a><nav aria-label="Popular HR World Prime pages"><a href="hire-staff.html">Hire Staff</a><a href="jobs.html" aria-current="page">Jobs in India</a><a href="campus-placement.html">Campus Placement</a><a href="fresher-jobs.html">Fresher Jobs</a><a href="sales-jobs.html">Sales Jobs</a><a href="hr-jobs.html">HR Jobs</a></nav></div></header>
 <main>
 <!-- Public Jobs (Nidhi Ma'am 1 Jan 2027): sirf unke kehne par public-marked jobs.
      Company naam/salary/phone public nahi. Apply/View Details -> registration. -->
-<section id="live-jobs" style="background:#F7F3E9;padding:26px 16px 30px;font-family:'Manrope',system-ui,sans-serif">
+<section id="live-jobs" style="background:#F7F3E9;padding:26px 16px 30px;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
 <div style="max-width:760px;margin:0 auto">
-<h2 style="font-size:24px;color:#06281e;margin:10px 0 4px">Jobs</h2>
+<h2 style="font-size:26px;color:#06281e;margin:10px 0 4px">Jobs</h2>
 <input id="pjSearch" type="search" placeholder="Search job or city" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #e4d5ae;border-radius:14px;padding:13px 14px;font-size:14px;margin-bottom:10px">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
 <select id="pjProfile" style="background:#fff;border:1px solid #e4d5ae;border-radius:12px;padding:11px;font-size:13px"><option value="">All Profiles</option></select>
@@ -104,17 +96,17 @@ function draw(){
  box.innerHTML=list.map(function(j){
   var mode=j.mode&&j.mode.indexOf('Not disclosed')<0?j.mode:'';
   return '<article style="background:#fff;border:1px solid #eee3cb;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 6px 22px rgba(0,26,21,.10)">'
-  +(j.category?'<span style="display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;background:#F1E7CC;color:#7a5c1e;border-radius:999px;padding:5px 10px">'+esc(j.category.toUpperCase())+'</span>':'')
-  +'<h3 style="font-size:19px;line-height:1.3;color:#06281e;margin:12px 0 4px">'+esc(j.title)+'</h3>'
-  +'<div style="font-size:14px;color:#6b5d3f">'+esc(j.location)+'</div>'
+  +(j.category?'<span style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;background:#F1E7CC;color:#7a5c1e;border-radius:999px;padding:5px 10px">'+esc(j.category.toUpperCase())+'</span>':'')
+  +'<h3 style="font-size:20px;line-height:1.3;color:#06281e;margin:12px 0 4px">'+esc(j.title)+'</h3>'
+  +'<div style="font-size:13px;color:#6b5d3f">'+esc(j.location)+'</div>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0">'
-  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:14px"><small style="display:block;font-size:12px;letter-spacing:1px;color:#987032;font-weight:700">LOCATION</small>'+esc(j.location)+'</div>'
-  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:14px"><small style="display:block;font-size:12px;letter-spacing:1px;color:#987032;font-weight:700">EXPERIENCE</small>'+esc(j.experience||'Not disclosed / Not stated')+'</div>'
-  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:14px"><small style="display:block;font-size:12px;letter-spacing:1px;color:#987032;font-weight:700">JOB TYPE</small>'+esc(j.jobType||'Not disclosed / Not stated')+'</div>'
-  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:14px"><small style="display:block;font-size:12px;letter-spacing:1px;color:#987032;font-weight:700">WORK MODE</small>'+esc(mode||'Not disclosed / Not stated')+'</div></div>'
+  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">LOCATION</small>'+esc(j.location)+'</div>'
+  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">EXPERIENCE</small>'+esc(j.experience||'Not disclosed / Not stated')+'</div>'
+  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">JOB TYPE</small>'+esc(j.jobType||'Not disclosed / Not stated')+'</div>'
+  +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">WORK MODE</small>'+esc(mode||'Not disclosed / Not stated')+'</div></div>'
   +'<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px">'
-  +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#D7A35C,#987032);color:#fff;text-decoration:none">Apply Now</a>'
-  +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:15px;font-weight:800;background:#fff;border:1.5px solid #d9c69a;color:#0b3d2c;text-decoration:none">View Details</a>'
+  +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:14px;font-weight:800;background:linear-gradient(135deg,#D7A35C,#987032);color:#fff;text-decoration:none">Apply Now</a>'
+  +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:14px;font-weight:800;background:#fff;border:1.5px solid #d9c69a;color:#0b3d2c;text-decoration:none">View Details</a>'
   +'</div></article>';}).join('');
 }
 ['pjSearch','pjProfile','pjLocation','pjExp','pjType'].forEach(function(id){
