@@ -207,6 +207,10 @@ a{color:#ead39a}
 
 <section class="panel" id="panel-jobs"><div class="card"><h2>Jobs for You</h2><p id="jobsMeta">Openings on HWP AI HUB</p>
 <div class="filters"><input id="jobSearch" type="search" placeholder="Search job, company or city" aria-label="Search jobs">
+<select id="fProfile" aria-label="Profile or role"><option value="">All Profiles / Roles</option></select>
+<select id="fLocation" aria-label="Location"><option value="">All Locations</option></select>
+<select id="fExp" aria-label="Experience"><option value="">All Experience</option></select>
+<select id="fType" aria-label="Job type"><option value="">All Job Types</option></select>
 <select id="fMode" aria-label="Work mode"><option value="">All Modes</option></select>
 <select id="fCat" aria-label="Category"><option value="">All Categories</option></select>
 <select id="fSort" aria-label="Sort"><option value="">Sort: Recommended</option><option value="title">Job Title A–Z</option><option value="company">Company A–Z</option><option value="city">City A–Z</option></select></div>
@@ -360,42 +364,44 @@ if(name)document.getElementById('jobWhatsApp').href='https://wa.me/918700722831?
 </script>
 <script>
 (function(){var jobs=[],jobsTotal=0,jobsDate='',list=document.getElementById('jobList'),meta=document.getElementById('jobsMeta');
-var q=document.getElementById('jobSearch'),fm=document.getElementById('fMode'),fc=document.getElementById('fCat'),fs=document.getElementById('fSort'),limit=30;
+var q=document.getElementById('jobSearch'),fm=document.getElementById('fMode'),fc=document.getElementById('fCat'),fs=document.getElementById('fSort'),fp=document.getElementById('fProfile'),fl=document.getElementById('fLocation'),fe=document.getElementById('fExp'),ft=document.getElementById('fType'),limit=30;
+function isCandidateIn(){try{var sess=window.HWPAuth&&HWPAuth.getSession&&HWPAuth.getSession();if(sess&&sess.type==='candidate')return true;}catch(e){}try{return !!localStorage.getItem('hwp_reg_pass_candidate');}catch(e){return false;}}
 var applied=S('hwp_applied_jobs',{}),saved=S('hwp_saved_jobs',{});
 var __jc=S('hwp_jobs_cache_v1',null);if(__jc&&__jc.jobs&&__jc.jobs.length){jobs=__jc.jobs;jobsTotal=__jc.total||jobs.length;jobsDate=__jc.date||'';window.HWPJobs=jobs;}
 document.getElementById('statJobs').textContent=jobsTotal||'—';
 function stats(){document.getElementById('statApplied').textContent=Object.keys(applied).length;document.getElementById('statSaved').textContent=Object.keys(saved).length;}
 function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-function fillFilters(){fm.innerHTML='<option value="">All Modes</option>';fc.innerHTML='<option value="">All Categories</option>';[...new Set(jobs.map(function(j){return j.mode;}))].sort().forEach(function(m){fm.innerHTML+='<option>'+esc(m)+'</option>';});
-[...new Set(jobs.map(function(j){return j.category;}))].sort().forEach(function(c){fc.innerHTML+='<option>'+esc(c)+'</option>';});}
+function fillOne(el,label,vals){var cur=el.value;el.innerHTML='<option value="">'+label+'</option>';[...new Set(vals.filter(Boolean))].sort().forEach(function(v){el.innerHTML+='<option>'+esc(v)+'</option>';});el.value=cur;}
+function fillFilters(){fillOne(fp,'All Profiles / Roles',jobs.map(function(j){return j.title;}));fillOne(fl,'All Locations',jobs.map(function(j){return j.location;}));fillOne(fe,'All Experience',jobs.map(function(j){return j.experience;}));fillOne(ft,'All Job Types',jobs.map(function(j){return j.jobType;}));fillOne(fm,'All Modes',jobs.map(function(j){return j.mode;}));fillOne(fc,'All Categories',jobs.map(function(j){return j.category;}));}
 function filtered(){var term=q.value.toLowerCase();var out=jobs.filter(function(j){
 return (!term||(j.title+' '+j.company+' '+j.location+' '+j.category+' '+j.experience).toLowerCase().indexOf(term)>-1)
-&&(!fm.value||j.mode===fm.value)&&(!fc.value||j.category===fc.value);});
+&&(!fp.value||j.title===fp.value)&&(!fl.value||j.location===fl.value)&&(!fe.value||j.experience===fe.value)&&(!ft.value||j.jobType===ft.value)&&(!fm.value||j.mode===fm.value)&&(!fc.value||j.category===fc.value);});
 if(fs.value)out.sort(function(a,b){return String(a[fs.value]).localeCompare(String(b[fs.value]));});return out;}
 function jpList(t){return String(t||'').split(';').map(function(x){return x.trim();}).filter(Boolean);}
 function card(j,appliedView){var done=applied[j.id];
 var msg='Hello HR World Prime, I want to apply for '+j.title+' at '+j.company+' ('+j.location+'). Job ID: '+j.id+'. Name: '+(name||'Candidate')+'.';
-var initial=esc(String(j.company||'H').trim().charAt(0).toUpperCase()||'H');
+var loggedIn=isCandidateIn();var coName=loggedIn?j.company:'Company name after registration';var initial=esc(loggedIn?String(j.company||'H').trim().charAt(0).toUpperCase():'H');
 var chips=[];if(j.experience)chips.push(j.experience);if(j.mode)chips.push(j.mode);if(j.category)chips.push(j.category);
 var desc=jpList(j.description),elig=jpList(j.eligibility),skills=jpList(String(j.skills||'').replace(/,/g,';'));
 var detail='<div class="jp-detail" id="detail-'+esc(j.id)+'" hidden>'
 +(desc.length?'<h4>Job Description</h4><ul>'+desc.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
 +(elig.length?'<h4>Candidate Requirements</h4><ul>'+elig.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
 +(skills.length?'<h4>Key Skills</h4><div class="jp-chips">'+skills.map(function(x){return '<span class="jp-chip">'+esc(x)+'</span>';}).join('')+'</div>':'')
-+(j.aboutCompany?'<h4>About Company</h4><p>'+esc(j.aboutCompany)+'</p>':'')
++(loggedIn&&j.aboutCompany?'<h4>About Company</h4><p>'+esc(j.aboutCompany)+'</p>':'')
 +'<h4>Job Details</h4><table class="jp-table">'
 +'<tr><td>Role</td><td>'+esc(j.title)+'</td></tr>'
-+'<tr><td>Company</td><td>'+esc(j.company)+'</td></tr>'
++(loggedIn?'<tr><td>Company</td><td>'+esc(j.company)+'</td></tr>':'')
 +(j.category?'<tr><td>Industry / Category</td><td>'+esc(j.category)+'</td></tr>':'')
 +'<tr><td>Location</td><td>'+esc(j.location)+'</td></tr>'
 +(j.jobType?'<tr><td>Employment Type</td><td>'+esc(j.jobType)+'</td></tr>':'')
 +(j.mode?'<tr><td>Work Mode</td><td>'+esc(j.mode)+'</td></tr>':'')
 +(j.experience?'<tr><td>Experience</td><td>'+esc(j.experience)+'</td></tr>':'')
 +'<tr><td>Job ID</td><td>'+esc(j.id)+'</td></tr></table>'
-+(j.website?'<p style="margin-top:10px"><a href="'+esc(j.website)+'" target="_blank" rel="noopener">Company Website</a></p>':'')
++(loggedIn&&j.website?'<p style="margin-top:10px"><a href="'+esc(j.website)+'" target="_blank" rel="noopener">Company Website</a></p>':'')
++(done?'':'<p style="margin-top:14px"><button class="btn small applyFinalBtn" data-id="'+esc(j.id)+'" data-msg="'+encodeURIComponent(msg)+'" type="button">Apply for this Job</button></p>')
 +'<div class="jp-partner"><b>HR World Prime</b> | Hiring &amp; Recruitment Partner<br><a href="mailto:info@hrworldprime.com">info@hrworldprime.com</a> · <a href="https://hrworldprime.com">hrworldprime.com</a></div></div>';
-return '<div class="role jp-card"><div class="jp-co"><div class="jp-logo">'+initial+'</div><div><div class="jp-co-name">'+esc(j.company)+'</div><div class="jp-via">Hiring via HR World Prime</div></div></div>'
-+'<div class="jp-title">'+esc(j.title)+'</div><div class="jp-sub">'+esc(j.company)+' · '+esc(j.location)+'</div>'
+return '<div class="role jp-card" id="jobcard-'+esc(j.id)+'"><div class="jp-co"><div class="jp-logo">'+initial+'</div><div><div class="jp-co-name">'+esc(coName)+'</div><div class="jp-via">Hiring via HR World Prime</div></div></div>'
++'<div class="jp-title">'+esc(j.title)+'</div><div class="jp-sub">'+esc(j.location)+(j.experience?' · '+esc(j.experience):'')+'</div>'
 +'<div class="jp-meta"><div><small>Location</small><b>'+esc(j.location)+'</b></div><div><small>Experience</small><b>'+esc(j.experience||'Not disclosed / Not stated')+'</b></div><div><small>Job Type</small><b>'+esc(j.jobType||j.mode||'Not disclosed / Not stated')+'</b></div><div><small>Industry</small><b>'+esc(j.category||'Not disclosed / Not stated')+'</b></div></div>'
 +(chips.length?'<div class="jp-chips">'+chips.map(function(c){return '<span class="jp-chip">'+esc(c)+'</span>';}).join('')+'</div>':'')
 +'<div class="jp-actions">'
@@ -403,10 +409,19 @@ return '<div class="role jp-card"><div class="jp-co"><div class="jp-logo">'+init
 :(done?'<span style="font-weight:800;color:#0b3d2c">Applied ✓</span>':'<button class="btn small applyBtn" data-id="'+esc(j.id)+'" data-msg="'+encodeURIComponent(msg)+'">Apply Now</button>')
 +' <button class="btn light small saveBtn" data-id="'+esc(j.id)+'">'+(saved[j.id]?'Saved ✓':'Save Job')+'</button>')
 +' <button class="btn light small detailBtn" data-id="'+esc(j.id)+'" type="button">View Details</button>'
-+' <button class="btn light small shareBtn" data-id="'+esc(j.id)+'" data-title="'+esc(j.title)+'" data-company="'+esc(j.company)+'" data-location="'+esc(j.location)+'" type="button">Share</button></div>'
++' <button class="btn light small shareBtn" data-id="'+esc(j.id)+'" data-title="'+esc(j.title)+'" data-company="'+esc(coName)+'" data-location="'+esc(j.location)+'" type="button">Share</button></div>'
 +detail+'</div>';}
-function bind(root){root.querySelectorAll('.applyBtn').forEach(function(b){b.onclick=function(){applied[b.dataset.id]=new Date().toISOString();set('hwp_applied_jobs',applied);
-if(window.HWPAuth){var jj=jobs.filter(function(x){return x.id===b.dataset.id;})[0]||{};HWPAuth.portal('candidate','portalApply',{jobId:b.dataset.id,title:jj.title,company:jj.company,location:jj.location}).catch(function(){});}window.open('https://wa.me/918700722831?text='+b.dataset.msg,'_blank');draw();};});
+function openDetail(id){var d=document.getElementById('detail-'+id);if(d){d.hidden=false;var cardEl=document.getElementById('jobcard-'+id);if(cardEl)cardEl.scrollIntoView({behavior:'smooth',block:'start'});}}
+function doApply(b){if(!isCandidateIn()){try{localStorage.setItem('hwp_pending_apply_job',b.dataset.id);}catch(e){}location.href='candidate-registration.html?job='+encodeURIComponent(b.dataset.id);return;}
+var jj=jobs.filter(function(x){return x.id===b.dataset.id;})[0]||{};b.disabled=true;b.textContent='Applying...';
+HWPAuth.portal('candidate','portalApply',{jobId:b.dataset.id,title:jj.title,company:jj.company,location:jj.location}).then(function(res){
+if(res&&res.ok){applied[b.dataset.id]=new Date().toISOString();set('hwp_applied_jobs',applied);try{localStorage.removeItem('hwp_pending_apply_job');}catch(e){}draw();alert('Application submitted successfully. It is saved in your Applied Jobs.');}
+else{try{localStorage.setItem('hwp_pending_apply_job',b.dataset.id);}catch(e){}location.href='candidate-signin.html?job='+encodeURIComponent(b.dataset.id);}
+}).catch(function(){try{localStorage.setItem('hwp_pending_apply_job',b.dataset.id);}catch(e){}location.href='candidate-signin.html?job='+encodeURIComponent(b.dataset.id);});}
+function bind(root){root.querySelectorAll('.applyBtn').forEach(function(b){b.onclick=function(){
+if(!isCandidateIn()){try{localStorage.setItem('hwp_pending_apply_job',b.dataset.id);}catch(e){}location.href='candidate-registration.html?job='+encodeURIComponent(b.dataset.id);return;}
+openDetail(b.dataset.id);};});
+root.querySelectorAll('.applyFinalBtn').forEach(function(b){b.onclick=function(){doApply(b);};});
 root.querySelectorAll('.saveBtn').forEach(function(b){b.onclick=function(){if(saved[b.dataset.id])delete saved[b.dataset.id];else saved[b.dataset.id]=1;set('hwp_saved_jobs',saved);draw();};});
 root.querySelectorAll('.detailBtn').forEach(function(b){b.onclick=function(){var d=document.getElementById('detail-'+b.dataset.id);if(d){d.hidden=!d.hidden;b.textContent=d.hidden?'View Details':'Hide Details';}};});
 root.querySelectorAll('.shareBtn').forEach(function(b){b.onclick=function(){var text=b.dataset.title+' at '+b.dataset.company+' ('+b.dataset.location+') — Job ID: '+b.dataset.id+'. Apply via HR World Prime: https://hrworldprime.com';if(navigator.share){navigator.share({title:b.dataset.title,text:text}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(text);b.textContent='Copied ✓';}};});
@@ -441,9 +456,14 @@ meta.textContent=scored.length+' job(s) matched with your profile. Reason is wri
 el.innerHTML=scored.map(function(x){return card(x.j,false).replace('</div>',
 '<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why recommended: '+esc(x.reasons.join(' · '))+'</span></div>');}).join('');
 bind(el);}
-[q,fm,fc,fs].forEach(function(el){el.addEventListener('input',function(){limit=30;draw();});});
-document.getElementById('clearFilters').onclick=function(){q.value='';fm.value='';fc.value='';fs.value='';limit=30;draw();};
-document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};draw();recommend();window.HWPRecommend=recommend;window.HWPJobCard=card;window.HWPBindJobs=bind;
+[q,fp,fl,fe,ft,fm,fc,fs].forEach(function(el){el.addEventListener('input',function(){limit=30;draw();});});
+document.getElementById('clearFilters').onclick=function(){q.value='';fp.value='';fl.value='';fe.value='';ft.value='';fm.value='';fc.value='';fs.value='';limit=30;draw();};
+document.getElementById('moreJobs').onclick=function(){limit+=30;draw();};fillFilters();draw();recommend();openPendingJob();window.HWPRecommend=recommend;window.HWPJobCard=card;window.HWPBindJobs=bind;
+function openPendingJob(){var pid='';try{pid=localStorage.getItem('hwp_pending_apply_job')||'';}catch(e){}
+var m=location.search.match(/[?&]job=([^&]+)/);if(m)pid=decodeURIComponent(m[1]);
+if(!pid||!isCandidateIn())return;if(!jobs.filter(function(x){return x.id===pid;}).length)return;
+if(window.show)show('jobs');setTimeout(function(){openDetail(pid);},300);}
+window.HWPOpenPendingJob=openPendingJob;
 function loadMatches(){var el=document.getElementById('matchList'),mm=document.getElementById('matchMeta');
 var __mc=S('hwp_matches_cache_v1',null);if(__mc&&__mc.matches&&__mc.matches.length){mm.textContent=__mc.matches.length+' job(s) match your profile. Apply early — reason is written on every job.';el.innerHTML=__mc.matches.map(function(j){return card(j,false).replace('</div>','<span style="margin-top:8px;color:#8F6B35;font-weight:700">Why matched: '+esc((j.reasons||[]).join(' · '))+'</span></div>');}).join('');bind(el);}
 if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate')){mm.textContent='Please sign in to see your matching jobs.';return;}
@@ -459,7 +479,7 @@ if(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='candidate'
 HWPAuth.portal('candidate','portalJobs',{}).then(function(res){
 if(!res||!res.ok){if(!jobs.length)meta.textContent='Please sign in again to see jobs in your candidate account.';return;}
 jobs=res.jobs||[];window.HWPJobs=jobs;jobsTotal=res.total||jobs.length;jobsDate=res.snapshotDate||'';set('hwp_jobs_cache_v1',{jobs:jobs,total:jobsTotal,date:jobsDate,at:Date.now()});
-document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();loadMatches();
+document.getElementById('statJobs').textContent=jobsTotal;fillFilters();draw();recommend();loadMatches();openPendingJob();
 }).catch(function(){if(!jobs.length)meta.textContent='Please sign in again or message us on WhatsApp.';});
 }else{meta.textContent='Please sign in to see jobs in your candidate account.';}
 })();
