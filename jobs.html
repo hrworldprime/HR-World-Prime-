@@ -68,7 +68,6 @@ footer{margin-top:0}
 <div><div style="font-weight:800;letter-spacing:1.4px;color:#06281e">HWP AI HUB</div><div style="font-size:10px;letter-spacing:2.2px;color:#987032">HR WORLD PRIME</div></div>
 </div>
 <h2 style="font-size:26px;color:#06281e;margin:10px 0 4px">Jobs</h2>
-<p style="font-size:13.5px;color:#6b5d3f;line-height:1.5;margin:0 0 14px">Verified openings by HR World Prime. Register to view full job details and apply.</p>
 <input id="pjSearch" type="search" placeholder="Search job or city" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #e4d5ae;border-radius:14px;padding:13px 14px;font-size:14px;margin-bottom:10px">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
 <select id="pjProfile" style="background:#fff;border:1px solid #e4d5ae;border-radius:12px;padding:11px;font-size:13px"><option value="">All Profiles</option></select>
@@ -77,12 +76,6 @@ footer{margin-top:0}
 <select id="pjType" style="background:#fff;border:1px solid #e4d5ae;border-radius:12px;padding:11px;font-size:13px"><option value="">All Types</option></select>
 </div>
 <div id="pjList"><p style="color:#6b5d3f;font-size:14px;padding:14px 2px">Loading jobs…</p></div>
-<div style="background:#08241C;color:#F7F3E9;border-radius:16px;padding:16px;margin-top:16px">
-<b style="color:#ECC682;font-size:14px">How to apply</b>
-<ol style="margin:8px 0 0 18px;font-size:13px;line-height:1.7">
-<li>Tap Apply Now</li><li>Complete candidate registration</li>
-<li>Read full job details with company name</li><li>Apply for the job</li></ol></div>
-<p style="font-size:12px;color:#8a7a55;text-align:center;margin-top:14px">HR World Prime · One Professional Partner. All Solutions.<br>info@hrworldprime.com · hrworldprime.com</p>
 </div></section>
 <script>
 (function(){
@@ -115,7 +108,6 @@ function draw(){
   +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">EXPERIENCE</small>'+esc(j.experience||'Not disclosed / Not stated')+'</div>'
   +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">JOB TYPE</small>'+esc(j.jobType||'Not disclosed / Not stated')+'</div>'
   +'<div style="background:#FBF7EC;border:1px solid #eee3cb;border-radius:12px;padding:9px 11px;font-size:13px"><small style="display:block;font-size:10px;letter-spacing:1px;color:#987032;font-weight:700">WORK MODE</small>'+esc(mode||'Not disclosed / Not stated')+'</div></div>'
-  +'<div style="font-size:12.5px;color:#6b5d3f;background:#FBF7EC;border:1px dashed #d9c69a;border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.5">Company name and full job details are shown after candidate registration.</div>'
   +'<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px">'
   +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:14px;font-weight:800;background:linear-gradient(135deg,#D7A35C,#987032);color:#fff;text-decoration:none">Apply Now</a>'
   +'<a href="candidate-registration.html?job='+encodeURIComponent(j.id)+'" onclick="hwpPublicJobGo(\''+esc(j.id)+'\');return false;" style="display:block;text-align:center;padding:13px 6px;border-radius:12px;font-size:14px;font-weight:800;background:#fff;border:1.5px solid #d9c69a;color:#0b3d2c;text-decoration:none">View Details</a>'
