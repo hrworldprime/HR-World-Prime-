@@ -144,7 +144,37 @@ select option{color:#143d2e}
 .filters{background:rgba(255,255,255,.04)!important}
 a{color:#ead39a}
 @media(max-width:640px){body{padding:16px 12px 110px!important}.card{padding:20px 16px!important}.tab{font-size:14px!important}}
-</style></head><body><main class="wrap">
+</style>
+<style id="hwp-job-post-professional-01jan27">
+/* Professional job post format — Jobs section, approved preview 1 Jan 2027. View layer only. */
+#panel-matching .role,#panel-recommended .role,#panel-jobs .role,#panel-applied .role,#panel-chatsearch .role{background:linear-gradient(165deg,#FFFDF8,#FBF7EC)!important;color:#123128!important;border:1px solid #eee3cb!important;border-radius:18px!important;padding:20px 18px!important;box-shadow:0 6px 22px rgba(0,26,21,.10)!important}
+#panel-matching .role::before,#panel-recommended .role::before,#panel-jobs .role::before{display:none!important}
+.jp-co{display:flex;gap:12px;align-items:center}
+.jp-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#08241C,#14532d);color:#ECC682;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #D7A35C;flex:none;font-family:Manrope}
+.jp-co-name{font-size:15px;font-weight:700;color:#0b3d2c!important;font-family:Manrope}
+.jp-via{font-size:12px;color:#8a7a55!important;margin-top:2px}
+.jp-title{font-size:21px!important;line-height:1.25;color:#06281e!important;margin:14px 0 4px;font-family:Manrope;font-weight:800}
+.jp-sub{font-size:13px;color:#6b5d3f!important}
+.jp-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 4px;padding:14px;background:#FBF7EC;border:1px solid #eee3cb;border-radius:14px}
+.jp-meta div{font-size:13px;line-height:1.35;color:#123128}
+.jp-meta small{display:block;color:#8a7a55;font-size:11px}
+.jp-meta b{color:#123128;font-weight:600;font-size:13px}
+.jp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.jp-chip{font-size:12px;font-weight:600;color:#0b3d2c;background:#EAF3EC;border:1px solid #cfe3d4;padding:6px 11px;border-radius:999px}
+.jp-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.jp-actions .btn{margin-top:0!important}
+.jp-detail{margin-top:16px;border-top:2px solid #F0E4C4;padding-top:6px}
+.jp-detail h4{font-size:15px;color:#06281e;margin:14px 0 8px;font-family:Manrope}
+.jp-detail p,.jp-detail li{font-size:14px;line-height:1.65;color:#33473d!important}
+.jp-detail ul{padding-left:20px}
+.jp-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.jp-table td{padding:8px 4px;border-bottom:1px solid #f1ead6;color:#123128;vertical-align:top}
+.jp-table td:first-child{color:#8a7a55;width:42%}
+.jp-partner{text-align:center;padding:14px 6px 2px;font-size:12.5px;line-height:1.8;color:#6b5d3f}
+.jp-partner a{color:#987032;font-weight:600}
+@media(max-width:640px){.jp-meta{grid-template-columns:1fr 1fr}.jp-title{font-size:19px!important}}
+</style>
+</head><body><main class="wrap">
 <div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>CANDIDATE DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
 <h1>Welcome, <span class="gold" id="welcomeName">Candidate</span></h1>
@@ -334,15 +364,44 @@ function filtered(){var term=q.value.toLowerCase();var out=jobs.filter(function(
 return (!term||(j.title+' '+j.company+' '+j.location+' '+j.category+' '+j.experience).toLowerCase().indexOf(term)>-1)
 &&(!fm.value||j.mode===fm.value)&&(!fc.value||j.category===fc.value);});
 if(fs.value)out.sort(function(a,b){return String(a[fs.value]).localeCompare(String(b[fs.value]));});return out;}
+function jpList(t){return String(t||'').split(';').map(function(x){return x.trim();}).filter(Boolean);}
 function card(j,appliedView){var done=applied[j.id];
 var msg='Hello HR World Prime, I want to apply for '+j.title+' at '+j.company+' ('+j.location+'). Job ID: '+j.id+'. Name: '+(name||'Candidate')+'.';
-return '<div class="role"><b>'+esc(j.title)+'</b><span>'+esc(j.company)+' · '+esc(j.location)+'</span><span>'+esc(j.mode)+' · '+esc(j.experience)+'</span><span>'+esc(j.category)+' · '+esc(j.id)+'</span>'
-+(appliedView?'<span style="margin-top:8px;font-weight:800;color:#143D2E">Applied ✓ '+esc(String(done).slice(0,10))+'</span><button class="btn light small withdrawBtn" data-id="'+esc(j.id)+'">Withdraw</button>'
-:(done?'<span style="margin-top:10px;font-weight:800;color:#143D2E">Applied ✓</span>':'<button class="btn small applyBtn" data-id="'+esc(j.id)+'" data-msg="'+encodeURIComponent(msg)+'">Apply Now</button>')
-+' <button class="btn light small saveBtn" data-id="'+esc(j.id)+'">'+(saved[j.id]?'Saved ✓':'Save Job')+'</button>')+'</div>';}
+var initial=esc(String(j.company||'H').trim().charAt(0).toUpperCase()||'H');
+var chips=[];if(j.experience)chips.push(j.experience);if(j.mode)chips.push(j.mode);if(j.category)chips.push(j.category);
+var desc=jpList(j.description),elig=jpList(j.eligibility),skills=jpList(String(j.skills||'').replace(/,/g,';'));
+var detail='<div class="jp-detail" id="detail-'+esc(j.id)+'" hidden>'
++(desc.length?'<h4>Job Description</h4><ul>'+desc.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
++(elig.length?'<h4>Candidate Requirements</h4><ul>'+elig.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
++(skills.length?'<h4>Key Skills</h4><div class="jp-chips">'+skills.map(function(x){return '<span class="jp-chip">'+esc(x)+'</span>';}).join('')+'</div>':'')
++(j.aboutCompany?'<h4>About Company</h4><p>'+esc(j.aboutCompany)+'</p>':'')
++'<h4>Job Details</h4><table class="jp-table">'
++'<tr><td>Role</td><td>'+esc(j.title)+'</td></tr>'
++'<tr><td>Company</td><td>'+esc(j.company)+'</td></tr>'
++(j.category?'<tr><td>Industry / Category</td><td>'+esc(j.category)+'</td></tr>':'')
++'<tr><td>Location</td><td>'+esc(j.location)+'</td></tr>'
++(j.jobType?'<tr><td>Employment Type</td><td>'+esc(j.jobType)+'</td></tr>':'')
++(j.mode?'<tr><td>Work Mode</td><td>'+esc(j.mode)+'</td></tr>':'')
++(j.experience?'<tr><td>Experience</td><td>'+esc(j.experience)+'</td></tr>':'')
++'<tr><td>Job ID</td><td>'+esc(j.id)+'</td></tr></table>'
++(j.website?'<p style="margin-top:10px"><a href="'+esc(j.website)+'" target="_blank" rel="noopener">Company Website</a></p>':'')
++'<div class="jp-partner"><b>HR World Prime</b> | Hiring &amp; Recruitment Partner<br><a href="mailto:info@hrworldprime.com">info@hrworldprime.com</a> · <a href="https://hrworldprime.com">hrworldprime.com</a></div></div>';
+return '<div class="role jp-card"><div class="jp-co"><div class="jp-logo">'+initial+'</div><div><div class="jp-co-name">'+esc(j.company)+'</div><div class="jp-via">Hiring via HR World Prime</div></div></div>'
++'<div class="jp-title">'+esc(j.title)+'</div><div class="jp-sub">'+esc(j.company)+' · '+esc(j.location)+'</div>'
++'<div class="jp-meta"><div><small>Location</small><b>'+esc(j.location)+'</b></div><div><small>Experience</small><b>'+esc(j.experience||'Not disclosed / Not stated')+'</b></div><div><small>Job Type</small><b>'+esc(j.jobType||j.mode||'Not disclosed / Not stated')+'</b></div><div><small>Industry</small><b>'+esc(j.category||'Not disclosed / Not stated')+'</b></div></div>'
++(chips.length?'<div class="jp-chips">'+chips.map(function(c){return '<span class="jp-chip">'+esc(c)+'</span>';}).join('')+'</div>':'')
++'<div class="jp-actions">'
++(appliedView?'<span style="font-weight:800;color:#0b3d2c">Applied ✓ '+esc(String(done).slice(0,10))+'</span><button class="btn light small withdrawBtn" data-id="'+esc(j.id)+'">Withdraw</button>'
+:(done?'<span style="font-weight:800;color:#0b3d2c">Applied ✓</span>':'<button class="btn small applyBtn" data-id="'+esc(j.id)+'" data-msg="'+encodeURIComponent(msg)+'">Apply Now</button>')
++' <button class="btn light small saveBtn" data-id="'+esc(j.id)+'">'+(saved[j.id]?'Saved ✓':'Save Job')+'</button>')
++' <button class="btn light small detailBtn" data-id="'+esc(j.id)+'" type="button">View Details</button>'
++' <button class="btn light small shareBtn" data-id="'+esc(j.id)+'" data-title="'+esc(j.title)+'" data-company="'+esc(j.company)+'" data-location="'+esc(j.location)+'" type="button">Share</button></div>'
++detail+'</div>';}
 function bind(root){root.querySelectorAll('.applyBtn').forEach(function(b){b.onclick=function(){applied[b.dataset.id]=new Date().toISOString();set('hwp_applied_jobs',applied);
 if(window.HWPAuth){var jj=jobs.filter(function(x){return x.id===b.dataset.id;})[0]||{};HWPAuth.portal('candidate','portalApply',{jobId:b.dataset.id,title:jj.title,company:jj.company,location:jj.location}).catch(function(){});}window.open('https://wa.me/918700722831?text='+b.dataset.msg,'_blank');draw();};});
 root.querySelectorAll('.saveBtn').forEach(function(b){b.onclick=function(){if(saved[b.dataset.id])delete saved[b.dataset.id];else saved[b.dataset.id]=1;set('hwp_saved_jobs',saved);draw();};});
+root.querySelectorAll('.detailBtn').forEach(function(b){b.onclick=function(){var d=document.getElementById('detail-'+b.dataset.id);if(d){d.hidden=!d.hidden;b.textContent=d.hidden?'View Details':'Hide Details';}};});
+root.querySelectorAll('.shareBtn').forEach(function(b){b.onclick=function(){var text=b.dataset.title+' at '+b.dataset.company+' ('+b.dataset.location+') — Job ID: '+b.dataset.id+'. Apply via HR World Prime: https://hrworldprime.com';if(navigator.share){navigator.share({title:b.dataset.title,text:text}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(text);b.textContent='Copied ✓';}};});
 root.querySelectorAll('.withdrawBtn').forEach(function(b){b.onclick=function(){delete applied[b.dataset.id];set('hwp_applied_jobs',applied);
 if(window.HWPAuth)HWPAuth.portal('candidate','portalWithdraw',{jobId:b.dataset.id}).catch(function(){});draw();};});}
 function draw(){var all=filtered(),show=all.slice(0,limit);
