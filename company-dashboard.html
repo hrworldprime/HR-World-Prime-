@@ -106,7 +106,7 @@ a{color:#ead39a}
 <div class="filters"><input id="cRole" placeholder="Candidate profile needed"><input id="cCity" placeholder="City"><select id="cExp"><option value="">Any Experience</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
 <a class="btn" id="candWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Request Screened Candidates on WhatsApp</a>
 <a class="btn light" href="mailto:info@hrworldprime.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
-<div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
+<div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><div id="browseCands" style="display:grid;gap:12px;margin:14px 0"><p>Loading candidates…</p></div><button class="btn light" id="moreCands" type="button" style="display:none">Show More Candidates</button><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
 </div></section>
 
 <section class="panel" id="panel-pipeline"><div class="card"><span class="badge">HIRING PIPELINE</span><h2>Candidate Pipeline</h2>
@@ -205,7 +205,7 @@ if(s.name){name=s.name;document.getElementById('welcomeName').textContent=name;}
 if(res.requirements&&res.requirements.length){reqs=res.requirements;set('hwp_company_requirements',reqs);drawReqs();}
 window.__acts=res.actions||{};renderAccountUi(res.accountUi);loadExtra();syncNote('Connected to your company account — your requirements and profile stay saved here.');
 }).catch(function(){});
-HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok)return;window.__acts=Object.assign(window.__acts||{},res.actions||{});window.__candUi=res.ui||{};if(!res.candidates||!res.candidates.length)return;
+HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok)return;window.__acts=Object.assign(window.__acts||{},res.actions||{});window.__candUi=res.ui||{};res.candidates=res.candidates||[];
 var applied=res.candidates.filter(function(c){return c.source==='applied';});
 var shared=res.candidates.filter(function(c){return c.source!=='applied';});
 function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
@@ -217,6 +217,24 @@ function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc
 document.getElementById('sharedCands').innerHTML=
 (applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
 +(shared.length?'<h3>Shared With Your Company</h3>'+shared.map(candCard).join(''):'');
+function browseCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
++(c.qualification?'<span>'+esc(c.qualification)+'</span>':'')
++(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'<span>Mobile: •••••• · Email: •••••• · Resume: Locked</span>')
++(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
++((!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'Unlock Contact')+'</button>':'')
++'</div>';}
+window.__browseOffset=res.offset||0;
+var browse=res.browse||[];
+document.getElementById('browseCands').innerHTML=browse.length?'<h3>Candidate Profiles</h3>'+browse.map(browseCard).join(''):'<p>Candidates are being matched for your team.</p>';
+var moreBtn=document.getElementById('moreCands');
+moreBtn.style.display=res.hasMore?'':'none';
+moreBtn.onclick=function(){moreBtn.disabled=true;
+HWPAuth.portal('company','portalCandidates',{offset:window.__browseOffset+20,limit:20,
+role:document.getElementById('cRole').value,city:document.getElementById('cCity').value,
+experience:document.getElementById('cExp').value}).then(function(r2){
+moreBtn.disabled=false;if(!r2||!r2.ok)return;window.__browseOffset=r2.offset||0;
+document.getElementById('browseCands').insertAdjacentHTML('beforeend',(r2.browse||[]).map(browseCard).join(''));
+moreBtn.style.display=r2.hasMore?'':'none';}).catch(function(){moreBtn.disabled=false;});};
 var stages=['Applied','Shortlisted','Interview','Selected','Joined'];
 function pipeCard(c){var idx=stages.indexOf(c.status||'Applied');if(idx<0)idx=0;
 var next=stages[idx+1];
