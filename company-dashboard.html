@@ -74,6 +74,41 @@ select option{color:#143d2e}
 .filters{background:rgba(255,255,255,.04)!important}
 a{color:#ead39a}
 @media(max-width:640px){body{padding:16px 12px 110px!important}.card{padding:20px 16px!important}.tab{font-size:14px!important}}
+
+<style id="hwp-candidates-global-format-2jan">
+/* Candidates global portal format — 2 Jan 2027, emerald/gold theme same */
+#panel-candidates .cand-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+#panel-candidates .cand-head h2{margin:6px 0 4px}
+#panel-candidates .cand-head p{margin:0}
+#panel-candidates .cand-search{display:grid;grid-template-columns:2fr 1.2fr 1.2fr auto auto;gap:10px;align-items:end;background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:16px;margin-bottom:14px}
+#panel-candidates .cand-search label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d4af37;margin-bottom:6px}
+#panel-candidates .cand-search .btn{margin-top:0;white-space:nowrap}
+#panel-candidates .cand-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+#panel-candidates .cand-meta h3{margin:0}
+#panel-candidates .cand-meta span{color:#aab8af;font-size:13px;font-weight:600}
+#panel-candidates .cand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#panel-candidates .cand-card{background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(212,175,55,.4);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#panel-candidates .cand-top{display:flex;gap:13px;align-items:center}
+#panel-candidates .cand-avatar{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d4af37,#b08a4f);color:#04180f;font-family:Manrope;font-weight:800;font-size:18px;border:2px solid rgba(212,175,55,.7)}
+#panel-candidates .cand-name{font-family:Manrope;font-size:18px;font-weight:800;color:#f4f2ea;line-height:1.25}
+#panel-candidates .cand-profile{color:#ead39a;font-size:14px;font-weight:600;line-height:1.4}
+#panel-candidates .cand-chips{display:flex;gap:8px;flex-wrap:wrap}
+#panel-candidates .cand-chip{border:1px solid rgba(212,175,55,.45);color:#ead39a;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+#panel-candidates .cand-sec label{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#aab8af;margin-bottom:5px}
+#panel-candidates .cand-skills{display:flex;gap:6px;flex-wrap:wrap}
+#panel-candidates .cand-skill{background:rgba(25,168,117,.16);border:1px solid rgba(25,168,117,.45);color:#c9ecdd;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:600}
+#panel-candidates .cand-qual{color:#c7d2ca;font-size:14px;line-height:1.45}
+#panel-candidates .cand-contact{margin-top:auto;border-top:1px solid rgba(212,175,55,.25);padding-top:12px;display:flex;flex-direction:column;gap:9px}
+#panel-candidates .cand-locked{color:#aab8af;font-size:13.5px;font-weight:600;letter-spacing:.02em}
+#panel-candidates .cand-contact .btn{margin-top:0;width:100%;text-align:center;background:linear-gradient(135deg,#d4af37,#b08a4f)!important;color:#04180f!important}
+#panel-candidates .cand-open{color:#c9ecdd;font-size:14px;font-weight:700;word-break:break-word}
+#panel-candidates .cand-more{display:block;margin:18px auto 4px;min-width:240px;text-align:center}
+#panel-candidates .cand-pages{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px auto 4px;flex-wrap:wrap}
+#panel-candidates .cand-pages .btn{margin-top:0;min-width:130px;text-align:center}
+#panel-candidates .cand-pages .btn:disabled{opacity:.45;cursor:not-allowed}
+#panel-candidates .cand-page-label{font-weight:800;color:#ead39a;font-size:16px;white-space:nowrap}
+@media(max-width:860px){#panel-candidates .cand-search{grid-template-columns:1fr 1fr}#panel-candidates .cand-grid{grid-template-columns:1fr}}
+@media(max-width:520px){#panel-candidates .cand-search{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>COMPANY DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
@@ -101,12 +136,21 @@ a{color:#ead39a}
 <a class="btn light" id="reqEmail" href="mailto:info@hrworldprime.com">Send by Email</a></div></form>
 <div class="card"><h2>My Requirements</h2><div id="reqList" style="display:grid;gap:12px;margin-top:12px"></div></div></section>
 
-<section class="panel" id="panel-candidates"><div class="card"><h2>Candidates for Your Team</h2>
-<p>Screened candidate profiles are shared by our team after your requirement is confirmed, matched to your role, location and experience needs. Candidate contact details are shared only with consent.</p>
-<div class="filters"><input id="cRole" placeholder="Candidate profile needed"><input id="cCity" placeholder="City"><select id="cExp"><option value="">Any Experience</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
-<a class="btn" id="candWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Request Screened Candidates on WhatsApp</a>
-<a class="btn light" href="mailto:info@hrworldprime.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
-<div id="sharedCands" style="display:grid;gap:12px;margin:14px 0"></div><div id="browseCands" style="display:grid;gap:12px;margin:14px 0"><p>Loading candidates…</p></div><button class="btn light" id="moreCands" type="button" style="display:none">Show More Candidates</button><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul>
+<section class="panel" id="panel-candidates"><div class="card">
+<div class="cand-head" style="display:none!important"><div><span class="badge">SCREENED CANDIDATES</span><h2>Candidates for Your Team</h2>
+<p>Search screened candidate profiles for your hiring needs.</p></div></div>
+<p style="display:none">Screened candidate profiles are shared by our team after your requirement is confirmed, matched to your role, location and experience needs. Candidate contact details are shared only with consent.</p>
+<div class="cand-search">
+<div><label for="cRole">Profile / Keyword</label><input id="cRole" placeholder="e.g. Sales Executive, BDE"></div>
+<div><label for="cCity">City</label><input id="cCity" placeholder="e.g. Gurugram"></div>
+<div><label for="cExp">Experience</label><select id="cExp"><option value="">Any Experience</option><option>Fresher</option><option>0-1 years</option><option>1-3 years</option><option>3-5 years</option><option>5+ years</option></select></div>
+<button class="btn gold" id="candSearchBtn" type="button">Search Candidates</button>
+<button class="btn light" id="candClearBtn" type="button">Clear</button>
+</div>
+<div class="cand-meta"><h3 id="candCount">Candidate Profiles</h3><span>Latest profiles first</span></div>
+<a class="btn" style="display:none" id="candWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Request Screened Candidates on WhatsApp</a>
+<a class="btn light" style="display:none" href="mailto:info@hrworldprime.com?subject=Candidate%20Requirement%20—%20HR%20World%20Prime">Request by Email</a>
+<div id="sharedCands"></div><div id="browseCands"><p>Loading candidates…</p></div><button class="btn light cand-more" id="moreCands" type="button" style="display:none">Show More Candidates</button><nav class="cand-pages" id="candPages" style="display:none" aria-label="Candidate pages"><button class="btn light" id="candPrev" type="button">Previous</button><span class="cand-page-label" id="candPageLabel">Page 1 / 1</span><button class="btn gold" id="candNext" type="button">Next</button></nav><div style="display:none"><h3>How Candidates Reach You</h3><ul><li>Share your requirement in the first tab.</li><li>Our team screens and matches suitable candidates.</li><li>Profiles are shared for your review and interviews are coordinated.</li><li>Joining follow-up and replacement support as agreed.</li></ul></div>
 </div></section>
 
 <section class="panel" id="panel-pipeline"><div class="card"><span class="badge">HIRING PIPELINE</span><h2>Candidate Pipeline</h2>
@@ -208,33 +252,70 @@ window.__acts=res.actions||{};renderAccountUi(res.accountUi);loadExtra();syncNot
 HWPAuth.portal('company','portalCandidates',{}).then(function(res){if(!res||!res.ok)return;window.__acts=Object.assign(window.__acts||{},res.actions||{});window.__candUi=res.ui||{};res.candidates=res.candidates||[];
 var applied=res.candidates.filter(function(c){return c.source==='applied';});
 var shared=res.candidates.filter(function(c){return c.source!=='applied';});
-function candCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
-+(c.appliedJob?'<span>Applied for: '+esc(c.appliedJob)+(c.appliedAt?' · '+esc(String(c.appliedAt).slice(0,10)):'')+'</span>':'')
-+(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'')
-+(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
-+((c.source==='shared'&&!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'View Contact')+'</button>':'')
-+'</div>';}
-document.getElementById('sharedCands').innerHTML=
-(applied.length?'<h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3>'+applied.map(candCard).join(''):'')
-+(shared.length?'<h3>Shared With Your Company</h3>'+shared.map(candCard).join(''):'');
-function browseCard(c){return '<div class="role"><b>'+esc(c.name)+'</b><span>'+esc(c.profile||'')+' · '+esc(c.city||'')+' · '+esc(c.experience||'')+'</span><span>'+esc(c.skills||'')+'</span>'
-+(c.qualification?'<span>'+esc(c.qualification)+'</span>':'')
-+(c.phone?'<span>'+esc(c.phone)+' · '+esc(c.email||'')+'</span>':'<span>Mobile: •••••• · Email: •••••• · Resume: Locked</span>')
+function initials(n){var p=String(n||'C').trim().split(/\s+/);return ((p[0]||'C').charAt(0)+((p[1]||'').charAt(0)||'')).toUpperCase();}
+function skillChips(sk){if(!sk)return '';var arr=String(sk).split(/[,;|]/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6);if(!arr.length)return '';return '<div class="cand-sec"><label>Key Skills</label><div class="cand-skills">'+arr.map(function(x){return '<span class="cand-skill">'+esc(x)+'</span>';}).join('')+'</div></div>';}
+function globalCard(c,tag){var chips='';if(c.city)chips+='<span class="cand-chip">'+esc(c.city)+'</span>';if(c.experience)chips+='<span class="cand-chip">'+esc(c.experience)+'</span>';if(tag)chips+='<span class="cand-chip">'+esc(tag)+'</span>';
+return '<article class="cand-card"><div class="cand-top"><span class="cand-avatar">'+esc(initials(c.name))+'</span><div><div class="cand-name">'+esc(c.name)+'</div><div class="cand-profile">'+esc(c.profile||'Candidate')+'</div></div></div>'
++(chips?'<div class="cand-chips">'+chips+'</div>':'')
++skillChips(c.skills)
++(c.qualification?'<div class="cand-sec"><label>Qualification</label><div class="cand-qual">'+esc(c.qualification)+'</div></div>':'')
++(c.appliedJob?'<div class="cand-sec"><label>Applied For</label><div class="cand-qual">'+esc(c.appliedJob)+(c.appliedAt?' · '+esc(String(c.appliedAt).slice(0,10)):'')+'</div></div>':'')
++'<div class="cand-contact">'
++(c.phone?'<span class="cand-open">'+esc(c.phone)+(c.email?' · '+esc(c.email):'')+'</span>':'<span class="cand-locked">Mobile: •••••• &nbsp;·&nbsp; Email: •••••• &nbsp;·&nbsp; Resume: Locked</span>')
 +(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
 +((!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'Unlock Contact')+'</button>':'')
-+'</div>';}
++'</div></article>';}
+function candCard(c){return globalCard(c,c.source==='applied'?'Applied to your job':'Shared with your company');}
+document.getElementById('sharedCands').innerHTML=
+(applied.length?'<div class="cand-meta"><h3>Candidates Who Applied to Your Jobs ('+applied.length+')</h3></div><div class="cand-grid">'+applied.map(candCard).join('')+'</div>':'')
++(shared.length?'<div class="cand-meta"><h3>Shared With Your Company ('+shared.length+')</h3></div><div class="cand-grid">'+shared.map(candCard).join('')+'</div>':'');
+function browseCard(c){return globalCard(c,'');}
 window.__browseOffset=res.offset||0;
 var browse=res.browse||[];
-document.getElementById('browseCands').innerHTML=browse.length?'<h3>Candidate Profiles</h3>'+browse.map(browseCard).join(''):'<p>Candidates are being matched for your team.</p>';
-var moreBtn=document.getElementById('moreCands');
-moreBtn.style.display=res.hasMore?'':'none';
-moreBtn.onclick=function(){moreBtn.disabled=true;
-HWPAuth.portal('company','portalCandidates',{offset:window.__browseOffset+20,limit:20,
+var PAGE_SIZE=20;
+window.__candPage=1;
+window.__candTotalPages=Math.max(1,Math.ceil((res.browseTotal||browse.length)/PAGE_SIZE));
+function setCandCount(n,hasMore){var h=document.getElementById('candCount');if(h)h.textContent='Candidate Profiles ('+n+' shown — Page '+window.__candPage+' / '+window.__candTotalPages+')';}
+window.__setCandCount=setCandCount;
+function drawCandPages(){var nav=document.getElementById('candPages');var lab=document.getElementById('candPageLabel');
+var prev=document.getElementById('candPrev');var next=document.getElementById('candNext');
+if(nav)nav.style.display=window.__candTotalPages>1?'flex':'none';
+if(lab)lab.textContent='Page '+window.__candPage+' / '+window.__candTotalPages;
+if(prev)prev.disabled=window.__candPage<=1;
+if(next)next.disabled=window.__candPage>=window.__candTotalPages;}
+function renderBrowse(list,emptyMsg){document.getElementById('browseCands').innerHTML=list.length?'<div class="cand-grid" id="browseGrid">'+list.map(browseCard).join('')+'</div>':'<p>'+emptyMsg+'</p>';
+setCandCount(list.length,false);drawCandPages();}
+window.__browseShown=browse.length;
+renderBrowse(browse,'Candidates are being matched for your team.');
+function loadCandPage(page){page=Math.max(1,Math.min(window.__candTotalPages,page));
+var prev=document.getElementById('candPrev');var next=document.getElementById('candNext');
+if(prev)prev.disabled=true;if(next)next.disabled=true;
+HWPAuth.portal('company','portalCandidates',{offset:(page-1)*PAGE_SIZE,limit:PAGE_SIZE,
 role:document.getElementById('cRole').value,city:document.getElementById('cCity').value,
 experience:document.getElementById('cExp').value}).then(function(r2){
-moreBtn.disabled=false;if(!r2||!r2.ok)return;window.__browseOffset=r2.offset||0;
-document.getElementById('browseCands').insertAdjacentHTML('beforeend',(r2.browse||[]).map(browseCard).join(''));
-moreBtn.style.display=r2.hasMore?'':'none';}).catch(function(){moreBtn.disabled=false;});};
+if(!r2||!r2.ok){drawCandPages();return;}
+window.__candPage=page;window.__browseOffset=r2.offset||0;
+window.__candTotalPages=Math.max(1,Math.ceil((r2.browseTotal||0)/PAGE_SIZE));
+if(window.__candPage>window.__candTotalPages)window.__candPage=window.__candTotalPages;
+var list=r2.browse||[];window.__browseShown=list.length;
+renderBrowse(list,'No candidate profiles match this search yet. Try a wider profile, city or experience.');
+var panel=document.getElementById('panel-candidates');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+}).catch(function(){drawCandPages();});}
+document.getElementById('candPrev').onclick=function(){if(window.__candPage>1)loadCandPage(window.__candPage-1);};
+document.getElementById('candNext').onclick=function(){if(window.__candPage<window.__candTotalPages)loadCandPage(window.__candPage+1);};
+function runCandSearch(){var btn=document.getElementById('candSearchBtn');btn.disabled=true;btn.textContent='Searching…';
+HWPAuth.portal('company','portalCandidates',{offset:0,limit:PAGE_SIZE,
+role:document.getElementById('cRole').value,city:document.getElementById('cCity').value,
+experience:document.getElementById('cExp').value}).then(function(r3){
+btn.disabled=false;btn.textContent='Search Candidates';if(!r3||!r3.ok)return;
+window.__candPage=1;window.__browseOffset=r3.offset||0;
+window.__candTotalPages=Math.max(1,Math.ceil((r3.browseTotal||0)/PAGE_SIZE));
+var list=r3.browse||[];window.__browseShown=list.length;
+renderBrowse(list,'No candidate profiles match this search yet. Try a wider profile, city or experience.');
+}).catch(function(){btn.disabled=false;btn.textContent='Search Candidates';});}
+document.getElementById('candSearchBtn').onclick=runCandSearch;
+document.getElementById('candClearBtn').onclick=function(){document.getElementById('cRole').value='';document.getElementById('cCity').value='';document.getElementById('cExp').value='';runCandSearch();};
+['cRole','cCity'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();runCandSearch();}});});
 var stages=['Applied','Shortlisted','Interview','Selected','Joined'];
 function pipeCard(c){var idx=stages.indexOf(c.status||'Applied');if(idx<0)idx=0;
 var next=stages[idx+1];
