@@ -36,6 +36,13 @@ textarea{min-height:84px}
 .foot{text-align:center;color:#5C6658;margin-top:24px;font-size:14px}.foot a{color:#8F6B35;font-weight:700}
 .chatlog{background:#FAF4E8;border-radius:16px;padding:14px;min-height:90px;margin:12px 0;line-height:1.6;color:#24352D}
 @media(max-width:640px){.card{padding:20px 17px}.tab{padding:10px 13px;font-size:14px}}
+
+/* 15-day free trial strip (account ke andar hi) */
+#panel-candidates .trial-strip{display:none;margin:0 0 16px;padding:16px 18px;border:1px solid rgba(212,175,55,.45);border-radius:14px;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(4,60,40,.35));align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#panel-candidates .trial-strip.on{display:flex}
+#panel-candidates .trial-strip b{color:#ead39a;font-size:17px}
+#panel-candidates .trial-strip span{display:none!important;color:#c7d2ca;font-size:14px;margin-top:3px}
+#panel-candidates .trial-strip .btn{margin-top:0;white-space:nowrap}
 </style><script src="assets/auth.js?v=20261229otp"></script><script>if(window.HWPAuth)HWPAuth.guard("company");</script><link rel="icon" href="favicon.svg" type="image/svg+xml"><style id="hwp-premium-internal-31dec">
 /* Premium emerald/gold internal — website look, one size system, 31 Dec 2026 */
 html{background:#04180f!important}
@@ -110,7 +117,7 @@ a{color:#ead39a}
 @media(max-width:860px){#panel-candidates .cand-search{grid-template-columns:1fr 1fr}#panel-candidates .cand-grid{grid-template-columns:1fr}}
 @media(max-width:520px){#panel-candidates .cand-search{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
-<div class="top"><div class="brand"><span class="mark">HR</span><span><b>HR WORLD PRIME</b><small>COMPANY DASHBOARD</small></span></div>
+<div class="top"><div class="brand"><img class="mark" src="favicon.svg" alt="HR World Prime logo" width="46" height="46" style="object-fit:cover;padding:0"><span><b>HR WORLD PRIME</b><small>COMPANY DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
 <h1>Welcome, <span class="gold" id="welcomeName">Company</span></h1>
 <p class="sub">Your complete HR World Prime company account — hiring requirements, candidates, company profile, plans and help. Everything is here.</p>
@@ -140,6 +147,7 @@ a{color:#ead39a}
 <div class="cand-head" style="display:none!important"><div><span class="badge">SCREENED CANDIDATES</span><h2>Candidates for Your Team</h2>
 <p>Search screened candidate profiles for your hiring needs.</p></div></div>
 <p style="display:none">Screened candidate profiles are shared by our team after your requirement is confirmed, matched to your role, location and experience needs. Candidate contact details are shared only with consent.</p>
+<div class="trial-strip" id="trialStrip"><div><b id="trialTitle"></b><span id="trialLine"></span></div><button class="btn gold" id="trialPlanBtn" type="button">View Plans</button></div>
 <div class="cand-search">
 <div><label for="cRole">Profile / Keyword</label><input id="cRole" placeholder="e.g. Sales Executive, BDE"></div>
 <div><label for="cCity">City</label><input id="cCity" placeholder="e.g. Gurugram"></div>
@@ -175,7 +183,7 @@ a{color:#ead39a}
 <section class="panel" id="panel-plans"><div class="grid">
 <div class="card"><span class="badge">START</span><h2>Hiring Support</h2><ul><li>Share unlimited hiring requirements</li><li>Screened candidate profiles</li><li>Interview coordination</li><li>Joining follow-up</li></ul>
 <a class="btn gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20hiring%20plan%20and%20commercial%20details%20for%20our%20company." target="_blank" rel="noopener">Ask Plan on WhatsApp</a></div>
-<div class="card"><span class="badge">FINAL PLANS</span><h2>Credits &amp; Hiring Plans</h2><ul><li>First 2 candidate responses free</li><li>1 credit = 1 candidate unlock; self-applied candidates fully visible free</li><li>Credit packs: 5 credits ₹249 · 10 credits ₹499 · 25 credits ₹1,499 · 100 credits ₹3,499</li><li>Hiring plans (2 jobs live per plan): 30 days ₹1,999 / 100 unlocks · 90 days ₹4,299 / 300 unlocks · 365 days ₹9,999 / 800 unlocks</li><li>Customisable plans + Direct Buy available</li></ul><a class="btn gold" href="#payments" data-goto-payments="1">Open Payments</a></div>
+<div class="card"><span class="badge">FINAL PLANS</span><h2>Credits &amp; Hiring Plans</h2><ul><li>New company accounts: 15-day free trial — 1 candidate resume free every day</li><li>During the 15-day trial the button says Download Resume; after the trial, 1 credit = 1 candidate unlock; self-applied candidates fully visible free</li><li>Credit packs: 5 credits ₹249 · 10 credits ₹499 · 25 credits ₹1,499 · 100 credits ₹3,499</li><li>Hiring plans (2 jobs live per plan): 30 days ₹1,999 / 100 candidate unlocks · 90 days ₹4,299 / 300 candidate unlocks · 365 days ₹9,999 / 800 candidate unlocks</li><li>Customisable plans + Direct Buy available</li></ul><a class="btn gold" href="#payments" data-goto-payments="1">Open Payments</a></div>
 <div class="card"><span class="badge">HWP GURU</span><h2>Guru in Your Account</h2><p>Belief-based guidance inside your account. Hiring always on skill and merit.</p>
 <ul id="guruLines"></ul>
 <a class="btn light" href="#plans" data-goto="guru">Open HWP Guru</a></div>
@@ -185,10 +193,10 @@ a{color:#ead39a}
 </div></section>
 
 <section class="panel" id="panel-payments"><div class="card"><span class="badge">PAYMENTS</span><h2>Credits &amp; Hiring Plans</h2>
-<p>First 2 candidate responses are free. After that, 1 credit unlocks 1 candidate contact. Candidates who applied to your job themselves are fully visible free, with no credit needed. Credits are added only after a successful payment — a failed payment adds no credits.</p>
+<p>New company accounts get a 15-day free trial with 1 free candidate resume every day. After the trial, 1 credit unlocks 1 candidate with contact details and resume. Candidates who applied to your job themselves are fully visible free, with no credit needed. Credits are added only after a successful payment — a failed payment adds no credits.</p>
 <h3>Credit Packs</h3><div class="grid"><div class="role"><b>5 Credits</b><span>5 candidate unlocks</span><span class="price">₹249</span><br><button class="btn gold small buyNow" type="button" data-name="5 Credits" data-price="249">Buy Now</button></div><div class="role"><b>10 Credits</b><span>10 candidate unlocks</span><span class="price">₹499</span><br><button class="btn gold small buyNow" type="button" data-name="10 Credits" data-price="499">Buy Now</button></div><div class="role"><b>25 Credits</b><span>25 candidate unlocks</span><span class="price">₹1,499</span><br><button class="btn gold small buyNow" type="button" data-name="25 Credits" data-price="1499">Buy Now</button></div><div class="role"><b>100 Credits</b><span>100 candidate unlocks</span><span class="price">₹3,499</span><br><button class="btn gold small buyNow" type="button" data-name="100 Credits" data-price="3499">Buy Now</button></div></div>
 <h3>Hiring Plans</h3><div class="grid"><div class="role"><b>30 Days Hiring Plan</b><span>100 candidate unlocks · 2 jobs live</span><span class="price">₹1,999</span><br><button class="btn gold small buyNow" type="button" data-name="30 Days Hiring Plan" data-price="1999">Buy Now</button></div><div class="role"><b>90 Days Hiring Plan</b><span>300 candidate unlocks · 2 jobs live</span><span class="price">₹4,299</span><br><button class="btn gold small buyNow" type="button" data-name="90 Days Hiring Plan" data-price="4299">Buy Now</button></div><div class="role"><b>365 Days Hiring Plan</b><span>800 candidate unlocks · 2 jobs live</span><span class="price">₹9,999</span><br><button class="btn gold small buyNow" type="button" data-name="365 Days Hiring Plan" data-price="9999">Buy Now</button></div></div>
-<h3>Customise &amp; Direct Buy</h3><p>Credit packs and hiring plans can both be customised to your requirement, and Direct Buy is available for every pack and plan above. Need a different combination of days, live jobs and unlocks? Custom plans and Direct Buy are available — tell us your requirement and our team will confirm the exact plan for your account.</p>
+<h3>Customise &amp; Direct Buy</h3><p>Credit packs and hiring plans can both be customised to your requirement, and Direct Buy is available for every pack and plan above. Need a different combination of days, live jobs and candidate unlocks? Custom plans and Direct Buy are available — tell us your requirement and our team will confirm the exact plan for your account.</p>
 <a class="btn light" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20we%20want%20a%20custom%20hiring%20plan%20for%20our%20company%20account." target="_blank" rel="noopener">Request Custom Plan</a>
 <div class="ok" id="payScreen"><h3>Payment</h3><p id="paySummary"></p><p>Confirm this order with our team to complete payment for your company account. Credits will be added to this account after successful payment.</p>
 <a class="btn gold" id="payConfirm" href="https://wa.me/918700722831" target="_blank" rel="noopener">Confirm &amp; Pay</a></div>
@@ -263,7 +271,7 @@ return '<article class="cand-card"><div class="cand-top"><span class="cand-avata
 +'<div class="cand-contact">'
 +(c.phone?'<span class="cand-open">'+esc(c.phone)+(c.email?' · '+esc(c.email):'')+'</span>':'<span class="cand-locked">Mobile: •••••• &nbsp;·&nbsp; Email: •••••• &nbsp;·&nbsp; Resume: Locked</span>')
 +(c.resumeLink?'<span><a href="'+esc(c.resumeLink)+'" target="_blank" rel="noopener">View Resume</a></span>':'')
-+((!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'Unlock Contact')+'</button>':'')
++((!c.phone&&c.contactKey)?'<button class="btn small contactBtn" data-key="'+esc(c.contactKey)+'">'+esc((res.ui&&res.ui.contactAction)||'Unlock Candidate')+'</button>':'')
 +'</div></article>';}
 function candCard(c){return globalCard(c,c.source==='applied'?'Applied to your job':'Shared with your company');}
 document.getElementById('sharedCands').innerHTML=
@@ -294,6 +302,7 @@ HWPAuth.portal('company','portalCandidates',{offset:(page-1)*PAGE_SIZE,limit:PAG
 role:document.getElementById('cRole').value,city:document.getElementById('cCity').value,
 experience:document.getElementById('cExp').value}).then(function(r2){
 if(!r2||!r2.ok){drawCandPages();return;}
+if(r2.ui)window.__candUi=r2.ui;if(r2.trial)renderTrial(r2.trial);
 window.__candPage=page;window.__browseOffset=r2.offset||0;
 window.__candTotalPages=Math.max(1,Math.ceil((r2.browseTotal||0)/PAGE_SIZE));
 if(window.__candPage>window.__candTotalPages)window.__candPage=window.__candTotalPages;
@@ -308,6 +317,7 @@ HWPAuth.portal('company','portalCandidates',{offset:0,limit:PAGE_SIZE,
 role:document.getElementById('cRole').value,city:document.getElementById('cCity').value,
 experience:document.getElementById('cExp').value}).then(function(r3){
 btn.disabled=false;btn.textContent='Search Candidates';if(!r3||!r3.ok)return;
+if(r3.ui)window.__candUi=r3.ui;if(r3.trial)renderTrial(r3.trial);
 window.__candPage=1;window.__browseOffset=r3.offset||0;
 window.__candTotalPages=Math.max(1,Math.ceil((r3.browseTotal||0)/PAGE_SIZE));
 var list=r3.browse||[];window.__browseShown=list.length;
@@ -341,7 +351,7 @@ var __extraUi={};
 function loadExtra(){if(!(window.HWPAuth&&HWPAuth.getSession()&&HWPAuth.getSession().type==='company'))return;
 var acts=window.__acts||{};if(!acts.accountExtra)return;
 HWPAuth.portal('company',acts.accountExtra,{}).then(function(res){if(!res||!res.ok)return;
-var ui=res.ui||{};__extraUi=ui;
+var ui=res.ui||{};__extraUi=ui;renderTrial(res.trial);
 var tab=document.getElementById('extraTabLabel');if(tab&&ui.tab)tab.textContent=ui.tab;
 function field(id,label,ph,type){return '<div class="field"><label>'+esc(label)+'</label><input id="'+id+'" type="'+(type||'text')+'"'+(type==='number'?' min="1"':'')+' placeholder="'+esc(ph||'')+'"></div>';}
 var h='<span class="badge">'+esc(ui.badge||'')+'</span><h2>'+esc(ui.title||'')+'</h2><p>'+esc(ui.intro||'')+'</p>'
@@ -350,7 +360,7 @@ var h='<span class="badge">'+esc(ui.badge||'')+'</span><h2>'+esc(ui.title||'')+'
 +(res.packs||[]).map(function(pk){return '<div class="role"><b>'+pk.units+' '+esc(ui.unitTitle||'')+'</b><span>₹'+Number(pk.priceInr).toLocaleString('en-IN')+'</span>'
 +'<button class="btn small packBtn" data-pack="'+esc(pk.id)+'" data-units="'+pk.units+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
 +'<h3>'+esc(ui.plansTitle||'')+'</h3><p>'+esc(ui.plansIntro||'')+'</p><div style="display:grid;gap:12px;margin:12px 0">'
-+(res.hiringPlans||[]).map(function(pl){return '<div class="role"><b>'+pl.days+' '+esc(ui.planSuffix||'')+'</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' '+esc(ui.liveJobsLabel||'')+' · '+pl.units+' '+esc(ui.unitLabel||'')+'</span>'
++(res.hiringPlans||[]).map(function(pl){return '<div class="role"><b>'+pl.days+' '+esc(ui.planSuffix||'')+'</b><span>₹'+Number(pl.priceInr).toLocaleString('en-IN')+' · '+pl.liveJobs+' '+esc(ui.liveJobsLabel||'')+' · '+pl.units+' '+esc(ui.planUnitLabel||ui.unitLabel||'')+'</span>'
 +'<button class="btn small planBtn" data-plan="'+esc(pl.id)+'">'+esc(ui.buyLabel||'')+'</button></div>';}).join('')+'</div>'
 +'<h3>'+esc(ui.customPlanTitle||'')+'</h3><p>'+esc(ui.customPlanIntro||'')+'</p><div class="grid">'
 +field('customDays',ui.daysLabel,'e.g. 45','number')+field('customLiveJobs',ui.liveJobsNeededLabel,'e.g. 5','number')
@@ -391,4 +401,21 @@ if(res&&res.ok){b.outerHTML='<span>'+esc(res.candidate.phone)+' · '+esc(res.can
 loadExtra();}
 else{b.disabled=false;b.textContent=label;syncNote((res&&res.error)||ui.needMore||'');show('account-extra');}
 }).catch(function(){b.disabled=false;b.textContent=label;});});
-</script><script src="assets/activity.js?v=20261229e"></script><script>document.querySelectorAll('.buyNow').forEach(function(b){b.onclick=function(){var n=b.dataset.name,p=b.dataset.price;document.getElementById('paySummary').textContent=n+' — ₹'+Number(p).toLocaleString('en-IN');document.getElementById('payConfirm').href='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, we want to buy: '+n+' (Rs '+p+') for our company account. Please share the payment link.');var el=document.getElementById('payScreen');el.style.display='block';el.scrollIntoView({behavior:'smooth'});};});</script></body></html>
+</script><script src="assets/activity.js?v=20261229e"></script><script>document.querySelectorAll('.buyNow').forEach(function(b){b.onclick=function(){var n=b.dataset.name,p=b.dataset.price;document.getElementById('paySummary').textContent=n+' — ₹'+Number(p).toLocaleString('en-IN');document.getElementById('payConfirm').href='https://wa.me/918700722831?text='+encodeURIComponent('Hello HR World Prime, we want to buy: '+n+' (Rs '+p+') for our company account. Please share the payment link.');var el=document.getElementById('payScreen');el.style.display='block';el.scrollIntoView({behavior:'smooth'});};});
+/* 15-day trial strip: backend portalCredits se trial info aati hai.
+   Nothing appears on the public screen; this is shown only inside the company account. */
+function renderTrial(trial){
+var box=document.getElementById('trialStrip');if(!box)return;
+var trialActive=!!(trial&&trial.eligible&&trial.active);
+window.__candUi=trialActive
+?{contactAction:'Download Resume',workingLabel:'Downloading…',needMore:'Please add credits to download more candidate resumes.'}
+:{contactAction:'Unlock Candidate',workingLabel:'Unlocking…',needMore:'Please add credits to unlock this candidate.'};
+document.querySelectorAll('.contactBtn').forEach(function(b){if(!b.disabled)b.textContent=window.__candUi.contactAction;});
+if(!trial||!trial.eligible||!trial.active){box.className='trial-strip';return;}
+box.className='trial-strip on';
+var title=document.getElementById('trialTitle'),line=document.getElementById('trialLine');
+title.textContent='Free Trial';
+if(line)line.textContent='';}
+document.addEventListener('click',function(e){
+if(e.target&&e.target.id==='trialPlanBtn')show('plans');});
+</script></body></html>

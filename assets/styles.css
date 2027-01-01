@@ -22,8 +22,8 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:50;background:rgba(241,232,216,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.mark{width:42px;height:42px;border-radius:12px;background:var(--forest);color:var(--soft);border:1.5px solid var(--gold);display:grid;place-items:center;font-family:'Manrope';font-weight:800;font-size:16px}
-.mark::before{content:'HR'}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--forest) url(../favicon.svg) center/cover no-repeat;color:var(--soft);border:1.5px solid var(--gold);display:grid;place-items:center;font-family:'Manrope';font-weight:800;font-size:16px}
+.mark::before{content:''}
 .logo b{display:block;font-family:'Manrope';font-weight:800;font-size:16px;letter-spacing:.06em;line-height:1.15}
 .logo small{display:block;font-size:10px;letter-spacing:.22em;color:var(--gold-dark);font-weight:600}
 .links{margin-left:auto;display:flex;align-items:center;gap:6px}
