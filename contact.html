@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="x-default" href="https://hrworldprime.com/contact.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="seo.css?v=5.2">
+<link rel="stylesheet" href="seo.css?v=5.4">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
 <meta property="og:locale:alternate" content="en_US">
@@ -37,20 +37,75 @@
 <meta name="twitter:image" content="https://hrworldprime.com/og-image.svg">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EmploymentAgency","@id":"https://hrworldprime.com/#organization","name":"HR World Prime","alternateName":["HWP AI Hub","HR World Prime AI Hub","HWP"],"slogan":"One Professional Partner. All Solutions.","url":"https://hrworldprime.com/","logo":"https://hrworldprime.com/logo.svg","telephone":"+91-8700722831","email":"info@hrworldprime.com","areaServed":{"@type":"Country","name":"India"},"founder":{"@id":"https://hrworldprime.com/nidhi-tanwar.html#person"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"17:00"},"contactPoint":{"@type":"ContactPoint","telephone":"+91-8700722831","email":"info@hrworldprime.com","contactType":"customer support","areaServed":"IN","availableLanguage":["en","hi"]},"sameAs":["https://www.instagram.com/__hrworldprime_official_/","https://www.linkedin.com/company/hr-world-prime/","https://whatsapp.com/channel/0029VbDMCnr1XquP8C9JES0Q","https://t.me/HWP_Jobs_Updates","https://share.google/dr8vUOgdTcJIou0sS","https://youtube.com/@hr_world_prime"]},{"@type":"WebSite","@id":"https://hrworldprime.com/#website","url":"https://hrworldprime.com/","name":"HR World Prime","inLanguage":"en-IN","publisher":{"@id":"https://hrworldprime.com/#organization"}},{"@type":"WebPage","@id":"https://hrworldprime.com/contact.html#webpage","url":"https://hrworldprime.com/contact.html","name":"Contact HR World Prime | Connect Us","description":"Contact HR World Prime for hiring, jobs and campus placement across India. Connect Us or email info@hrworldprime.com, Monday to Friday 9 AM–5 PM IST.","inLanguage":"en-IN","dateModified":"2026-12-20","isPartOf":{"@id":"https://hrworldprime.com/#website"},"about":{"@id":"https://hrworldprime.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"HR World Prime","item":"https://hrworldprime.com/"},{"@type":"ListItem","position":2,"name":"Contact HR World Prime","item":"https://hrworldprime.com/contact.html"}]},{"@type":"ContactPage","url":"https://hrworldprime.com/contact.html","name":"Contact HR World Prime","about":{"@id":"https://hrworldprime.com/#organization"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I contact HR World Prime?","acceptedAnswer":{"@type":"Answer","text":"Connect Us or email info@hrworldprime.com, Monday to Friday, 9 AM to 5 PM IST."}},{"@type":"Question","name":"I am a company and want to hire. What should I send?","acceptedAnswer":{"@type":"Answer","text":"Send your company name, role, city, number of openings and salary range via Connect Us, or post jobs free with unlimited posting on the HWP AI Hub."}},{"@type":"Question","name":"I am a job seeker. How do I apply?","acceptedAnswer":{"@type":"Answer","text":"Register free on the HWP AI Hub, complete your profile and apply for matching jobs. You can track your application status on the portal."}}]}]}</script>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style id="hwp-update-5-2-design">
-/* Update 5.2 - Claude artifact design exact: forest #072a1d, gold #cfac5c, Marcellus+Figtree */
-:root{--bg:#f6f5ef;--card:#fff;--ink:#0b1a13;--muted:#4f6358;--forest:#072a1d;--gold:#cfac5c;--line:#0b3a2722}
-body{font-family:Figtree,system-ui,sans-serif!important}
+<style id="hwp-update-5-4-layout">
+/* Update 5.4 - Claude artifact PURA layout: forest band, orbit, pill nav, card grid, cream bg */
+:root{--bg:#f6f5ef;--card:#fff;--ink:#0b1a13;--muted:#4f6358;--forest:#072a1d;--gold:#cfac5c;--gold2:#ecd394;--line:#0b3a2722}
+html{scroll-behavior:smooth}
+body{background:var(--bg)!important;color:var(--ink)!important;font:16px/1.6 Figtree,system-ui,sans-serif!important;margin:0!important}
 h1,h2,h3{font-family:Marcellus,Georgia,serif!important;font-weight:400!important;line-height:1.15!important}
-header,nav,.topbar,.site-header{background:var(--forest)!important;border-bottom:1px solid var(--gold)!important}
-.btn,button,a.btn,input[type=submit]{border-radius:30px!important}
-.btn-primary,.btn-gold,.gold{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:0!important}
-.card,.job-card,.panel{border-top:3px solid var(--gold)!important;border-radius:12px!important;transition:transform .25s,box-shadow .25s}
-.card:hover,.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px #0004}
-input,select,textarea{border-radius:8px!important}
+h1{font-size:clamp(2.3rem,7vw,4.2rem)!important}h2{font-size:1.9rem!important}h3{font-size:1.3rem!important}
+.wrap,.w,main.wrap,.container{max-width:1060px!important;margin-left:auto!important;margin-right:auto!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box!important}
+/* sticky forest top bar with gold pill nav (artifact .top/.tab) */
+header,.topbar,.site-header{background:var(--forest)!important;color:#f4f1e4!important;border-bottom:1px solid var(--gold)!important;position:sticky!important;top:0!important;z-index:50!important}
+header a,header nav a,.topbar a,.navlinks a,.links a{color:#f4f1e4!important;text-decoration:none!important}
+header nav a,.navlinks a,.links a{border:1px solid transparent!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;font-size:.92rem!important;display:inline-block!important}
+header nav a:hover,.navlinks a:hover,.links a:hover{border-color:var(--gold)!important;color:var(--gold2)!important}
+header .brand,header .logo{font-family:Marcellus,Georgia,serif!important;color:var(--gold2)!important}
+main .brand{font-family:Marcellus,Georgia,serif!important;color:var(--ink)!important}
+main .brand b,main .brand strong{color:var(--ink)!important}
+main .brand small{color:var(--muted)!important}
+.brand strong,.brand b,.logo b{color:var(--gold2)!important;font-family:Marcellus,Georgia,serif!important;letter-spacing:.04em}
+.brand small,.logo small{color:#cfe0d4!important}
+.brand-mark,.mark{border-radius:50%!important;border:1px solid var(--gold)!important}
+.topbar{font-size:.85rem!important;padding:6px 0!important}
+/* artifact band hero */
+.hero,.band,.page-hero,.hero-section{background:radial-gradient(circle at 85% 20%,#1b6a4a,var(--forest) 60%)!important;color:#f4f1e4!important;padding:52px 0!important;position:relative!important;overflow:hidden!important}
+.hero h1,.hero h2,.band h1,.band h2{color:#f4f1e4!important}
+.hero p,.band p,.hero .lead,.hero .sub{color:#e6e2d0!important}
+.hero .eyebrow,.band .eyebrow{color:var(--gold2)!important;letter-spacing:.18em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}
+.hero-grid,.split{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important;gap:36px!important;align-items:center!important}
+.hero canvas,.band canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:.55!important;pointer-events:none!important}
+/* artifact orbit */
+.u54-orbit{position:relative;width:min(340px,86vw);aspect-ratio:1;margin:auto}
+.u54-ring{position:absolute;inset:8%;border:1px solid #cfac5c77;border-radius:50%;animation:u54spin 28s linear infinite}
+.u54-ring span{position:absolute;width:92px;margin:-19px 0 0 -46px;padding:7px 0;text-align:center;border:1px solid var(--gold);border-radius:30px;background:#072a1dee;color:var(--gold2);font-size:.85rem;animation:u54spin 28s linear infinite reverse}
+.u54-ring span:nth-child(1){left:50%;top:0}.u54-ring span:nth-child(2){left:100%;top:50%}.u54-ring span:nth-child(3){left:50%;top:100%}.u54-ring span:nth-child(4){left:0;top:50%}
+.u54-core{position:absolute;inset:32%;border-radius:50%;display:grid;place-items:center;font:1.8rem Marcellus,serif;color:#0b1a13;background:radial-gradient(circle,#fbeab8,#b8923f);animation:u54glow 3s ease-in-out infinite}
+@keyframes u54spin{to{transform:rotate(360deg)}}@keyframes u54glow{50%{box-shadow:0 0 55px 14px #cfac5c88}}
+.u54-find{margin:20px 0 6px;max-width:440px}.u54-find input{background:#ffffff14!important;color:#fff!important;border:1px solid var(--gold)!important;border-radius:30px!important;padding:14px 20px!important;width:100%!important;box-sizing:border-box!important}
+.u54-find input::placeholder{color:#d5ddd4}.u54-find a{display:inline-block;margin:8px 12px 0 0;color:var(--gold2)!important;font-weight:600}
+/* buttons gold pill */
+.btn,button,.cta,input[type=submit],.nav-cta{display:inline-block;margin:8px 8px 0 0;padding:12px 24px!important;border:1px solid var(--gold)!important;border-radius:30px!important;font-weight:600!important;text-decoration:none!important;cursor:pointer;font-family:Figtree,system-ui,sans-serif!important}
+.btn.primary,.btn-primary,.gold,.cta-m,button[type=submit],#sendBtn,#pwBtn,#verifyBtn{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:0!important}
+.btn.secondary{background:transparent!important;color:#f4f1e4!important}
+/* sections + card grid (artifact .grid/.card) */
+.section,section{padding-top:34px!important;padding-bottom:34px!important}
+.path-grid,.grid,.cards,.card-grid,.ecosystem-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:18px!important}
+.card,.path-card,.job-card,.panel,article.card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-top:3px solid var(--gold)!important;border-radius:12px!important;padding:22px!important;transition:transform .25s,box-shadow .25s;box-shadow:none!important}
+.card:hover,.path-card:hover,.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px #0004!important}
+.card p,.path-card p{color:var(--muted)!important}
+.card a,.path-card a{font-weight:600}
+.section-head,.sec-head{max-width:760px;margin-bottom:22px}
+.eyebrow{color:#8a6d2f!important;letter-spacing:.16em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}
+/* forms as artifact cards, two-column fields */
+form.card{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:0 22px!important}
+form.card .field{margin-bottom:14px}
+label{font-weight:600!important}
+input,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px!important;margin-top:4px;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--ink)!important;font-family:Figtree,system-ui,sans-serif!important}
+.tabs,.method{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tab-on,.tab-in,.method button{border:1px solid var(--gold)!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;background:transparent!important;color:var(--ink)!important;text-decoration:none!important}
+.tab-on,.method button.on{background:var(--forest)!important;color:var(--gold2)!important}
+/* signin/registration/dashboard band header area */
+main.wrap>.brand{margin-top:26px}
+main.wrap>h1{margin-top:18px}
+/* footer forest band */
+footer{background:var(--forest)!important;color:#f4f1e4!important;border-top:1px solid var(--gold)!important;padding:34px 0!important}
+footer a{color:var(--gold2)!important}
 :focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}
+@media(max-width:640px){.hero,.band{padding:36px 0!important}header nav a,.navlinks a{padding:6px 10px!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
+</style>
+</head>
 <body>
 <div class="topbar"><div class="wrap"><span>Recruitment, campus placement and career opportunities across India</span><span><a href="https://wa.me/918700722831">Connect Us</a></span></div></div>
 <header><div class="wrap header-in"><a class="brand" href="index.html" aria-label="HR World Prime AI Hub"><img src="logo.svg" alt="HR World Prime" width="686" height="125" decoding="async" fetchpriority="high"></a><nav aria-label="Popular HR World Prime pages"><a href="jobs.html">Jobs</a><a href="about-hr-world-prime.html">About</a><a href="books.html">Books</a><a href="contact.html">Contact</a></nav></div></header>
@@ -84,6 +139,26 @@ input,select,textarea{border-radius:8px!important}
 <section aria-label="Related pages" class="hwp-related"><style>.hwp-related ul{list-style:none;margin:0;padding:0}.hwp-related li{margin:0 0 10px;line-height:1.5}.hwp-related a{color:#143D2E;text-decoration:none}.hwp-related a:hover{color:#B08A4F;text-decoration:underline}.hwp-related h3{color:#143D2E;margin:0 0 12px}</style><div class="wrap" style="max-width:1100px;margin:0 auto;padding:24px 16px"><h2>Explore HR World Prime, the HWP AI Hub and founder Nidhi Tanwar</h2><p>HR World Prime is a recruitment consultancy, staffing and placement company in India. Its platform, the HWP AI Hub, is a job portal where job seekers register free and companies post jobs and hire staff across India. The company was founded by Nidhi Tanwar, Founder &amp; CEO and author of <em>The Real Side of HR — My HR Journey</em>. Use the links below to reach recruitment services by city, jobs by role, campus placement, books and contact details.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px"><div><h3>Recruitment consultancy by city</h3><ul><li><a href="recruitment-consultancy-delhi-ncr.html">Recruitment Consultancy in Delhi NCR</a></li><li><a href="recruitment-consultancy-gurugram.html">Recruitment Consultancy in Gurugram</a></li><li><a href="recruitment-consultancy-noida.html">Recruitment Consultancy in Noida</a></li><li><a href="recruitment-consultancy-mumbai.html">Recruitment Consultancy in Mumbai</a></li><li><a href="recruitment-consultancy-bangalore.html">Recruitment Consultancy in Bangalore</a></li><li><a href="recruitment-consultancy-pune.html">Recruitment Consultancy in Pune</a></li><li><a href="recruitment-consultancy-hyderabad.html">Recruitment Consultancy in Hyderabad</a></li><li><a href="recruitment-consultancy-chennai.html">Recruitment Consultancy in Chennai</a></li><li><a href="recruitment-consultancy-kolkata.html">Recruitment Consultancy in Kolkata</a></li><li><a href="recruitment-consultancy-ahmedabad.html">Recruitment Consultancy in Ahmedabad</a></li></ul></div><div><h3>Jobs by role and city</h3><ul><li><a href="accounts-jobs.html">Accounts Jobs in India</a></li><li><a href="delivery-jobs.html">Delivery Jobs in India</a></li><li><a href="field-sales-jobs.html">Field Sales Jobs in India</a></li><li><a href="bde-jobs.html">BDE Jobs in India</a></li><li><a href="telecaller-jobs.html">Telecaller Jobs in India</a></li><li><a href="sales-jobs.html">Sales Jobs in India</a></li><li><a href="hr-jobs.html">HR Jobs in India</a></li><li><a href="fresher-jobs.html">Fresher Jobs in India</a></li><li></li><li><a href="fresher-jobs-delhi.html">Fresher Jobs in Delhi</a></li><li><a href="fresher-jobs-noida.html">Fresher Jobs in Noida</a></li><li><a href="sales-jobs-delhi.html">Sales Jobs in Delhi</a></li><li><a href="sales-jobs-noida.html">Sales Jobs in Noida</a></li><li><a href="telecaller-jobs-delhi.html">Telecaller Jobs in Delhi</a></li><li><a href="telecaller-jobs-noida.html">Telecaller Jobs in Noida</a></li><li><a href="telecaller-sales-jobs-gurugram.html">Telecaller &amp; Sales Jobs in Gurugram</a></li><li><a href="bde-jobs-delhi-ncr.html">BDE Jobs in Delhi NCR</a></li><li><a href="field-sales-jobs-delhi.html">Field Sales Jobs in Delhi</a></li><li><a href="field-sales-jobs-gurugram.html">Field Sales Jobs in Gurugram</a></li><li><a href="bdm-jobs-lucknow.html">BDM Jobs in Lucknow</a></li><li><a href="hr-executive-jobs-delhi.html">HR Executive Jobs in Delhi</a></li><li><a href="hr-internship.html">HR Internship (Remote)</a></li></ul></div><div><h3>Recruitment, staffing & HR services</h3><ul><li><a href="job-portal-india.html">Job Portal in India</a></li><li><a href="placement-agency-india.html">Placement Agency in India</a></li><li><a href="staffing-agency-india.html">Staffing Agency in India</a></li><li><a href="staffing-company-india.html">Staffing Company in India</a></li><li><a href="manpower-consultancy.html">Manpower Consultancy in India</a></li><li><a href="executive-hiring.html">Executive Hiring in India</a></li><li><a href="fresher-hiring.html">Fresher Hiring in India</a></li><li><a href="candidate-database.html">Candidate Database India</a></li><li><a href="ats-resume-builder.html">ATS Resume Builder</a></li><li><a href="whatsapp-job-updates.html">WhatsApp Job Updates India</a></li><li><a href="recruitment-consultancy-india.html">Recruitment Consultancy in India</a></li><li><a href="hr-consultancy.html">HR Consultancy in India</a></li><li><a href="hiring-agency.html">Hiring Agency in India</a></li><li><a href="hire-staff.html">Hire Staff in India</a></li><li><a href="bulk-hiring-india.html">Bulk Hiring in India</a></li><li><a href="campus-placement.html">Campus Placement in India</a></li><li><a href="recruitment-services.html">Recruitment Services</a></li><li><a href="sales-telecalling-recruitment.html">Sales &amp; Telecalling Recruitment</a></li><li><a href="outsourced-hr-services.html">Outsourced HR Services</a></li><li><a href="hr-services-for-startups.html">HR Services for Startups</a></li></ul></div><div><h3>Books</h3><ul><li><a href="hwp-books-store.html">HWP Books Store</a></li><li><a href="hr-book.html">HR Book</a></li><li><a href="books.html">Books &amp; Publications</a></li><li><a href="the-real-side-of-hr-book.html">The Real Side of HR Book</a></li></ul></div><div><h3>Company, AI Hub & founder</h3><ul><li><a href="index.html">HR World Prime — Home</a></li><li><a href="candidate-signin.html">HWP AI Hub — Job Portal</a></li><li><a href="candidate-signin.html">About the HWP AI Hub</a></li><li><a href="nidhi-tanwar.html">Nidhi Tanwar — Founder &amp; CEO</a></li><li><a href="about-hr-world-prime.html">About HR World Prime</a></li><li><a href="faq.html">FAQ</a></li></ul></div></div></div></section>
 </main>
 <footer><div class="wrap"><div class="footer-grid"><div><h3>HR World Prime</h3><p>One Professional Partner. All Solutions.<br>Recruitment, staffing, placement and HR solutions for candidates, institutes and growing companies across India.</p><p><a href="candidate-signin.html">HWP AI Hub</a> · <a href="nidhi-tanwar.html">Founder: Nidhi Tanwar</a></p></div><div><h3>Company</h3><ul><li><a href="about-hr-world-prime.html">About HR World Prime</a></li><li><a href="nidhi-tanwar.html">Founder &amp; Author</a></li><li><a href="candidate-signin.html">HWP AI Hub</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div><div><h3>Services</h3><ul><li><a href="recruitment-services.html">Recruitment Services</a></li><li></li><li></li><li><a href="outsourced-hr-services.html">Outsourced HR Services</a></li><li><a href="hr-services-for-startups.html">HR Services for Startups</a></li></ul></div><div><h3>Jobs &amp; Books</h3><ul><li><a href="job-openings.html">Live Job Openings</a></li><li></li><li></li><li></li><li></li><li><a href="books.html">Books &amp; Publications</a></li><li><a href="the-real-side-of-hr-book.html">The Real Side of HR</a></li></ul></div><div><h3>Contact</h3><ul><li><a href="https://wa.me/918700722831">Connect Us</a></li><li><a href="mailto:info@hrworldprime.com">info@hrworldprime.com</a></li><li><a href="https://www.instagram.com/__hrworldprime_official_/">Instagram — Company</a></li><li><a href="https://www.instagram.com/_tanwar14__/">Instagram — Nidhi Tanwar</a></li><li><a href="https://facebook.com/nidhitanwr.nidhi">Facebook — Nidhi Singh</a></li><li><a href="https://www.linkedin.com/company/hr-world-prime/">LinkedIn — Company</a></li><li>Across India · Mon–Fri, 9 AM–5 PM</li></ul></div></div><div class="copyright">© 2026 HR World Prime. All Rights Reserved.</div></div></footer>
-<script src="offline-website.js?v=5.2" defer></script>
+<script src="offline-website.js?v=5.4" defer></script>
+
+<script id="hwp-update-5-4-layout-js">
+(function(){
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('.hero,.band').forEach(function(b){
+ if(b.querySelector('canvas'))return;
+ var c=document.createElement('canvas');b.prepend(c);var g=c.getContext('2d');
+ var p=Array.from({length:45},function(){return{x:Math.random(),y:Math.random(),a:(Math.random()-.5)/1500,b:(Math.random()-.5)/1500}});
+ (function draw(){var w=c.width=c.clientWidth,h=c.height=c.clientHeight;if(!w||!h)return;
+  p.forEach(function(n,i){if(!still){n.x=(n.x+n.a+1)%1;n.y=(n.y+n.b+1)%1}
+   g.fillStyle='#ecd394';g.fillRect(n.x*w,n.y*h,2,2);
+   p.slice(i+1).forEach(function(m){var d=Math.hypot((n.x-m.x)*w,(n.y-m.y)*h);if(d<110){g.strokeStyle='rgba(207,172,92,'+(1-d/110)+')';g.beginPath();g.moveTo(n.x*w,n.y*h);g.lineTo(m.x*w,m.y*h);g.stroke()}})});
+  if(!still)requestAnimationFrame(draw)})();
+});
+var q=document.getElementById('u54q'),res=document.getElementById('u54res');
+if(q&&res){var map=[[/job|work|career|resume|fresher/i,'candidate-registration.html','Register as a candidate'],[/job|opening|vacan/i,'jobs.html','View jobs'],[/hire|staff|compan|recruit/i,'company-registration.html','Register your company'],[/freelance|gig|project/i,'freelance-gig-jobs-india.html','Freelance work']];
+q.addEventListener('input',function(){var v=q.value.trim();var m=map.filter(function(x){return x[0].test(v)});
+res.innerHTML=!v?'':m.length?m.map(function(x){return '<a href="'+x[1]+'">'+x[2]+'</a>'}).join(''):'<a href="connect.html">Ask our team</a>';});}
+})();
+</script>
 </body>
 </html>
