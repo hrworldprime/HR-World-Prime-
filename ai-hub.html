@@ -2,8 +2,15 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="refresh" content="0; url=owner-login.html">
-<title>HWP AI HUB — Owner &amp; Team Login</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#173f35;color:#f7f1e3;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:34px;letter-spacing:2px;margin:0 0 10px}p{font-family:Arial,sans-serif;color:#e7d9b8}a{display:inline-block;margin-top:18px;background:#c9a24b;color:#173f35;padding:14px 30px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:700}</style>
-</head><body><main><h1>HWP AI HUB</h1><p>Owner &amp; Team Login</p><a href="owner-login.html">Login</a></main>
-<script>location.replace("owner-login.html");</script></body></html>
+<title>HWP AI HUB — HR World Prime</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#173f35;color:#f7f1e3;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:34px;letter-spacing:2px;margin:0 0 10px}p{font-family:Arial,sans-serif;color:#e7d9b8}a{display:inline-block;margin:8px;background:#c9a24b;color:#173f35;padding:14px 30px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-weight:700}</style>
+</head><body><main><h1>HWP AI HUB</h1><p>Continue to your account</p>
+<a href="candidate-signin.html">Candidate Login</a><a href="company-signin.html">Company Login</a></main>
+<script>
+(function(){var h=(location.hash||'').toLowerCase();
+var t='candidate-signin.html';
+if(h.indexOf('company')>-1||h.indexOf('hire')>-1)t='company-signin.html';
+else if(h.indexOf('jobs')>-1)t='jobs.html';
+else if(h.indexOf('books')>-1)t='books.html';
+location.replace(t);})();
+</script></body></html>

@@ -87,7 +87,7 @@ document.getElementById('regForm').addEventListener('submit',function(e){
  fetch(f.action,{method:'POST',mode:'no-cors',body:fd}).then(function(){
   document.getElementById('okMsg').style.display='block';b.textContent='Submitted \u2713';
   try{localStorage.setItem('hwp_reg_pass_candidate',JSON.stringify({at:Date.now()}));}catch(e3){}
-  var goDash=function(){location.replace('candidate-dashboard.html');};
+  var goDash=function(){var c=new URLSearchParams(location.search).get('category')||'';try{if(c)localStorage.setItem('hwp_job_category',c);else c=localStorage.getItem('hwp_job_category')||'';}catch(e){}location.replace('candidate-dashboard.html'+(c?('?category='+encodeURIComponent(c)):''));};
   if(window.HWPAuth&&HWPAuth.endpointReady()&&pwValue){
     var done=false;var finish=function(){if(!done){done=true;pwValue='';goDash();}};
     setTimeout(finish,6000);

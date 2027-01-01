@@ -160,7 +160,7 @@ function verify(){
        localStorage.setItem('hwp_'+TYPE,JSON.stringify(prev));}catch(err){}
      document.getElementById('okMsg').style.display='block';
      verifyBtn.textContent='Signed In \u2713';
-     location.replace(TYPE+'-dashboard.html');
+     location.replace(TYPE+'-dashboard.html'+(TYPE==='candidate'&&window.__hwpCat?('?category='+encodeURIComponent(window.__hwpCat)):''));
    }else{
      verifyBtn.disabled=false;verifyBtn.textContent='Verify OTP & Sign In';
      show((res&&res.error)||'Incorrect OTP. Please try again.');
@@ -204,7 +204,7 @@ function loginPw(){
        localStorage.setItem('hwp_'+TYPE,JSON.stringify(prev));}catch(err){}
      document.getElementById('okMsg').style.display='block';
      pwBtn.textContent='Signed In \u2713';
-     location.replace(TYPE+'-dashboard.html');
+     location.replace(TYPE+'-dashboard.html'+(TYPE==='candidate'&&window.__hwpCat?('?category='+encodeURIComponent(window.__hwpCat)):''));
    }else{
      pwBtn.disabled=false;pwBtn.textContent='Sign In with Password';
      show((res&&res.error)||'Mobile number or password is incorrect. Please try again, or sign in with OTP.');
@@ -216,4 +216,10 @@ pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault
 })();
 </script>
 </main>
-<script src="assets/activity.js?v=20261229e"></script></body></html>
+<script src="assets/activity.js?v=20261229e"></script><script>
+(function(){var c=new URLSearchParams(location.search).get('category')||'';
+if(c){window.__hwpCat=c;try{localStorage.setItem('hwp_job_category',c);}catch(e){}
+document.querySelectorAll('a[href="candidate-registration.html"]').forEach(function(a){a.href='candidate-registration.html?category='+encodeURIComponent(c);});
+var ok=document.querySelector('#okMsg a');if(ok)ok.href='candidate-dashboard.html?category='+encodeURIComponent(c);}})();
+</script>
+</body></html>
