@@ -8,8 +8,8 @@ export async function onRequest(context) {
   if (!type.includes("text/html")) return response;
   let html = await response.text();
   // Share preview + logo: purana/missing reference final logo par, cache-bust 5.5
-  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)/g, "https://hrworldprime.com/og-image.jpg?v=5.5");
-  html = html.replace(/(["'])og-image\.(?:jpg|svg)(["'])/g, "$1https://hrworldprime.com/og-image.jpg?v=5.5$2");
+  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)/g, "https://hrworldprime.com/og-image.svg?v=5.5");
+  html = html.replace(/(["'])og-image\.(?:jpg|svg)(["'])/g, "$1https://hrworldprime.com/og-image.svg?v=5.5$2");
   html = html.replace(/favicon\.svg(\?v=[^"']*)?/g, "favicon.svg?v=5.5");
   html = html.replace(/logo\.svg(\?v=[^"']*)?/g, "logo.svg?v=5.5");
   // Connect Us: visible wording badlo, wa.me link same rakho, number screen par nahi
@@ -17,7 +17,7 @@ export async function onRequest(context) {
   html = html.replace(/>\s*(?:\+?91[\s-]?)?87007[\s-]?22831\s*</g, ">Connect Us<");
   html = html.replace(/WhatsApp Us/g, "Connect Us").replace(/Message us on WhatsApp/g, "Connect Us").replace(/Buy on WhatsApp/g, "Connect Us").replace(/Chat on WhatsApp/g, "Connect Us");
   if (!html.includes('rel="icon"') && html.includes("</head>")) html = html.replace("</head>", '<link rel="icon" href="/favicon.svg?v=5.5"></head>');
-  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.jpg?v=5.5"></head>');
+  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.svg?v=5.5"></head>');
   html = html.replace(/\?v=5\.4[a-z0-9]*/g, "?v=5.5");
   if (!html.includes("Update 5.4") && !html.includes("Update 5.5")) {
     const fonts = html.includes("Marcellus") ? "" : '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">';
