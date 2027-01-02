@@ -255,21 +255,21 @@ footer a{color:var(--gold2)!important}
 <div class="top"><div class="brand"><img class="mark" src="favicon.svg" alt="HR World Prime logo" width="46" height="46" style="object-fit:cover;padding:0"><span><b>HR WORLD PRIME</b><small>CANDIDATE DASHBOARD</small></span></div>
 <button class="signout" id="signOut">Sign Out</button></div>
 <h1>Welcome, <span class="gold" id="welcomeName">Candidate</span></h1>
-<p class="sub">Your complete HR World Prime account — jobs, applications, profile, alerts, HWP Guru, books and plans. Everything is here, nothing hidden.</p>
+
 <p class="sub" id="syncNote"></p><div class="stats"><div class="stat"><b id="statJobs">–</b><span>Openings on HWP AI HUB</span></div><div class="stat"><b id="statApplied">0</b><span>Jobs Applied</span></div><div class="stat"><b id="statSaved">0</b><span>Saved Jobs</span></div><div class="stat"><b id="statAlerts">OFF</b><span>Job Alerts</span></div></div>
 <div class="tabs" role="tablist">
 <button class="tab on" data-panel="matching">New Matching Jobs</button><button class="tab" data-panel="recommended">Recommended Jobs</button><button class="tab" data-panel="jobs">Jobs</button><button class="tab" data-panel="chatsearch">Chat Job Search</button><button class="tab" data-panel="applied">Applied Jobs</button><button class="tab" data-panel="interview">Interview Prep</button><button class="tab" data-panel="profile">Profile &amp; Resume</button><button class="tab" data-panel="alerts">Job Alerts</button><button class="tab" data-panel="guru">HWP Guru</button><button class="tab" data-panel="books">Books</button><button class="tab" data-panel="plans">Plans</button><button class="tab" data-panel="help">How It Works &amp; Help</button>
 </div>
 
 <section class="panel on" id="panel-matching"><div class="card"><span class="badge">MATCHED FOR YOU</span><h2>New Matching Jobs</h2>
-<p id="matchMeta">Jobs matched with your profile, skills and preferred location appear here first.</p>
+
 <div id="matchList" style="margin-top:16px;display:grid;gap:14px"></div>
-<p style="margin-top:14px">Turn on Job Alerts and matching jobs will also reach your email.</p>
+
 <a class="btn light" href="#alerts" onclick="show('alerts');return false;">Job Alert Settings</a>
 <a class="btn" href="#profile" onclick="show('profile');return false;">Complete Your Profile</a></div></section>
 
 <section class="panel" id="panel-recommended"><div class="card"><h2>Recommended Jobs for You</h2>
-<p id="recMeta">Jobs matched with your profile appear here.</p>
+
 <div id="recList" style="margin-top:16px;display:grid;gap:14px"></div>
 <a class="btn light" href="#profile" onclick="show('profile');return false;">Complete Your Profile</a>
 <a class="btn" href="#jobs" onclick="show('jobs');return false;">See All Jobs</a></div></section>
@@ -294,7 +294,7 @@ footer a{color:var(--gold2)!important}
 
 
 <section class="panel" id="panel-chatsearch"><div class="card"><span class="badge">CHAT JOB SEARCH</span><h2>Find Jobs by Chatting</h2>
-<p>Tell us in simple words — role, city, work mode or experience. Example: <b>Sales job in Gurgaon</b>, <b>Remote HR job</b>, <b>Telecaller fresher Delhi</b>. Search runs only on the jobs inside your candidate account.</p>
+
 <div class="chips" id="chatChips"></div>
 <div class="chatlog" id="jobChatLog" aria-live="polite"><div class="bubble bot">Hello! Which job are you looking for? Type your role and city, and I will find matching jobs from your account.</div></div>
 <div class="filters"><input id="jobChatInput" placeholder="e.g. Sales Executive in Gurgaon, 1 year experience" aria-label="Describe the job you want"><button class="btn" id="jobChatSend" type="button">Find Jobs</button></div>
@@ -303,7 +303,7 @@ footer a{color:var(--gold2)!important}
 <a class="btn light" href="#alerts" onclick="show('alerts');return false;">Job Alert Settings</a></div></section>
 
 <section class="panel" id="panel-interview"><div class="card"><span class="badge">INTERVIEW PREP</span><h2>Practice Interview Questions</h2>
-<p>Choose your role and experience level. Practice real interview-style questions, write your answer, then open the answer tips to improve. Your practice is saved in this account on this device.</p>
+
 <div class="filters"><select id="prepRole" aria-label="Interview role">
 <option>Sales Executive</option><option>Telecaller</option><option>Real Estate Sales</option><option>HR Executive</option>
 <option>Customer Support</option><option>Accounts Executive</option><option>Digital Marketing</option><option>Operations Executive</option>
@@ -335,7 +335,7 @@ footer a{color:var(--gold2)!important}
 </form></section>
 
 <section class="panel" id="panel-alerts"><div class="card"><h2>Job Alerts</h2>
-<p>Unlimited job alerts for registered candidates. Choose what you want to hear about.</p>
+
 <label class="switch"><input type="checkbox" id="alertToggle"> Send me job alerts for my profile</label>
 <div class="field"><label>Alert For (profile / city / keywords)</label><input id="alertKeywords" placeholder="e.g. Sales Executive, Delhi"></div>
 <div class="field"><label>How Often</label><select id="alertFreq"><option>As soon as a matching job comes</option><option>Daily</option><option>Weekly</option></select></div>
@@ -344,21 +344,21 @@ footer a{color:var(--gold2)!important}
 <a class="btn light" id="alertWhatsApp" href="https://wa.me/918700722831" target="_blank" rel="noopener">Start Alerts on WhatsApp</a></div></section>
 
 <section class="panel" id="panel-guru"><div class="card"><span class="badge">BELIEF-BASED GUIDANCE</span><h2>HWP Guru</h2>
-<p>Career guidance based on your birth details — which career suits you, growth periods and strengths. Hiring always happens on skill and merit; Guru never decides selection.</p>
+
 <h3>Inside Your Account</h3><ul id="guruLines"></ul>
 <a class="btn gold" href="#guru" data-goto="guru">Open HWP Guru</a>
 <a class="btn light" id="guruActionBtn" href="https://wa.me/918700722831" target="_blank" rel="noopener">Ask on WhatsApp</a>
 </div>
-<div class="card"><h2>HWP Assistant</h2><p>Ask about jobs, applying, alerts or your profile.</p>
+<div class="card"><h2>HWP Assistant</h2>
 <div class="chatlog" id="chatLog">Hello! Ask me: How do I apply? · Where are my applied jobs? · How do job alerts work?</div>
 <div class="filters"><input id="chatInput" placeholder="Type your question"><button class="btn" id="chatSend" type="button">Ask Assistant</button></div>
 <a class="btn light" href="https://wa.me/918700722831" target="_blank" rel="noopener">Talk to Our Team on WhatsApp</a></div></section>
 
 <section class="panel" id="panel-books"><div class="card"><span class="badge">HWP BOOKS</span><h2>The Real Side of HR — My HR Journey</h2>
-<p>A practical HR book from real HR experience — hiring, resumes, interviews and workplace reality, written for candidates, HR professionals and founders.</p>
+
 <ul><li>Available across India and worldwide</li><li>Print on demand</li></ul>
 <button class="btn gold" id="bookPay" type="button">Pay &amp; Order</button>
-<div class="ok" id="bookPrice"><span class="price" id="bookPriceText"></span><br>Tap below to order on WhatsApp. Our team will confirm payment and delivery details with you.
+<div class="ok" id="bookPrice"><span class="price" id="bookPriceText"></span>
 <br><a class="btn" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20I%20want%20to%20order%20the%20book%20The%20Real%20Side%20of%20HR%20—%20My%20HR%20Journey." target="_blank" rel="noopener">Order on WhatsApp</a></div>
 </div></section>
 
@@ -366,16 +366,13 @@ footer a{color:var(--gold2)!important}
 <div class="card"><span class="badge">FREE ACCOUNT</span><h2>Candidate Free</h2><div class="price" id="freePrice"></div>
 <ul><li>Register and build your profile</li><li>Browse and apply for jobs</li><li>Unlimited job alerts</li><li>Resume with our team</li><li>HWP Guru free minutes daily</li></ul></div>
 <div class="card"><span class="badge">HWP GURU</span><h2>Guru Plan</h2><ul><li>Free: 2 minutes every day</li><li>₹99: all Guru features unlocked for 2 months</li><li>₹49 top-up: 1 month unlimited all features, then 2 months of daily 5 minutes</li></ul><a class="btn gold" href="#guru" data-goto="guru">Open HWP Guru</a></div>
-<div class="card"><span class="badge">HWP PRO</span><h2>Candidate Pro</h2><p>Priority profile visibility, faster matching support and full HWP Guru access inside your account.</p>
+<div class="card"><span class="badge">HWP PRO</span><h2>Candidate Pro</h2>
 <ul><li>Priority matching by our team</li><li>Profile highlighted for suitable openings</li><li id="proGuruLine"></li></ul>
 <a class="btn gold" href="https://wa.me/918700722831?text=Hello%20HR%20World%20Prime%2C%20please%20share%20HWP%20Pro%20plan%20details%20for%20my%20candidate%20account." target="_blank" rel="noopener">Ask Pro Plan on WhatsApp</a></div>
 </div></section>
 
 <section class="panel" id="panel-help"><div class="card"><h2>How It Works</h2>
-<ul><li><b>Step 1:</b> Register once and complete your profile with resume.</li>
-<li><b>Step 2:</b> Browse jobs, search by profile, company or city, and tap Apply Now.</li>
-<li><b>Step 3:</b> Our team reviews your profile and connects you for suitable interviews.</li>
-<li><b>Step 4:</b> Track every application in Applied Jobs and stay updated with Job Alerts.</li></ul>
+
 <h3>Contact HR World Prime</h3>
 <a class="btn" href="https://wa.me/918700722831" target="_blank" rel="noopener">Chat on WhatsApp</a>
 <a class="btn light" href="tel:+918700722831">Call 8700722831</a>
