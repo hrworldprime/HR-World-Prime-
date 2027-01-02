@@ -1,4 +1,5 @@
-/* Update 5.8 - payment screen: Choose how to pay, UPI active + Scan QR,
+/* Update 5.11 - coupon offer visible on Client/Candidate payment screen (Tap to Apply), Book par nahi.
+   Update 5.8 - payment screen: Choose how to pay, UPI active + Scan QR,
    Card/Net Banking/Wallet Activating soon, first-buy coupon NEWHUB10%.
    UPI ID screen par likhi show nahi hoti. */
 (function () {
@@ -22,6 +23,7 @@
     + ".hwp-pay-qr p{margin:6px 0 0;color:#4f6358;font-size:.9rem;font-weight:600}"
     + ".hwp-pay-coupon{display:flex;gap:8px;margin:14px 0 4px}.hwp-pay-coupon input{flex:1;padding:12px;border:1.5px dashed #cfac5c;border-radius:12px;font:inherit;text-transform:uppercase;box-sizing:border-box;min-width:0}"
     + ".hwp-pay-coupon button{border:1.5px solid #072a1d;background:#072a1d;color:#ecd394;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;font:inherit}"
+    + ".hwp-pay-offer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#072a1d;color:#f4f1e4;border:1.5px solid #cfac5c;border-radius:14px;padding:12px 14px;margin:14px 0 0;cursor:pointer;font:inherit;width:100%;box-sizing:border-box;text-align:left}.hwp-pay-offer b{color:#ecd394}.hwp-pay-offer .hwp-pay-tap{background:linear-gradient(120deg,#ecd394,#b8923f);color:#0b1a13;border-radius:20px;padding:4px 12px;font-size:.78rem;font-weight:800;white-space:nowrap}"
     + ".hwp-pay-msg{min-height:1.3em;font-size:.92rem;margin:6px 0}.hwp-pay-msg.err{color:#b3261e}.hwp-pay-msg.ok{color:#1b6a4a;font-weight:700}"
     + ".hwp-pay-go{display:block;width:100%;text-align:center;background:linear-gradient(120deg,#ecd394,#b8923f);color:#0b1a13;border:0;border-radius:30px;padding:16px;font-size:1.1rem;font-weight:800;cursor:pointer;text-decoration:none;box-sizing:border-box;font-family:inherit}"
     + ".hwp-pay-utr{margin-top:16px;border-top:1px solid #0b3a2722;padding-top:14px}.hwp-pay-utr input{width:100%;padding:12px;border:1px solid #0b3a2733;border-radius:12px;font:inherit;box-sizing:border-box;margin:8px 0}"
@@ -31,7 +33,7 @@
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function fmt(n) { return "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
-  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.8"; }
+  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.11"; }
   function upiLink(amt, item) {
     return "upi://pay?pa=" + UPI + "&pn=" + encodeURIComponent("HR World Prime")
       + "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent(item);
@@ -82,6 +84,7 @@
       + '<button type="button" class="hwp-pay-opt" data-m="Wallet"><b>Wallet</b><span>Paytm · PhonePe · Amazon Pay</span><br><span class="hwp-pay-tag">Activating soon</span></button>'
       + "</div>"
       + '<div class="hwp-pay-qr"><img alt="Scan to Pay QR"><p>Scan to Pay</p></div>'
+      + '<button type="button" class="hwp-pay-offer"><span>First Buy Offer: <b>10% OFF</b> — Use Code <b>NEWHUB10%</b></span><span class="hwp-pay-tap">Tap to Apply</span></button>'
       + '<div class="hwp-pay-coupon"><input placeholder="Coupon code" aria-label="Coupon code" autocomplete="off"><button type="button">Apply</button></div>'
       + '<p class="hwp-pay-msg"></p>'
       + '<a class="hwp-pay-go"></a>'
@@ -93,7 +96,7 @@
     document.body.appendChild(ov);
     var q = function (s) { return ov.querySelector(s); };
     q(".hwp-pay-item").textContent = item;
-    if (couponAllowed === false) q(".hwp-pay-coupon").style.display = "none";
+    if (couponAllowed === false) { q(".hwp-pay-coupon").style.display = "none"; q(".hwp-pay-offer").style.display = "none"; }
     function render() {
       q(".hwp-pay-amt").textContent = fmt(payable);
       q(".hwp-pay-old").style.display = applied ? "" : "none";
@@ -148,7 +151,7 @@
         }
       };
     });
-    q(".hwp-pay-coupon button").onclick = function () {
+    function applyCoupon() {
       var code = q(".hwp-pay-coupon input").value.trim().toUpperCase();
       var m = q(".hwp-pay-msg");
       if (code !== COUPON) {
@@ -167,6 +170,11 @@
       render();
       m.className = "hwp-pay-msg ok";
       m.textContent = "Coupon applied: 10% first-buy discount. Payable " + fmt(payable) + ".";
+    }
+    q(".hwp-pay-coupon button").onclick = applyCoupon;
+    q(".hwp-pay-offer").onclick = function () {
+      q(".hwp-pay-coupon input").value = COUPON;
+      applyCoupon();
     };
     q(".hwp-pay-utr button").onclick = function () {
       var utr = q(".hwp-pay-utr input").value.trim();
