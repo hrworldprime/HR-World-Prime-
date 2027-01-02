@@ -1,3 +1,4 @@
+// Update 6.2 - Buy Now fix live: Credits tab ke 7 Buy Now button (4 Credit Pack + 3 Hiring Plan) payment screen se connect, click par Choose how to pay khulega, Buy Click/Payment Done/Payment Not Done notification jayegi, peeche silent request band, purani "Online payment is being set up" line hati. Nidhi Ma'am approval 2027-01-02 08:27 IST "Live kar do Buy Now fix" (preview approve). Code lock lagu, ye live unke bole par. Data delete/change 0, design/amount/coupon same.
 // Update 6.1 - Sab account fix live: 10 screen dark words, naya golden logo sab jagah, header puri chaudi, form do column, width fitting kata nahi, sidebar fitting, purana cache show nahi. Nidhi Ma'am approval 2027-01-02 08:14 IST "Live kar do sab account fix" (10 preview approve). Code lock lagu, ye live unke bole par. Data delete/change 0, design emerald/gold same.
 // Update 6.0 - Sab fix live: homepage registration button naam saaf, header puri chaudi, purana logo har jagah naya golden final logo, account screens light words dark visible. Nidhi Ma'am approval 2027-01-02 08:03 IST "Live kar do sab fix", pehle code lock order. Version counting: 5.9 ke baad 6.0 (5.19 ke baad agla 6.0). Data delete/change 0.
 // Update 6.0 - Guru Assistant fix: HWP Guru + HWP Assistant dono button click par hamesha khulen, logged-in owner/team par login modal aur gate panel nahi rokega. Nidhi Ma'am approval 2027-01-02 07:57 IST "Live kar do Guru Assistant fix". Asli change owner-login file me, website par sirf version naam badla, baaki sab same.
@@ -12,7 +13,7 @@
 // Update 5.9 - payment screen (Choose how to pay, UPI + Scan QR, Card/Net Banking/Wallet Activating soon, first-buy coupon) + 5.6 final logo layer same.
 // Wajah: favicon.svg/logo.svg ke andar final logo tha, lekin purana logo phone
 // cache se dikh raha tha (CSS url(../favicon.svg) bina version ke tha).
-// Isliye naya naam final-logo.svg?v=6.1 har jagah, taaki purana cache dikh hi na sake.
+// Isliye naya naam final-logo.svg?v=6.2 har jagah, taaki purana cache dikh hi na sake.
 // Update 5.5 wala layout layer waise ka waisa rakha hai.
 // Rollback: ye file hata do, purani files waise ki waise hain.
 const CSS = "\n/* Update 5.5 - Claude artifact PURA layout: forest band, orbit, pill nav, card grid, cream bg */\n:root{--bg:#f6f5ef;--card:#fff;--ink:#0b1a13;--muted:#4f6358;--forest:#072a1d;--gold:#cfac5c;--gold2:#ecd394;--line:#0b3a2722}\nhtml{scroll-behavior:smooth}\nbody{background:var(--bg)!important;color:var(--ink)!important;font:16px/1.6 Figtree,system-ui,sans-serif!important;margin:0!important}\nh1,h2,h3{font-family:Marcellus,Georgia,serif!important;font-weight:400!important;line-height:1.15!important}\nh1{font-size:clamp(2.3rem,7vw,4.2rem)!important}h2{font-size:1.9rem!important}h3{font-size:1.3rem!important}\n.wrap,.w,main.wrap,.container{max-width:1060px!important;margin-left:auto!important;margin-right:auto!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box!important}\n/* sticky forest top bar with gold pill nav (artifact .top/.tab) */\nheader,.topbar,.site-header{background:var(--forest)!important;color:#f4f1e4!important;border-bottom:1px solid var(--gold)!important;position:sticky!important;top:0!important;z-index:50!important}\nheader a,header nav a,.topbar a,.navlinks a,.links a{color:#f4f1e4!important;text-decoration:none!important}\nheader nav a,.navlinks a,.links a{border:1px solid transparent!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;font-size:.92rem!important;display:inline-block!important}\nheader nav a:hover,.navlinks a:hover,.links a:hover{border-color:var(--gold)!important;color:var(--gold2)!important}\nheader .brand,header .logo{font-family:Marcellus,Georgia,serif!important;color:var(--gold2)!important}\nmain .brand{font-family:Marcellus,Georgia,serif!important;color:var(--ink)!important}\nmain .brand b,main .brand strong{color:var(--ink)!important}\nmain .brand small{color:var(--muted)!important}\n.brand strong,.brand b,.logo b{color:var(--gold2)!important;font-family:Marcellus,Georgia,serif!important;letter-spacing:.04em}\n.brand small,.logo small{color:#cfe0d4!important}\n.brand-mark,.mark{border-radius:50%!important;border:1px solid var(--gold)!important}\n.topbar{font-size:.85rem!important;padding:6px 0!important}\n/* artifact band hero */\n.hero,.band,.page-hero,.hero-section{background:radial-gradient(circle at 85% 20%,#1b6a4a,var(--forest) 60%)!important;color:#f4f1e4!important;padding:52px 0!important;position:relative!important;overflow:hidden!important}\n.hero h1,.hero h2,.band h1,.band h2{color:#f4f1e4!important}\n.hero p,.band p,.hero .lead,.hero .sub{color:#e6e2d0!important}\n.hero .eyebrow,.band .eyebrow{color:var(--gold2)!important;letter-spacing:.18em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}\n.hero-grid,.split{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important;gap:36px!important;align-items:center!important}\n.hero canvas,.band canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:.55!important;pointer-events:none!important}\n/* artifact orbit */\n.u55-orbit{position:relative;width:min(340px,86vw);aspect-ratio:1;margin:auto}\n.u55-ring{position:absolute;inset:8%;border:1px solid #cfac5c77;border-radius:50%;animation:u55spin 28s linear infinite}\n.u55-ring span{position:absolute;width:92px;margin:-19px 0 0 -46px;padding:7px 0;text-align:center;border:1px solid var(--gold);border-radius:30px;background:#072a1dee;color:var(--gold2);font-size:.85rem;animation:u55spin 28s linear infinite reverse}\n.u55-ring span:nth-child(1){left:50%;top:0}.u55-ring span:nth-child(2){left:100%;top:50%}.u55-ring span:nth-child(3){left:50%;top:100%}.u55-ring span:nth-child(4){left:0;top:50%}\n.u55-core{position:absolute;inset:32%;border-radius:50%;display:grid;place-items:center;font:1.8rem Marcellus,serif;color:#0b1a13;background:radial-gradient(circle,#fbeab8,#b8923f);animation:u55glow 3s ease-in-out infinite}\n@keyframes u55spin{to{transform:rotate(360deg)}}@keyframes u55glow{50%{box-shadow:0 0 55px 14px #cfac5c88}}\n.u55-find{margin:20px 0 6px;max-width:440px}.u55-find input{background:#ffffff14!important;color:#fff!important;border:1px solid var(--gold)!important;border-radius:30px!important;padding:14px 20px!important;width:100%!important;box-sizing:border-box!important}\n.u55-find input::placeholder{color:#d5ddd4}.u55-find a{display:inline-block;margin:8px 12px 0 0;color:var(--gold2)!important;font-weight:600}\n/* buttons gold pill */\n.btn,button,.cta,input[type=submit],.nav-cta{display:inline-block;margin:8px 8px 0 0;padding:12px 24px!important;border:1px solid var(--gold)!important;border-radius:30px!important;font-weight:600!important;text-decoration:none!important;cursor:pointer;font-family:Figtree,system-ui,sans-serif!important}\n.btn.primary,.btn-primary,.gold,.cta-m,button[type=submit],#sendBtn,#pwBtn,#verifyBtn{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:0!important}\n.btn.secondary{background:transparent!important;color:#f4f1e4!important}\n/* sections + card grid (artifact .grid/.card) */\n.section,section{padding-top:34px!important;padding-bottom:34px!important}\n.path-grid,.grid,.cards,.card-grid,.ecosystem-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:18px!important}\n.card,.path-card,.job-card,.panel,article.card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-top:3px solid var(--gold)!important;border-radius:12px!important;padding:22px!important;transition:transform .25s,box-shadow .25s;box-shadow:none!important}\n.card:hover,.path-card:hover,.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px #0004!important}\n.card p,.path-card p{color:var(--muted)!important}\n.card a,.path-card a{font-weight:600}\n.section-head,.sec-head{max-width:760px;margin-bottom:22px}\n.eyebrow{color:#8a6d2f!important;letter-spacing:.16em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}\n/* forms as artifact cards, two-column fields */\nform.card{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:0 22px!important}\nform.card .field{margin-bottom:14px}\nlabel{font-weight:600!important}\ninput,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px!important;margin-top:4px;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--ink)!important;font-family:Figtree,system-ui,sans-serif!important}\n.tabs,.method{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}\n.tab-on,.tab-in,.method button{border:1px solid var(--gold)!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;background:transparent!important;color:var(--ink)!important;text-decoration:none!important}\n.tab-on,.method button.on{background:var(--forest)!important;color:var(--gold2)!important}\n/* signin/registration/dashboard band header area */\nmain.wrap>.brand{margin-top:26px}\nmain.wrap>h1{margin-top:18px}\n/* footer forest band */\nfooter{background:var(--forest)!important;color:#f4f1e4!important;border-top:1px solid var(--gold)!important;padding:34px 0!important}\nfooter a{color:var(--gold2)!important}\n:focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}\n@media(max-width:640px){.hero,.band{padding:36px 0!important}header nav a,.navlinks a{padding:6px 10px!important}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n";
@@ -78,7 +79,7 @@ function esc(t){var d=document.createElement('div');d.textContent=t==null?'':Str
 var tabs=document.querySelector('main.wrap>.tabs');
 if(tabs&&!tabs.querySelector('.hwp-side-brand')){
   var brand=document.createElement('div');brand.className='hwp-side-brand';
-  brand.innerHTML='<img src="/final-logo.svg?v=6.1" alt="HR World Prime logo"><span><b>HWP AI HUB</b><small>HR WORLD PRIME</small></span>';
+  brand.innerHTML='<img src="/final-logo.svg?v=6.2" alt="HR World Prime logo"><span><b>HWP AI HUB</b><small>HR WORLD PRIME</small></span>';
   tabs.insertBefore(brand,tabs.firstChild);
 }
 var isCompany=/company-dashboard/.test(location.pathname);
@@ -561,9 +562,9 @@ const CSS60 = "header,.topbar,.site-header{width:100%!important;max-width:none!i
 + "header a[href*='company-registration']{background:#fff!important;color:#0b2e21!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
 + "header a[href*='candidate-registration']{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
 + "header a[href*='registration'] span,header a[href*='registration'] b{color:inherit!important}"
-+ ".brand-mark,.mark,.logo-mark{background:url(/final-logo.svg?v=6.1) center/cover no-repeat!important;color:transparent!important}"
++ ".brand-mark,.mark,.logo-mark{background:url(/final-logo.svg?v=6.2) center/cover no-repeat!important;color:transparent!important}"
 + ".brand-mark::before,.brand-mark::after,.mark::before,.mark::after,.logo-mark::before,.logo-mark::after{content:none!important}"
-+ "header .brand img,header .logo img,.brand-logo{content:url(/final-logo.svg?v=6.1)!important;object-fit:cover!important;border-radius:50%!important}";
++ "header .brand img,header .logo img,.brand-logo{content:url(/final-logo.svg?v=6.2)!important;object-fit:cover!important;border-radius:50%!important}";
 // Update 6.0: account screens light words aur dark (preview 04/05), niche wale words bhi dikhen.
 const CSS60_ACCOUNT = "main h1{color:#0f3527!important}.card h2{color:#0b2e21!important}"
 + "h1 .gold{color:#5c430f!important}.sub,.card p,.card li,.role span,.row span{color:#2c3a32!important}"
@@ -578,8 +579,8 @@ const CSS60_ACCOUNT = "main h1{color:#0f3527!important}.card h2{color:#0b2e21!im
 // cream-heading CSS se upar rahe (6.0 me heading halki reh gayi thi).
 const CSS61 = "html,body{overflow-x:hidden!important;max-width:100%!important}"
 + "header,.topbar,.site-header{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;box-sizing:border-box!important}"
-+ "img.mark,.brand img,header .brand img,header .logo img,.brand-logo{content:url(/final-logo.svg?v=6.1)!important;object-fit:cover!important;border-radius:50%!important}"
-+ ".brand-mark,.mark,.logo-mark{background-image:url(/final-logo.svg?v=6.1)!important;background-size:cover!important;background-position:center!important}"
++ "img.mark,.brand img,header .brand img,header .logo img,.brand-logo{content:url(/final-logo.svg?v=6.2)!important;object-fit:cover!important;border-radius:50%!important}"
++ ".brand-mark,.mark,.logo-mark{background-image:url(/final-logo.svg?v=6.2)!important;background-size:cover!important;background-position:center!important}"
 + "header a[href*='company-registration']{background:#fff!important;color:#0b2e21!important;-webkit-text-fill-color:#0b2e21!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
 + "header a[href*='candidate-registration']{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;-webkit-text-fill-color:#0b1a13!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
 + "img{max-width:100%!important}";
@@ -601,8 +602,67 @@ const CSS61_ACCOUNT = "body main.wrap>h1,body main h1{color:#0b2e21!important;-w
 const JS61 = "(function(){try{"
 + "document.querySelectorAll('img.mark,.brand img,header img').forEach(function(i){"
 + "var a=(i.getAttribute('alt')||'').toLowerCase();"
-+ "if(i.classList.contains('mark')||a.indexOf('logo')>-1){i.src='/final-logo.svg?v=6.1';}});"
++ "if(i.classList.contains('mark')||a.indexOf('logo')>-1){i.src='/final-logo.svg?v=6.2';}});"
 + "}catch(e){}})();";
+
+
+// Update 6.2: Credits tab Buy Now fix — packBtn/planBtn payment screen se jude nahi the,
+// click peeche silent request bhej deta tha. Ab capture me rok kar HWPPay khulega
+// (notification payment screen ke andar se hi jati hai), silent request band.
+const JS62 = String.raw`
+(function(){
+var MAP={249:"5 Credits",499:"10 Credits",1499:"25 Credits",3499:"100 Credits",
+1999:"30 Days Hiring Plan",4299:"90 Days Hiring Plan",9999:"365 Days Hiring Plan"};
+function amountOf(btn){
+  var d=btn.dataset||{};
+  var p=parseFloat(d.price||d.hwpPrice||d.amount||"");
+  if(p>0&&MAP[p])return p;
+  for(var k in d){var v=parseFloat(String(d[k]).replace(/[^0-9.]/g,""));if(MAP[v])return v;}
+  var el=btn;
+  for(var i=0;i<6&&el;i++){
+    var t=(el.textContent||"").replace(/,/g,"");
+    var m=t.match(/₹\s*([0-9]+(?:\.[0-9]+)?)/);
+    if(m&&MAP[parseFloat(m[1])])return parseFloat(m[1]);
+    el=el.parentElement;
+  }
+  return 0;
+}
+function nameOf(btn,amt){
+  var d=btn.dataset||{};
+  if(d.name)return d.name;
+  if(d.hwpItem)return d.hwpItem;
+  return MAP[amt]||"Credits / Plan";
+}
+function openPay(name,amt){
+  if(window.HWPPay){window.HWPPay(name,amt);return;}
+  var sc=document.createElement("script");
+  sc.src="/assets/hwp-pay.js?v=6.2";
+  sc.onload=function(){if(window.HWPPay)window.HWPPay(name,amt);};
+  document.body.appendChild(sc);
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest(".packBtn,.planBtn"):null;
+  if(!t)return;
+  var amt=amountOf(t);
+  if(!amt)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  openPay(nameOf(t,amt),amt);
+},true);
+// Purani "Online payment is being set up..." line screen se hatao (backend text).
+function scrubNote(){
+  try{
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(n.nodeValue&&/Online payment is being set up/i.test(n.nodeValue)){
+        n.nodeValue=n.nodeValue.replace(/Online payment is being set up[^.]*\.?\s*/i,"");
+      }
+    }
+  }catch(e){}
+}
+scrubNote();
+try{new MutationObserver(function(){scrubNote();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+`;
 
 const ACCOUNT_PAGES = ["/company-dashboard.html","/candidate-dashboard.html","/candidate-signin.html","/company-signin.html","/candidate-registration.html","/company-registration.html"];
 
@@ -612,34 +672,34 @@ export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   if (type.includes("text/css")) {
     let css = await response.text();
-    css = css.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.1)");
+    css = css.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.2)");
     const h = new Headers(response.headers);
     h.delete("content-length"); h.delete("etag");
-    h.set("x-hwp-update", "6.1");
+    h.set("x-hwp-update", "6.2");
     h.set("cache-control", "no-store, max-age=0, must-revalidate");
     return new Response(css, { status: response.status, statusText: response.statusText, headers: h });
   }
   if (!type.includes("text/html")) return response;
   let html = await response.text();
-  // Update 5.6 logo: har purana logo reference naye naam final-logo.svg?v=6.1 par
-  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)(\?v=[^"']*)?/g, "https://hrworldprime.com/og-image.svg?v=6.1");
-  html = html.replace(/(["'])og-image\.(?:jpg|svg)(\?v=[^"']*)?(["'])/g, "$1https://hrworldprime.com/og-image.svg?v=6.1$3");
-  html = html.replace(/https:\/\/hrworldprime\.com\/(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?/g, "https://hrworldprime.com/final-logo.svg?v=6.1");
-  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?(["'])/g, "$1/final-logo.svg?v=6.1$3");
-  html = html.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.1)");
+  // Update 5.6 logo: har purana logo reference naye naam final-logo.svg?v=6.2 par
+  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)(\?v=[^"']*)?/g, "https://hrworldprime.com/og-image.svg?v=6.2");
+  html = html.replace(/(["'])og-image\.(?:jpg|svg)(\?v=[^"']*)?(["'])/g, "$1https://hrworldprime.com/og-image.svg?v=6.2$3");
+  html = html.replace(/https:\/\/hrworldprime\.com\/(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?/g, "https://hrworldprime.com/final-logo.svg?v=6.2");
+  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?(["'])/g, "$1/final-logo.svg?v=6.2$3");
+  html = html.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.2)");
   // JS ke andar embedded purana logo (LOGO="data:image/...") bhi final logo par
-  html = html.replace(/LOGO\s*=\s*"data:image\/[^"]*"/g, 'LOGO="/final-logo.svg?v=6.1"');
-  html = html.replace(/LOGO\s*=\s*'data:image\/[^']*'/g, "LOGO='/final-logo.svg?v=6.1'");
+  html = html.replace(/LOGO\s*=\s*"data:image\/[^"]*"/g, 'LOGO="/final-logo.svg?v=6.2"');
+  html = html.replace(/LOGO\s*=\s*'data:image\/[^']*'/g, "LOGO='/final-logo.svg?v=6.2'");
   // alt="HR World Prime logo" wale img ka data URI src bhi final logo par
-  html = html.replace(/src=(["'])data:image\/[^"']*\1([^>]*alt=["'][^"']*logo[^"']*["'])/gi, 'src="/final-logo.svg?v=6.1"$2');
-  html = html.replace(/(<img[^>]*alt=["'][^"']*logo[^"']*["'][^>]*src=)(["'])data:image\/[^"']*\2/gi, '$1"/final-logo.svg?v=6.1"');
+  html = html.replace(/src=(["'])data:image\/[^"']*\1([^>]*alt=["'][^"']*logo[^"']*["'])/gi, 'src="/final-logo.svg?v=6.2"$2');
+  html = html.replace(/(<img[^>]*alt=["'][^"']*logo[^"']*["'][^>]*src=)(["'])data:image\/[^"']*\2/gi, '$1"/final-logo.svg?v=6.2"');
   // Connect Us: visible wording badlo, wa.me link same rakho, number screen par nahi
   html = html.replace(/WhatsApp\s*(?:\+?91[\s-]?)?87007[\s-]?22831/g, "Connect Us");
   html = html.replace(/>\s*(?:\+?91[\s-]?)?87007[\s-]?22831\s*</g, ">Connect Us<");
   html = html.replace(/WhatsApp Us/g, "Connect Us").replace(/Message us on WhatsApp/g, "Connect Us").replace(/Buy on WhatsApp/g, "Connect Us").replace(/Chat on WhatsApp/g, "Connect Us");
-  if (!html.includes('rel="icon"') && html.includes("</head>")) html = html.replace("</head>", '<link rel="icon" href="/final-logo.svg?v=6.1"></head>');
-  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.svg?v=6.1"></head>');
-  html = html.replace(/\?v=(?:5\.[0-9]+|6\.[0-9]+)[a-z0-9]*/g, "?v=6.1");
+  if (!html.includes('rel="icon"') && html.includes("</head>")) html = html.replace("</head>", '<link rel="icon" href="/final-logo.svg?v=6.2"></head>');
+  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.svg?v=6.2"></head>');
+  html = html.replace(/\?v=(?:5\.[0-9]+|6\.[0-9]+)[a-z0-9]*/g, "?v=6.2");
   if (!html.includes("Update 5.4") && !html.includes("Update 5.5")) {
     const fonts = html.includes("Marcellus") ? "" : '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">';
     const style = fonts + '<style id="hwp-update-5-5-layout">' + CSS + '</style>';
@@ -650,7 +710,7 @@ export async function onRequest(context) {
   // Update 5.9: UPI ID likhi hui screen par show nahi hogi
   html = html.split("8700722831@nyes").join("").replace(/Pay by UPI to:\s*/g, "Pay by UPI");
   if (!html.includes("hwp-pay.js")) {
-    const pay = '<script src="/assets/hwp-pay.js?v=6.1" defer><\/script>';
+    const pay = '<script src="/assets/hwp-pay.js?v=6.2" defer><\/script>';
     html = html.includes("</body>") ? html.replace("</body>", pay + "</body>") : html + pay;
   }
 
@@ -701,7 +761,7 @@ export async function onRequest(context) {
   // Update 6.1: For Clients/For Candidates bina bole likha tha — sirf Clients/Candidates.
   html = html.replace(/>For Clients</g, ">Clients<").replace(/>For Candidates</g, ">Candidates<");
   // Update 6.1: purani logo image files (png/jpg/webp) bhi final logo par.
-  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:hr-logo|brand-logo)[^"']*\.(?:svg|png|jpe?g|webp)(\?v=[^"']*)?(["'])/gi, "$1/final-logo.svg?v=6.1$3");
+  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:hr-logo|brand-logo)[^"']*\.(?:svg|png|jpe?g|webp)(\?v=[^"']*)?(["'])/gi, "$1/final-logo.svg?v=6.2$3");
   // Update 6.1: sab account fix style + logo script body ke aakhir me (sabse upar jeetega).
   {
     let css61 = CSS61;
@@ -711,9 +771,16 @@ export async function onRequest(context) {
     const bi = html.lastIndexOf("</body>");
     html = bi > -1 ? html.slice(0, bi) + s61 + html.slice(bi) : html + s61;
   }
+
+  // Update 6.2: Buy Now fix sirf company dashboard Credits tab par.
+  if (path === "/company-dashboard.html" || path === "/company-dashboard") {
+    const j62 = '<script id="hwp-update-6-2-buy-now">' + JS62 + '<\/script>';
+    const bi62 = html.lastIndexOf("</body>");
+    html = bi62 > -1 ? html.slice(0, bi62) + j62 + html.slice(bi62) : html + j62;
+  }
   const headers = new Headers(response.headers);
   headers.delete("content-length"); headers.delete("etag");
-  headers.set("x-hwp-update", "6.1");
+  headers.set("x-hwp-update", "6.2");
   headers.set("cache-control", "no-store, max-age=0, must-revalidate");
   return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
