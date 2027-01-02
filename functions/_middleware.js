@@ -1,16 +1,17 @@
-// Update 5.19 - Guru Assistant fix: HWP Guru + HWP Assistant dono button click par hamesha khulen, logged-in owner/team par login modal aur gate panel nahi rokega. Nidhi Ma'am approval 2027-01-02 07:57 IST "Live kar do Guru Assistant fix". Asli change owner-login file me, website par sirf version naam badla, baaki sab same.
-// Update 5.19 - Candidate screen better: candidate ke samne exact 5 Recommended Companies (profile match, Details + Apply candidate account se, company phone/email screen par nahi), Owner/Team candidate card naam cut fix + Loading top 10 stuck fix. Nidhi Ma'am approval 2027-01-02 07:40 IST "Live kar do candidate screen better".
-// Update 5.19 - ATS 3 templates exactly Fresher / Experience / Freelancer / Project, Choose Template cards gold highlight tick ek click select, gyan paragraph screen par nahi. Nidhi Ma'am approval 2027-01-02 07:39 IST "Live kar do 3 templates". Asli change ats-resume-builder.html + owner-login ATS tab me, website par sirf version naam badla, baaki sab same.
-// Update 5.19 - Intern Account live (Daily Task 160 carry forward, Clients/Candidates/Institutes/Inquiries, 9 AM timing, evening report, owner live updates). Nidhi Ma'am approval 2027-01-02 07:26 IST "Live kar do intern account". Intern screen owner-login file me, backend Hub @116. Website par sirf version naam badla, baaki sab same.
-// Update 5.19 - vertical sidebar Candidate + Client dashboard (upar green tabs left column me, active gold, baaki sab same) + Client Jobs tab Post a Job creation ke saath (My Jobs, Edit/Close/Reopen, Salary public par nahi, candidate side team verify/approval rule same). Nidhi Ma'am approval 2027-01-02 07:08 IST "Live kar do chaaro accounts me". Owner + Team sidebar owner-login file me alag se. Gyan nahi, light-words/coupon/festival/layout preserve.
-// Update 5.19 - form layout fix: Share Hiring Requirement + Company Profile + Candidate Profile form side khali layout sahi, fields do column barabar (Nidhi Ma'am approval 2027-01-02 07:00 IST "Live kar do layout fix"). Sirf layout, fields/naam/button/design same, gyan wapas nahi, light-words + coupon + festival preserve.
-// Update 5.19 - festival offer Upcoming Offers Client/Candidate dashboard par, FEST20 20% OFF festival window (festival se 7 din pehle se festival din tak), ek time par ek coupon bada wala, Book par discount nahi (Nidhi Ma'am approval 2027-01-02 06:56 IST).
-// Update 5.19 - coupon offer visible (First Buy Offer 10% OFF NEWHUB10%, Tap to Apply) Client/Candidate payment par, Book par nahi (Nidhi Ma'am approval 2027-01-02 06:54 IST "Han live kar do").
-// Update 5.19 - gyan explanatory paragraphs removed from all account screens (Nidhi Ma'am approval 2027-01-02 06:52 IST "Live kar do sab accounts se hata kar"). Source HTML se paragraph hate, heading/button/form/price same. 5.9 light-words colours preserve.
+// Update 6.0 - Sab fix live: homepage registration button naam saaf, header puri chaudi, purana logo har jagah naya golden final logo, account screens light words dark visible. Nidhi Ma'am approval 2027-01-02 08:03 IST "Live kar do sab fix", pehle code lock order. Version counting: 5.9 ke baad 6.0 (5.19 ke baad agla 6.0). Data delete/change 0.
+// Update 6.0 - Guru Assistant fix: HWP Guru + HWP Assistant dono button click par hamesha khulen, logged-in owner/team par login modal aur gate panel nahi rokega. Nidhi Ma'am approval 2027-01-02 07:57 IST "Live kar do Guru Assistant fix". Asli change owner-login file me, website par sirf version naam badla, baaki sab same.
+// Update 6.0 - Candidate screen better: candidate ke samne exact 5 Recommended Companies (profile match, Details + Apply candidate account se, company phone/email screen par nahi), Owner/Team candidate card naam cut fix + Loading top 10 stuck fix. Nidhi Ma'am approval 2027-01-02 07:40 IST "Live kar do candidate screen better".
+// Update 6.0 - ATS 3 templates exactly Fresher / Experience / Freelancer / Project, Choose Template cards gold highlight tick ek click select, gyan paragraph screen par nahi. Nidhi Ma'am approval 2027-01-02 07:39 IST "Live kar do 3 templates". Asli change ats-resume-builder.html + owner-login ATS tab me, website par sirf version naam badla, baaki sab same.
+// Update 6.0 - Intern Account live (Daily Task 160 carry forward, Clients/Candidates/Institutes/Inquiries, 9 AM timing, evening report, owner live updates). Nidhi Ma'am approval 2027-01-02 07:26 IST "Live kar do intern account". Intern screen owner-login file me, backend Hub @116. Website par sirf version naam badla, baaki sab same.
+// Update 6.0 - vertical sidebar Candidate + Client dashboard (upar green tabs left column me, active gold, baaki sab same) + Client Jobs tab Post a Job creation ke saath (My Jobs, Edit/Close/Reopen, Salary public par nahi, candidate side team verify/approval rule same). Nidhi Ma'am approval 2027-01-02 07:08 IST "Live kar do chaaro accounts me". Owner + Team sidebar owner-login file me alag se. Gyan nahi, light-words/coupon/festival/layout preserve.
+// Update 6.0 - form layout fix: Share Hiring Requirement + Company Profile + Candidate Profile form side khali layout sahi, fields do column barabar (Nidhi Ma'am approval 2027-01-02 07:00 IST "Live kar do layout fix"). Sirf layout, fields/naam/button/design same, gyan wapas nahi, light-words + coupon + festival preserve.
+// Update 6.0 - festival offer Upcoming Offers Client/Candidate dashboard par, FEST20 20% OFF festival window (festival se 7 din pehle se festival din tak), ek time par ek coupon bada wala, Book par discount nahi (Nidhi Ma'am approval 2027-01-02 06:56 IST).
+// Update 6.0 - coupon offer visible (First Buy Offer 10% OFF NEWHUB10%, Tap to Apply) Client/Candidate payment par, Book par nahi (Nidhi Ma'am approval 2027-01-02 06:54 IST "Han live kar do").
+// Update 6.0 - gyan explanatory paragraphs removed from all account screens (Nidhi Ma'am approval 2027-01-02 06:52 IST "Live kar do sab accounts se hata kar"). Source HTML se paragraph hate, heading/button/form/price same. 5.9 light-words colours preserve.
 // Update 5.9 - payment screen (Choose how to pay, UPI + Scan QR, Card/Net Banking/Wallet Activating soon, first-buy coupon) + 5.6 final logo layer same.
 // Wajah: favicon.svg/logo.svg ke andar final logo tha, lekin purana logo phone
 // cache se dikh raha tha (CSS url(../favicon.svg) bina version ke tha).
-// Isliye naya naam final-logo.svg?v=5.19 har jagah, taaki purana cache dikh hi na sake.
+// Isliye naya naam final-logo.svg?v=6.0 har jagah, taaki purana cache dikh hi na sake.
 // Update 5.5 wala layout layer waise ka waisa rakha hai.
 // Rollback: ye file hata do, purani files waise ki waise hain.
 const CSS = "\n/* Update 5.5 - Claude artifact PURA layout: forest band, orbit, pill nav, card grid, cream bg */\n:root{--bg:#f6f5ef;--card:#fff;--ink:#0b1a13;--muted:#4f6358;--forest:#072a1d;--gold:#cfac5c;--gold2:#ecd394;--line:#0b3a2722}\nhtml{scroll-behavior:smooth}\nbody{background:var(--bg)!important;color:var(--ink)!important;font:16px/1.6 Figtree,system-ui,sans-serif!important;margin:0!important}\nh1,h2,h3{font-family:Marcellus,Georgia,serif!important;font-weight:400!important;line-height:1.15!important}\nh1{font-size:clamp(2.3rem,7vw,4.2rem)!important}h2{font-size:1.9rem!important}h3{font-size:1.3rem!important}\n.wrap,.w,main.wrap,.container{max-width:1060px!important;margin-left:auto!important;margin-right:auto!important;padding-left:20px!important;padding-right:20px!important;box-sizing:border-box!important}\n/* sticky forest top bar with gold pill nav (artifact .top/.tab) */\nheader,.topbar,.site-header{background:var(--forest)!important;color:#f4f1e4!important;border-bottom:1px solid var(--gold)!important;position:sticky!important;top:0!important;z-index:50!important}\nheader a,header nav a,.topbar a,.navlinks a,.links a{color:#f4f1e4!important;text-decoration:none!important}\nheader nav a,.navlinks a,.links a{border:1px solid transparent!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;font-size:.92rem!important;display:inline-block!important}\nheader nav a:hover,.navlinks a:hover,.links a:hover{border-color:var(--gold)!important;color:var(--gold2)!important}\nheader .brand,header .logo{font-family:Marcellus,Georgia,serif!important;color:var(--gold2)!important}\nmain .brand{font-family:Marcellus,Georgia,serif!important;color:var(--ink)!important}\nmain .brand b,main .brand strong{color:var(--ink)!important}\nmain .brand small{color:var(--muted)!important}\n.brand strong,.brand b,.logo b{color:var(--gold2)!important;font-family:Marcellus,Georgia,serif!important;letter-spacing:.04em}\n.brand small,.logo small{color:#cfe0d4!important}\n.brand-mark,.mark{border-radius:50%!important;border:1px solid var(--gold)!important}\n.topbar{font-size:.85rem!important;padding:6px 0!important}\n/* artifact band hero */\n.hero,.band,.page-hero,.hero-section{background:radial-gradient(circle at 85% 20%,#1b6a4a,var(--forest) 60%)!important;color:#f4f1e4!important;padding:52px 0!important;position:relative!important;overflow:hidden!important}\n.hero h1,.hero h2,.band h1,.band h2{color:#f4f1e4!important}\n.hero p,.band p,.hero .lead,.hero .sub{color:#e6e2d0!important}\n.hero .eyebrow,.band .eyebrow{color:var(--gold2)!important;letter-spacing:.18em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}\n.hero-grid,.split{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important;gap:36px!important;align-items:center!important}\n.hero canvas,.band canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:.55!important;pointer-events:none!important}\n/* artifact orbit */\n.u55-orbit{position:relative;width:min(340px,86vw);aspect-ratio:1;margin:auto}\n.u55-ring{position:absolute;inset:8%;border:1px solid #cfac5c77;border-radius:50%;animation:u55spin 28s linear infinite}\n.u55-ring span{position:absolute;width:92px;margin:-19px 0 0 -46px;padding:7px 0;text-align:center;border:1px solid var(--gold);border-radius:30px;background:#072a1dee;color:var(--gold2);font-size:.85rem;animation:u55spin 28s linear infinite reverse}\n.u55-ring span:nth-child(1){left:50%;top:0}.u55-ring span:nth-child(2){left:100%;top:50%}.u55-ring span:nth-child(3){left:50%;top:100%}.u55-ring span:nth-child(4){left:0;top:50%}\n.u55-core{position:absolute;inset:32%;border-radius:50%;display:grid;place-items:center;font:1.8rem Marcellus,serif;color:#0b1a13;background:radial-gradient(circle,#fbeab8,#b8923f);animation:u55glow 3s ease-in-out infinite}\n@keyframes u55spin{to{transform:rotate(360deg)}}@keyframes u55glow{50%{box-shadow:0 0 55px 14px #cfac5c88}}\n.u55-find{margin:20px 0 6px;max-width:440px}.u55-find input{background:#ffffff14!important;color:#fff!important;border:1px solid var(--gold)!important;border-radius:30px!important;padding:14px 20px!important;width:100%!important;box-sizing:border-box!important}\n.u55-find input::placeholder{color:#d5ddd4}.u55-find a{display:inline-block;margin:8px 12px 0 0;color:var(--gold2)!important;font-weight:600}\n/* buttons gold pill */\n.btn,button,.cta,input[type=submit],.nav-cta{display:inline-block;margin:8px 8px 0 0;padding:12px 24px!important;border:1px solid var(--gold)!important;border-radius:30px!important;font-weight:600!important;text-decoration:none!important;cursor:pointer;font-family:Figtree,system-ui,sans-serif!important}\n.btn.primary,.btn-primary,.gold,.cta-m,button[type=submit],#sendBtn,#pwBtn,#verifyBtn{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:0!important}\n.btn.secondary{background:transparent!important;color:#f4f1e4!important}\n/* sections + card grid (artifact .grid/.card) */\n.section,section{padding-top:34px!important;padding-bottom:34px!important}\n.path-grid,.grid,.cards,.card-grid,.ecosystem-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:18px!important}\n.card,.path-card,.job-card,.panel,article.card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-top:3px solid var(--gold)!important;border-radius:12px!important;padding:22px!important;transition:transform .25s,box-shadow .25s;box-shadow:none!important}\n.card:hover,.path-card:hover,.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px #0004!important}\n.card p,.path-card p{color:var(--muted)!important}\n.card a,.path-card a{font-weight:600}\n.section-head,.sec-head{max-width:760px;margin-bottom:22px}\n.eyebrow{color:#8a6d2f!important;letter-spacing:.16em!important;text-transform:uppercase!important;font-size:.8rem!important;font-weight:600!important}\n/* forms as artifact cards, two-column fields */\nform.card{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:0 22px!important}\nform.card .field{margin-bottom:14px}\nlabel{font-weight:600!important}\ninput,select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px!important;margin-top:4px;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--bg)!important;color:var(--ink)!important;font-family:Figtree,system-ui,sans-serif!important}\n.tabs,.method{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}\n.tab-on,.tab-in,.method button{border:1px solid var(--gold)!important;border-radius:30px!important;padding:7px 14px!important;font-weight:600!important;background:transparent!important;color:var(--ink)!important;text-decoration:none!important}\n.tab-on,.method button.on{background:var(--forest)!important;color:var(--gold2)!important}\n/* signin/registration/dashboard band header area */\nmain.wrap>.brand{margin-top:26px}\nmain.wrap>h1{margin-top:18px}\n/* footer forest band */\nfooter{background:var(--forest)!important;color:#f4f1e4!important;border-top:1px solid var(--gold)!important;padding:34px 0!important}\nfooter a{color:var(--gold2)!important}\n:focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}\n@media(max-width:640px){.hero,.band{padding:36px 0!important}header nav a,.navlinks a{padding:6px 10px!important}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n";
@@ -20,7 +21,7 @@ const JS = "\n(function(){\nvar still=matchMedia('(prefers-reduced-motion:reduce
 // Sirf light words ka colour thoda dark, design/layout/gold box/size/font/weight/position same.
 const CSS59 = "main h1,.card h2{color:#33544a!important}h1 .gold{color:#5c430f!important}.sub,.card p,.card li,.role span,.row span{color:#5a6b60!important}label,.card h3{color:#9a7b2d!important}input::placeholder,textarea::placeholder{color:#8a968c!important}.card{color:#33544a!important}input,select,textarea{color:#33544a!important}.row b,.role b,main .brand b{color:#33544a!important}.card a{color:#9a7b2d!important}#panel-candidates .cand-name{color:#33544a!important}#panel-candidates .cand-qual{color:#5a6b60!important}#panel-candidates .cand-profile,#panel-candidates .cand-chip,#panel-candidates .cand-page-label{color:#9a7b2d!important}";
 
-// Update 5.19: Upcoming Offers section sirf Client + Candidate dashboard par.
+// Update 6.0: Upcoming Offers section sirf Client + Candidate dashboard par.
 const FESTIVAL_OFFERS = '<section id="hwp-upcoming-offers" style="margin:26px 0">'
   + '<div style="background:#072a1d;color:#f4f1e4;border:1.5px solid #cfac5c;border-radius:16px;padding:18px 20px">'
   + '<span style="display:inline-block;background:linear-gradient(120deg,#ecd394,#b8923f);color:#0b1a13;border-radius:20px;padding:3px 12px;font-size:.78rem;font-weight:800">Festival Coupon</span>'
@@ -36,7 +37,7 @@ const FESTIVAL_OFFERS = '<section id="hwp-upcoming-offers" style="margin:26px 0"
     }).join("")
   + '</div></section>';
 
-// Update 5.19: form.card grid se fields right narrow column me ja rahe the, left side khali tha.
+// Update 6.0: form.card grid se fields right narrow column me ja rahe the, left side khali tha.
 // form.card block, andar .grid do column; registration (fields seedha form me) do column hi rahega.
 const CSS513 = "form.card:has(>.grid){display:block!important}"
   + "form.card>.grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 22px!important}"
@@ -76,7 +77,7 @@ function esc(t){var d=document.createElement('div');d.textContent=t==null?'':Str
 var tabs=document.querySelector('main.wrap>.tabs');
 if(tabs&&!tabs.querySelector('.hwp-side-brand')){
   var brand=document.createElement('div');brand.className='hwp-side-brand';
-  brand.innerHTML='<img src="/final-logo.svg?v=5.19" alt="HR World Prime logo"><span><b>HWP AI HUB</b><small>HR WORLD PRIME</small></span>';
+  brand.innerHTML='<img src="/final-logo.svg?v=6.0" alt="HR World Prime logo"><span><b>HWP AI HUB</b><small>HR WORLD PRIME</small></span>';
   tabs.insertBefore(brand,tabs.firstChild);
 }
 var isCompany=/company-dashboard/.test(location.pathname);
@@ -552,6 +553,25 @@ if(location.hash==='#recommended-companies')showPanel();
 })();
 `;
 
+
+// Update 6.0: header puri chaudi, registration button naam saaf, final logo har jagah.
+const CSS60 = "header,.topbar,.site-header{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;left:0!important;right:0!important;box-sizing:border-box!important}"
++ ".header-in,.nav-wrap,.topbar-in,header .wrap,header .container{width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}"
++ "header a[href*='company-registration']{background:#fff!important;color:#0b2e21!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
++ "header a[href*='candidate-registration']{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border:1.5px solid #cfac5c!important;font-weight:800!important}"
++ "header a[href*='registration'] span,header a[href*='registration'] b{color:inherit!important}"
++ ".brand-mark,.mark,.logo-mark{background:url(/final-logo.svg?v=6.0) center/cover no-repeat!important;color:transparent!important}"
++ ".brand-mark::before,.brand-mark::after,.mark::before,.mark::after,.logo-mark::before,.logo-mark::after{content:none!important}"
++ "header .brand img,header .logo img,.brand-logo{content:url(/final-logo.svg?v=6.0)!important;object-fit:cover!important;border-radius:50%!important}";
+// Update 6.0: account screens light words aur dark (preview 04/05), niche wale words bhi dikhen.
+const CSS60_ACCOUNT = "main h1{color:#0f3527!important}.card h2{color:#0b2e21!important}"
++ "h1 .gold{color:#5c430f!important}.sub,.card p,.card li,.role span,.row span{color:#2c3a32!important}"
++ "label,.card h3{color:#664a10!important}input::placeholder,textarea::placeholder{color:#46554c!important}"
++ ".card{color:#0f3527!important}input,select,textarea{color:#0f3527!important}"
++ ".row b,.role b,main .brand b{color:#0f3527!important}.card a{color:#664a10!important}"
++ "#panel-candidates .cand-name{color:#0f3527!important}#panel-candidates .cand-qual{color:#33473c!important}"
++ "#panel-candidates .cand-profile,#panel-candidates .cand-chip,#panel-candidates .cand-page-label{color:#664a10!important}";
+
 const ACCOUNT_PAGES = ["/company-dashboard.html","/candidate-dashboard.html","/candidate-signin.html","/company-signin.html","/candidate-registration.html","/company-registration.html"];
 
 export async function onRequest(context) {
@@ -560,34 +580,34 @@ export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   if (type.includes("text/css")) {
     let css = await response.text();
-    css = css.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=5.19)");
+    css = css.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.0)");
     const h = new Headers(response.headers);
     h.delete("content-length"); h.delete("etag");
-    h.set("x-hwp-update", "5.19");
+    h.set("x-hwp-update", "6.0");
     h.set("cache-control", "public, max-age=0, must-revalidate");
     return new Response(css, { status: response.status, statusText: response.statusText, headers: h });
   }
   if (!type.includes("text/html")) return response;
   let html = await response.text();
-  // Update 5.6 logo: har purana logo reference naye naam final-logo.svg?v=5.19 par
-  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)(\?v=[^"']*)?/g, "https://hrworldprime.com/og-image.svg?v=5.19");
-  html = html.replace(/(["'])og-image\.(?:jpg|svg)(\?v=[^"']*)?(["'])/g, "$1https://hrworldprime.com/og-image.svg?v=5.19$3");
-  html = html.replace(/https:\/\/hrworldprime\.com\/(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?/g, "https://hrworldprime.com/final-logo.svg?v=5.19");
-  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?(["'])/g, "$1/final-logo.svg?v=5.19$3");
-  html = html.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=5.19)");
+  // Update 5.6 logo: har purana logo reference naye naam final-logo.svg?v=6.0 par
+  html = html.replace(/https:\/\/hrworldprime\.github\.io\/HR-World-Prime-\/og-image\.(?:jpg|svg)(\?v=[^"']*)?/g, "https://hrworldprime.com/og-image.svg?v=6.0");
+  html = html.replace(/(["'])og-image\.(?:jpg|svg)(\?v=[^"']*)?(["'])/g, "$1https://hrworldprime.com/og-image.svg?v=6.0$3");
+  html = html.replace(/https:\/\/hrworldprime\.com\/(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?/g, "https://hrworldprime.com/final-logo.svg?v=6.0");
+  html = html.replace(/(["'])(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(\?v=[^"']*)?(["'])/g, "$1/final-logo.svg?v=6.0$3");
+  html = html.replace(/url\((["']?)(?:\.\.\/|\/|\.\/)?(?:favicon|logo|final-logo)\.svg(?:\?v=[^)"']*)?\1\)/g, "url(/final-logo.svg?v=6.0)");
   // JS ke andar embedded purana logo (LOGO="data:image/...") bhi final logo par
-  html = html.replace(/LOGO\s*=\s*"data:image\/[^"]*"/g, 'LOGO="/final-logo.svg?v=5.19"');
-  html = html.replace(/LOGO\s*=\s*'data:image\/[^']*'/g, "LOGO='/final-logo.svg?v=5.19'");
+  html = html.replace(/LOGO\s*=\s*"data:image\/[^"]*"/g, 'LOGO="/final-logo.svg?v=6.0"');
+  html = html.replace(/LOGO\s*=\s*'data:image\/[^']*'/g, "LOGO='/final-logo.svg?v=6.0'");
   // alt="HR World Prime logo" wale img ka data URI src bhi final logo par
-  html = html.replace(/src=(["'])data:image\/[^"']*\1([^>]*alt=["'][^"']*logo[^"']*["'])/gi, 'src="/final-logo.svg?v=5.19"$2');
-  html = html.replace(/(<img[^>]*alt=["'][^"']*logo[^"']*["'][^>]*src=)(["'])data:image\/[^"']*\2/gi, '$1"/final-logo.svg?v=5.19"');
+  html = html.replace(/src=(["'])data:image\/[^"']*\1([^>]*alt=["'][^"']*logo[^"']*["'])/gi, 'src="/final-logo.svg?v=6.0"$2');
+  html = html.replace(/(<img[^>]*alt=["'][^"']*logo[^"']*["'][^>]*src=)(["'])data:image\/[^"']*\2/gi, '$1"/final-logo.svg?v=6.0"');
   // Connect Us: visible wording badlo, wa.me link same rakho, number screen par nahi
   html = html.replace(/WhatsApp\s*(?:\+?91[\s-]?)?87007[\s-]?22831/g, "Connect Us");
   html = html.replace(/>\s*(?:\+?91[\s-]?)?87007[\s-]?22831\s*</g, ">Connect Us<");
   html = html.replace(/WhatsApp Us/g, "Connect Us").replace(/Message us on WhatsApp/g, "Connect Us").replace(/Buy on WhatsApp/g, "Connect Us").replace(/Chat on WhatsApp/g, "Connect Us");
-  if (!html.includes('rel="icon"') && html.includes("</head>")) html = html.replace("</head>", '<link rel="icon" href="/final-logo.svg?v=5.19"></head>');
-  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.svg?v=5.19"></head>');
-  html = html.replace(/\?v=5\.[0-9]+[a-z0-9]*/g, "?v=5.19");
+  if (!html.includes('rel="icon"') && html.includes("</head>")) html = html.replace("</head>", '<link rel="icon" href="/final-logo.svg?v=6.0"></head>');
+  if (!html.includes('property="og:image"') && html.includes("</head>")) html = html.replace("</head>", '<meta property="og:image" content="https://hrworldprime.com/og-image.svg?v=6.0"></head>');
+  html = html.replace(/\?v=(?:5\.[0-9]+|6\.[0-9]+)[a-z0-9]*/g, "?v=6.0");
   if (!html.includes("Update 5.4") && !html.includes("Update 5.5")) {
     const fonts = html.includes("Marcellus") ? "" : '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">';
     const style = fonts + '<style id="hwp-update-5-5-layout">' + CSS + '</style>';
@@ -598,7 +618,7 @@ export async function onRequest(context) {
   // Update 5.9: UPI ID likhi hui screen par show nahi hogi
   html = html.split("8700722831@nyes").join("").replace(/Pay by UPI to:\s*/g, "Pay by UPI");
   if (!html.includes("hwp-pay.js")) {
-    const pay = '<script src="/assets/hwp-pay.js?v=5.19" defer><\/script>';
+    const pay = '<script src="/assets/hwp-pay.js?v=6.0" defer><\/script>';
     html = html.includes("</body>") ? html.replace("</body>", pay + "</body>") : html + pay;
   }
 
@@ -609,14 +629,14 @@ export async function onRequest(context) {
   }
 
 
-  // Update 5.19: form layout fix account screens par
+  // Update 6.0: form layout fix account screens par
   if (ACCOUNT_PAGES.includes(path) || ACCOUNT_PAGES.includes(path + ".html")) {
     const s513 = '<style id="hwp-update-5-15-form-layout">' + CSS513 + '</style>';
     html = html.includes("</head>") ? html.replace("</head>", s513 + "</head>") : s513 + html;
   }
 
 
-  // Update 5.19: vertical sidebar Candidate + Client dashboard, Client Jobs tab + Post a Job.
+  // Update 6.0: vertical sidebar Candidate + Client dashboard, Client Jobs tab + Post a Job.
   if (path === "/company-dashboard.html" || path === "/company-dashboard" || path === "/candidate-dashboard.html" || path === "/candidate-dashboard") {
     const s514 = '<style id="hwp-update-5-15-sidebar">' + CSS514 + '</style>';
     html = html.includes("</head>") ? html.replace("</head>", s514 + "</head>") : s514 + html;
@@ -624,7 +644,7 @@ export async function onRequest(context) {
     html = html.includes("</body>") ? html.replace("</body>", j514 + "</body>") : html + j514;
   }
 
-  // Update 5.19: Recommended Companies sirf candidate dashboard par.
+  // Update 6.0: Recommended Companies sirf candidate dashboard par.
   if (path === "/candidate-dashboard.html" || path === "/candidate-dashboard") {
     const srcCss = '<style id="hwp-recommended-companies-css">' + CSS_RCAND + '</style>';
     html = html.includes("</head>") ? html.replace("</head>", srcCss + "</head>") : srcCss + html;
@@ -632,14 +652,22 @@ export async function onRequest(context) {
     html = html.includes("</body>") ? html.replace("</body>", srcJs + "</body>") : html + srcJs;
   }
 
-  // Update 5.19: Upcoming Offers Client + Candidate dashboard par, foot se pehle.
+  // Update 6.0: Upcoming Offers Client + Candidate dashboard par, foot se pehle.
   if ((path === "/company-dashboard.html" || path === "/company-dashboard" || path === "/candidate-dashboard.html" || path === "/candidate-dashboard") && !html.includes("hwp-upcoming-offers")) {
     if (html.includes('<p class="foot">')) html = html.replace('<p class="foot">', FESTIVAL_OFFERS + '<p class="foot">');
     else if (html.includes("</main>")) html = html.replace("</main>", FESTIVAL_OFFERS + "</main>");
   }
+
+  // Update 6.0: sab fix CSS har page par, account par dark words extra.
+  {
+    let css60 = CSS60;
+    if (ACCOUNT_PAGES.includes(path) || ACCOUNT_PAGES.includes(path + ".html")) css60 += CSS60_ACCOUNT;
+    const s60 = '<style id="hwp-update-6-0-all-fix">' + css60 + '</style>';
+    html = html.includes("</head>") ? html.replace("</head>", s60 + "</head>") : s60 + html;
+  }
   const headers = new Headers(response.headers);
   headers.delete("content-length"); headers.delete("etag");
-  headers.set("x-hwp-update", "5.19");
+  headers.set("x-hwp-update", "6.0");
   headers.set("cache-control", "public, max-age=0, must-revalidate");
   return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
