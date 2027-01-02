@@ -1,10 +1,46 @@
-/* Update 5.11 - coupon offer visible on Client/Candidate payment screen (Tap to Apply), Book par nahi.
+/* Update 5.12 - festival offer: Upcoming Offers, FEST20 20% OFF festival window me,
+   ek time par ek hi coupon (bada wala), Book par koi coupon nahi.
+   Update 5.11 - coupon offer visible on Client/Candidate payment screen (Tap to Apply), Book par nahi.
    Update 5.8 - payment screen: Choose how to pay, UPI active + Scan QR,
    Card/Net Banking/Wallet Activating soon, first-buy coupon NEWHUB10%.
    UPI ID screen par likhi show nahi hoti. */
 (function () {
   var UPI = "8700722831@nyes";
   var COUPON = "NEWHUB10%";
+  var FEST_COUPON = "FEST20";
+  /* Festival list 2027 (REPORT.md verify ki gayi dates). Code festival se
+     7 din pehle se festival ke din tak active rahega, baaki time Upcoming. */
+  var FESTIVALS = [
+    { name: "Makar Sankranti / Pongal", start: "2027-01-14", end: "2027-01-15", label: "14–15 Jan 2027" },
+    { name: "Republic Day", start: "2027-01-26", end: "2027-01-26", label: "26 Jan 2027" },
+    { name: "Eid-ul-Fitr", start: "2027-03-10", end: "2027-03-10", label: "10 Mar 2027" },
+    { name: "Holi", start: "2027-03-23", end: "2027-03-23", label: "23 Mar 2027" },
+    { name: "Bakrid (Eid-ul-Zuha)", start: "2027-05-17", end: "2027-05-17", label: "17 May 2027" },
+    { name: "Independence Day", start: "2027-08-15", end: "2027-08-15", label: "15 Aug 2027" },
+    { name: "Raksha Bandhan", start: "2027-08-17", end: "2027-08-17", label: "17 Aug 2027" },
+    { name: "Ganesh Chaturthi", start: "2027-09-04", end: "2027-09-04", label: "4 Sep 2027" },
+    { name: "Navratri", start: "2027-09-30", end: "2027-09-30", label: "30 Sep 2027" },
+    { name: "Dussehra", start: "2027-10-09", end: "2027-10-09", label: "9 Oct 2027" },
+    { name: "Diwali", start: "2027-10-29", end: "2027-10-29", label: "29 Oct 2027" },
+    { name: "Christmas", start: "2027-12-25", end: "2027-12-25", label: "25 Dec 2027" }
+  ];
+  function istToday() {
+    var d = new Date(Date.now() + (5.5 * 60 + new Date().getTimezoneOffset()) * 60000);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDays(iso, n) {
+    var d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function festivalState() {
+    var today = istToday();
+    for (var i = 0; i < FESTIVALS.length; i++) {
+      var f = FESTIVALS[i], from = addDays(f.start, -7);
+      if (today >= from && today <= f.end) return { active: true, fest: f, from: from };
+      if (today < from) return { active: false, fest: f, from: from };
+    }
+    return { active: false, fest: null, from: "" };
+  }
   var css = ""
     + ".hwp-pay-ov{position:fixed;inset:0;background:rgba(4,24,15,.72);z-index:99999;display:flex;align-items:flex-end;justify-content:center;padding:0}"
     + "@media(min-width:640px){.hwp-pay-ov{align-items:center;padding:20px}}"
@@ -33,7 +69,7 @@
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function fmt(n) { return "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
-  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.11"; }
+  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.12"; }
   function upiLink(amt, item) {
     return "upi://pay?pa=" + UPI + "&pn=" + encodeURIComponent("HR World Prime")
       + "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent(item);
@@ -55,7 +91,7 @@
         action: "paymentNotify", token: token,
         data: {
           event: event, item: item, amount: base, payable: payable,
-          coupon: applied ? COUPON : "", utr: utr || "",
+          coupon: (typeof applied === "string" ? applied : (applied ? COUPON : "")), utr: utr || "",
           page: location.pathname, sessionId: sessionId
         }
       });
@@ -68,7 +104,7 @@
   }
 
   function openPay(item, price, couponAllowed) {
-    var base = Math.round(price * 100) / 100, payable = base, applied = false;
+    var base = Math.round(price * 100) / 100, payable = base, applied = "", appliedPct = 0;
     var ov = document.createElement("div"); ov.className = "hwp-pay-ov";
     ov.innerHTML = '<div class="hwp-pay-box" role="dialog" aria-label="Payment">'
       + '<button class="hwp-pay-close" aria-label="Close">&times;</button>'
@@ -84,7 +120,8 @@
       + '<button type="button" class="hwp-pay-opt" data-m="Wallet"><b>Wallet</b><span>Paytm · PhonePe · Amazon Pay</span><br><span class="hwp-pay-tag">Activating soon</span></button>'
       + "</div>"
       + '<div class="hwp-pay-qr"><img alt="Scan to Pay QR"><p>Scan to Pay</p></div>'
-      + '<button type="button" class="hwp-pay-offer"><span>First Buy Offer: <b>10% OFF</b> — Use Code <b>NEWHUB10%</b></span><span class="hwp-pay-tap">Tap to Apply</span></button>'
+      + '<button type="button" class="hwp-pay-offer hwp-pay-fest"><span></span><span class="hwp-pay-tap"></span></button>'
+      + '<button type="button" class="hwp-pay-offer hwp-pay-first"><span>First Buy Offer: <b>10% OFF</b> — Use Code <b>NEWHUB10%</b></span><span class="hwp-pay-tap">Tap to Apply</span></button>'
       + '<div class="hwp-pay-coupon"><input placeholder="Coupon code" aria-label="Coupon code" autocomplete="off"><button type="button">Apply</button></div>'
       + '<p class="hwp-pay-msg"></p>'
       + '<a class="hwp-pay-go"></a>'
@@ -96,14 +133,29 @@
     document.body.appendChild(ov);
     var q = function (s) { return ov.querySelector(s); };
     q(".hwp-pay-item").textContent = item;
-    if (couponAllowed === false) { q(".hwp-pay-coupon").style.display = "none"; q(".hwp-pay-offer").style.display = "none"; }
+    var fest = festivalState();
+    if (couponAllowed === false) {
+      q(".hwp-pay-coupon").style.display = "none";
+      ov.querySelectorAll(".hwp-pay-offer").forEach(function (x) { x.style.display = "none"; });
+    } else if (fest.fest) {
+      var fb = q(".hwp-pay-fest");
+      if (fest.active) {
+        fb.querySelector("span").innerHTML = "Festival Offer (" + fest.fest.name + "): <b>20% OFF</b> — Use Code <b>FEST20</b>";
+        fb.querySelector(".hwp-pay-tap").textContent = "Tap to Apply";
+      } else {
+        fb.querySelector("span").innerHTML = "Upcoming Festival Offer: <b>20% OFF</b> on " + fest.fest.name + " (" + fest.fest.label + ") — Code <b>FEST20</b>";
+        fb.querySelector(".hwp-pay-tap").textContent = "Coming Soon";
+      }
+    } else {
+      q(".hwp-pay-fest").style.display = "none";
+    }
     function render() {
       q(".hwp-pay-amt").textContent = fmt(payable);
       q(".hwp-pay-old").style.display = applied ? "" : "none";
       q(".hwp-pay-old").textContent = fmt(base);
       var d = q(".hwp-pay-disc");
       d.style.display = applied ? "" : "none";
-      if (applied) d.textContent = "First-buy discount 10% applied: −" + fmt(base - payable) + " · Payable " + fmt(payable);
+      if (applied) d.textContent = (applied === FEST_COUPON ? "Festival discount 20%" : "First-buy discount 10%") + " applied: −" + fmt(base - payable) + " · Payable " + fmt(payable);
       q(".hwp-pay-qr img").src = qrFile(payable);
       var go = q(".hwp-pay-go");
       go.href = upiLink(payable, item);
@@ -154,33 +206,50 @@
     function applyCoupon() {
       var code = q(".hwp-pay-coupon input").value.trim().toUpperCase();
       var m = q(".hwp-pay-msg");
-      if (code !== COUPON) {
-        applied = false; payable = base; render();
+      var pct = code === FEST_COUPON ? 20 : (code === COUPON ? 10 : 0);
+      if (!pct) {
+        if (!applied) { payable = base; render(); }
         m.className = "hwp-pay-msg err"; m.textContent = "Coupon not valid. Please check the code.";
         return;
       }
-      if (firstBuyUsed()) {
-        applied = false; payable = base; render();
+      if (code === FEST_COUPON && !fest.active) {
+        m.className = "hwp-pay-msg err";
+        m.textContent = fest.fest
+          ? "Festival offer starts 7 days before " + fest.fest.name + " (" + fest.fest.label + "). Use code FEST20 then for 20% OFF."
+          : "Festival offer is not active right now.";
+        return;
+      }
+      if (code === COUPON && firstBuyUsed()) {
         m.className = "hwp-pay-msg err";
         m.textContent = "This first-buy coupon has already been used on this account/device.";
         return;
       }
-      applied = true;
-      payable = Math.round(base * 0.9 * 100) / 100;
+      /* Ek time par ek hi coupon: bada wala lagega. */
+      if (pct <= appliedPct) {
+        m.className = "hwp-pay-msg ok";
+        m.textContent = "Coupon " + applied + " (" + appliedPct + "% OFF) is already applied — only one coupon can be used at a time, the bigger discount applies. Payable " + fmt(payable) + ".";
+        return;
+      }
+      applied = code; appliedPct = pct;
+      payable = Math.round(base * (1 - pct / 100) * 100) / 100;
       render();
       m.className = "hwp-pay-msg ok";
-      m.textContent = "Coupon applied: 10% first-buy discount. Payable " + fmt(payable) + ".";
+      m.textContent = "Coupon applied: " + pct + "% " + (code === FEST_COUPON ? "festival" : "first-buy") + " discount. Payable " + fmt(payable) + ".";
     }
     q(".hwp-pay-coupon button").onclick = applyCoupon;
-    q(".hwp-pay-offer").onclick = function () {
+    q(".hwp-pay-first").onclick = function () {
       q(".hwp-pay-coupon input").value = COUPON;
+      applyCoupon();
+    };
+    q(".hwp-pay-fest").onclick = function () {
+      q(".hwp-pay-coupon input").value = FEST_COUPON;
       applyCoupon();
     };
     q(".hwp-pay-utr button").onclick = function () {
       var utr = q(".hwp-pay-utr input").value.trim();
       var m = q(".hwp-pay-msg");
       if (!utr) { m.className = "hwp-pay-msg err"; m.textContent = "Please enter the UTR / transaction reference."; return; }
-      if (applied) { try { localStorage.setItem("hwp_first_buy_used", "1"); } catch (e) {} }
+      if (applied === COUPON) { try { localStorage.setItem("hwp_first_buy_used", "1"); } catch (e) {} }
       if (!settled) {
         settled = true;
         clearTimeout(notDoneTimer);
@@ -188,7 +257,7 @@
         notifyPay("Payment Done", item, base, payable, applied, utr, sessionId);
       }
       var text = "Hello HR World Prime, I have paid " + fmt(payable) + " for " + item
-        + (applied ? " (first-buy coupon " + COUPON + " applied, original " + fmt(base) + ")" : "")
+        + (applied ? " (coupon " + applied + " applied, original " + fmt(base) + ")" : "")
         + ". UTR: " + utr + ". Please verify and activate.";
       window.open("https://wa.me/918700722831?text=" + encodeURIComponent(text), "_blank");
     };
