@@ -1,4 +1,4 @@
-/* Update 5.7 - payment screen: Choose how to pay, UPI active + Scan QR,
+/* Update 5.8 - payment screen: Choose how to pay, UPI active + Scan QR,
    Card/Net Banking/Wallet Activating soon, first-buy coupon NEWHUB10%.
    UPI ID screen par likhi show nahi hoti. */
 (function () {
@@ -31,12 +31,39 @@
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function fmt(n) { return "₹" + (Math.round(n * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
-  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.7"; }
+  function qrFile(amt) { return "/assets/hwp-qr-" + String(amt).replace(".", "-") + ".svg?v=5.8"; }
   function upiLink(amt, item) {
     return "upi://pay?pa=" + UPI + "&pn=" + encodeURIComponent("HR World Prime")
       + "&am=" + amt + "&cu=INR&tn=" + encodeURIComponent(item);
   }
   function firstBuyUsed() { try { return localStorage.getItem("hwp_first_buy_used") === "1"; } catch (e) { return false; } }
+
+  /* Update 5.8: Buy Click / Payment Done / Payment Not Done notification
+     mail + CRM save, background me, screen stuck nahi hogi. */
+  var NOTIFY_ENDPOINT = window.HWP_OTP_ENDPOINT
+    || "https://script.google.com/macros/s/AKfycbxwSfCps5LACXDDgxvw356B2kK7octtKrTjQgS5yWd9C5C-6_JAzl2cdbF_2J8jqIbO/exec";
+  function notifyPay(event, item, base, payable, applied, utr, sessionId) {
+    try {
+      var token = "";
+      try {
+        var s = JSON.parse(localStorage.getItem("hwp_session") || "null");
+        if (s && s.token) token = s.token;
+      } catch (e) {}
+      var payload = JSON.stringify({
+        action: "paymentNotify", token: token,
+        data: {
+          event: event, item: item, amount: base, payable: payable,
+          coupon: applied ? COUPON : "", utr: utr || "",
+          page: location.pathname, sessionId: sessionId
+        }
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(NOTIFY_ENDPOINT, new Blob([payload], { type: "text/plain;charset=utf-8" }));
+      } else {
+        fetch(NOTIFY_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload, keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
+  }
 
   function openPay(item, price, couponAllowed) {
     var base = Math.round(price * 100) / 100, payable = base, applied = false;
@@ -80,7 +107,33 @@
       go.textContent = "Pay · " + fmt(payable);
     }
     render();
-    function close() { ov.remove(); }
+    var sessionId = "pay-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    var settled = false;
+    notifyPay("Buy Click", item, base, payable, applied, "", sessionId);
+    /* Screen khuli chhod di aur 10 minute me payment complete nahi hua
+       to Payment Not Done mail jayega. */
+    var notDoneTimer = setTimeout(function () {
+      if (!settled) {
+        settled = true;
+        notifyPay("Payment Not Done", item, base, payable, applied, "", sessionId);
+      }
+    }, 10 * 60 * 1000);
+    function onPageHide() {
+      if (!settled) {
+        settled = true;
+        notifyPay("Payment Not Done", item, base, payable, applied, "", sessionId);
+      }
+    }
+    window.addEventListener("pagehide", onPageHide);
+    function close() {
+      clearTimeout(notDoneTimer);
+      window.removeEventListener("pagehide", onPageHide);
+      if (!settled) {
+        settled = true;
+        notifyPay("Payment Not Done", item, base, payable, applied, "", sessionId);
+      }
+      ov.remove();
+    }
     q(".hwp-pay-close").onclick = close;
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
     ov.querySelectorAll(".hwp-pay-opt").forEach(function (b) {
@@ -120,6 +173,12 @@
       var m = q(".hwp-pay-msg");
       if (!utr) { m.className = "hwp-pay-msg err"; m.textContent = "Please enter the UTR / transaction reference."; return; }
       if (applied) { try { localStorage.setItem("hwp_first_buy_used", "1"); } catch (e) {} }
+      if (!settled) {
+        settled = true;
+        clearTimeout(notDoneTimer);
+        window.removeEventListener("pagehide", onPageHide);
+        notifyPay("Payment Done", item, base, payable, applied, utr, sessionId);
+      }
       var text = "Hello HR World Prime, I have paid " + fmt(payable) + " for " + item
         + (applied ? " (first-buy coupon " + COUPON + " applied, original " + fmt(base) + ")" : "")
         + ". UTR: " + utr + ". Please verify and activate.";
